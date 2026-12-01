@@ -136,7 +136,7 @@ export const useShopId = () => {
       if (userData.role === 'admin') {
         setuseShopId(null);
       } else if (userData.role === 'vendor') {
-        setuseShopId(userData.shop.id); // Return just the role ID
+        setuseShopId(userData.shop?.id ?? null); // Return just the role ID
       } else {
         setuseShopId(null); // Return null if no role found
       }
@@ -344,14 +344,6 @@ export const useIsSubVendor = () => {
 // Retains previousLoginAt across refreshes; never derived from browser time
 export const useSessionCutoff = () => {
   const userData = useSelector((state) => state.auth?.userData);
-  const previousLoginAt =
-    userData?.previousLoginAt ??
-    localStorage.getItem('wholesale_previous_login_at') ??
-    null;
-  const firstLogin =
-    userData?.firstLogin ??
-    (localStorage.getItem('wholesale_first_login') === 'true') ??
-    (previousLoginAt === null);
-
-  return { previousLoginAt, firstLogin };
+  const previousLoginAt = userData?.previousLoginAt ?? userData?.catalog_previous_login ?? null;
+  return { previousLoginAt, firstLogin: userData?.firstLogin ?? (previousLoginAt === null) };
 };

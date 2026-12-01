@@ -59,7 +59,6 @@ import {
   Layers,
   ChevronRight,
   Eye,
-  TrendingUp,
   Sparkles,
   Calendar,
   ShieldCheck,
@@ -69,7 +68,7 @@ import {
   useDashboardUserName,
   useOrderShopId,
 } from "../../../hooks/useSpecialData";
-import { useUserId } from "../../../hooks/useUserData";
+import { useSessionCutoff, useUserId } from "../../../hooks/useUserData";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const CUSTOMER_URL = import.meta.env.VITE_CUSTOMER_URL;
@@ -121,6 +120,7 @@ export default function BizzDashboard() {
   const userName = useDashboardUserName();
   const shopId = useOrderShopId();
   const userId = useUserId();
+  const { firstLogin } = useSessionCutoff();
 
   const authUser = useSelector((state) => state.auth?.userData);
   const shopDetails = authUser?.shop;
@@ -550,6 +550,11 @@ export default function BizzDashboard() {
 
   return (
     <Container maxWidth="xl" sx={{ pt: 3, pb: 6, px: { xs: 2, sm: 3 } }}>
+      {authUser?.role === "vendor" && authUser.roleType !== "sub-vendor" && (
+        <Button sx={{ mb: 2 }} onClick={() => navigate(firstLogin ? "/catalog/browse" : "/catalog/browse?new=true")}>
+          {firstLogin ? "Browse the wholesale catalog" : "View catalog products added since your last login"}
+        </Button>
+      )}
       {/* 1. PROFESSIONAL E-COMMERCE HERO HEADER */}
       <Paper
         elevation={0}

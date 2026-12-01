@@ -37,13 +37,11 @@ function AddNewProducts({
       setValue("enableQuotation", productDetails.is_quotation_enabled);
       setValue("enableBuyNow", productDetails.is_buy_enabled);
       setValue("showStocks", productDetails.is_show_stock);
-      const productTypeId = productDetails.product_type?.id;
-      if (productTypeId == null) return;
-      setValue("productType", String(productTypeId));
+      setValue("productType", String(productDetails.product_type.id));
 
       // Set active tab based on product type
       const productTypeIndex = productTypes.findIndex(
-        (type) => String(type.id) === String(productTypeId)
+        (type) => String(type.id) === String(productDetails.product_type.id)
       );
       if (productTypeIndex !== -1) {
         setActiveTab(productTypeIndex);

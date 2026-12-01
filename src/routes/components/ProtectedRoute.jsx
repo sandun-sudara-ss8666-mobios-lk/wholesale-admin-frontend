@@ -42,6 +42,8 @@ function ProtectedRoute({ children, roles }) {
       : <Navigate to="/" state={{ from: location }} replace />;
   }
 
+  if (location.pathname.startsWith("/central-catalog/") && !isSuperAdmin) return <Navigate to="/403" replace />;
+
   if (roles && roles.length > 0) {
     let hasAccess = false;
 

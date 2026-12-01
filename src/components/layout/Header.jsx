@@ -296,8 +296,7 @@ export const Header = ({ onSidebarToggle }) => {
             <span />
           </Tooltip>
 
-          {/* Dropship Notification Center (BR-02 & BR-06) */}
-          <DropshipNotificationMenu userRole={userRole} />
+          {userRole === "Vendor" && <DropshipNotificationMenu userRole={userRole} />}
 
           <Tooltip title={MessageIconTitle} placement="bottom">
             <IconButton

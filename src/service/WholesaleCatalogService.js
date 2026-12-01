@@ -44,6 +44,8 @@ export default class WholesaleCatalogService {
     categoryId = null,
     newOnly = false,
     sort = "newFirst",
+    listed = false,
+    productId = null,
     publishedFilter = "ALL", // ALL | PUBLISHED | UNPUBLISHED
     previousLoginAt = null,
     firstLogin = false,
@@ -53,6 +55,8 @@ export default class WholesaleCatalogService {
     if (limit) params.append("limit", limit.toString());
     if (q) params.append("q", q);
     if (categoryId && categoryId !== "ALL") params.append("categoryId", categoryId.toString());
+    if (productId) params.append("productId", productId);
+    if (listed) params.append("listed", "true");
     if (newOnly) params.append("newOnly", "true");
     if (sort) params.append("sort", sort);
     if (publishedFilter && publishedFilter !== "ALL") {

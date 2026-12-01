@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { apiPost } from "../../../api/apiManager";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  Avatar,
+  Pagination,
   Box,
   Button,
   Card,
@@ -10,23 +11,16 @@ import {
   CardMedia,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Divider,
   FormControl,
   Grid,
-  IconButton,
   InputAdornment,
   InputLabel,
   MenuItem,
-  Paper,
   Select,
   Stack,
   Switch,
   TextField,
-  Tooltip,
   Typography,
   alpha,
   useTheme,
@@ -39,10 +33,7 @@ import {
   Edit as EditIcon,
   NewReleases as NewBadgeIcon,
   Inventory2Outlined as StockIcon,
-  AttachMoney as MoneyIcon,
-  FilterList as FilterIcon,
   Refresh as RefreshIcon,
-  HelpOutline as HelpIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { useShopId, useShopName, useSessionCutoff } from "../../../hooks/useUserData";
@@ -70,11 +61,12 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
 }
 
 export default function CatalogExplorer() {
+  const navigate = useNavigate();
   const theme = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightId = searchParams.get("highlight");
 
-  const shopId = useShopId() || 5;
+  const shopId = useShopId();
   const shopName = useShopName() || "My Wholesale Shop";
 
   // Server session cutoff (Increment 3)
@@ -87,25 +79,16 @@ export default function CatalogExplorer() {
 
   // Filters
   const [search, setSearch] = useState("");
+  const [categories, setCategories] = useState([]);
+  useEffect(() => { apiPost({ path: "/categories/list", requestBody: {} }).then(res => setCategories(res.data?.data || [])).catch(() => setCategories([])); }, []);
   const [categoryId, setCategoryId] = useState("ALL");
-  const [newOnly, setNewOnly] = useState(false);
+  const [newOnly, setNewOnly] = useState(() => searchParams.get("new") === "true");
   const [publishedFilter, setPublishedFilter] = useState("ALL"); // ALL | PUBLISHED | UNPUBLISHED
   const [page, setPage] = useState(1);
   const [limit] = useState(24);
 
   // Toggling state per product to show spinner during PATCH
   const [togglingId, setTogglingId] = useState(null);
-
-  // Edit Listing Dialog State
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [customTitle, setCustomTitle] = useState("");
-  const [customDescription, setCustomDescription] = useState("");
-  const [customPrice, setCustomPrice] = useState("");
-  const [customImage, setCustomImage] = useState("");
-  const [editShowInStore, setEditShowInStore] = useState(false);
-  const [savingEdit, setSavingEdit] = useState(false);
-  const [editValidationError, setEditValidationError] = useState("");
 
   const highlightCardRef = useRef(null);
 
@@ -118,23 +101,14 @@ export default function CatalogExplorer() {
         limit,
         q: search,
         categoryId: categoryId === "ALL" ? null : categoryId,
-        newOnly,
+        newOnly, publishedFilter, productId: highlightId,
         sort: "newFirst",
         previousLoginAt,
         firstLogin,
       });
 
       if (res.status === 200 && res.data?.items) {
-        let items = res.data.items;
-
-        // Optional local filter by published state if selected
-        if (publishedFilter === "PUBLISHED") {
-          items = items.filter((p) => p.published === true);
-        } else if (publishedFilter === "UNPUBLISHED") {
-          items = items.filter((p) => p.published === false);
-        }
-
-        setProducts(items);
+        setProducts(res.data.items);
         setTotalCount(res.data.total);
       }
     } catch (err) {
@@ -143,11 +117,13 @@ export default function CatalogExplorer() {
     } finally {
       setLoading(false);
     }
-  }, [shopId, page, limit, search, categoryId, newOnly, publishedFilter, previousLoginAt, firstLogin]);
+  }, [shopId, highlightId, page, limit, search, categoryId, newOnly, publishedFilter, previousLoginAt, firstLogin]);
 
   useEffect(() => {
-    fetchCatalog();
-  }, [fetchCatalog]);
+    if (shopId) fetchCatalog();
+  }, [fetchCatalog, shopId]);
+
+  useEffect(() => { setPage(1); }, [search, newOnly, categoryId, publishedFilter]);
 
   // Count new products
   const newProductsCount = products.filter((p) => p.isNew === true).length;
@@ -203,86 +179,9 @@ export default function CatalogExplorer() {
     }
   };
 
-  /**
-   * Open Edit Listing Modal (BR-04)
-   * Vendor can edit title, description, image, and selling price while keeping switch off
-   */
-  const handleOpenEdit = (product) => {
-    setEditingProduct(product);
-    setCustomTitle(product.title);
-    setCustomDescription(product.description || "");
-    setCustomPrice(product.sellingPrice || product.suggestedRetail);
-    setCustomImage(product.images?.[0] || "");
-    setEditShowInStore(Boolean(product.published));
-    setEditValidationError("");
-    setIsEditDialogOpen(true);
-  };
-
-  /**
-   * Live price change in Edit Dialog
-   */
-  const handlePriceChange = (val) => {
-    setCustomPrice(val);
-    if (!editingProduct) return;
-    const priceNum = parseFloat(val);
-    const wholesaleFloor = parseFloat(editingProduct.wholesale);
-    if (!isNaN(priceNum) && priceNum < wholesaleFloor) {
-      setEditValidationError(
-        `Selling price cannot be below wholesale floor of ${formatLKR(wholesaleFloor)}`
-      );
-    } else {
-      setEditValidationError("");
-    }
-  };
-
-  /**
-   * Save Edit Listing Changes
-   */
-  const handleSaveEdit = async () => {
-    if (!editingProduct) return;
-
-    const wholesaleFloor = parseFloat(editingProduct.wholesale);
-    const sellNum = parseFloat(customPrice);
-
-    if (isNaN(sellNum) || sellNum < wholesaleFloor) {
-      setEditValidationError(
-        `Selling price must meet wholesale floor of ${formatLKR(wholesaleFloor)} in LKR`
-      );
-      return;
-    }
-
-    setSavingEdit(true);
-    try {
-      const payload = {
-        title: customTitle.trim() || editingProduct.title,
-        description: customDescription.trim(),
-        sellingPrice: Number(sellNum).toFixed(2),
-        published: editShowInStore,
-        images: customImage ? [customImage] : editingProduct.images,
-      };
-
-      const res = await WholesaleCatalogService.updateShopListing(shopId, editingProduct.id, payload);
-
-      if (res.status === 200) {
-        showAlterToast({
-          icon: "success",
-          title: "Shop listing overrides saved successfully!",
-        });
-        setIsEditDialogOpen(false);
-        fetchCatalog();
-      }
-    } catch (err) {
-      console.error("Save edit error:", err);
-      const errMsg = err?.response?.data?.message || err.message || "Failed to save listing overrides.";
-      setEditValidationError(errMsg);
-      showAlterToast({ icon: "error", title: errMsg });
-    } finally {
-      setSavingEdit(false);
-    }
-  };
-
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
+      {highlightId && <Button onClick={() => setSearchParams({})}>View full catalog</Button>}
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -395,7 +294,7 @@ export default function CatalogExplorer() {
             <TextField
               fullWidth
               size="small"
-              placeholder="Search by title, SKU, or keywords..."
+              placeholder="Search by product title"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               InputProps={{
@@ -419,10 +318,7 @@ export default function CatalogExplorer() {
                 onChange={(e) => setCategoryId(e.target.value)}
               >
                 <MenuItem value="ALL">All Categories</MenuItem>
-                <MenuItem value="1">Electronics & Audio</MenuItem>
-                <MenuItem value="2">Home & Living</MenuItem>
-                <MenuItem value="3">Beauty & Personal Care</MenuItem>
-                <MenuItem value="4">Spices & Pantry</MenuItem>
+                {categories.map(c => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
@@ -667,7 +563,7 @@ export default function CatalogExplorer() {
                       size="small"
                       variant="outlined"
                       startIcon={<EditIcon sx={{ fontSize: 14 }} />}
-                      onClick={() => handleOpenEdit(item)}
+                      onClick={() => navigate("/catalog/publish/" + item.id)}
                       sx={{
                         textTransform: "none",
                         fontWeight: 600,
@@ -676,7 +572,7 @@ export default function CatalogExplorer() {
                         px: 1.2,
                       }}
                     >
-                      Edit Listing
+                      {item.listingId ? "Edit listing" : "Customize and publish"}
                     </Button>
                   </CardActions>
                 </Card>
@@ -686,153 +582,9 @@ export default function CatalogExplorer() {
         </Grid>
       )}
 
-      {/* Requirement 2: Edit Listing Dialog (edit title, description, price, and images while keeping switch off) */}
-      <Dialog
-        open={isEditDialogOpen}
-        onClose={() => !savingEdit && setIsEditDialogOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
-      >
-        <DialogTitle sx={{ fontWeight: 800, color: "#0F172A", pb: 1 }}>
-          Edit Shop Listing Overrides
-        </DialogTitle>
-        <DialogContent dividers>
-          {editingProduct && (
-            <Stack spacing={2.5}>
-              <Box sx={{ p: 2, bgcolor: "#F8FAFC", borderRadius: 2, border: "1px solid #E2E8F0" }}>
-                <Typography variant="caption" color="text.secondary">
-                  Master Product Title:
-                </Typography>
-                <Typography variant="subtitle2" fontWeight={700} color="#0F172A">
-                  {editingProduct.title}
-                </Typography>
-                <Stack direction="row" spacing={3} sx={{ mt: 1 }}>
-                  <Typography variant="caption" color="#0284C7" fontWeight={700}>
-                    Wholesale Supply Floor: {formatLKR(editingProduct.wholesale)}
-                  </Typography>
-                  <Typography variant="caption" color="#64748B" fontWeight={600}>
-                    Suggested Retail: {formatLKR(editingProduct.suggestedRetail)}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    Shared stock: {editingProduct.stock ?? "—"}
-                  </Typography>
-                </Stack>
-              </Box>
 
-              {editValidationError && (
-                <Box
-                  sx={{
-                    p: 1.5,
-                    bgcolor: alpha(theme.palette.error.main, 0.08),
-                    borderRadius: 1.5,
-                    border: `1px solid ${theme.palette.error.main}`,
-                  }}
-                >
-                  <Typography variant="caption" color="error" fontWeight={700}>
-                    {editValidationError}
-                  </Typography>
-                </Box>
-              )}
-
-              <TextField
-                fullWidth
-                label="Storefront Product Name"
-                value={customTitle}
-                onChange={(e) => setCustomTitle(e.target.value)}
-                helperText="Leave empty to inherit master product title"
-              />
-
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                label="Storefront Product Description"
-                value={customDescription}
-                onChange={(e) => setCustomDescription(e.target.value)}
-                placeholder="Custom marketing description for your storefront"
-              />
-
-              <TextField
-                fullWidth
-                type="number"
-                label="Your Storefront Selling Price (LKR) *"
-                value={customPrice}
-                onChange={(e) => handlePriceChange(e.target.value)}
-                error={Boolean(editValidationError)}
-                InputProps={{
-                  startAdornment: <InputAdornment position="start">LKR</InputAdornment>,
-                }}
-                helperText={`Must be equal to or greater than wholesale floor of ${formatLKR(editingProduct.wholesale)}`}
-              />
-
-              {/* Live Margin Calculation Inside Modal */}
-              {customPrice && !isNaN(parseFloat(customPrice)) && (
-                <Box
-                  sx={{
-                    p: 2,
-                    bgcolor: alpha("#059669", 0.08),
-                    borderRadius: 2,
-                    border: "1px solid rgba(5, 150, 105, 0.3)",
-                  }}
-                >
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="caption" fontWeight={700} color="#065F46">
-                      Estimated Profit per Sale:
-                    </Typography>
-                    <Typography variant="subtitle2" fontWeight={800} color="#059669">
-                      {formatLKR(calculateProfitAndMargin(customPrice, editingProduct.wholesale).profit)} (
-                      {calculateProfitAndMargin(customPrice, editingProduct.wholesale).marginPct.toFixed(1)}% margin)
-                    </Typography>
-                  </Stack>
-                </Box>
-              )}
-
-              <TextField
-                fullWidth
-                label="Custom Image URL (Optional)"
-                value={customImage}
-                onChange={(e) => setCustomImage(e.target.value)}
-                placeholder="https://... custom product image URL"
-                helperText="Leave empty to use master product image"
-              />
-
-              <Divider />
-
-              {/* Requirement 2: Can edit while keeping switch off */}
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Box>
-                  <Typography variant="subtitle2" fontWeight={700}>
-                    Show in Storefront
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    You can save your customized title and price while keeping this switch off.
-                  </Typography>
-                </Box>
-                <Switch
-                  checked={editShowInStore}
-                  onChange={(e) => setEditShowInStore(e.target.checked)}
-                  color="success"
-                />
-              </Stack>
-            </Stack>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ p: 2.5 }}>
-          <Button onClick={() => setIsEditDialogOpen(false)} disabled={savingEdit}>
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleSaveEdit}
-            disabled={savingEdit || Boolean(editValidationError)}
-            startIcon={savingEdit ? <CircularProgress size={16} color="inherit" /> : null}
-            sx={{ fontWeight: 700, px: 3 }}
-          >
-            Save Overrides
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {totalCount > limit && <Pagination page={page} count={Math.ceil(totalCount / limit)}
+        onChange={(_, value) => setPage(value)} sx={{ mt: 3 }} />}
     </Box>
   );
 }

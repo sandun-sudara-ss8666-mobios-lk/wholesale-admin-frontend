@@ -1,5 +1,8 @@
+import PropTypes from "prop-types";
+import ImageService from "../../../service/ImageService";
+import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { useEffect, useState } from "react";
-import { Alert, Box, Button, CircularProgress, Container, Grid, TextField, Typography, } from "@mui/material";
+import { Alert, Stack, MenuItem, TextField, Box, Button, CircularProgress, Container, Grid, Typography, } from "@mui/material";
 import { PropaneTank } from "@mui/icons-material";
 // import AddNewProducts from '../../../components/Vendor/AddNewProduct/AddNewProduct';
 import AddNewProducts from "../../../components/Vendor/AddNewProductNew/AddNewProduct";
@@ -10,22 +13,147 @@ import ProductVariationSetup from "../../../components/Vendor/AddNewProduct/Prod
 import { yupResolver } from "@hookform/resolvers/yup";
 import ProductVideo from "../../../components/Vendor/AddNewProduct/ProductVideo";
 import ProductSpecification from "../../../components/Vendor/AddNewProduct/ProductSpecification";
-import { FormProvider, useForm } from "react-hook-form";
-import { apiGet, apiPatch, apiPost } from "../../../api/apiManager";
+import { FormProvider, useFieldArray, useForm } from "react-hook-form";
+import { apiGet, apiPost } from "../../../api/apiManager";
 import { useOrderShopId } from "../../../hooks/useSpecialData";
 import { useNavigate, useParams } from "react-router-dom";
-import { useUserRole } from "../../../hooks/useUserData";
+import { useUserRole, useShopId } from "../../../hooks/useUserData";
 import { combinedProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
 import ProductPreviewModal from "../../../components/Vendor/AddNewProduct/ProductPreviewModal";
 import { showAlterToast } from "../../../utils/swalHelper.js";
 
 // brands/list
 
-function VendorAddNewProduct({ wholesale = false }) {
+function CatalogProductForm({ catalogId, masterCatalog }) {
+  const shopId = useShopId();
+  const navigate = useNavigate();
+  const [item, setItem] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { register, reset, handleSubmit, watch, setValue, control } = useForm({
+    defaultValues: { title: "", description: "", sellingPrice: "", images: [], wholesale: "", stock: 0, variants: [], categoryId: "" },
+  });
+  const { fields, append, remove } = useFieldArray({ control, name: "variants" });
+  const photos = watch("images");
+  const ready = item || (masterCatalog && !catalogId);
+  const heading = masterCatalog
+    ? (catalogId ? "Edit master product" : "Add master product")
+    : (item?.published ? "Edit shop listing" : "Publish catalog product");
+
+  useEffect(() => {
+    let active = true;
+    if (masterCatalog) apiPost({ path: "/categories/list", requestBody: {} })
+      .then(({ data }) => { if (active) setCategories(data.data); })
+      .catch(() => { if (active) setError("Could not load product categories. Reload to retry."); });
+    return () => { active = false; };
+  }, [masterCatalog]);
+
+  useEffect(() => {
+    if (!catalogId || (!masterCatalog && !shopId)) return;
+    let active = true;
+    const request = masterCatalog ? WholesaleCatalogService.getMasterProductById(catalogId)
+      : apiGet({ path: "/wholesale/shops/" + shopId + "/catalog/" + catalogId });
+    request.then(({ data }) => {
+      if (!active) return;
+      reset({ title: data.title, description: data.description, sellingPrice: masterCatalog ? data.retail : data.sellingPrice,
+        images: data.images, stock: data.stock, wholesale: data.wholesale, categoryId: data.categoryId ?? "", variants: data.variants });
+      setItem(data);
+    }).catch(() => { if (active) setError("Could not load this catalog product."); });
+    return () => { active = false; };
+  }, [catalogId, masterCatalog, shopId, reset]);
+
+  async function upload(files) {
+    setBusy(true);
+    setError("");
+    try {
+      const names = [];
+      for (const file of files) names.push((await ImageService.uploadProductImage({ file })).name);
+      setValue("images", [...photos, ...names]);
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
+  async function publish(values) {
+    setBusy(true);
+    setError("");
+    try {
+      const { title, description, sellingPrice, images, wholesale, stock, categoryId, variants } = values;
+      if (masterCatalog) {
+        const payload = { title, description, retail: sellingPrice, images, wholesale, categoryId: Number(categoryId) };
+        // Only send inventory the admin changed. A sale may have occurred since this form opened.
+        if (!item || stock !== item.stock) payload.stock = stock;
+        if (!item || JSON.stringify(variants) !== JSON.stringify(item.variants)) payload.variants = variants;
+        if (catalogId) await WholesaleCatalogService.updateMasterProduct(catalogId, payload);
+        else await WholesaleCatalogService.createMasterProduct(payload);
+        navigate("/central-catalog/products");
+      } else {
+        await WholesaleCatalogService.updateShopListing(shopId, catalogId, { title, description, sellingPrice, images, published: true });
+        navigate("/catalog/my-products");
+      }
+    } catch (e) {
+      setError(e.response?.data?.message || "Could not save this product.");
+    } finally { setBusy(false); }
+  }
+
+  return <Container maxWidth="md">
+    <Stack component="form" spacing={3} onSubmit={handleSubmit(publish)} sx={{ py: 3 }}>
+      <Typography variant="h5">{heading}</Typography>
+      {error && <Alert severity="error">{error}</Alert>}
+      {!ready && !error && <CircularProgress aria-label="Loading product" />}
+      {ready && <>
+        <TextField label="Product name" required inputProps={{ maxLength: 200 }} {...register("title")} />
+        <TextField label="Description" multiline minRows={3} {...register("description")} />
+        <TextField label={masterCatalog ? "Default selling price (LKR)" : "Selling price (LKR)"} type="number" required inputProps={{ min: 0, step: "0.01" }}
+          {...register("sellingPrice", { valueAsNumber: true })} />
+        {masterCatalog ? <>
+          <TextField select label="Category" required value={watch("categoryId")} {...register("categoryId")}>
+            {categories.map(c => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
+          </TextField>
+          <TextField label="Wholesale price (LKR)" type="number" required inputProps={{ min: 0, step: "0.01" }}
+            {...register("wholesale", { valueAsNumber: true })} />
+          {fields.length === 0 && <TextField label="Central stock" type="number" required inputProps={{ min: 0, step: 1 }}
+            {...register("stock", { valueAsNumber: true })} />}
+          {fields.map((field, index) => <Stack key={field.id} direction={{ xs: "column", sm: "row" }} spacing={1}>
+            <TextField label="Variant name" required {...register(`variants.${index}.name`)} />
+            <TextField label="Variant stock" type="number" required inputProps={{ min: 0, step: 1 }}
+              {...register(`variants.${index}.stock`, { valueAsNumber: true })} />
+            <Button onClick={() => remove(index)}>Remove variant</Button>
+          </Stack>)}
+          <Button onClick={() => append({ name: "", stock: 0 })}>Add variant</Button>
+        </> : <>
+          <Typography>Available stock: {item.stock}</Typography>
+          {item.variants.map(v => <Typography key={v.name}>{v.name}: {v.stock}</Typography>)}
+        </>}
+        <Stack direction="row" spacing={1} flexWrap="wrap">
+          {photos.map((name, i) => <Box key={name}>
+            <img width="80" alt={i === 0 ? "Primary product image" : "Gallery image"} src={ImageService.getImage({ name, type: "brand" })} />
+            <Button disabled={busy} onClick={() => setValue("images", photos.filter((_, n) => n !== i))}>Remove</Button>
+          </Box>)}
+        </Stack>
+        <Button component="label" disabled={busy}>Add images<input hidden type="file" accept="image/*" multiple
+          onChange={e => upload(Array.from(e.target.files))} /></Button>
+        <Button type="submit" variant="contained" disabled={busy}>{masterCatalog ? "Save master product" : item.published ? "Save listing" : "Publish to my store"}</Button>
+      </>}
+    </Stack>
+  </Container>;
+}
+
+CatalogProductForm.propTypes = { catalogId: PropTypes.string, masterCatalog: PropTypes.bool.isRequired };
+
+function VendorAddNewProduct({ masterCatalog = false }) {
+  const { catalogId, id } = useParams();
+  if (masterCatalog || catalogId) {
+    const sourceId = masterCatalog ? id : catalogId;
+    return <CatalogProductForm key={sourceId || "new-master"} catalogId={sourceId} masterCatalog={masterCatalog} />;
+  }
+  return <StoreProductForm />;
+}
+
+VendorAddNewProduct.propTypes = { masterCatalog: PropTypes.bool };
+
+function StoreProductForm() {
   const { id } = useParams();
-  const [wholesalePrice, setWholesalePrice] = useState("");
-  const [variantFloors, setVariantFloors] = useState({});
-  const [detailFailed, setDetailFailed] = useState(false);
   const shopId = useOrderShopId();
   const navigate = useNavigate();
   const userRole = useUserRole();
@@ -120,21 +248,16 @@ function VendorAddNewProduct({ wholesale = false }) {
   const fetchProductDetails = async () => {
     if (id) {
       try {
-        if (wholesale) {
-          setDetailFailed(false);
-          const { data } = await apiGet({ path: "/wholesale/central/products/" + id });
-          setWholesalePrice(data.wholesale);
-          setVariantFloors({});
-          setProductDetails(data);
-          return;
-        }
         const response = await apiPost({
           path: "/products/view",
           requestBody: { product_id: id },
         });
+        if (response.data.data.catalog_product_id) {
+          navigate("/catalog/publish/" + response.data.data.catalog_product_id, { replace: true });
+          return;
+        }
         setProductDetails(response.data.data);
       } catch (error) {
-        if (wholesale) setDetailFailed(true);
         console.error("Error fetching product details:", error);
       }
     }
@@ -145,55 +268,7 @@ function VendorAddNewProduct({ wholesale = false }) {
       fetchProductDetails();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, wholesale]);
-
-  function existingVariant(name) {
-    return productDetails?.combination?.find(variant => variant.variation === name);
-  }
-
-  function variantFloor(name) {
-    const existing = existingVariant(name);
-    const saved = productDetails?.wholesaleVariants?.find(variant => Number(variant.variant_id) === existing?.id);
-    return variantFloors[name] ?? saved?.wholesale ?? wholesalePrice;
-  }
-
-  async function saveMaster(payload) {
-    const variants = payload.combinations.map(variant => {
-      const existing = existingVariant(variant.variation);
-      return {
-        ...(existing && { id: existing.id }),
-        variation: variant.variation, image: variant.image || "", sku: variant.sku || "",
-        stock: variant.stock, retail: variant.price, wholesale: Number(variantFloor(variant.variation)),
-      };
-    });
-    const fieldNames = [
-      "short_description", "sku", "unit", "video_url", "video_provider", "minimum_order_qty",
-      "tax", "tax_type", "tax_model", "discount", "discount_type", "shipping_cost", "shipping_days",
-      "free_shipping", "is_shipping_available", "is_pickup_available", "is_processing_fee",
-      "processing_fee", "is_buy_enabled", "is_show_stock", "is_featured", "is_stock_clearance",
-      "is_new_product", "badge_label", "status",
-    ];
-    const productFields = Object.fromEntries(fieldNames
-      .filter(field => payload[field] != null && !Number.isNaN(payload[field]))
-      .map(field => [field, payload[field]]));
-    productFields.is_multiply_qty = Boolean(payload.multiply_qty);
-    productFields.search_tag = (payload.search_tag || []).join(",");
-    const requestBody = {
-      title: payload.name, description: payload.description || "",
-      images: [...new Set([payload.thumbnail, ...(payload.product_images || [])].filter(Boolean))],
-      wholesale: Number(wholesalePrice), retail: payload.unit_price, currency: "LKR",
-      stock: variants.length ? variants.reduce((total, variant) => total + variant.stock, 0) : Number(payload.qty || 0),
-      categoryId: Number(payload.category_id),
-      relations: Object.fromEntries(["product_type", "brand", "sub_category", "sub_sub_category", "sub_sub_sub_category"]
-        .map(field => [field, payload[field + "_id"] ? Number(payload[field + "_id"]) : null])),
-      productFields, variants, replaceVariants: true, specifications: payload.specifications,
-      attributeValues: payload.attributeValues.map(attribute => ({
-        attributeId: Number(attribute.attributeId), values: attribute.values,
-      })),
-    };
-    const path = "/wholesale/central/products" + (id ? "/" + id : "");
-    await (id ? apiPatch : apiPost)({ path, requestBody });
-  }
+  }, [id]);
 
   useEffect(() => {
     if (productDetails) {
@@ -285,7 +360,7 @@ function VendorAddNewProduct({ wholesale = false }) {
       unit: productType == "2" ? data.unit : null,
       search_tag: data.searchtags,
       price_currency: data.price_currency || null,
-      unit_price: parseFloat(String(data.unitPrice).replace(/,/g, "")),
+      unit_price: parseFloat(data.unitPrice.replace(/,/g, "")),
 
       minimum_order_qty:
         productType == "2" ? parseInt(data.MinimumOrderQty, 10) : null,
@@ -331,8 +406,7 @@ function VendorAddNewProduct({ wholesale = false }) {
     };
 
     try {
-      if (wholesale) await saveMaster(payload);
-      else await apiPost({
+      await apiPost({
         path: "/products/create",
         requestBody: payload,
       });
@@ -342,8 +416,7 @@ function VendorAddNewProduct({ wholesale = false }) {
       });
       reset();
       setTimeout(() => {
-        if (wholesale) navigate("/central-catalog/products");
-        else if (userRole === "Admin") {
+        if (userRole === "Admin") {
           navigate("/in-house-products/products-list");
         } else if (userRole === "Vendor") {
           navigate("/products/product-list");
@@ -415,7 +488,7 @@ function VendorAddNewProduct({ wholesale = false }) {
       unit: productType === "2" ? data.unit : null,
       search_tag: data.searchtags,
       price_currency: data.price_currency || null,
-      unit_price: parseFloat(String(data.unitPrice).replace(/,/g, "")),
+      unit_price: parseFloat(data.unitPrice),
       minimum_order_qty:
         productType === "2" ? parseInt(data.MinimumOrderQty, 10) : null,
       qty: productType === "2" ? parseInt(data.CurrentStockQty, 10) : null,
@@ -464,8 +537,7 @@ function VendorAddNewProduct({ wholesale = false }) {
     };
 
     try {
-      if (wholesale) await saveMaster(requestBody);
-      else await apiPost({
+      await apiPost({
         path: "/products/update",
         requestBody: requestBody,
       });
@@ -475,8 +547,7 @@ function VendorAddNewProduct({ wholesale = false }) {
       });
       reset();
       setTimeout(() => {
-        if (wholesale) navigate("/central-catalog/products");
-        else if (userRole === "Admin") {
+        if (userRole === "Admin") {
           navigate("/in-house-products/products-list");
         } else if (userRole === "Vendor") {
           navigate("/products/product-list");
@@ -565,8 +636,6 @@ function VendorAddNewProduct({ wholesale = false }) {
           </Typography>
         </Box>
 
-        {wholesale && id && productDetails?.id !== id ? (detailFailed ?
-          <Alert severity="error">Unable to load the master product.</Alert> : <CircularProgress />) :
         <form onSubmit={handleSubmit(handleFormSubmit)}>
           <Grid container spacing={2}>
             <Grid item xs={12}>
@@ -597,21 +666,6 @@ function VendorAddNewProduct({ wholesale = false }) {
             </Grid>
             <Grid item xs={12}>
               <PricingAndOthers
-                wholesale={wholesale}
-                wholesaleFields={wholesale && <>
-                  <Grid item xs={12} md={6}>
-                    <TextField fullWidth required label="Wholesale price (LKR)" type="number" value={wholesalePrice}
-                      inputProps={{ min: 0, step: "0.01" }} onChange={event => setWholesalePrice(event.target.value)} />
-                  </Grid>
-                  {(methods.watch("combinations") || []).filter(variant => variant.attributeVariation).map(variant => {
-                    const name = variant.attributeVariation;
-                    return <Grid item xs={12} md={6} key={name}>
-                      <TextField fullWidth required label={name + " wholesale price (LKR)"} type="number"
-                        value={variantFloor(name)} inputProps={{ min: 0, step: "0.01" }}
-                        onChange={event => setVariantFloors(current => ({ ...current, [name]: event.target.value }))} />
-                    </Grid>;
-                  })}
-                </>}
                 control={control}
                 setValue={setValue}
                 hasVariationStock={hasVariationStock}
@@ -706,7 +760,7 @@ function VendorAddNewProduct({ wholesale = false }) {
               )}
             </Button>
           </Box>
-        </form>}
+        </form>
       </Container>
 
       <ProductPreviewModal

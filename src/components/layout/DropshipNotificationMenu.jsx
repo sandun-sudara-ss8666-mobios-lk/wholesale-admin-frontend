@@ -72,6 +72,8 @@ export default function DropshipNotificationMenu({ userRole }) {
 
   useEffect(() => {
     loadNotifications();
+    DropshipNotificationService.syncFromBackend();
+    const timer = setInterval(() => DropshipNotificationService.syncFromBackend(), 60000);
 
     // Subscribe to real-time notification events
     const unsubscribe = DropshipNotificationService.subscribe(() => {
@@ -79,11 +81,13 @@ export default function DropshipNotificationMenu({ userRole }) {
     });
 
     return () => {
+      clearInterval(timer);
       unsubscribe();
     };
   }, [loadNotifications]);
 
   const handleOpen = (event) => {
+    DropshipNotificationService.syncFromBackend();
     setAnchorEl(event.currentTarget);
   };
 

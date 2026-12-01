@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import { apiPost as fetchCatalogMetadata } from "../../../api/apiManager";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Box,
@@ -17,8 +18,6 @@ import {
   InputAdornment,
   InputLabel,
   MenuItem,
-  OutlinedInput,
-  Paper,
   Select,
   Stack,
   Switch,
@@ -33,12 +32,10 @@ import {
   Save as SaveIcon,
   Add as AddIcon,
   Delete as DeleteIcon,
-  NotificationsActive as NotificationIcon,
   AttachMoney as MoneyIcon,
   Inventory2 as InventoryIcon,
   LocalShipping as ShippingIcon,
   Image as ImageIcon,
-  HelpOutline as HelpIcon,
   CloudUpload as CloudUploadIcon,
   Close as CloseIcon,
   Link as LinkIcon,
@@ -65,6 +62,7 @@ export default function AddEditCatalogProduct() {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
+  const [originalStock, setOriginalStock] = useState(null);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
 
@@ -74,6 +72,7 @@ export default function AddEditCatalogProduct() {
     title: "",
     brand: "",
     category: "",
+    variants: [],
     subCategory: "",
     shortDescription: "",
     description: "",
@@ -94,7 +93,6 @@ export default function AddEditCatalogProduct() {
     tags: [],
     status: "ACTIVE", // ACTIVE | DRAFT
     isFeatured: false,
-    notifySubVendors: true, // BR-02
   });
 
   const [newTagInput, setNewTagInput] = useState("");
@@ -159,9 +157,10 @@ export default function AddEditCatalogProduct() {
   // Load Categories & Brands
   useEffect(() => {
     try {
-      const cats = CentralCatalogService.getCategories();
+      fetchCatalogMetadata({ path: "/categories/list", requestBody: {} })
+        .then(res => setCategories(res.data.data)).catch(() => setCategories([]));
       const brs = CentralCatalogService.getBrands();
-      setCategories(cats || []);
+
       setBrands(brs || []);
     } catch (e) {
       console.error("Failed to load catalog metadata", e);
@@ -187,12 +186,14 @@ export default function AddEditCatalogProduct() {
         const res = await CentralCatalogService.getCatalogProductById(id);
         if (res.status === 200 && res.data) {
           const p = res.data;
+          setOriginalStock({ qty: p.centralStockQty, variants: p.variants || [] });
           setFormData({
             sku: p.sku || "",
             barcode: p.barcode || "",
             title: p.title || "",
             brand: p.brand || "",
-            category: p.category || "",
+            category: p.categoryId || "",
+            variants: p.variants || [],
             subCategory: p.subCategory || "",
             shortDescription: p.shortDescription || "",
             description: p.description || "",
@@ -218,7 +219,6 @@ export default function AddEditCatalogProduct() {
             tags: p.tags || [],
             status: p.status || "ACTIVE",
             isFeatured: Boolean(p.isFeatured),
-            notifySubVendors: Boolean(p.notifySubVendors),
           });
         } else {
           showAlterToast({ icon: "error", title: "Product not found." });
@@ -237,7 +237,10 @@ export default function AddEditCatalogProduct() {
 
   // Handle Input Changes
   const handleChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({
+      ...prev, [field]: value,
+      ...(field === "variants" && value.length ? { centralStockQty: value.reduce((sum, v) => sum + v.stock, 0) } : {}),
+    }));
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -499,6 +502,8 @@ export default function AddEditCatalogProduct() {
 
       let res;
       if (isEdit) {
+        if (originalStock && payload.centralStockQty === originalStock.qty) delete payload.centralStockQty;
+        if (originalStock && JSON.stringify(payload.variants) === JSON.stringify(originalStock.variants)) delete payload.variants;
         res = await CentralCatalogService.updateCatalogProduct(id, payload);
       } else {
         res = await CentralCatalogService.createCatalogProduct(payload);
@@ -509,7 +514,7 @@ export default function AddEditCatalogProduct() {
           icon: "success",
           title: isEdit
             ? "Central Catalog product updated successfully!"
-            : "Product added to Central Catalog! Sub-vendors notified.",
+            : "Product added to Central Catalog! Vendors notified.",
         });
         navigate("/central-catalog/products");
       } else {
@@ -620,8 +625,8 @@ export default function AddEditCatalogProduct() {
                         onChange={(e) => handleChange("category", e.target.value)}
                       >
                         {categories.map((c) => (
-                          <MenuItem key={c} value={c}>
-                            {c}
+                          <MenuItem key={c.id} value={c.id}>
+                            {c.name}
                           </MenuItem>
                         ))}
                       </Select>
@@ -896,11 +901,22 @@ export default function AddEditCatalogProduct() {
                     fullWidth
                     required
                     type="number"
+                    disabled={formData.variants.length > 0}
                     value={formData.centralStockQty}
                     onChange={(e) => handleChange("centralStockQty", e.target.value)}
                     error={Boolean(errors.centralStockQty)}
                     helperText={errors.centralStockQty || "Actual physical stock available for dropship dispatch."}
                   />
+                  {formData.variants.map((v, i) => <Box key={i} sx={{ display: "flex", gap: 1, mt: 2 }}>
+                    <TextField label="Variant name" required value={v.name} onChange={e => handleChange("variants",
+                      formData.variants.map((row, index) => index === i ? { ...row, name: e.target.value } : row))} />
+                    <TextField label="Variant stock" required type="number" inputProps={{ min: 0, step: 1 }} value={v.stock}
+                      onChange={e => handleChange("variants", formData.variants.map((row, index) =>
+                        index === i ? { ...row, stock: Number(e.target.value) } : row))} />
+                    <Button onClick={() => handleChange("variants", formData.variants.filter((_, index) => index !== i))}>Remove</Button>
+                  </Box>)}
+                  <Button onClick={() => handleChange("variants", [...formData.variants, { name: "", stock: 0 }])}>Add variant</Button>
+
 
                   <TextField
                     label="Low Stock Alert Threshold"
@@ -934,44 +950,6 @@ export default function AddEditCatalogProduct() {
                     label="Pin as Featured in Central Catalog"
                   />
                 </Stack>
-              </CardContent>
-            </Card>
-
-            {/* Card 5: BR-02 Sub-Vendor Notification Broadcast */}
-            <Card
-              elevation={1}
-              sx={{
-                borderRadius: 2,
-                border: formData.notifySubVendors
-                  ? `2px solid ${theme.palette.primary.main}`
-                  : `1px solid ${theme.palette.divider}`,
-              }}
-            >
-              <CardHeader
-                avatar={<NotificationIcon color={formData.notifySubVendors ? "primary" : "disabled"} />}
-                title="Sub-Vendor Alerts (BR-02)"
-                titleTypographyProps={{ variant: "subtitle1", fontWeight: 700 }}
-              />
-              <Divider />
-              <CardContent sx={{ p: 2.5 }}>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={formData.notifySubVendors}
-                      onChange={(e) => handleChange("notifySubVendors", e.target.checked)}
-                      color="primary"
-                    />
-                  }
-                  label={
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      Broadcast Notification to All Sub-Vendors
-                    </Typography>
-                  }
-                />
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-                  When enabled, all sub-vendors receive an in-app alert and this product appears in their
-                  "What's New on Login" banner (BR-03) on their next sign-in.
-                </Typography>
               </CardContent>
             </Card>
 

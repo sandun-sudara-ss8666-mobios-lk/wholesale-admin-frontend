@@ -21,6 +21,7 @@ import {useLocation, useNavigate} from "react-router-dom";
 import {
   useSideProperty,
   useUserRole,
+  useIsSuperAdmin,
   useIsWholesaleManager,
   useIsVendorAdmin,
   useIsSubVendor,
@@ -37,6 +38,7 @@ export const Sidebar = ({ open, items, onClose }) => {
 
   const userRole = useUserRole();
   const sideProperty = useSideProperty();
+  const isSuperAdmin = useIsSuperAdmin();
   const isWholesaleManager = useIsWholesaleManager();
   const isVendorAdmin = useIsVendorAdmin();
   const isSubVendor = useIsSubVendor();
@@ -75,6 +77,7 @@ export const Sidebar = ({ open, items, onClose }) => {
   };
 
   const isItemVisible = (item) => {
+    if (item.id === "central-catalog") return isSuperAdmin;
     if (!item.roles) return true;
 
     // Sub-vendors have no wholesale catalog access per contract Section 2
@@ -152,6 +155,7 @@ export const Sidebar = ({ open, items, onClose }) => {
     };
 
     return items.reduce((acc, item) => {
+      if (item.id === "dropship-catalog" && userRole === "Vendor" && !isSubVendor) return [...acc, item];
       // Handle Dashboard
       if (item.id === "dashboard") {
         if (sideProperty.is_dashboard === "Y") {
@@ -200,7 +204,7 @@ export const Sidebar = ({ open, items, onClose }) => {
 
       return acc;
     }, []);
-  }, [items, sideProperty, userRole, isWholesaleManager, isVendorAdmin]);
+  }, [items, sideProperty, userRole, isWholesaleManager, isVendorAdmin, isSubVendor]);
 
   // Step 2: Update useEffect to use filteredMenuItems for search
   useEffect(() => {

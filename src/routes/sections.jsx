@@ -479,11 +479,11 @@ export default function Sections() {
         },
         {
           path: 'central-catalog/products/create',
-          element: <ProtectedRoute roles={['WholesaleManager']}><VendorAddNewProduct wholesale /></ProtectedRoute>,
+          element: <ProtectedRoute roles={['Admin']}><VendorAddNewProduct masterCatalog /></ProtectedRoute>,
         },
         {
           path: 'central-catalog/products/edit/:id',
-          element: <ProtectedRoute roles={['WholesaleManager']}><VendorAddNewProduct wholesale /></ProtectedRoute>,
+          element: <ProtectedRoute roles={['Admin']}><VendorAddNewProduct masterCatalog /></ProtectedRoute>,
         },
         {
           path: 'central-catalog/products/:id/details',
@@ -500,6 +500,10 @@ export default function Sections() {
           element: <ProtectedRoute roles={['Admin']}><CentralDropshipOrders /></ProtectedRoute>,
         },
         // Sub-Vendor Dropship Catalog & Store Management (Vendor Only)
+        {
+          path: 'catalog/publish/:catalogId',
+          element: <ProtectedRoute roles={['Vendor']}><VendorAddNewProduct /></ProtectedRoute>,
+        },
         {
           path: 'catalog/browse',
           element: <ProtectedRoute roles={['Vendor']}><CatalogExplorer /></ProtectedRoute>,

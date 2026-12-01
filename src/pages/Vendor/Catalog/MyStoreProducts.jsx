@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import Pagination from "@mui/material/Pagination";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -6,10 +7,6 @@ import {
   Card,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Divider,
   IconButton,
   InputAdornment,
@@ -27,7 +24,6 @@ import {
   Tooltip,
   Typography,
   alpha,
-  useTheme,
 } from "@mui/material";
 import {
   Search as SearchIcon,
@@ -36,8 +32,6 @@ import {
   TrendingUp as TrendingUpIcon,
   Add as AddIcon,
   Inventory2Outlined as StockIcon,
-  CheckCircle as PublishedIcon,
-  VisibilityOff as HiddenIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { useShopId, useShopName, useSessionCutoff } from "../../../hooks/useUserData";
@@ -63,31 +57,24 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
 }
 
 export default function MyStoreProducts() {
-  const theme = useTheme();
   const navigate = useNavigate();
-  const shopId = useShopId() || 5;
+  const shopId = useShopId();
   const shopName = useShopName() || "My Wholesale Shop";
   const { previousLoginAt, firstLogin } = useSessionCutoff();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tabStatus, setTabStatus] = useState("ALL"); // 'ALL' | 'PUBLISHED' | 'UNPUBLISHED'
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [togglingId, setTogglingId] = useState(null);
-
-  // Edit Listing Dialog State
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editTitle, setEditTitle] = useState("");
-  const [editDesc, setEditDesc] = useState("");
-  const [editPrice, setEditPrice] = useState("");
-  const [saving, setSaving] = useState(false);
 
   const fetchStoreListings = useCallback(async () => {
     setLoading(true);
     try {
       const res = await WholesaleCatalogService.getVendorCatalog(shopId, {
-        page: 1,
+        page, listed: true,
         limit: 100,
         q: search,
         publishedFilter: tabStatus,
@@ -97,6 +84,7 @@ export default function MyStoreProducts() {
 
       if (res.status === 200 && res.data?.items) {
         setProducts(res.data.items);
+        setTotal(res.data.total);
       }
     } catch (err) {
       console.error("Error fetching store listings:", err);
@@ -104,11 +92,11 @@ export default function MyStoreProducts() {
     } finally {
       setLoading(false);
     }
-  }, [shopId, tabStatus, search, previousLoginAt, firstLogin]);
+  }, [shopId, page, tabStatus, search, previousLoginAt, firstLogin]);
 
   useEffect(() => {
-    fetchStoreListings();
-  }, [fetchStoreListings]);
+    if (shopId) fetchStoreListings();
+  }, [fetchStoreListings, shopId]);
 
   // Toggle "Show in Store" Switch (Publication)
   const handleToggleShowInStore = async (item) => {
@@ -124,7 +112,7 @@ export default function MyStoreProducts() {
     try {
       const res = await WholesaleCatalogService.updateShopListing(shopId, item.id, {
         published: newState,
-        sellingPrice: parseFloat(item.sellingPrice) || parseFloat(item.suggestedRetail),
+
       });
 
       if (res.status === 200) {
@@ -148,70 +136,6 @@ export default function MyStoreProducts() {
       setTogglingId(null);
     }
   };
-
-  // Open Edit Listing Modal
-  const handleOpenEdit = (item) => {
-    setEditingProduct(item);
-    setEditTitle(item.title || "");
-    setEditDesc(item.description || "");
-    setEditPrice(item.sellingPrice ? item.sellingPrice.toString() : item.suggestedRetail.toString());
-    setIsEditDialogOpen(true);
-  };
-
-  // Save Listing Customization
-  const handleSaveListing = async () => {
-    if (!editingProduct) return;
-
-    if (!editTitle.trim()) {
-      showAlterToast({ icon: "warning", title: "Product title cannot be empty." });
-      return;
-    }
-
-    const priceNum = parseFloat(editPrice);
-    const wholesaleFloor = parseFloat(editingProduct.wholesale) || 0;
-
-    if (isNaN(priceNum) || priceNum <= 0) {
-      showAlterToast({ icon: "warning", title: "Please enter a valid selling price." });
-      return;
-    }
-
-    // Backend validation rule: selling price must be >= wholesale cost
-    if (priceNum < wholesaleFloor) {
-      showAlterToast({
-        icon: "warning",
-        title: `Selling price cannot be below the wholesale cost (${formatLKR(wholesaleFloor)}).`,
-      });
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const res = await WholesaleCatalogService.updateShopListing(shopId, editingProduct.id, {
-        title: editTitle.trim(),
-        description: editDesc.trim(),
-        sellingPrice: priceNum,
-        published: editingProduct.published,
-      });
-
-      if (res.status === 200) {
-        showAlterToast({ icon: "success", title: "Listing updated successfully." });
-        setIsEditDialogOpen(false);
-        fetchStoreListings();
-      } else {
-        throw new Error(res.message || "Failed to save listing");
-      }
-    } catch (err) {
-      const errMsg = err?.response?.data?.message || err?.message || "Failed to save listing.";
-      showAlterToast({ icon: "error", title: errMsg });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Economics in edit dialog
-  const editWholesale = parseFloat(editingProduct?.wholesale) || 0;
-  const editRetail = parseFloat(editPrice) || 0;
-  const { profit: dialogProfit, marginPct: dialogMarginPct } = calculateProfitAndMargin(editRetail, editWholesale);
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "#F8FAFC", minHeight: "100vh" }}>
@@ -454,7 +378,7 @@ export default function MyStoreProducts() {
                       {/* Action */}
                       <TableCell align="center">
                         <Tooltip title="Customize Listing (Title, Description, Selling Price)">
-                          <IconButton size="small" onClick={() => handleOpenEdit(item)} sx={{ color: "#0284C7" }}>
+                          <IconButton size="small" onClick={() => navigate("/catalog/publish/" + item.id)} sx={{ color: "#0284C7" }}>
                             <EditIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -469,107 +393,8 @@ export default function MyStoreProducts() {
       </Card>
 
       {/* Edit Listing Modal */}
-      <Dialog
-        open={isEditDialogOpen}
-        onClose={() => setIsEditDialogOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
-      >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A", pb: 1 }}>
-          Customize Storefront Listing
-        </DialogTitle>
-        <DialogContent dividers>
-          {editingProduct && (
-            <Stack spacing={2.5}>
-              <Box sx={{ p: 1.5, bgcolor: "#F8FAFC", borderRadius: 2 }}>
-                <Typography variant="caption" color="#64748B">
-                  Central Catalog Item:
-                </Typography>
-                <Typography variant="subtitle2" fontWeight={700}>
-                  {editingProduct.title}
-                </Typography>
-                <Stack direction="row" spacing={2} sx={{ mt: 0.5 }}>
-                  <Typography variant="caption" color="#0284C7" fontWeight={700}>
-                    Wholesale Cost: {formatLKR(editingProduct.wholesale)}
-                  </Typography>
-                  <Typography variant="caption" color="#64748B">
-                    Suggested Retail: {formatLKR(editingProduct.suggestedRetail)}
-                  </Typography>
-                </Stack>
-              </Box>
 
-              <TextField
-                fullWidth
-                label="Storefront Product Title *"
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-                helperText="Custom title displayed on your store (defaults to catalog title)"
-              />
-
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                label="Storefront Product Description"
-                value={editDesc}
-                onChange={(e) => setEditDesc(e.target.value)}
-                helperText="Custom marketing description for your storefront visitors"
-              />
-
-              <TextField
-                fullWidth
-                type="number"
-                label="Your Selling Price (LKR) *"
-                value={editPrice}
-                onChange={(e) => setEditPrice(e.target.value)}
-                InputProps={{
-                  startAdornment: <InputAdornment position="start">LKR</InputAdornment>,
-                }}
-                helperText={`Must be equal to or higher than the wholesale floor (${formatLKR(editingProduct.wholesale)})`}
-              />
-
-              {/* Real-time Profit Preview */}
-              <Box
-                sx={{
-                  p: 1.8,
-                  borderRadius: 2,
-                  bgcolor: dialogProfit >= 0 ? alpha("#059669", 0.08) : alpha("#DC2626", 0.08),
-                  border: `1px dashed ${dialogProfit >= 0 ? "#059669" : "#DC2626"}`,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <Box>
-                  <Typography variant="subtitle2" fontWeight={700}>
-                    Your Unit Profit & Margin:
-                  </Typography>
-                  <Typography variant="caption" color="#64748B">
-                    Selling Price ({formatLKR(editRetail)}) - Wholesale Cost ({formatLKR(editWholesale)})
-                  </Typography>
-                </Box>
-                <Typography variant="h6" fontWeight={800} color={dialogProfit >= 0 ? "#059669" : "#DC2626"}>
-                  +{formatLKR(dialogProfit)} ({dialogMarginPct.toFixed(1)}%)
-                </Typography>
-              </Box>
-            </Stack>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={() => setIsEditDialogOpen(false)} sx={{ textTransform: "none", color: "#64748B" }}>
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleSaveListing}
-            disabled={saving}
-            sx={{ textTransform: "none", bgcolor: "#0284C7", fontWeight: 700 }}
-          >
-            {saving ? "Saving..." : "Save Listing"}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {total > 100 && <Pagination count={Math.ceil(total / 100)} page={page} onChange={(_, n) => setPage(n)} />}
     </Box>
   );
 }

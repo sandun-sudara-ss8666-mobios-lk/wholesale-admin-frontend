@@ -177,7 +177,7 @@ function GeneralSetup({ control, productType, productDetails, setValue, id }) {
   useEffect(() => {
     if (productDetails && id) {
       // Category
-      const categoryObj = productDetails.category && {
+      const categoryObj = {
         value: productDetails.category.id,
         label: productDetails.category.name,
       };
