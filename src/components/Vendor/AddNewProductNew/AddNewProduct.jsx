@@ -11,6 +11,7 @@ import ProductThumbnail from "../../../components/Vendor/AddNewProduct/ProductTh
 import UploadAdditionalImage from "../../../components/Vendor/AddNewProduct/UploadAdditionalImage";
 
 function AddNewProducts({
+  catalogMode = false, catalogListing = false,
   control,
   handleSubmit,
   setValue,
@@ -67,15 +68,16 @@ function AddNewProducts({
         console.log("Fetched Product Types:", response.data.data);
         // If not in edit mode, set a default product type and active tab
         if (!id && response.data.data.length > 0) {
-          setValue("productType", String(response.data.data[0].id));
-          setActiveTab(0);
+          const index = catalogMode ? Math.max(0, response.data.data.findIndex(type => Number(type.id) === 2)) : 0;
+          setValue("productType", String(response.data.data[index].id));
+          setActiveTab(index);
         }
       } catch (error) {
         console.error("Error fetching product types:", error);
       }
     };
     fetchProductTypes();
-  }, [setValue, id]);
+  }, [setValue, id, catalogMode]);
 
   // Fetch bundle options from the API
   useEffect(() => {
@@ -105,10 +107,10 @@ function AddNewProducts({
       }
     };
 
-    if (userId) {
+    if (userId && !catalogMode) {
       fetchBundleOptions();
     }
-  }, [userId]);
+  }, [userId, catalogMode]);
 
   useEffect(() => {
     const fetchSubscriptionPlan = async () => {
@@ -137,8 +139,9 @@ function AddNewProducts({
       }
     };
 
-    fetchSubscriptionPlan();
-  }, [userId]);
+    if (catalogMode) setIsLoading(false);
+    else fetchSubscriptionPlan();
+  }, [userId, catalogMode]);
 
   const onSubmit = (data) => {
     console.log("AddNewProduct Form Submitted:", data);
@@ -183,7 +186,7 @@ function AddNewProducts({
       <form onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2} sx={{ marginBottom: 0 }}>
           {/* Product Type Tabs */}
-          <Grid item xs={12}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12}>
             <Box
               sx={{
                 borderBottom: 1,
@@ -358,7 +361,7 @@ function AddNewProducts({
             />
           </Grid>
             {selectedProductType === "2" && (
-                <Grid item xs={12}>
+                <Grid inert={catalogListing ? "" : undefined} item xs={12}>
                     <Box sx={{display: "flex", gap: 1}}>
                         <Controller
                             name="enableBuyNow"
@@ -448,6 +451,7 @@ function AddNewProducts({
 }
 
 AddNewProducts.propTypes = {
+  catalogMode: PropTypes.bool, catalogListing: PropTypes.bool,
   control: PropTypes.object.isRequired,
   handleSubmit: PropTypes.func.isRequired,
   setValue: PropTypes.func.isRequired,

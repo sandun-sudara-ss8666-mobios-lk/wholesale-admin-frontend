@@ -10,6 +10,7 @@ import MultipleValuesCheckmarksDropDown from "../../MarketDropDown/MultipleValue
 import { useEffect, useState } from "react";
 
 function PricingAndOthers({
+  catalogListing = false,
   control,
   setValue,
   hasVariationStock,
@@ -45,7 +46,7 @@ function PricingAndOthers({
       setValue("price_currency", productDetails.price_currency || "");
       setValue("unitPrice", productDetails?.unit_price);
       setValue("MinimumOrderQty", productDetails?.minimum_order_qty);
-      setValue("CurrentStockQty", productDetails?.current_stock || "");
+      setValue("CurrentStockQty", productDetails?.current_stock ?? "");
       setValue("DiscountType", productDetails.discount_type);
       setDiscountType(productDetails.discount_type || "NONE"); // Sync local state
       setValue("DiscountAmount", productDetails?.discount || "");
@@ -126,7 +127,7 @@ function PricingAndOthers({
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2} sx={{ marginBottom: 2 }}>
-          <Grid item xs={12} md={6}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>
             <MDropDown control={control} name="price_currency" label="Product currency" options={[{ value: '', label: 'Use shop currency' }, ...currencyOptions]} placeholder={ratesLoading ? 'Loading saved currencies…' : 'Use shop currency'} disabled={ratesLoading} />
             {ratesFailed && <Typography variant="caption" color="error" component="p">Saved currencies could not be loaded. Reload the page to try again.</Typography>}
             {!ratesLoading && !ratesFailed && selectedCurrency && !currencyOptions.some(option => option.value === selectedCurrency) && <Typography variant="caption" color="error" component="p">The current currency ({selectedCurrency}) has no saved rate. Select a configured currency or use shop currency.</Typography>}
@@ -142,7 +143,7 @@ function PricingAndOthers({
               required
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>
             <MTextField
               control={control}
               name="comparePrice" // Changed name to be unique
@@ -152,7 +153,7 @@ function PricingAndOthers({
           </Grid>
 
           {/* Discount Type */}
-          <Grid item xs={12} sm={6} md={6}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6} md={6}>
             <MDropDown
               control={control}
               label="Discount Type"
@@ -170,7 +171,7 @@ function PricingAndOthers({
           </Grid>
 
           {/* Discount Amount */}
-          <Grid item xs={12} sm={6} md={6}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6} md={6}>
             <MTextField
               control={control}
               name="DiscountAmount"
@@ -193,7 +194,7 @@ function PricingAndOthers({
           </Grid>
 
           {productType != "1" && (
-            <Grid item xs={12} md={6}>
+            <Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="MinimumOrderQty"
@@ -204,7 +205,7 @@ function PricingAndOthers({
             </Grid>
           )}
           {productType != "1" && (
-            <Grid item xs={12} md={6}>
+            <Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="CurrentStockQty"
@@ -215,7 +216,7 @@ function PricingAndOthers({
             </Grid>
           )}
 
-          <Grid item xs={12} md={6} sx={{ display: 'flex', alignItems: "center", mt: 2 }}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} md={6} sx={{ display: 'flex', alignItems: "center", mt: 2 }}>
             <Controller
               name="TaxCalculation"
               control={control}
@@ -240,7 +241,7 @@ function PricingAndOthers({
             />
           </Grid>
 
-          <Grid item xs={12} md={6}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>
             <MTextField
               control={control}
               name="TaxAmount"
@@ -251,7 +252,7 @@ function PricingAndOthers({
           </Grid>
 
           {productType != "1" && (
-            <Grid item xs={12}>
+            <Grid inert={catalogListing ? "" : undefined} item xs={12}>
               <MultipleValuesCheckmarksDropDown
                 control={control}
                 name="ShippingMethod"
@@ -269,7 +270,7 @@ function PricingAndOthers({
 
           {productType != "1" && (
             <>
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6} md={4}>
                 <Controller
                   name="freeShipping"
                   control={control}
@@ -310,7 +311,7 @@ function PricingAndOthers({
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6} md={4}>
                 <MTextField
                   control={control}
                   name="ShippingCost"
@@ -320,7 +321,7 @@ function PricingAndOthers({
                   disabled={freeShipping}
                 />
               </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6} md={4}>
                 <MTextField
                   control={control}
                   name="ShippingDays"
@@ -332,7 +333,7 @@ function PricingAndOthers({
             </>
           )}
 
-          <Grid item xs={12}>
+          <Grid inert={catalogListing ? "" : undefined} item xs={12}>
             <Box
               sx={{
                 borderTop: `1px solid ${theme.palette.divider}`,
@@ -341,7 +342,7 @@ function PricingAndOthers({
               }}
             >
               <Grid container spacing={2}>
-                <Grid item xs={12} md={4}>
+                <Grid inert={catalogListing ? "" : undefined} item xs={12} md={4}>
                   <Controller
                     name="processingFeeEnabled"
                     control={control}
@@ -381,7 +382,7 @@ function PricingAndOthers({
                   />
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid inert={catalogListing ? "" : undefined} item xs={12} md={4}>
                   <MTextField
                     control={control}
                     name="processingFeeName"
@@ -391,7 +392,7 @@ function PricingAndOthers({
                     disabled={!processingFeeEnabled}
                   />
                 </Grid>
-                <Grid item xs={12} md={4}>
+                <Grid inert={catalogListing ? "" : undefined} item xs={12} md={4}>
                   <MTextField
                     control={control}
                     name="processingFee"
@@ -405,7 +406,7 @@ function PricingAndOthers({
             </Box>
           </Grid>
 
-          {/*<Grid item xs={12}>*/}
+          {/*<Grid inert={catalogListing ? "" : undefined} item xs={12}>*/}
           {/*  <Box*/}
           {/*      sx={{*/}
           {/*        width: "100%",*/}
@@ -416,7 +417,7 @@ function PricingAndOthers({
           {/*  />*/}
           {/*</Grid>*/}
 
-          {/*<Grid item xs={12} md={6}>*/}
+          {/*<Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>*/}
           {/*  <MTextField*/}
           {/*      control={control}*/}
           {/*      name="CostPerItem"*/}
@@ -424,7 +425,7 @@ function PricingAndOthers({
           {/*      placeholder="Enter cost per item"*/}
           {/*  />*/}
           {/*</Grid>*/}
-          {/*<Grid item xs={12} md={6}>*/}
+          {/*<Grid inert={catalogListing ? "" : undefined} item xs={12} md={6}>*/}
           {/*  <MTextField*/}
           {/*      control={control}*/}
           {/*      name="Profit"*/}
@@ -439,6 +440,7 @@ function PricingAndOthers({
 }
 
 PricingAndOthers.propTypes = {
+  catalogListing: PropTypes.bool,
   control: PropTypes.object.isRequired,
   setValue: PropTypes.func.isRequired,
   hasVariationStock: PropTypes.bool,

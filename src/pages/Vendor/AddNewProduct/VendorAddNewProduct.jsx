@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
-import ImageService from "../../../service/ImageService";
+import { catalogListingChanges, catalogProductDetails, masterProductChanges } from "./catalogProductDetails";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { useEffect, useState } from "react";
-import { Alert, Stack, MenuItem, TextField, Box, Button, CircularProgress, Container, Grid, Typography, } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Container, Grid, Typography, } from "@mui/material";
 import { PropaneTank } from "@mui/icons-material";
 // import AddNewProducts from '../../../components/Vendor/AddNewProduct/AddNewProduct';
 import AddNewProducts from "../../../components/Vendor/AddNewProductNew/AddNewProduct";
@@ -13,7 +13,7 @@ import ProductVariationSetup from "../../../components/Vendor/AddNewProduct/Prod
 import { yupResolver } from "@hookform/resolvers/yup";
 import ProductVideo from "../../../components/Vendor/AddNewProduct/ProductVideo";
 import ProductSpecification from "../../../components/Vendor/AddNewProduct/ProductSpecification";
-import { FormProvider, useFieldArray, useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { apiGet, apiPost } from "../../../api/apiManager";
 import { useOrderShopId } from "../../../hooks/useSpecialData";
 import { useNavigate, useParams } from "react-router-dom";
@@ -24,136 +24,19 @@ import { showAlterToast } from "../../../utils/swalHelper.js";
 
 // brands/list
 
-function CatalogProductForm({ catalogId, masterCatalog }) {
-  const shopId = useShopId();
-  const navigate = useNavigate();
-  const [item, setItem] = useState(null);
-  const [categories, setCategories] = useState([]);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const { register, reset, handleSubmit, watch, setValue, control } = useForm({
-    defaultValues: { title: "", description: "", sellingPrice: "", images: [], wholesale: "", stock: 0, variants: [], categoryId: "" },
-  });
-  const { fields, append, remove } = useFieldArray({ control, name: "variants" });
-  const photos = watch("images");
-  const ready = item || (masterCatalog && !catalogId);
-  const heading = masterCatalog
-    ? (catalogId ? "Edit master product" : "Add master product")
-    : (item?.published ? "Edit shop listing" : "Publish catalog product");
-
-  useEffect(() => {
-    let active = true;
-    if (masterCatalog) apiPost({ path: "/categories/list", requestBody: {} })
-      .then(({ data }) => { if (active) setCategories(data.data); })
-      .catch(() => { if (active) setError("Could not load product categories. Reload to retry."); });
-    return () => { active = false; };
-  }, [masterCatalog]);
-
-  useEffect(() => {
-    if (!catalogId || (!masterCatalog && !shopId)) return;
-    let active = true;
-    const request = masterCatalog ? WholesaleCatalogService.getMasterProductById(catalogId)
-      : apiGet({ path: "/wholesale/shops/" + shopId + "/catalog/" + catalogId });
-    request.then(({ data }) => {
-      if (!active) return;
-      reset({ title: data.title, description: data.description, sellingPrice: masterCatalog ? data.retail : data.sellingPrice,
-        images: data.images, stock: data.stock, wholesale: data.wholesale, categoryId: data.categoryId ?? "", variants: data.variants });
-      setItem(data);
-    }).catch(() => { if (active) setError("Could not load this catalog product."); });
-    return () => { active = false; };
-  }, [catalogId, masterCatalog, shopId, reset]);
-
-  async function upload(files) {
-    setBusy(true);
-    setError("");
-    try {
-      const names = [];
-      for (const file of files) names.push((await ImageService.uploadProductImage({ file })).name);
-      setValue("images", [...photos, ...names]);
-    } catch (e) { setError(e.message); }
-    finally { setBusy(false); }
-  }
-
-  async function publish(values) {
-    setBusy(true);
-    setError("");
-    try {
-      const { title, description, sellingPrice, images, wholesale, stock, categoryId, variants } = values;
-      if (masterCatalog) {
-        const payload = { title, description, retail: sellingPrice, images, wholesale, categoryId: Number(categoryId) };
-        // Only send inventory the admin changed. A sale may have occurred since this form opened.
-        if (!item || stock !== item.stock) payload.stock = stock;
-        if (!item || JSON.stringify(variants) !== JSON.stringify(item.variants)) payload.variants = variants;
-        if (catalogId) await WholesaleCatalogService.updateMasterProduct(catalogId, payload);
-        else await WholesaleCatalogService.createMasterProduct(payload);
-        navigate("/central-catalog/products");
-      } else {
-        await WholesaleCatalogService.updateShopListing(shopId, catalogId, { title, description, sellingPrice, images, published: true });
-        navigate("/catalog/my-products");
-      }
-    } catch (e) {
-      setError(e.response?.data?.message || "Could not save this product.");
-    } finally { setBusy(false); }
-  }
-
-  return <Container maxWidth="md">
-    <Stack component="form" spacing={3} onSubmit={handleSubmit(publish)} sx={{ py: 3 }}>
-      <Typography variant="h5">{heading}</Typography>
-      {error && <Alert severity="error">{error}</Alert>}
-      {!ready && !error && <CircularProgress aria-label="Loading product" />}
-      {ready && <>
-        <TextField label="Product name" required inputProps={{ maxLength: 200 }} {...register("title")} />
-        <TextField label="Description" multiline minRows={3} {...register("description")} />
-        <TextField label={masterCatalog ? "Default selling price (LKR)" : "Selling price (LKR)"} type="number" required inputProps={{ min: 0, step: "0.01" }}
-          {...register("sellingPrice", { valueAsNumber: true })} />
-        {masterCatalog ? <>
-          <TextField select label="Category" required value={watch("categoryId")} {...register("categoryId")}>
-            {categories.map(c => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
-          </TextField>
-          <TextField label="Wholesale price (LKR)" type="number" required inputProps={{ min: 0, step: "0.01" }}
-            {...register("wholesale", { valueAsNumber: true })} />
-          {fields.length === 0 && <TextField label="Central stock" type="number" required inputProps={{ min: 0, step: 1 }}
-            {...register("stock", { valueAsNumber: true })} />}
-          {fields.map((field, index) => <Stack key={field.id} direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <TextField label="Variant name" required {...register(`variants.${index}.name`)} />
-            <TextField label="Variant stock" type="number" required inputProps={{ min: 0, step: 1 }}
-              {...register(`variants.${index}.stock`, { valueAsNumber: true })} />
-            <Button onClick={() => remove(index)}>Remove variant</Button>
-          </Stack>)}
-          <Button onClick={() => append({ name: "", stock: 0 })}>Add variant</Button>
-        </> : <>
-          <Typography>Available stock: {item.stock}</Typography>
-          {item.variants.map(v => <Typography key={v.name}>{v.name}: {v.stock}</Typography>)}
-        </>}
-        <Stack direction="row" spacing={1} flexWrap="wrap">
-          {photos.map((name, i) => <Box key={name}>
-            <img width="80" alt={i === 0 ? "Primary product image" : "Gallery image"} src={ImageService.getImage({ name, type: "brand" })} />
-            <Button disabled={busy} onClick={() => setValue("images", photos.filter((_, n) => n !== i))}>Remove</Button>
-          </Box>)}
-        </Stack>
-        <Button component="label" disabled={busy}>Add images<input hidden type="file" accept="image/*" multiple
-          onChange={e => upload(Array.from(e.target.files))} /></Button>
-        <Button type="submit" variant="contained" disabled={busy}>{masterCatalog ? "Save master product" : item.published ? "Save listing" : "Publish to my store"}</Button>
-      </>}
-    </Stack>
-  </Container>;
-}
-
-CatalogProductForm.propTypes = { catalogId: PropTypes.string, masterCatalog: PropTypes.bool.isRequired };
-
 function VendorAddNewProduct({ masterCatalog = false }) {
   const { catalogId, id } = useParams();
-  if (masterCatalog || catalogId) {
-    const sourceId = masterCatalog ? id : catalogId;
-    return <CatalogProductForm key={sourceId || "new-master"} catalogId={sourceId} masterCatalog={masterCatalog} />;
-  }
-  return <StoreProductForm />;
+  return <StoreProductForm key={catalogId || id || String(masterCatalog)} id={catalogId || id}
+    masterCatalog={masterCatalog} catalogListing={Boolean(catalogId)} />;
 }
 
 VendorAddNewProduct.propTypes = { masterCatalog: PropTypes.bool };
 
-function StoreProductForm() {
-  const { id } = useParams();
+function StoreProductForm({ id, masterCatalog, catalogListing }) {
+  const catalogMode = masterCatalog || catalogListing;
+  const vendorShopId = useShopId();
+  const [source, setSource] = useState(null);
+  const [loadError, setLoadError] = useState("");
   const shopId = useOrderShopId();
   const navigate = useNavigate();
   const userRole = useUserRole();
@@ -197,8 +80,8 @@ function StoreProductForm() {
       attributeValues: [],
       combinations: [],
       enableQuotation: false,
-      enableBuyNow: false,
-      showStocks: false,
+      enableBuyNow: catalogMode,
+      showStocks: catalogMode,
       freeShipping: false,
       ShippingMethod: [],
       processingFeeEnabled: true,
@@ -210,7 +93,7 @@ function StoreProductForm() {
       ClearanceSale: "N",
       BadgeLabel: "",
     },
-    resolver: yupResolver(combinedProductSchema),
+    resolver: yupResolver(catalogListing ? combinedProductSchema.pick(["productName", "shortDescription", "description", "unitPrice"]) : combinedProductSchema),
   });
 
   const {
@@ -264,7 +147,7 @@ function StoreProductForm() {
   };
 
   useEffect(() => {
-    if (id) {
+    if (id && !catalogMode) {
       fetchProductDetails();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -282,7 +165,38 @@ function StoreProductForm() {
     }
   }, [productDetails, setValue, clearErrors]);
 
+  useEffect(() => {
+    if (!catalogMode || !id || (catalogListing && !vendorShopId)) return;
+    let active = true;
+    const request = masterCatalog ? WholesaleCatalogService.getMasterProductById(id)
+      : apiGet({ path: "/wholesale/shops/" + vendorShopId + "/catalog/" + id });
+    request.then(({ data }) => {
+      if (!active) return;
+      const details = catalogProductDetails(data);
+      reset({ ...methods.getValues(), ...data.details, unitPrice: String(details.unit_price),
+        productName: details.name, shortDescription: details.short_description, description: details.description });
+      setSource(data);
+      setProductDetails(details);
+    }).catch(() => { if (active) setLoadError("Could not load the catalog product."); });
+    return () => { active = false; };
+  }, [catalogMode, catalogListing, id, masterCatalog, vendorShopId, reset, methods]);
+
   const handleFormSubmit = async (data) => {
+    if (catalogMode) {
+      try {
+        if (masterCatalog) {
+          const payload = masterProductChanges(data, source);
+          if (id) await WholesaleCatalogService.updateMasterProduct(id, payload);
+          else await WholesaleCatalogService.createMasterProduct(payload);
+        } else {
+          await WholesaleCatalogService.updateShopListing(vendorShopId, id, { ...catalogListingChanges(data), published: true });
+        }
+        navigate(masterCatalog ? "/central-catalog/products" : "/catalog/my-products");
+      } catch (error) {
+        showAlterToast({ icon: "error", title: error.response?.data?.message || "Could not save the catalog product." });
+      }
+      return;
+    }
     console.log("Form submitted data:", data);
     console.log("DiscountType:", data.DiscountType);
     console.log("DiscountAmount:", data.DiscountAmount);
@@ -612,6 +526,9 @@ function StoreProductForm() {
     }
   }, [productType, setValue, methods]);
 
+  if (loadError) return <Alert severity="error">{loadError}</Alert>;
+  if (id && catalogMode && !source) return <CircularProgress aria-label="Loading catalog product" />;
+  const locked = catalogListing ? { inert: "", "aria-disabled": true } : {};
   return (
     <FormProvider {...methods}>
       <Container
@@ -632,13 +549,13 @@ function StoreProductForm() {
         >
           <PropaneTank sx={{ fontSize: 30 }} />
           <Typography variant="h5" color="textPrimary">
-            {id ? "Edit Product" : "Add New Product"}
+            {masterCatalog ? (id ? "Edit Master Product" : "Add Master Product") : catalogListing ? "Publish Catalog Product" : id ? "Edit Product" : "Add New Product"}
           </Typography>
         </Box>
 
         <form onSubmit={handleSubmit(handleFormSubmit)}>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
+            <Grid item xs={12} {...locked}>
               <Status
                 control={control}
                 productDetails={productDetails}
@@ -646,7 +563,7 @@ function StoreProductForm() {
               />
             </Grid>
             <Grid item xs={12}>
-              <AddNewProducts
+              <AddNewProducts catalogMode={catalogMode} catalogListing={catalogListing}
                 control={control}
                 handleSubmit={handleSubmit}
                 productType={productType}
@@ -655,8 +572,8 @@ function StoreProductForm() {
                 id={id}
               />
             </Grid>
-            <Grid item xs={12}>
-              <GeneralSetup
+            <Grid item xs={12} {...locked}>
+              <GeneralSetup catalogMode={catalogMode}
                 control={control}
                 setValue={setValue}
                 productType={productType}
@@ -665,7 +582,7 @@ function StoreProductForm() {
               />
             </Grid>
             <Grid item xs={12}>
-              <PricingAndOthers
+              <PricingAndOthers catalogListing={catalogListing}
                 control={control}
                 setValue={setValue}
                 hasVariationStock={hasVariationStock}
@@ -675,7 +592,7 @@ function StoreProductForm() {
               />
             </Grid>
             {productType != "1" && (
-              <Grid item xs={12}>
+              <Grid item xs={12} {...locked}>
                 <ProductVariationSetup
                   control={control}
                   setValue={setValue}
@@ -685,7 +602,7 @@ function StoreProductForm() {
                 />
               </Grid>
             )}
-            <Grid item xs={12}>
+            <Grid item xs={12} {...locked}>
               <ProductVideo
                 control={control}
                 setValue={setValue}
@@ -693,7 +610,7 @@ function StoreProductForm() {
                 id={id}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={12} {...locked}>
               <ProductSpecification
                 control={control}
                 setValue={setValue}
@@ -771,5 +688,7 @@ function StoreProductForm() {
     </FormProvider>
   );
 }
+
+StoreProductForm.propTypes = { id: PropTypes.string, masterCatalog: PropTypes.bool.isRequired, catalogListing: PropTypes.bool.isRequired };
 
 export default VendorAddNewProduct;

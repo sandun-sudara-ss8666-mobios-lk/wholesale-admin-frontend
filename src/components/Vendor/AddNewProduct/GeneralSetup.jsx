@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 import { apiGet, apiPost } from "../../../api/apiManager";
 import { useUserId } from "../../../hooks/useUserData";
 
-function GeneralSetup({ control, productType, productDetails, setValue, id }) {
+function GeneralSetup({ catalogMode = false, control, productType, productDetails, setValue, id }) {
   const { handleSubmit } = useForm();
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState([]);
@@ -96,8 +96,12 @@ function GeneralSetup({ control, productType, productDetails, setValue, id }) {
       }
     };
 
-    fetchSubscriptionPlan();
-  }, [userId]);
+    if (catalogMode) {
+      setShowNewProductBadge(true);
+      setShowFeatureProduct(true);
+      setIsLoading(false);
+    } else fetchSubscriptionPlan();
+  }, [userId, catalogMode]);
 
   // Fetch sub-categories when a category is selected
   useEffect(() => {
@@ -552,6 +556,7 @@ function GeneralSetup({ control, productType, productDetails, setValue, id }) {
 }
 
 GeneralSetup.propTypes = {
+  catalogMode: PropTypes.bool,
   control: PropTypes.object.isRequired,
   productType: PropTypes.string.isRequired,
   productDetails: PropTypes.object,
