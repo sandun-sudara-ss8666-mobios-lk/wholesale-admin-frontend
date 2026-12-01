@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -209,14 +209,14 @@ const EditHomeComMinimalist = ({
           banners: bannersList.length
             ? bannersList.map((b, i) => ({ id: b.id || i + 1, image: b.image }))
             : [
-                {
-                  id: 1,
-                  image: activeSingleBanner,
-                  title: tempHeroTitle,
-                  subtitle: tempHeroSubtitle,
-                  active: true,
-                },
-              ],
+              {
+                id: 1,
+                image: activeSingleBanner,
+                title: tempHeroTitle,
+                subtitle: tempHeroSubtitle,
+                active: true,
+              },
+            ],
           title: tempHeroTitle,
           subtitle: tempHeroSubtitle,
         };
@@ -234,14 +234,14 @@ const EditHomeComMinimalist = ({
       banners: bannersList.length
         ? bannersList.map((b, i) => ({ id: b.id || i + 1, image: b.image }))
         : [
-            {
-              id: 1,
-              image: activeSingleBanner,
-              title: tempHeroTitle,
-              subtitle: tempHeroSubtitle,
-              active: true,
-            },
-          ],
+          {
+            id: 1,
+            image: activeSingleBanner,
+            title: tempHeroTitle,
+            subtitle: tempHeroSubtitle,
+            active: true,
+          },
+        ],
       title: tempHeroTitle,
       subtitle: tempHeroSubtitle,
     }),
@@ -419,11 +419,10 @@ const EditHomeComMinimalist = ({
             width: "100%",
             height: "100%",
             zIndex: 0,
-            backgroundImage: `url("${
-              !isEditMode && previewView !== "all"
+            backgroundImage: `url("${!isEditMode && previewView !== "all"
                 ? currentCarouselBanner
                 : activePreviewBanner
-            }")`,
+              }")`,
             backgroundSize: "cover",
             backgroundPosition: "center 30%",
             backgroundRepeat: "no-repeat",

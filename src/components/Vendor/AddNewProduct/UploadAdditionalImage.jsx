@@ -11,9 +11,8 @@ import { useState, useEffect } from "react";
 import Image from "../../../assets/images/image-.png";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { apiPost } from "../../../api/apiManager";
+import ImageService from "../../../service/ImageService";
 import { useMediaUserId } from "../../../hooks/useSpecialData";
-
-const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 function UploadAdditionalImage({ setValue, productDetails, id }) {
   const [images, setImages] = useState([]);
@@ -32,7 +31,7 @@ function UploadAdditionalImage({ setValue, productDetails, id }) {
   useEffect(() => {
     if (id && productDetails && productDetails.image) {
       const initialImages = productDetails.image.map((img) => ({
-        src: `${BASE_URL}/media/${img.name}?type=brand`,
+        src: ImageService.getImage({ name: img.name, type: "brand" }),
         name: img.name,
         isExisting: true,
       }));

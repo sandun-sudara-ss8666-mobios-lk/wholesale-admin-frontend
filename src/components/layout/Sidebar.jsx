@@ -18,7 +18,13 @@ import {
 import {ChevronRight, Search} from "lucide-react";
 import PropTypes from "prop-types";
 import {useLocation, useNavigate} from "react-router-dom";
-import {useSideProperty, useUserRole} from "../../hooks/useUserData";
+import {
+  useSideProperty,
+  useUserRole,
+  useIsWholesaleManager,
+  useIsVendorAdmin,
+  useIsSubVendor,
+} from "../../hooks/useUserData";
 
 const DRAWER_WIDTH = "270px";
 const COLLAPSED_WIDTH = 64;
@@ -31,6 +37,9 @@ export const Sidebar = ({ open, items, onClose }) => {
 
   const userRole = useUserRole();
   const sideProperty = useSideProperty();
+  const isWholesaleManager = useIsWholesaleManager();
+  const isVendorAdmin = useIsVendorAdmin();
+  const isSubVendor = useIsSubVendor();
 
   const [expandedItems, setExpandedItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState(items);
@@ -67,6 +76,30 @@ export const Sidebar = ({ open, items, onClose }) => {
 
   const isItemVisible = (item) => {
     if (!item.roles) return true;
+
+    // Sub-vendors have no wholesale catalog access per contract Section 2
+    if (isSubVendor && (item.id === "dropship-catalog" || item.id === "central-catalog")) {
+      return false;
+    }
+
+    // Super Admin and MainVendor have the same wholesale management capabilities
+    if (
+      isWholesaleManager &&
+      (item.roles.includes("Admin") ||
+        item.roles.includes("MainVendor") ||
+        item.roles.includes("WholesaleManager"))
+    ) {
+      return true;
+    }
+
+    // Regular Vendor Admin access
+    if (
+      isVendorAdmin &&
+      (item.roles.includes("Vendor") || item.roles.includes("VendorAdmin"))
+    ) {
+      return true;
+    }
+
     return item.roles.includes(userRole);
   };
 
@@ -146,7 +179,12 @@ export const Sidebar = ({ open, items, onClose }) => {
       if (item.isTitle) {
         const propertyKey = sectionToPropertyMap[item.title];
         const isSectionEnabled = sideProperty[propertyKey] === "Y";
-        const userHasRole = !item.roles || item.roles.includes(userRole);
+        const userHasRole =
+          !item.roles ||
+          item.roles.includes(userRole) ||
+          (isWholesaleManager &&
+            (item.roles.includes("Admin") || item.roles.includes("MainVendor"))) ||
+          (isVendorAdmin && item.roles.includes("Vendor"));
         currentSectionVisible = isSectionEnabled && userHasRole;
 
         if (currentSectionVisible) {
@@ -162,7 +200,7 @@ export const Sidebar = ({ open, items, onClose }) => {
 
       return acc;
     }, []);
-  }, [items, sideProperty, userRole]);
+  }, [items, sideProperty, userRole, isWholesaleManager, isVendorAdmin]);
 
   // Step 2: Update useEffect to use filteredMenuItems for search
   useEffect(() => {

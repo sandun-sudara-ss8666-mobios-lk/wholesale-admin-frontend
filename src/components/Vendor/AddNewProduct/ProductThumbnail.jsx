@@ -12,11 +12,10 @@ import { useForm } from "react-hook-form";
 import Image from "../../../assets/images/image-.png";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { apiPost } from "../../../api/apiManager";
+import ImageService from "../../../service/ImageService";
 import ImageCropper from "../../../utils/ImageCropper";
 import { useFormContext } from "react-hook-form";
 import { useMediaUserId } from "../../../hooks/useSpecialData";
-
-const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 function ProductThumbnail({ setValue, productDetails, id }) {
   const {
@@ -41,8 +40,7 @@ function ProductThumbnail({ setValue, productDetails, id }) {
 
   useEffect(() => {
     if (id && productDetails && productDetails.thumbnail) {
-      setImage(`${BASE_URL}/media/${productDetails.thumbnail}?type=brand`);
-      // console.log("img URL",image);
+      setImage(ImageService.getImage({ name: productDetails.thumbnail, type: "brand" }));
     }
   }, [productDetails, id]);
 

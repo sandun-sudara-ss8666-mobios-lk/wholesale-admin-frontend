@@ -23,6 +23,7 @@ import CartIcon from "../../assets/icons/cart.png";
 import MessageIcon from "../../assets/icons/message.png";
 import WebIcon from "../../assets/icons/web.png";
 import Logo from "../../assets/images/Logo.png";
+import DropshipNotificationMenu from "./DropshipNotificationMenu";
 
 // Import custom hooks for user role and user role ID
 import {
@@ -294,6 +295,9 @@ export const Header = ({ onSidebarToggle }) => {
           >
             <span />
           </Tooltip>
+
+          {/* Dropship Notification Center (BR-02 & BR-06) */}
+          <DropshipNotificationMenu userRole={userRole} />
 
           <Tooltip title={MessageIconTitle} placement="bottom">
             <IconButton

@@ -264,7 +264,7 @@ const EditableHeaderBlack = ({ tempData, selectedColorPalette }) => {
                   maxHeight: 46,
                   maxWidth: 160,
                   height: "auto",
-                  objectFit: "contain",
+                  objectFit: "cover",
                   borderRadius: getLogoRadiusStyle(tempData?.logo),
                   mb: (tempData?.showLogoText && (tempData?.logoText || "Black Edition")) ? 0.3 : 0,
                 }}

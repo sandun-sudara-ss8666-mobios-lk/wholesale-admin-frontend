@@ -299,3 +299,59 @@ export const useSideProperty = () => {
 
   return sideProperty;
 };
+
+// Check if current user is Super Admin
+export const useIsSuperAdmin = () => {
+  const userData = useSelector((state) => state.auth?.userData);
+  return userData?.role === 'admin' && (userData?.roleType === 'admin' || !userData?.roleType);
+};
+
+// Check if current user is the single MainVendor operator (wholesale operator slot='main')
+export const useIsMainVendor = () => {
+  const userData = useSelector((state) => state.auth?.userData);
+  if (!userData || userData.role !== 'vendor') return false;
+  return Boolean(
+    userData.isMainVendor ||
+    userData.is_main_vendor ||
+    userData.roleType === 'main-vendor' ||
+    userData.wholesaleOperator === 'main' ||
+    userData.slot === 'main' ||
+    localStorage.getItem('is_main_vendor') === 'true'
+  );
+};
+
+// Wholesale Manager (Super Admin OR MainVendor - have the same wholesale management capabilities)
+export const useIsWholesaleManager = () => {
+  const isSuperAdmin = useIsSuperAdmin();
+  const isMainVendor = useIsMainVendor();
+  return isSuperAdmin || isMainVendor;
+};
+
+// Regular Vendor Admin (owns shop, sets overrides, manages templates & orders)
+export const useIsVendorAdmin = () => {
+  const userData = useSelector((state) => state.auth?.userData);
+  const isMainVendor = useIsMainVendor();
+  return userData?.role === 'vendor' && userData?.roleType !== 'sub-vendor' && !isMainVendor;
+};
+
+// Sub-vendor (no wholesale catalog access per contract Section 2)
+export const useIsSubVendor = () => {
+  const userData = useSelector((state) => state.auth?.userData);
+  return userData?.roleType === 'sub-vendor';
+};
+
+// Server session cutoff for vendor login (Increment 3)
+// Retains previousLoginAt across refreshes; never derived from browser time
+export const useSessionCutoff = () => {
+  const userData = useSelector((state) => state.auth?.userData);
+  const previousLoginAt =
+    userData?.previousLoginAt ??
+    localStorage.getItem('wholesale_previous_login_at') ??
+    null;
+  const firstLogin =
+    userData?.firstLogin ??
+    (localStorage.getItem('wholesale_first_login') === 'true') ??
+    (previousLoginAt === null);
+
+  return { previousLoginAt, firstLogin };
+};
