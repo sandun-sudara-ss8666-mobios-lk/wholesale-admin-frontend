@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "transactionId": "TXN0001",
+    "customer": "Nishantha Perera",
+    "credit": "5000.00",
+    "debit": "0.00",
+    "balance": "5000.00",
+    "transactionType": "Credit",
+    "reference": "Payment for services",
+    "createdAt": "2023-10-01T08:45:00"
+  },
+  {
+    "id": 2,
+    "transactionId": "TXN0002",
+    "customer": "Tharindu Wijesinghe",
+    "credit": "0.00",
+    "debit": "2000.00",
+    "balance": "3000.00",
+    "transactionType": "Debit",
+    "reference": "ATM Withdrawal",
+    "createdAt": "2023-10-02T10:30:00"
+  },
+  {
+    "id": 3,
+    "transactionId": "TXN0003",
+    "customer": "Samantha Silva",
+    "credit": "15000.00",
+    "debit": "0.00",
+    "balance": "15000.00",
+    "transactionType": "Credit",
+    "reference": "Salary Credit",
+    "createdAt": "2023-10-03T15:20:00"
+  },
+  {
+    "id": 4,
+    "transactionId": "TXN0004",
+    "customer": "Priya Kumari",
+    "credit": "0.00",
+    "debit": "8000.00",
+    "balance": "12000.00",
+    "transactionType": "Debit",
+    "reference": "Online Shopping",
+    "createdAt": "2023-10-04T12:05:00"
+  },
+  {
+    "id": 5,
+    "transactionId": "TXN0005",
+    "customer": "Chamika Bandara",
+    "credit": "2000.00",
+    "debit": "0.00",
+    "balance": "2000.00",
+    "transactionType": "Credit",
+    "reference": "Cash Deposit",
+    "createdAt": "2023-10-05T09:00:00"
+  },
+  {
+    "id": 6,
+    "transactionId": "TXN0006",
+    "customer": "Roshan Perera",
+    "credit": "0.00",
+    "debit": "500.00",
+    "balance": "400.00",
+    "transactionType": "Debit",
+    "reference": "Restaurant Payment",
+    "createdAt": "2023-10-06T18:15:00"
+  }
+]

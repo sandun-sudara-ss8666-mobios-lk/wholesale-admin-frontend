@@ -1,0 +1,83 @@
+{
+    "shop_id": 2,
+    "shipping_days":1,
+    "name": "Bucket Hat",
+    "description": "<p><span style=\"color: rgb(24, 24, 27);\">A bucket hat is a versatile and stylish headwear option characterized by its wide, downward-sloping brim and deep crown, resembling an inverted bucket. Typically made from cotton or other breathable fabrics, bucket hats offer excellent sun protection, covering the face, neck, and ears. They are popular among various age groups and can be worn for both casual and outdoor activities, such as fishing, hiking, or beach days. The design often features a flat top and can include adjustable straps or drawstrings for a customizable fit. Bucket hats come in a variety of colors and patterns, making them a fashionable accessory that can complement many outfits.</span></p>",
+    "short_description": "A bucket hat is a wide-brimmed, deep-crowned hat resembling an inverted bucket, typically made from breathable fabrics like cotton. It provides excellent sun protection and is popular for casual and outdoor activities, available in various colors and patterns.",
+    "product_type_id": "1",
+    "category_id": 1,
+    "sub_category_id": 1,
+    "sub_sub_category_id": 1,
+    "brand_id": 1,
+    "sku": "CA - HA - 001",
+    "unit": "sample1",
+    "search_tag": "HAT",
+    "unit_price": 1950,
+    "minimum_order_qty": 2,
+    "qty": 10,
+    "discount": "50",
+    "discount_type": "1",
+    "tax": "100",
+    "tax_type": "1",
+    "tax_model": "sample1",
+    "shipping_cost": 300,
+    "multiply_qty": true,
+    "thumbnail": "1735005374141-incarnage-com-cdn-shop-files-BLACKwhite_0dd6ae50-46c1-4e1e-b265-d0f7f47a7811_2000x-jpg-v-1712315299.jpg",
+    "product_images": [
+        "1735005378967-incarnage-com-cdn-shop-files-B5_93817125-9e80-4e7d-86bc-fa7a1d9237c6_2000x-jpg-v-1712315299.jpg",
+        "1735005382189-incarnage-com-cdn-shop-files-BLACKwhite_0dd6ae50-46c1-4e1e-b265-d0f7f47a7811_2000x-jpg-v-1712315299.jpg"
+    ],
+    "video_provider": "YOUTUBE",
+    "video_url": "https://youtu.be/nd9-pCexUcY",
+    "refundable": false,
+    "free_shipping": false,
+    "meta_title": "null",
+    "meta_description": "null",
+    "meta_image": "null",
+    "attributeValues": [
+        {
+            "attributeId": "14",
+            "values": [
+                "S",
+                "M"
+            ]
+        },
+        {
+            "attributeId": "15",
+            "values": [
+                "Beige",
+                "Brown"
+            ]
+        }
+    ],
+    "combinations": [
+        {
+            "variation": "S-Beige",
+            "image": "1735005298240-incarnage-com-cdn-shop-products-Beige_c0a9aaec-2dcc-4f0e-a6a0-9154196707c3_2000x-jpg-v-1712315299.jpg",
+            "price": 1950,
+            "sku": "CA - HA - 002",
+            "stock": 2
+        },
+        {
+            "variation": "S-Brown",
+            "image": "1735005303053-incarnage-com-cdn-shop-files-B5_93817125-9e80-4e7d-86bc-fa7a1d9237c6_2000x-jpg-v-1712315299.jpg",
+            "price": 1950,
+            "sku": "CA - HA - 003",
+            "stock": 3
+        },
+        {
+            "variation": "M-Beige",
+            "image": "1735005307620-incarnage-com-cdn-shop-products-Beige_c0a9aaec-2dcc-4f0e-a6a0-9154196707c3_2000x-jpg-v-1712315299.jpg",
+            "price": 1950,
+            "sku": "CA - HA - 004",
+            "stock": 4
+        },
+        {
+            "variation": "M-Brown",
+            "image": "1735005313525-incarnage-com-cdn-shop-files-B5_93817125-9e80-4e7d-86bc-fa7a1d9237c6_2000x-jpg-v-1712315299.jpg",
+            "price": 1950,
+            "sku": "CA - HA - 005",
+            "stock": 1
+        }
+    ]
+}

@@ -1,0 +1,54 @@
+[
+    {
+        "id": 1023,
+        "subSubCategoryName": "Cordless Drills",
+        "subCategoryName": "Drilling Tools",
+        "categoryName": "Hand Tools",
+        "priority": "High",
+        "customer": "John Doe",
+        "rating": "4.5",
+        "review": "The drill is very powerful and easy to use. It’s perfect for my home improvement projects.",
+        "reply": "Thank you for your feedback, John! We're glad the drill met your expectations!",
+        "date": "2024-12-01",
+        "status": "Approved"
+    },
+    {
+        "id": 2541,
+        "subSubCategoryName": "Electric Sanders",
+        "subCategoryName": "Sanding Tools",
+        "categoryName": "Power Tools",
+        "priority": "Medium",
+        "customer": "Alice Smith",
+        "rating": "3.0",
+        "review": "The sander works well, but it’s a bit heavier than I expected. It’s hard to use for long periods.",
+        "reply": "We appreciate your review, Alice! We’ll consider your feedback on the weight in future models.",
+        "date": "2024-12-02",
+        "status": "Pending"
+    },
+    {
+        "id": 3892,
+        "subSubCategoryName": "Hydraulic Jacks",
+        "subCategoryName": "Lifting Equipment",
+        "categoryName": "Automotive Tools",
+        "priority": "Low",
+        "customer": "Carlos Martinez",
+        "rating": "4.0",
+        "review": "Solid performance, but I had some trouble setting it up initially. Once I figured it out, it worked great!",
+        "reply": "Thank you for the feedback, Carlos! We’ll provide clearer instructions in future versions.",
+        "date": "2024-12-03",
+        "status": "Approved"
+    },
+    {
+        "id": 4875,
+        "subSubCategoryName": "Welding Machines",
+        "subCategoryName": "Welding Equipment",
+        "categoryName": "Industrial Tools",
+        "priority": "High",
+        "customer": "Eve Johnson",
+        "rating": "5.0",
+        "review": "Excellent welding machine. It’s efficient, reliable, and the results are perfect every time.",
+        "reply": "Thanks for the wonderful review, Eve! We're thrilled to hear that you're satisfied with the welding machine.",
+        "date": "2024-12-04",
+        "status": "Approved"
+    }
+]

@@ -1,0 +1,58 @@
+[
+    {
+      "id": 6,
+      "refundId": "RF12350",
+      "orderId": "ORD98770",
+      "productInfo": "Product F - Size M",
+      "customerInfo": {
+        "name": "David Brown",
+        "phone": "2345678901"
+      },
+      "totalAmount": "$40.00"
+    },
+    {
+      "id": 7,
+      "refundId": "RF12351",
+      "orderId": "ORD98771",
+      "productInfo": "Product G - Size L",
+      "customerInfo": {
+        "name": "Olivia Wilson",
+        "phone": "5678901234"
+      },
+      "totalAmount": "$75.00"
+    },
+    {
+      "id": 8,
+      "refundId": "RF12352",
+      "orderId": "ORD98772",
+      "productInfo": "Product H - Size S",
+      "customerInfo": {
+        "name": "William Moore",
+        "phone": "6789012345"
+      },
+      "totalAmount": "$30.00"
+    },
+    {
+      "id": 9,
+      "refundId": "RF12353",
+      "orderId": "ORD98773",
+      "productInfo": "Product I - Size XL",
+      "customerInfo": {
+        "name": "Isabella Taylor",
+        "phone": "7890123457"
+      },
+      "totalAmount": "$50.00"
+    },
+    {
+      "id": 10,
+      "refundId": "RF12354",
+      "orderId": "ORD98774",
+      "productInfo": "Product J - Size M",
+      "customerInfo": {
+        "name": "James Anderson",
+        "phone": "8901234567"
+      },
+      "totalAmount": "$65.00"
+    }
+  ]
+  

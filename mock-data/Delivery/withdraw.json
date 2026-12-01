@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "Amount": 250.00,
+    "Name": "John Doe",
+    "RequestTime": "2024-12-18 10:45 AM",
+    "Status": "Approved",
+    "Action": "View"
+  },
+  {
+    "id": 2,
+    "Amount": 500.75,
+    "Name": "Jane Smith",
+    "RequestTime": "2024-12-18 11:00 AM",
+    "Status": "Pending",
+    "Action": "Approve"
+  },
+  {
+    "id": 3,
+    "Amount": 150.50,
+    "Name": "Alice Johnson",
+    "RequestTime": "2024-12-18 09:30 AM",
+    "Status": "Rejected",
+    "Action": "View"
+  },
+  {
+    "id": 4,
+    "Amount": 300.00,
+    "Name": "Bob Brown",
+    "RequestTime": "2024-12-18 10:15 AM",
+    "Status": "Pending",
+    "Action": "Approve"
+  },
+  {
+    "id": 5,
+    "Amount": 1200.00,
+    "Name": "Emily Davis",
+    "RequestTime": "2024-12-18 12:00 PM",
+    "Status": "Approved",
+    "Action": "View"
+  }
+]

@@ -1,0 +1,52 @@
+[
+    {
+        "id": 1,
+        "imageUrl": "https://t4.ftcdn.net/jpg/04/52/84/13/360_F_452841359_09Hfek2LiTlWxl23uWb13LFhbnVNGiDB.jpg",
+        "name": "Amila Perera",
+        "shopName": "Amila's Shop",
+        "contactInfo": "amila@example.com",
+        "status": "active",
+        "totalProduct": 50,
+        "totalOrders": 120
+    },
+    {
+        "id": 2,
+        "imageUrl": "https://media.istockphoto.com/id/1416709061/vector/wrench-and-adjustable-wrench-tool-label-vector-modern-repair-logo-template.jpg?s=612x612&w=0&k=20&c=5b4aPyl0iBzPKMlOASFf0crtkobQI4ZddtpMjLV2KtA=",
+        "name": "Nimali Silva",
+        "shopName": "Nimali's Boutique",
+        "contactInfo": "nimali@example.com",
+        "status": "inactive",
+        "totalProduct": 35,
+        "totalOrders": 85
+    },
+    {
+        "id": 3,
+        "imageUrl": "https://t4.ftcdn.net/jpg/04/39/40/97/360_F_439409744_9Rf2IBvwzNGagXnwg04dZu0aIH6tOxvN.jpg",
+        "name": "Kumara Fernando",
+        "shopName": "Kumara's Electronics",
+        "contactInfo": "kumara@example.com",
+        "status": "active",
+        "totalProduct": 70,
+        "totalOrders": 150
+    },
+    {
+        "id": 4,
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrcoNDuZXg2VrJkgfEx7YirgUxTcSvmqowd3kQcZmO4Zns8Kx2ZiqYa0emnmLsKfVYE3o&usqp=CAU",
+        "name": "Chaminda Wickramasinghe",
+        "shopName": "Chaminda's Grocery",
+        "contactInfo": "chaminda@example.com",
+        "status": "inactive",
+        "totalProduct": 45,
+        "totalOrders": 100
+    },
+    {
+        "id": 5,
+        "imageUrl": "https://images-platform.99static.com//s0JeIzSRXa5DcEIK0KftX9B988g=/177x183:1622x1628/fit-in/500x500/99designs-contests-attachments/130/130952/attachment_130952958",
+        "name": "Tharindu Bandara",
+        "shopName": "Tharindu's Fashion",
+        "contactInfo": "tharindu@example.com",
+        "status": "active",
+        "totalProduct": 60,
+        "totalOrders": 130
+    }
+]

@@ -1,0 +1,59 @@
+[
+    {
+      "id": 1,
+      "customerName": "Nalaka Perera",
+      "contactInfo": "nalaka.perera@gmail.com",
+      "totalOrder": 23,
+      "blockStatus": "Unblock"
+    },
+    {
+      "id": 2,
+      "customerName": "Chamila Silva",
+      "contactInfo": "chamila.silva@sltnet.lk",
+      "totalOrder": 17,
+      "blockStatus": "Default"
+    },
+    {
+      "id": 3,
+      "customerName": "Anushka Rajapaksha",
+      "contactInfo": "anushka.rajapaksha@yahoo.com",
+      "totalOrder": 45,
+      "blockStatus": "Block"
+    },
+    {
+      "id": 4,
+      "customerName": "Saman Kumara",
+      "contactInfo": "saman.kumara@dialog.lk",
+      "totalOrder": 30,
+      "blockStatus": "Unblock"
+    },
+    {
+      "id": 5,
+      "customerName": "Priya Fernando",
+      "contactInfo": "priya.fernando@hotmail.com",
+      "totalOrder": 12,
+      "blockStatus": "Default"
+    },
+    {
+      "id": 6,
+      "customerName": "Ravindra Jayasinghe",
+      "contactInfo": "ravindra.jayasinghe@gmail.com",
+      "totalOrder": 9,
+      "blockStatus": "Unblock"
+    },
+    {
+      "id": 7,
+      "customerName": "Kumudu Perera",
+      "contactInfo": "kumudu.perera@sltnet.lk",
+      "totalOrder": 21,
+      "blockStatus": "Unblock"
+    },
+    {
+      "id": 8,
+      "customerName": "Chathurika Bandara",
+      "contactInfo": "chathurika.bandara@yahoo.com",
+      "totalOrder": 55,
+      "blockStatus": "Block"
+    }
+  ]
+  

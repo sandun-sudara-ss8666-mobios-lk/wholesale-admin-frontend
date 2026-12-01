@@ -1,0 +1,31 @@
+{
+    "product": {
+      "name": "Waterproof Seat Protector",
+      "description": "Protect your car seats with our Waterproof Seat Protector, designed for easy cleaning.",
+      "mainImage": "https://via.placeholder.com/150",
+      "additionalImages": [
+        "https://via.placeholder.com/100",
+        "https://via.placeholder.com/100",
+        "https://via.placeholder.com/100"
+      ],
+      "generalInformation": {
+        "brand": "Electronic Store",
+        "category": "Automotive",
+        "productType": "Physical",
+        "productUnit": "pc",
+        "currentStock": 80,
+        "productSKU": "GNR5QQ"
+      },
+      "priceInformation": {
+        "unitPrice": 25.0,
+        "tax": "0",
+        "shippingCost": "0.00",
+        "discount": "0"
+      },
+      "stats": {
+        "totalSold": 0,
+        "totalSoldAmount": "0.00"
+      }
+    }
+  }
+  

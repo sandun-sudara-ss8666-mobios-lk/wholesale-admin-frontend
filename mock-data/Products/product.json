@@ -1,0 +1,20 @@
+[
+    {
+        "ProductName": "Product A",
+        "SellingPrice": 19.99,
+        "Featured": "true",
+        "ActiveStatus": "true"
+    },
+    {
+        "ProductName": "Product B",
+        "SellingPrice": 29.99,
+        "Featured": "false",
+        "ActiveStatus": "true"
+    },
+    {
+        "ProductName": "Product C",
+        "SellingPrice": 39.99,
+        "Featured": "true",
+        "ActiveStatus": "false"
+    }
+]

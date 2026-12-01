@@ -1,0 +1,303 @@
+[
+    {
+      "id": 1,
+      "bonus_Title": "Welcome Bonus",
+      "bonus_Info": "Get 100% bonus on your first deposit up to $500.",
+      "bonus_Amount": 500,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-03-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 2,
+      "bonus_Title": "Free Spins",
+      "bonus_Info": "Get 50 free spins on selected slots after registration.",
+      "bonus_Amount": 0,
+      "Started": "2024-02-15",
+      "Expired_On": "2024-02-28",
+      "Status": "Expired",
+      "Action": "Redeemed"
+    },
+    {
+      "id": 3,
+      "bonus_Title": "Loyalty Bonus",
+      "bonus_Info": "Earn 10% bonus every month based on your total bets.",
+      "bonus_Amount": 200,
+      "Started": "2023-12-01",
+      "Expired_On": "2024-12-01",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 4,
+      "bonus_Title": "Refer a Friend Bonus",
+      "bonus_Info": "Earn $50 for each friend you refer who makes a deposit.",
+      "bonus_Amount": 50,
+      "Started": "2024-01-10",
+      "Expired_On": "2024-04-10",
+      "Status": "Active",
+      "Action": "Refer"
+    },
+    {
+      "id": 5,
+      "bonus_Title": "Holiday Special",
+      "bonus_Info": "Get up to $200 bonus on deposits made during the holiday season.",
+      "bonus_Amount": 200,
+      "Started": "2024-12-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 6,
+      "bonus_Title": "Weekend Reload",
+      "bonus_Info": "Receive a 50% reload bonus on all deposits made on weekends.",
+      "bonus_Amount": 100,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 7,
+      "bonus_Title": "Cashback Tuesday",
+      "bonus_Info": "Get 10% cashback on losses every Tuesday.",
+      "bonus_Amount": 50,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 8,
+      "bonus_Title": "VIP Rewards",
+      "bonus_Info": "Exclusive bonuses for VIP members based on their activity.",
+      "bonus_Amount": 500,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 9,
+      "bonus_Title": "Mobile App Bonus",
+      "bonus_Info": "Download our mobile app and receive $25 as a bonus.",
+      "bonus_Amount": 25,
+      "Started": "2024-03-01",
+      "Expired_On": "2024-05-01",
+      "Status": "Active",
+      "Action": "Download"
+    },
+    {
+      "id": 10,
+      "bonus_Title": "Birthday Bonus",
+      "bonus_Info": "Celebrate your birthday with a special $100 bonus.",
+      "bonus_Amount": 100,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 11,
+      "bonus_Title": "Seasonal Jackpot",
+      "bonus_Info": "Enter the seasonal jackpot tournament and win a share of $1000.",
+      "bonus_Amount": 1000,
+      "Started": "2024-02-01",
+      "Expired_On": "2024-02-29",
+      "Status": "Expired",
+      "Action": "Claim"
+    },
+    {
+      "id": 12,
+      "bonus_Title": "Deposit Bonus",
+      "bonus_Info": "Get 50% extra on every deposit you make above $100.",
+      "bonus_Amount": 100,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-04-01",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 13,
+      "bonus_Title": "Weekly Spin",
+      "bonus_Info": "Spin the wheel every week to win free spins or bonuses.",
+      "bonus_Amount": 0,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Spin"
+    },
+    {
+      "id": 14,
+      "bonus_Title": "Flash Sale Bonus",
+      "bonus_Info": "Get 20% bonus during the flash sale, limited time only.",
+      "bonus_Amount": 20,
+      "Started": "2024-01-15",
+      "Expired_On": "2024-01-15",
+      "Status": "Expired",
+      "Action": "Redeemed"
+    },
+    {
+      "id": 15,
+      "bonus_Title": "Referral Boost",
+      "bonus_Info": "Earn double the rewards for referring friends this month.",
+      "bonus_Amount": 100,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-01-31",
+      "Status": "Expired",
+      "Action": "Refer"
+    },
+    {
+      "id": 16,
+      "bonus_Title": "Monthly Cashback",
+      "bonus_Info": "Receive 15% cashback on all losses each month.",
+      "bonus_Amount": 150,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 17,
+      "bonus_Title": "High Roller Bonus",
+      "bonus_Info": "Get an exclusive 200% bonus for deposits over $500.",
+      "bonus_Amount": 1000,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 18,
+      "bonus_Title": "New Game Bonus",
+      "bonus_Info": "Play any new game and get 30 free spins.",
+      "bonus_Amount": 0,
+      "Started": "2024-04-01",
+      "Expired_On": "2024-06-30",
+      "Status": "Active",
+      "Action": "Play"
+    },
+    {
+      "id": 19,
+      "bonus_Title": "Double Deposit",
+      "bonus_Info": "Deposit between $50-$200 and receive double your bonus_Amount.",
+      "bonus_Amount": 400,
+      "Started": "2024-02-01",
+      "Expired_On": "2024-03-01",
+      "Status": "Expired",
+      "Action": "Deposit"
+    },
+    {
+      "id": 20,
+      "bonus_Title": "Anniversary Bonus",
+      "bonus_Info": "Get $150 bonus to celebrate our anniversary.",
+      "bonus_Amount": 150,
+      "Started": "2024-05-01",
+      "Expired_On": "2024-06-01",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 21,
+      "bonus_Title": "First Bet Free",
+      "bonus_Info": "Place your first bet without risking any money. Up to $50 free bet.",
+      "bonus_Amount": 50,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-01-31",
+      "Status": "Expired",
+      "Action": "Bet"
+    },
+    {
+      "id": 22,
+      "bonus_Title": "Weekend Reload",
+      "bonus_Info": "Get 25% reload bonus on deposits made every weekend.",
+      "bonus_Amount": 75,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 23,
+      "bonus_Title": "Flash Free Spins",
+      "bonus_Info": "Get 100 free spins when you log in today.",
+      "bonus_Amount": 0,
+      "Started": "2024-01-10",
+      "Expired_On": "2024-01-10",
+      "Status": "Expired",
+      "Action": "Claim"
+    },
+    {
+      "id": 24,
+      "bonus_Title": "Slot Tournament Bonus",
+      "bonus_Info": "Join the slot tournament and win a share of $5000 in prizes.",
+      "bonus_Amount": 5000,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-01-31",
+      "Status": "Expired",
+      "Action": "Participate"
+    },
+    {
+      "id": 25,
+      "bonus_Title": "Monthly Reload",
+      "bonus_Info": "Get a 30% reload bonus every month.",
+      "bonus_Amount": 300,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    },
+    {
+      "id": 26,
+      "bonus_Title": "Cash Prize",
+      "bonus_Info": "Win $200 in cash prizes every month through a lucky draw.",
+      "bonus_Amount": 200,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Enter"
+    },
+    {
+      "id": 27,
+      "bonus_Title": "Exclusive Offer",
+      "bonus_Info": "Get a $50 bonus on your next deposit.",
+      "bonus_Amount": 50,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-01-10",
+      "Status": "Expired",
+      "Action": "Deposit"
+    },
+    {
+      "id": 28,
+      "bonus_Title": "Double Points",
+      "bonus_Info": "Earn double points on every bet placed today.",
+      "bonus_Amount": 0,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-01-01",
+      "Status": "Expired",
+      "Action": "Bet"
+    },
+    {
+      "id": 29,
+      "bonus_Title": "Lucky Draw",
+      "bonus_Info": "Every deposit over $100 enters you into a lucky draw for a $500.",
+      "bonus_Amount": 500,
+      "Started": "2024-02-01",
+      "Expired_On": "2024-02-28",
+      "Status": "Expired",
+      "Action": "Deposit"
+    },
+    {
+      "id": 30,
+      "bonus_Title": "Monthly VIP",
+      "bonus_Info": "Exclusive monthly bonuses for VIP members.",
+      "bonus_Amount": 400,
+      "Started": "2024-01-01",
+      "Expired_On": "2024-12-31",
+      "Status": "Active",
+      "Action": "Claim"
+    }
+  ]
+  

@@ -1,0 +1,67 @@
+[
+    {
+      "id": 1,
+      "Name": "Nalaka Perera",
+      "contactInfo": "nalaka.perera@gmail.com",
+      "totalOrder": 23,
+      "rating": 4.9,
+      "Status": "Active"
+    },
+    {
+      "id": 2,
+      "Name": "Chamila Silva",
+      "contactInfo": "chamila.silva@sltnet.lk",
+      "totalOrder": 17,
+      "rating": 4.9,
+      "Status": "Active"
+    },
+    {
+      "id": 3,
+      "Name": "Anushka Rajapaksha",
+      "contactInfo": "anushka.rajapaksha@yahoo.com",
+      "totalOrder": 45,
+      "rating": 4.9,
+      "Status": "Inactive"
+    },
+    {
+      "id": 4,
+      "Name": "Saman Kumara",
+      "contactInfo": "saman.kumara@dialog.lk",
+      "totalOrder": 30,
+      "rating": 4.9,
+      "Status": "Active"
+    },
+    {
+      "id": 5,
+      "Name": "Priya Fernando",
+      "contactInfo": "priya.fernando@hotmail.com",
+      "totalOrder": 12,
+      "rating": 4.9,
+      "Status": "Active"
+    },
+    {
+      "id": 6,
+      "Name": "Ravindra Jayasinghe",
+      "contactInfo": "ravindra.jayasinghe@gmail.com",
+      "totalOrder": 9,
+      "rating": 4.9,
+      "Status": "Inactive"
+    },
+    {
+      "id": 7,
+      "Name": "Kumudu Perera",
+      "contactInfo": "kumudu.perera@sltnet.lk",
+      "totalOrder": 21,
+      "rating": 4.9,
+      "Status": "Active"
+    },
+    {
+      "id": 8,
+      "Name": "Chathurika Bandara",
+      "contactInfo": "chathurika.bandara@yahoo.com",
+      "totalOrder": 55,
+      "rating": 4.9,
+      "Status": "Inactive"
+    }
+  ]
+  

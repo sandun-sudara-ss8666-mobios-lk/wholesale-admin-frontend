@@ -1,0 +1,73 @@
+[
+    {
+      "id": 1,
+      "SL": 1,
+      "Product": "Product A",
+      "Review": "Great product, highly recommend!",
+      "Rating": 4.5
+    },
+    {
+      "id": 2,
+      "SL": 2,
+      "Product": "Product B",
+      "Review": "Good quality, but a bit expensive.",
+      "Rating": 4.0
+    },
+    {
+      "id": 3,
+      "SL": 3,
+      "Product": "Product C",
+      "Review": "Excellent value for money.",
+      "Rating": 4.8
+    },
+    {
+      "id": 4,
+      "SL": 4,
+      "Product": "Product D",
+      "Review": "Not as good as expected.",
+      "Rating": 3.5
+    },
+    {
+      "id": 5,
+      "SL": 5,
+      "Product": "Product E",
+      "Review": "Very satisfied with the purchase.",
+      "Rating": 4.7
+    },
+    {
+      "id": 6,
+      "SL": 6,
+      "Product": "Product F",
+      "Review": "Decent product, but could be better.",
+      "Rating": 3.8
+    },
+    {
+      "id": 7,
+      "SL": 7,
+      "Product": "Product G",
+      "Review": "Amazing product, will buy again.",
+      "Rating": 4.9
+    },
+    {
+      "id": 8,
+      "SL": 8,
+      "Product": "Product H",
+      "Review": "Good for the price.",
+      "Rating": 4.2
+    },
+    {
+      "id": 9,
+      "SL": 9,
+      "Product": "Product I",
+      "Review": "Not worth the money.",
+      "Rating": 3.0
+    },
+    {
+      "id": 10,
+      "SL": 10,
+      "Product": "Product J",
+      "Review": "Exceeded my expectations.",
+      "Rating": 4.6
+    }
+  ]
+  

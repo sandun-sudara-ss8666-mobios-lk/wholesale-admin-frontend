@@ -1,0 +1,72 @@
+[
+    {
+        "id": 1,
+        "amount": "120",
+        "name": "Amila Perera",
+        "requestTime": "2023-10-01T10:00:00Z",
+        "status": "approved"
+    },
+    {
+        "id": 2,
+        "amount": "250",
+        "name": "Nimali Silva",
+        "requestTime": "2023-10-02T11:30:00Z",
+        "status": "denied"
+    },
+    {
+        "id": 3,
+        "amount": "150",
+        "name": "Kumara Fernando",
+        "requestTime": "2023-10-03T14:45:00Z",
+        "status": "approved"
+    },
+    {
+        "id": 4,
+        "amount": "300",
+        "name": "Chaminda Wickramasinghe",
+        "requestTime": "2023-10-04T09:15:00Z",
+        "status": "pending"
+    },
+    {
+        "id": 5,
+        "amount": "200",
+        "name": "Tharindu Bandara",
+        "requestTime": "2023-10-05T16:20:00Z",
+        "status": "approved"
+    },
+    {
+        "id": 6,
+        "amount": "180",
+        "name": "Sanduni De Silva",
+        "requestTime": "2023-10-06T13:00:00Z",
+        "status": "pending"
+    },
+    {
+        "id": 7,
+        "amount": "220",
+        "name": "Ravindu Jayasinghe",
+        "requestTime": "2023-10-07T12:45:00Z",
+        "status": "approved"
+    },
+    {
+        "id": 8,
+        "amount": "170",
+        "name": "Dilani Perera",
+        "requestTime": "2023-10-08T15:30:00Z",
+        "status": "denied"
+    },
+    {
+        "id": 9,
+        "amount": "280",
+        "name": "Sampath Kumara",
+        "requestTime": "2023-10-09T10:45:00Z",
+        "status": "approved"
+    },
+    {
+        "id": 10,
+        "amount": "190",
+        "name": "Malini Fernando",
+        "requestTime": "2023-10-10T11:15:00Z",
+        "status": "denied"
+    }
+]

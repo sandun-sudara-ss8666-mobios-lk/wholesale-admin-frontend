@@ -1,0 +1,92 @@
+[
+    {
+      "SL": 1,
+      "Name": "Robert Edwards",
+      "Email": "johnsonjessica@gmail.com",
+      "Phone": "001-949-887",
+      "Role": "Manager",
+      "Status": "Inactive",
+      "Action": "Delete"
+    },
+    {
+      "SL": 2,
+      "Name": "Anna Rivera",
+      "Email": "rmartin@thomas.com",
+      "Phone": "001-084-228",
+      "Role": "Support",
+      "Status": "Active",
+      "Action": "Delete"
+    },
+    {
+      "SL": 3,
+      "Name": "Terry Patrick",
+      "Email": "jessica54@hotmail.com",
+      "Phone": "(241)275-8018",
+      "Role": "User",
+      "Status": "Pending",
+      "Action": "View"
+    },
+    {
+      "SL": 4,
+      "Name": "Jonathan Lyons",
+      "Email": "bryan18@yahoo.com",
+      "Phone": "+1-899-670-1449",
+      "Role": "Manager",
+      "Status": "Active",
+      "Action": "View"
+    },
+    {
+      "SL": 5,
+      "Name": "Ryan Gray",
+      "Email": "jonessarah@gmail.com",
+      "Phone": "001-753-110-7768",
+      "Role": "Support",
+      "Status": "Pending",
+      "Action": "Delete"
+    },
+    {
+      "SL": 6,
+      "Name": "Nicole Alvarez",
+      "Email": "williamgordon@rogers.com",
+      "Phone": "+1-899-198-6259",
+      "Role": "Manager",
+      "Status": "Pending",
+      "Action": "View"
+    },
+    {
+      "SL": 7,
+      "Name": "Sarah Owen",
+      "Email": "andrew20@gross.com",
+      "Phone": "001-048-879-9552",
+      "Role": "Manager",
+      "Status": "Pending",
+      "Action": "View"
+    },
+    {
+      "SL": 8,
+      "Name": "Lauren Welch",
+      "Email": "bentonbrian@davis.biz",
+      "Phone": "001-252-959-9326",
+      "Role": "Manager",
+      "Status": "Active",
+      "Action": "Delete"
+    },
+    {
+      "SL": 9,
+      "Name": "Connie Smith",
+      "Email": "ograham@mitchell-torres.biz",
+      "Phone": "657.865.9815",
+      "Role": "Admin",
+      "Status": "Inactive",
+      "Action": "Edit"
+    },
+    {
+      "SL": 10,
+      "Name": "Jessica Whitaker",
+      "Email": "hbaker@hotmail.com",
+      "Phone": "122-014-0924",
+      "Role": "Manager",
+      "Status": "Pending",
+      "Action": "Edit"
+    }
+  ]

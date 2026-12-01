@@ -1,0 +1,137 @@
+[
+  {
+    "id": 1,
+    "Name": "John Doe",
+    "ContactInfo": "john.doe@example.com",
+    "Subject": "Inquiry about product availability",
+    "TimeAndDate": "2025-01-15 10:30 AM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 2,
+    "Name": "Jane Smith",
+    "ContactInfo": "jane.smith@example.com",
+    "Subject": "Billing issue",
+    "TimeAndDate": "2025-01-15 11:00 AM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  },
+  {
+    "id": 3,
+    "Name": "Alice Johnson",
+    "ContactInfo": "alice.johnson@example.com",
+    "Subject": "Request for refund",
+    "TimeAndDate": "2025-01-15 12:45 PM",
+    "ReplyStatus": "Rejected",
+    "Action": "Respond"
+  },
+  {
+    "id": 4,
+    "Name": "Bob Brown",
+    "ContactInfo": "bob.brown@example.com",
+    "Subject": "Technical support needed",
+    "TimeAndDate": "2025-01-15 01:20 PM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  },
+  {
+    "id": 5,
+    "Name": "Catherine Lee",
+    "ContactInfo": "catherine.lee@example.com",
+    "Subject": "Shipping delay",
+    "TimeAndDate": "2025-01-15 03:00 PM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 6,
+    "Name": "David Miller",
+    "ContactInfo": "david.miller@example.com",
+    "Subject": "Product defect issue",
+    "TimeAndDate": "2025-01-15 04:30 PM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 7,
+    "Name": "Emily Davis",
+    "ContactInfo": "emily.davis@example.com",
+    "Subject": "Order cancellation request",
+    "TimeAndDate": "2025-01-15 05:15 PM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  },
+  {
+    "id": 8,
+    "Name": "Franklin Turner",
+    "ContactInfo": "franklin.turner@example.com",
+    "Subject": "Inquiry about warranty policy",
+    "TimeAndDate": "2025-01-15 06:00 PM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 9,
+    "Name": "Grace Walker",
+    "ContactInfo": "grace.walker@example.com",
+    "Subject": "Payment failure",
+    "TimeAndDate": "2025-01-15 07:00 PM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  },
+  {
+    "id": 10,
+    "Name": "Hannah Lee",
+    "ContactInfo": "hannah.lee@example.com",
+    "Subject": "Return policy clarification",
+    "TimeAndDate": "2025-01-15 08:30 PM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 11,
+    "Name": "Isaac Green",
+    "ContactInfo": "isaac.green@example.com",
+    "Subject": "Account verification issue",
+    "TimeAndDate": "2025-01-16 09:00 AM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  },
+  {
+    "id": 12,
+    "Name": "Julia White",
+    "ContactInfo": "julia.white@example.com",
+    "Subject": "Delivery address update",
+    "TimeAndDate": "2025-01-16 10:00 AM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 13,
+    "Name": "Kevin Harris",
+    "ContactInfo": "kevin.harris@example.com",
+    "Subject": "Refund status inquiry",
+    "TimeAndDate": "2025-01-16 11:30 AM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  },
+  {
+    "id": 14,
+    "Name": "Lily Scott",
+    "ContactInfo": "lily.scott@example.com",
+    "Subject": "Feedback on service quality",
+    "TimeAndDate": "2025-01-16 12:15 PM",
+    "ReplyStatus": "Pending",
+    "Action": "Respond"
+  },
+  {
+    "id": 15,
+    "Name": "Michael Carter",
+    "ContactInfo": "michael.carter@example.com",
+    "Subject": "Subscription renewal reminder",
+    "TimeAndDate": "2025-01-16 01:00 PM",
+    "ReplyStatus": "Replied",
+    "Action": "View"
+  }
+]

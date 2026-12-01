@@ -1,0 +1,135 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { Box, Grid, useTheme, Typography, Button } from '@mui/material';
+import MSearchField from '../../MarketSearchField/MSearchField';
+import { Download as DownloadIcon } from '@mui/icons-material';
+
+function TotalVendors({ data }) {
+  const theme = useTheme();
+  const [searchTerm, setSearchTerm] = React.useState('');
+
+  // Handle search input change
+  const handleSearchChange = (event) => {
+    setSearchTerm(event.target.value); // Set the search term
+  };
+
+  // Filter data based on search term
+  const filteredData = data.filter((item) =>
+    item.vendor.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Export function (You can replace this with actual export logic)
+  const handleExport = () => {
+    console.log('Exporting employee Data...');
+    console.log(data);
+  };
+
+  return (
+    <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
+      <Grid container alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
+        <Grid item xs={7} sx={{ display: 'flex' }}>
+          <Typography variant="h6" color="textPrimary">
+            Total Vendors
+          </Typography>
+        </Grid>
+        {/* Search Field and Export Button */}
+        <Grid container item xs={3} sx={{ display: 'flex', justifyContent: "flex-end", mt: 1 }}>
+          <MSearchField
+            value={searchTerm}
+            onChange={handleSearchChange}
+            placeholder="Search"
+            fullWidth
+          />
+        </Grid>
+        <Grid container display="flex" justifyContent="end" item xs={2}>
+          <Button
+            variant="outlined"
+            sx={{
+              marginLeft: 2,
+              marginTop: 1,
+              paddingRight: 2,
+              display: 'flex',
+              height: '36px',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '130px',
+              fontWeight: theme.typography.button.fontWeight,
+              fontSize: theme.typography.button.fontSize,
+            }}
+            onClick={handleExport}
+          >
+            <DownloadIcon
+              sx={{
+                fontSize: '16px',
+                marginRight: 0.5,
+                color: 'inherit',
+              }}
+            />
+            Export
+          </Button>
+        </Grid>
+      </Grid>
+
+      <Box sx={{ marginTop: 2 }}>
+        <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead style={{ backgroundColor: '#f4f4f4' }}>
+              <tr>
+                <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>SL</th>
+                <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Vendor Info</th>
+                <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Total Order</th>
+                <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Commission</th>
+                <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Refund Rate</th>
+                <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredData.length === 0 ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                    <Box sx={{ textAlign: 'center' }}>
+                      <img style={{ width: '135px', marginBottom: '5px', marginTop: '5px' }} />
+                      <Typography variant="body2" color="textSecondary">
+                        No Data Found
+                      </Typography>
+                    </Box>
+                  </td>
+                </tr>
+              ) : (
+                filteredData.map((data, index) => (
+                  <tr key={data.id} style={{ '&:hover': { backgroundColor: '#f5f5f5' } }}>
+                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>{index + 1}</td>
+                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>{data.vendor.name}</td>
+                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>{data.TotalOrder}</td>
+                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>{data.Commission}</td>
+                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>{data.RefundRate}</td>
+                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>N/A</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+TotalVendors.propTypes = {
+  data: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      name: PropTypes.string.isRequired,
+      vendor: PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        contact: PropTypes.string.isRequired,
+        location: PropTypes.string.isRequired,
+      }).isRequired,
+      TotalOrder: PropTypes.string.isRequired,
+      Commission: PropTypes.string.isRequired,
+      RefundRate: PropTypes.string.isRequired,
+    })
+  ),
+};
+
+export default TotalVendors;

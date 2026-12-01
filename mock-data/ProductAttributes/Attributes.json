@@ -1,0 +1,23 @@
+[
+    {
+      "id": 1,
+      "attributeName": "Color"
+    },
+    {
+      "id": 2,
+      "attributeName": "Size"
+    },
+    {
+      "id": 3,
+      "attributeName": "Material"
+    },
+    {
+      "id": 4,
+      "attributeName": "Brand"
+    },
+    {
+      "id": 5,
+      "attributeName": "Weight"
+    }
+  ]
+  

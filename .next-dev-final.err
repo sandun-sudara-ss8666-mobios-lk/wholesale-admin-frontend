@@ -1,0 +1,13 @@
+file:///E:/MobiOS%20Projects/market-place-front-end-admin/node_modules/vite/dist/node/cli.js:448
+          throw new CACError(`Unknown option \`${name.length > 1 ? `--${name}` : `-${name}`}\``);
+                ^
+
+CACError: Unknown option `--hostname`
+    at Command.checkUnknownOptions (file:///E:/MobiOS%20Projects/market-place-front-end-admin/node_modules/vite/dist/node/cli.js:448:17)
+    at CAC.runMatchedCommand (file:///E:/MobiOS%20Projects/market-place-front-end-admin/node_modules/vite/dist/node/cli.js:646:13)
+    at CAC.parse (file:///E:/MobiOS%20Projects/market-place-front-end-admin/node_modules/vite/dist/node/cli.js:585:12)
+    at file:///E:/MobiOS%20Projects/market-place-front-end-admin/node_modules/vite/dist/node/cli.js:947:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+
+Node.js v20.20.2

@@ -1,0 +1,48 @@
+[
+    {
+      "id": "R001",
+      "reviewer": "John Doe",
+      "rating": 4.5,
+      "review": "Great product, works as expected.",
+      "reply": "Thank you for your feedback!",
+      "date": "2023-12-15T10:30:00Z",
+      "status": true
+    },
+    {
+      "id": "R002",
+      "reviewer": "Jane Smith",
+      "rating": 3.0,
+      "review": "Average quality, could be improved.",
+      "reply": "We appreciate your feedback and will work on it.",
+      "date": "2023-12-12T14:00:00Z",
+      "status": false
+    },
+    {
+      "id": "R003",
+      "reviewer": "Michael Brown",
+      "rating": 5.0,
+      "review": "Excellent product! Highly recommend.",
+      "reply": "Thank you for your support!",
+      "date": "2023-12-10T08:45:00Z",
+      "status": true
+    },
+    {
+      "id": "R004",
+      "reviewer": "Emily Davis",
+      "rating": 2.0,
+      "review": "Not satisfied, product broke after a week.",
+      "reply": "Sorry for the inconvenience. Please contact support.",
+      "date": "2023-12-08T11:20:00Z",
+      "status": false
+    },
+    {
+      "id": "R005",
+      "reviewer": "Chris Wilson",
+      "rating": 4.0,
+      "review": "Good product, but shipping was delayed.",
+      "reply": "We’re glad you liked the product. Apologies for the delay.",
+      "date": "2023-12-05T16:50:00Z",
+      "status": true
+    }
+  ]
+  

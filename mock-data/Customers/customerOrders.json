@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "orderId": "ORD12350",
+    "totalAmount": "Rs. 12,000.00",
+    "orderStatus": "Pending"
+  },
+  {
+    "id": 2,
+    "orderId": "ORD12351",
+    "totalAmount": "Rs. 7,500.00",
+    "orderStatus": "Confirmed"
+  },
+  {
+    "id": 3,
+    "orderId": "ORD12352",
+    "totalAmount": "Rs. 18,200.00",
+    "orderStatus": "Pending"
+  },
+  {
+    "id": 4,
+    "orderId": "ORD12353",
+    "totalAmount": "Rs. 4,800.00",
+    "orderStatus": "Delivered"
+  }
+]

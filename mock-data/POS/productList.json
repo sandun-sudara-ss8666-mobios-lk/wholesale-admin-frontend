@@ -1,0 +1,115 @@
+[
+  {
+    "id": 1,
+    "name": "High Strength Steel Rod (10mm)",
+    "price": 2500,
+    "image": "https://tiimg.tistatic.com/fp/1/008/282/round-galvanized-surface-hot-rolled-fe-500-grade-tmt-mild-steel-bars-564.jpg",
+    "category": "Construction Materials",
+    "inStock": "In Stock"
+  },
+  {
+    "id": 2,
+    "name": "Premium Quality Cement Bag (50kg)",
+    "price": 1500,
+    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToNH80_0nB_y81wcvIDNxwRrvYIGY9qZQM4hkWgEfgaQfFYu91miSB0nC2Wt0GaH3V7tQ&usqp=CAU",
+    "category": "Construction Materials"
+  },
+  {
+    "id": 3,
+    "name": "Premium Quality Paint (5L)",
+    "price": 3500,
+    "image": "https://chapelinteriors.co.uk/cdn/shop/products/Dulux-Heritage-mallard-green-durable-flat-matt_1800x1800.jpg?v=1651496174",
+    "category": "Paints & Coatings"
+  },
+  {
+    "id": 4,
+    "name": "Powerful Electric Drill",
+    "price": 9500,
+    "image": "https://m.media-amazon.com/images/I/61e2EPcAXfL._AC_UF894,1000_QL80_.jpg",
+    "category": "Tools"
+  },
+  {
+    "id": 5,
+    "name": "Construction Gloves (Pair)",
+    "price": 500,
+    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQh-HKRsKX8WzlF39zu-_zS7YtV1kOpXSH72A&s",
+    "category": "Safety Gear"
+  },
+  {
+    "id": 6,
+    "name": "Protection Safety Helmet",
+    "price": 1500,
+    "image": "https://i.ebayimg.com/00/s/MTI4N1gxNjAw/z/KsMAAOSwEIhg6KUe/$_57.JPG?set_id=8800005007",
+    "category": "Safety Gear"
+  },
+  {
+    "id": 7,
+    "name": "Waterproof Tarpaulin (6x8m)",
+    "price": 4000,
+    "image": "https://apexworks.co.za/cdn/shop/files/IMG_1253.jpg?v=1721942697&width=1445",
+    "category": "Construction Materials"
+  },
+  {
+    "id": 8,
+    "name": "Industrial Use Ladder (12ft)",
+    "price": 6200,
+    "image": "https://m.media-amazon.com/images/I/61oU11UvB+L._AC_UF894,1000_QL80_.jpg",
+    "category": "Tools"
+  },
+  {
+    "id": 9,
+    "name": "Concrete Mixer (Electric)",
+    "price": 45000,
+    "image": "https://5.imimg.com/data5/SELLER/Default/2022/1/UU/MQ/YU/126003959/concrete-mixture-500x500.jpg",
+    "category": "Tools"
+  },
+  {
+    "id": 10,
+    "name": "Standard Brick (Single Piece)",
+    "price": 30,
+    "image": "https://i0.wp.com/civiconcepts.com/wp-content/uploads/2021/04/Box-Brick.jpg?resize=600%2C384&ssl=1",
+    "category": "Construction Materials"
+  },
+  {
+    "id": 11,
+    "name": "Electric Angle Grinder",
+    "price": 4000,
+    "image": "https://cdn11.bigcommerce.com/s-bqsvlgtsd2/images/stencil/1280x1280/products/647/17611/hyundai-2000w-electric-angle-grinder-or-hyag2000e__07414.1714048185.jpg?c=2",
+    "category": "Tools"
+  },
+  {
+    "id": 12,
+    "name": "Insulation Foam (Spray, 500ml)",
+    "price": 1500,
+    "image": "https://krakenbond.net/cdn/shop/files/krakenbond-fast-coat-12p-2.jpg?v=1724267218",
+    "category": "Construction Materials"
+  },
+  {
+    "id": 13,
+    "name": "Masonry Nails (1kg)",
+    "price": 200,
+    "image": "https://s.alicdn.com/@sc04/kf/Hf366e01727494e2e814b3b1dbcb90355o.jpg_720x720q50.jpg",
+    "category": "Construction Materials"
+  },
+  {
+    "id": 14,
+    "name": "Heavy Duty Work Boots (Pair)",
+    "price": 3500,
+    "image": "https://image.made-in-china.com/318f0j00jQZYaLVPVHri/1-mp4.webp",
+    "category": "Safety Gear"
+  },
+  {
+    "id": 15,
+    "name": "Portable Power Generator",
+    "price": 25000,
+    "image": "https://image.made-in-china.com/2f0j00FEsboYZyZGzD/Electric-Generator-Portable-Power-Bank.webp",
+    "category": "Tools"
+  },
+  {
+    "id": 16,
+    "name": "Construction Wheelbarrow",
+    "price": 5500,
+    "image": "https://s.alicdn.com/@sc04/kf/H8b1ab2aeb9724e3685a2cafa4f1c7274p.jpg_720x720q50.jpg",
+    "category": "Tools"
+  }
+]

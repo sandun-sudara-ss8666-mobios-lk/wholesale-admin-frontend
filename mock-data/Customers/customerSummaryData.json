@@ -1,0 +1,11 @@
+{
+    "summary": [
+      { "icon": "ShoppingBag", "label": "Total Orders", "value": "25" },
+      { "icon": "ShoppingCart", "label": "Ongoing", "value": "05" },
+      { "icon": "CheckCircle", "label": "Completed", "value": "10" },
+      { "icon": "Cancel", "label": "Canceled", "value": "00" },
+      { "icon": "Replay", "label": "Returned", "value": "01" },
+      { "icon": "DoNotDisturb", "label": "Failed", "value": "03" }
+    ]
+  }
+  

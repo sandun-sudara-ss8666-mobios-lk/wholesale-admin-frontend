@@ -1,0 +1,96 @@
+[
+    {
+        "id": 1,
+        "name": "Bank Transfer",
+        "fields": [
+            {
+                "label": "Account Number",
+                "type": "string",
+                "placeholder": "1234 5667 8976",
+                "isRequired": true
+            },
+            {
+                "label": "Bank Name",
+                "type": "string",
+                "placeholder": "Enter your bank name",
+                "isRequired": true
+            }
+        ],
+        "activeStatus": "active",
+        "defaultMethod": false
+    },
+    {
+        "id": 2,
+        "name": "PayPal",
+        "fields": [
+            {
+                "label": "PayPal Email",
+                "type": "email",
+                "placeholder": "example@paypal.com",
+                "isRequired": true
+            }
+        ],
+        "activeStatus": "inactive",
+        "defaultMethod": false
+    },
+    {
+        "id": 3,
+        "name": "Credit Card",
+        "fields": [
+            {
+                "label": "Card Number",
+                "type": "string",
+                "placeholder": "4532 1234 5678 9012",
+                "isRequired": true
+            },
+            {
+                "label": "Expiry Date",
+                "type": "date",
+                "placeholder": "MM/YY",
+                "isRequired": true
+            },
+            {
+                "label": "CVV",
+                "type": "string",
+                "placeholder": "123",
+                "isRequired": true
+            }
+        ],
+        "activeStatus": "active",
+        "defaultMethod": true
+    },
+    {
+        "id": 4,
+        "name": "Mobile Wallet",
+        "fields": [
+            {
+                "label": "Mobile Number",
+                "type": "string",
+                "placeholder": "077 123 4567",
+                "isRequired": true
+            },
+            {
+                "label": "Provider",
+                "type": "string",
+                "placeholder": "Enter your mobile wallet provider",
+                "isRequired": true
+            }
+        ],
+        "activeStatus": "inactive",
+        "defaultMethod": false
+    },
+    {
+        "id": 5,
+        "name": "Cash on Delivery",
+        "fields": [
+            {
+                "label": "Address",
+                "type": "string",
+                "placeholder": "Enter your delivery address",
+                "isRequired": true
+            }
+        ],
+        "activeStatus": "active",
+        "defaultMethod": false
+    }
+]

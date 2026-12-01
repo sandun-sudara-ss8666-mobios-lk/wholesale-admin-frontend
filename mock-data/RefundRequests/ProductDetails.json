@@ -1,0 +1,51 @@
+[
+    {
+      "id": "RF12350",
+      "ProductName": "Laptop Bag",
+      "Quantity": 1,
+      "TotalPrice": 6000.00,
+      "TotalDiscount": 10.00,
+      "CouponDiscount": 0.00,
+      "TotalTax": 300.00,
+      "Subtotal": 6290.00,
+      "RefundableAmount": 6290.00,
+      "ImageUrl": "https://storage.googleapis.com/website-production/uploads/2023/12/loud-colors-example-1024x586.webp"
+    },
+    {
+      "id": 2,
+      "ProductName": "Classic Watch",
+      "Quantity": 1,
+      "TotalPrice": 350.00,
+      "TotalDiscount": 15.00,
+      "CouponDiscount": 5.00,
+      "TotalTax": 20.00,
+      "Subtotal": 350.00,
+      "RefundableAmount": 350.00,
+      "ImageUrl": "https://example.com/images/classic_watch.jpg"
+    },
+    {
+      "id": 3,
+      "ProductName": "Smartphone Case",
+      "Quantity": 2,
+      "TotalPrice": 50.00,
+      "TotalDiscount": 5.00,
+      "CouponDiscount": 0.00,
+      "TotalTax": 5.00,
+      "Subtotal": 100.00,
+      "RefundableAmount": 100.00,
+      "ImageUrl": "https://example.com/images/smartphone_case.jpg"
+    },
+    {
+      "id": 4,
+      "ProductName": "Bluetooth Headphones",
+      "Quantity": 1,
+      "TotalPrice": 150.00,
+      "TotalDiscount": 10.00,
+      "CouponDiscount": 0.00,
+      "TotalTax": 8.00,
+      "Subtotal": 148.00,
+      "RefundableAmount": 148.00,
+      "ImageUrl": "https://example.com/images/bluetooth_headphones.jpg"
+    }
+  ]
+  

@@ -1,0 +1,22 @@
+[
+  {"id":1,"ProductName":"LunaGlow Serum","TotalSales":42580},
+  {"id":2,"ProductName":"XenoTech Smartwatch","TotalSales":78230},
+  {"id":3,"ProductName":"Zenith Pro Headphones","TotalSales":25400},
+  {"id":4,"ProductName":"EcoTread Running Shoes","TotalSales":54120},
+  {"id":5,"ProductName":"Vortex Drone Pro","TotalSales":91320},
+  {"id":6,"ProductName":"AquaPure Water Filter","TotalSales":18710},
+  {"id":7,"ProductName":"VibrantPulse Speaker","TotalSales":33550},
+  {"id":8,"ProductName":"PowerFlex Resistance Bands","TotalSales":11200},
+  {"id":9,"ProductName":"UltraChill AC Unit","TotalSales":67490},
+  {"id":10,"ProductName":"FusionBlend Mixer","TotalSales":39700},
+  {"id":11,"ProductName":"HyperStrike Basketball","TotalSales":54600},
+  {"id":12,"ProductName":"AeroMax Drone","TotalSales":86230},
+  {"id":13,"ProductName":"SwiftCharge Power Bank","TotalSales":39200},
+  {"id":14,"ProductName":"SmartFit Fitness Tracker","TotalSales":67840},
+  {"id":15,"ProductName":"PureAir Purifier","TotalSales":18550},
+  {"id":16,"ProductName":"QuickBlend Food Processor","TotalSales":28310},
+  {"id":17,"ProductName":"MaxComfort Mattress","TotalSales":75300},
+  {"id":18,"ProductName":"NovaVision VR Headset","TotalSales":49200},
+  {"id":19,"ProductName":"FlexiMove Treadmill","TotalSales":62010},
+  {"id":20,"ProductName":"FusionFit Resistance Bands","TotalSales":17300}
+]

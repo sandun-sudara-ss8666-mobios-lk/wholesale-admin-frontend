@@ -1,0 +1,38 @@
+[
+    {
+      "id": 1,
+      "Name": "John Doe",
+      "Phone": "123-456-7890",
+      "Status": "Active",
+      "Action": "Edit"
+    },
+    {
+      "id": 2,
+      "Name": "Jane Smith",
+      "Phone": "987-654-3210",
+      "Status": "Inactive",
+      "Action": "Activate"
+    },
+    {
+      "id": 3,
+      "Name": "Alice Johnson",
+      "Phone": "555-123-4567",
+      "Status": "Pending",
+      "Action": "Approve"
+    },
+    {
+      "id": 4,
+      "Name": "Bob Brown",
+      "Phone": "444-987-6543",
+      "Status": "Active",
+      "Action": "Edit"
+    },
+    {
+      "id": 5,
+      "Name": "Emily Davis",
+      "Phone": "333-222-1111",
+      "Status": "Inactive",
+      "Action": "Activate"
+    }
+  ]
+  

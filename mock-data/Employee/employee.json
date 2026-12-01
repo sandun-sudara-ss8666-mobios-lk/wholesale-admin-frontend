@@ -1,0 +1,45 @@
+[
+    {
+      "id": 1,
+      "RoleName": "Admin",
+      "Modules": ["User Management, Reports, Settings"],
+      "CreatedAt": "2024-12-01",
+      "Status": "Active"
+    },
+    {
+      "id": 2,
+      "RoleName": "Editor",
+      "Modules": ["Content Management , Media Library"],
+      "CreatedAt": "2024-12-02",
+      "Status": "Active"
+    },
+    {
+      "id": 3,
+      "RoleName": "Viewer",
+      "Modules": ["Dashboard"],
+      "CreatedAt": "2024-12-03",
+      "Status": "Inactive"
+    },
+    {
+      "id": 4,
+      "RoleName": "Support",
+      "Modules": ["Ticket Management, Chat Support"],
+      "CreatedAt": "2024-12-05",
+      "Status": "Active"
+    },
+    {
+      "id": 5,
+      "RoleName": "Manager",
+      "Modules": ["Team Overview, Performance Tracking, Reports"],
+      "CreatedAt": "2024-12-06",
+      "Status": "Active"
+    },
+    {
+      "id": 6,
+      "RoleName": "Guest",
+      "Modules": ["Read-Only Access"],
+      "CreatedAt": "2024-12-07",
+      "Status": "Inactive"
+    }
+  ]
+  
