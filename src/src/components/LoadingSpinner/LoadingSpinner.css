@@ -1,0 +1,66 @@
+/* Container to center the spinner and text */
+.spinner-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+.status-text {
+    margin-top: 20px;
+    font-family: sans-serif;
+    color: #555;
+    font-size: 16px;
+}
+
+/* Keyframes for the rotation animation */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* The main div creates the OUTERMOST circle */
+.simple-spinner {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border: 5px solid #a8d9ee; /* Light track */
+    border-top-color: #0b4f6c; /* Lighter spinner part */
+    border-radius: 50%;
+    animation: spin 2s linear infinite;
+}
+
+/* Create the MIDDLE and INNER circles using ::before and ::after */
+.simple-spinner::before,
+.simple-spinner::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    top: 5px;
+    right: 5px;
+    bottom: 5px;
+    left: 5px;
+}
+
+/* The ::before pseudo-element creates the MIDDLE circle */
+.simple-spinner::before {
+    border: 5px solid #b0e0ff; /* Medium track */
+    border-top-color: #084c91; /* Medium spinner part */
+    animation: spin 1.5s linear infinite reverse; /* Rotates backwards */
+}
+
+/* The ::after pseudo-element creates the INNERMOST circle */
+.simple-spinner::after {
+    top: 15px;
+    right: 15px;
+    bottom: 15px;
+    left: 15px;
+    border: 5px solid #7cc3f2; /* Dark track */
+    border-top-color: #003566; /* Your main color */
+    animation: spin 1s linear infinite; /* Fastest rotation */
+}
