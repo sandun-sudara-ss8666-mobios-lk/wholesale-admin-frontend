@@ -581,7 +581,7 @@ export default function CentralCatalogList() {
                   const profit = msrp - wholesale;
                   const marginPct = msrp > 0 ? ((profit / msrp) * 100).toFixed(1) : 0;
                   const stock = item.centralStockQty;
-                  const threshold = item.lowStockThreshold || 20;
+                  const lowStock = item.lowStockThreshold != null && stock <= item.lowStockThreshold;
 
                   return (
                     <TableRow
@@ -623,7 +623,7 @@ export default function CentralCatalogList() {
                               {item.title}
                             </Typography>
                             <Typography variant="caption" color="#64748B">
-                              {item.category} • {item.brand}
+                              {[item.category, item.brand].filter(Boolean).join(" • ")}
                             </Typography>
                           </Box>
                         </Stack>
@@ -632,7 +632,7 @@ export default function CentralCatalogList() {
                       {/* SKU / Barcode */}
                       <TableCell>
                         <Typography variant="body2" fontWeight={600} color="#1E293B">
-                          {item.sku}
+                          {item.sku || "—"}
                         </Typography>
                         {item.barcode && (
                           <Typography variant="caption" color="#94A3B8">
@@ -683,7 +683,7 @@ export default function CentralCatalogList() {
                           label={
                             stock <= 0
                               ? "Out of Stock"
-                              : stock <= threshold
+                              : lowStock
                               ? `Low: ${stock} units`
                               : `${stock} in stock`
                           }
@@ -693,13 +693,13 @@ export default function CentralCatalogList() {
                             bgcolor:
                               stock <= 0
                                 ? alpha("#EF4444", 0.12)
-                                : stock <= threshold
+                                : lowStock
                                 ? alpha("#F59E0B", 0.12)
                                 : alpha("#10B981", 0.12),
                             color:
                               stock <= 0
                                 ? "#B91C1C"
-                                : stock <= threshold
+                                : lowStock
                                 ? "#B45309"
                                 : "#047857",
                           }}

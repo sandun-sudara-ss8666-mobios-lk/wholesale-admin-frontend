@@ -3,7 +3,7 @@ import { apiGet } from '../../../api/apiManager.js';
 import { showAlterToast } from '../../../utils/swalHelper.js';
 import { Box, Checkbox, FormControlLabel, Grid, Switch, Typography, useTheme, } from "@mui/material";
 import PropTypes from "prop-types";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import MDropDown from "../../MarketDropDown/MDropDown";
 import MTextField from "../../MarketTextField/MTextField";
 import MultipleValuesCheckmarksDropDown from "../../MarketDropDown/MultipleValuesCheckmarksDropDown";
@@ -16,8 +16,9 @@ function PricingAndOthers({
   productType,
   productDetails,
   id,
+  wholesale = false,
+  wholesaleFields,
 }) {
-  const { handleSubmit } = useForm();
   const [currencyOptions, setCurrencyOptions] = useState([]);
   const [ratesLoading, setRatesLoading] = useState(true);
   const [ratesFailed, setRatesFailed] = useState(false);
@@ -45,7 +46,7 @@ function PricingAndOthers({
       setValue("price_currency", productDetails.price_currency || "");
       setValue("unitPrice", productDetails?.unit_price);
       setValue("MinimumOrderQty", productDetails?.minimum_order_qty);
-      setValue("CurrentStockQty", productDetails?.current_stock || "");
+      setValue("CurrentStockQty", productDetails?.current_stock ?? "");
       setValue("DiscountType", productDetails.discount_type);
       setDiscountType(productDetails.discount_type || "NONE"); // Sync local state
       setValue("DiscountAmount", productDetails?.discount || "");
@@ -96,10 +97,6 @@ function PricingAndOthers({
     }
   }, [processingFeeEnabled, setValue]);
 
-  const onSubmit = (data) => {
-    console.log(data);
-  };
-
   const handleDiscountTypeChange = (value) => {
     setDiscountType(value);
     if (value === "NONE") {
@@ -124,32 +121,35 @@ function PricingAndOthers({
         Pricing & Others
       </Typography>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2} sx={{ marginBottom: 2 }}>
           <Grid item xs={12} md={6}>
-            <MDropDown control={control} name="price_currency" label="Product currency" options={[{ value: '', label: 'Use shop currency' }, ...currencyOptions]} placeholder={ratesLoading ? 'Loading saved currencies…' : 'Use shop currency'} disabled={ratesLoading} />
-            {ratesFailed && <Typography variant="caption" color="error" component="p">Saved currencies could not be loaded. Reload the page to try again.</Typography>}
-            {!ratesLoading && !ratesFailed && selectedCurrency && !currencyOptions.some(option => option.value === selectedCurrency) && <Typography variant="caption" color="error" component="p">The current currency ({selectedCurrency}) has no saved rate. Select a configured currency or use shop currency.</Typography>}
-            <Typography variant="caption">Only currencies with saved super-admin rates are available. Variants, fixed product discounts and fixed product taxes use this currency. Shipping uses shop currency.</Typography>
+            {wholesale ? <Typography>Product currency: LKR</Typography> :
+              <MDropDown control={control} name="price_currency" label="Product currency" options={[{ value: '', label: 'Use shop currency' }, ...currencyOptions]} placeholder={ratesLoading ? 'Loading saved currencies…' : 'Use shop currency'} disabled={ratesLoading} />}
+            {!wholesale && <>
+              {ratesFailed && <Typography variant="caption" color="error" component="p">Saved currencies could not be loaded. Reload the page to try again.</Typography>}
+              {!ratesLoading && !ratesFailed && selectedCurrency && !currencyOptions.some(option => option.value === selectedCurrency) && <Typography variant="caption" color="error" component="p">The current currency ({selectedCurrency}) has no saved rate. Select a configured currency or use shop currency.</Typography>}
+              <Typography variant="caption">Only currencies with saved super-admin rates are available. Variants, fixed product discounts and fixed product taxes use this currency. Shipping uses shop currency.</Typography>
+            </>}
           </Grid>
           {/* Unit Price */}
           <Grid item xs={12} md={6}>
             <MTextField
               control={control}
               name="unitPrice"
-              label="Unit Price"
-              placeholder="Enter Unit Price"
+              label={wholesale ? "Suggested retail price (LKR)" : "Unit Price"}
+              placeholder={wholesale ? "Enter suggested retail price" : "Enter Unit Price"}
               required
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          {wholesaleFields}
+          {!wholesale && <Grid item xs={12} md={6}>
             <MTextField
               control={control}
               name="comparePrice" // Changed name to be unique
               label="Compare-at Price"
               placeholder="Enter Compare Price"
             />
-          </Grid>
+          </Grid>}
 
           {/* Discount Type */}
           <Grid item xs={12} sm={6} md={6}>
@@ -433,7 +433,6 @@ function PricingAndOthers({
           {/*  />*/}
           {/*</Grid>*/}
         </Grid>
-      </form>
     </Box>
   );
 }

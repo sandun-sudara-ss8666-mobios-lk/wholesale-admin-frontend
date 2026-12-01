@@ -714,6 +714,9 @@ export default function CatalogExplorer() {
                   <Typography variant="caption" color="#64748B" fontWeight={600}>
                     Suggested Retail: {formatLKR(editingProduct.suggestedRetail)}
                   </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Shared stock: {editingProduct.stock ?? "—"}
+                  </Typography>
                 </Stack>
               </Box>
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, CircularProgress, Container, Grid, Typography, } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Container, Grid, TextField, Typography, } from "@mui/material";
 import { PropaneTank } from "@mui/icons-material";
 // import AddNewProducts from '../../../components/Vendor/AddNewProduct/AddNewProduct';
 import AddNewProducts from "../../../components/Vendor/AddNewProductNew/AddNewProduct";
@@ -11,7 +11,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import ProductVideo from "../../../components/Vendor/AddNewProduct/ProductVideo";
 import ProductSpecification from "../../../components/Vendor/AddNewProduct/ProductSpecification";
 import { FormProvider, useForm } from "react-hook-form";
-import { apiPost } from "../../../api/apiManager";
+import { apiGet, apiPatch, apiPost } from "../../../api/apiManager";
 import { useOrderShopId } from "../../../hooks/useSpecialData";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserRole } from "../../../hooks/useUserData";
@@ -21,8 +21,11 @@ import { showAlterToast } from "../../../utils/swalHelper.js";
 
 // brands/list
 
-function VendorAddNewProduct() {
+function VendorAddNewProduct({ wholesale = false }) {
   const { id } = useParams();
+  const [wholesalePrice, setWholesalePrice] = useState("");
+  const [variantFloors, setVariantFloors] = useState({});
+  const [detailFailed, setDetailFailed] = useState(false);
   const shopId = useOrderShopId();
   const navigate = useNavigate();
   const userRole = useUserRole();
@@ -117,12 +120,21 @@ function VendorAddNewProduct() {
   const fetchProductDetails = async () => {
     if (id) {
       try {
+        if (wholesale) {
+          setDetailFailed(false);
+          const { data } = await apiGet({ path: "/wholesale/central/products/" + id });
+          setWholesalePrice(data.wholesale);
+          setVariantFloors({});
+          setProductDetails(data);
+          return;
+        }
         const response = await apiPost({
           path: "/products/view",
           requestBody: { product_id: id },
         });
         setProductDetails(response.data.data);
       } catch (error) {
+        if (wholesale) setDetailFailed(true);
         console.error("Error fetching product details:", error);
       }
     }
@@ -133,7 +145,55 @@ function VendorAddNewProduct() {
       fetchProductDetails();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, wholesale]);
+
+  function existingVariant(name) {
+    return productDetails?.combination?.find(variant => variant.variation === name);
+  }
+
+  function variantFloor(name) {
+    const existing = existingVariant(name);
+    const saved = productDetails?.wholesaleVariants?.find(variant => Number(variant.variant_id) === existing?.id);
+    return variantFloors[name] ?? saved?.wholesale ?? wholesalePrice;
+  }
+
+  async function saveMaster(payload) {
+    const variants = payload.combinations.map(variant => {
+      const existing = existingVariant(variant.variation);
+      return {
+        ...(existing && { id: existing.id }),
+        variation: variant.variation, image: variant.image || "", sku: variant.sku || "",
+        stock: variant.stock, retail: variant.price, wholesale: Number(variantFloor(variant.variation)),
+      };
+    });
+    const fieldNames = [
+      "short_description", "sku", "unit", "video_url", "video_provider", "minimum_order_qty",
+      "tax", "tax_type", "tax_model", "discount", "discount_type", "shipping_cost", "shipping_days",
+      "free_shipping", "is_shipping_available", "is_pickup_available", "is_processing_fee",
+      "processing_fee", "is_buy_enabled", "is_show_stock", "is_featured", "is_stock_clearance",
+      "is_new_product", "badge_label", "status",
+    ];
+    const productFields = Object.fromEntries(fieldNames
+      .filter(field => payload[field] != null && !Number.isNaN(payload[field]))
+      .map(field => [field, payload[field]]));
+    productFields.is_multiply_qty = Boolean(payload.multiply_qty);
+    productFields.search_tag = (payload.search_tag || []).join(",");
+    const requestBody = {
+      title: payload.name, description: payload.description || "",
+      images: [...new Set([payload.thumbnail, ...(payload.product_images || [])].filter(Boolean))],
+      wholesale: Number(wholesalePrice), retail: payload.unit_price, currency: "LKR",
+      stock: variants.length ? variants.reduce((total, variant) => total + variant.stock, 0) : Number(payload.qty || 0),
+      categoryId: Number(payload.category_id),
+      relations: Object.fromEntries(["product_type", "brand", "sub_category", "sub_sub_category", "sub_sub_sub_category"]
+        .map(field => [field, payload[field + "_id"] ? Number(payload[field + "_id"]) : null])),
+      productFields, variants, replaceVariants: true, specifications: payload.specifications,
+      attributeValues: payload.attributeValues.map(attribute => ({
+        attributeId: Number(attribute.attributeId), values: attribute.values,
+      })),
+    };
+    const path = "/wholesale/central/products" + (id ? "/" + id : "");
+    await (id ? apiPatch : apiPost)({ path, requestBody });
+  }
 
   useEffect(() => {
     if (productDetails) {
@@ -225,7 +285,7 @@ function VendorAddNewProduct() {
       unit: productType == "2" ? data.unit : null,
       search_tag: data.searchtags,
       price_currency: data.price_currency || null,
-      unit_price: parseFloat(data.unitPrice.replace(/,/g, "")),
+      unit_price: parseFloat(String(data.unitPrice).replace(/,/g, "")),
 
       minimum_order_qty:
         productType == "2" ? parseInt(data.MinimumOrderQty, 10) : null,
@@ -271,7 +331,8 @@ function VendorAddNewProduct() {
     };
 
     try {
-      await apiPost({
+      if (wholesale) await saveMaster(payload);
+      else await apiPost({
         path: "/products/create",
         requestBody: payload,
       });
@@ -281,7 +342,8 @@ function VendorAddNewProduct() {
       });
       reset();
       setTimeout(() => {
-        if (userRole === "Admin") {
+        if (wholesale) navigate("/central-catalog/products");
+        else if (userRole === "Admin") {
           navigate("/in-house-products/products-list");
         } else if (userRole === "Vendor") {
           navigate("/products/product-list");
@@ -353,7 +415,7 @@ function VendorAddNewProduct() {
       unit: productType === "2" ? data.unit : null,
       search_tag: data.searchtags,
       price_currency: data.price_currency || null,
-      unit_price: parseFloat(data.unitPrice),
+      unit_price: parseFloat(String(data.unitPrice).replace(/,/g, "")),
       minimum_order_qty:
         productType === "2" ? parseInt(data.MinimumOrderQty, 10) : null,
       qty: productType === "2" ? parseInt(data.CurrentStockQty, 10) : null,
@@ -402,7 +464,8 @@ function VendorAddNewProduct() {
     };
 
     try {
-      await apiPost({
+      if (wholesale) await saveMaster(requestBody);
+      else await apiPost({
         path: "/products/update",
         requestBody: requestBody,
       });
@@ -412,7 +475,8 @@ function VendorAddNewProduct() {
       });
       reset();
       setTimeout(() => {
-        if (userRole === "Admin") {
+        if (wholesale) navigate("/central-catalog/products");
+        else if (userRole === "Admin") {
           navigate("/in-house-products/products-list");
         } else if (userRole === "Vendor") {
           navigate("/products/product-list");
@@ -501,6 +565,8 @@ function VendorAddNewProduct() {
           </Typography>
         </Box>
 
+        {wholesale && id && productDetails?.id !== id ? (detailFailed ?
+          <Alert severity="error">Unable to load the master product.</Alert> : <CircularProgress />) :
         <form onSubmit={handleSubmit(handleFormSubmit)}>
           <Grid container spacing={2}>
             <Grid item xs={12}>
@@ -531,6 +597,21 @@ function VendorAddNewProduct() {
             </Grid>
             <Grid item xs={12}>
               <PricingAndOthers
+                wholesale={wholesale}
+                wholesaleFields={wholesale && <>
+                  <Grid item xs={12} md={6}>
+                    <TextField fullWidth required label="Wholesale price (LKR)" type="number" value={wholesalePrice}
+                      inputProps={{ min: 0, step: "0.01" }} onChange={event => setWholesalePrice(event.target.value)} />
+                  </Grid>
+                  {(methods.watch("combinations") || []).filter(variant => variant.attributeVariation).map(variant => {
+                    const name = variant.attributeVariation;
+                    return <Grid item xs={12} md={6} key={name}>
+                      <TextField fullWidth required label={name + " wholesale price (LKR)"} type="number"
+                        value={variantFloor(name)} inputProps={{ min: 0, step: "0.01" }}
+                        onChange={event => setVariantFloors(current => ({ ...current, [name]: event.target.value }))} />
+                    </Grid>;
+                  })}
+                </>}
                 control={control}
                 setValue={setValue}
                 hasVariationStock={hasVariationStock}
@@ -625,7 +706,7 @@ function VendorAddNewProduct() {
               )}
             </Button>
           </Box>
-        </form>
+        </form>}
       </Container>
 
       <ProductPreviewModal

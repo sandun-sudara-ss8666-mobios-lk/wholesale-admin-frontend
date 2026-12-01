@@ -28,10 +28,10 @@ export default class CentralCatalogService {
       const params = new URLSearchParams();
       if (page) params.append("page", page.toString());
       if (limit) params.append("limit", limit.toString());
-      if (search) params.append("search", search);
+      if (search) params.append("q", search);
       if (category && category !== "ALL") params.append("categoryId", category.toString());
       if (status && status !== "ALL") params.append("status", status);
-      if (sortBy) params.append("sort", sortBy);
+      if (sortBy === "NEWEST") params.append("sort", "newest");
 
       const queryString = params.toString() ? `?${params.toString()}` : "";
       const res = await apiGet({ path: `/wholesale/central/products${queryString}` });
@@ -43,14 +43,14 @@ export default class CentralCatalogService {
       const products = rawItems.map((item) => ({
         ...item,
         id: item.id || item.product_id,
-        sku: item.sku || `AZ-CAT-${item.id || ""}`,
+        sku: item.sku ?? null,
         title: item.title,
-        brand: item.brand || (typeof item.brand === "object" ? item.brand?.name : "A-Z Essentials"),
-        category: typeof item.category === "object" ? item.category?.name : (item.category || "General"),
+        brand: typeof item.brand === "object" ? item.brand?.name : item.brand,
+        category: typeof item.category === "object" ? item.category?.name : item.category,
         wholesalePrice: parseFloat(item.wholesale || item.wholesalePrice || 0),
         suggestedRetailPrice: parseFloat(item.suggestedRetail || item.suggestedRetailPrice || item.retail || 0),
         centralStockQty: item.stock !== undefined ? item.stock : (item.centralStockQty || 0),
-        lowStockThreshold: item.lowStockThreshold || 20,
+        lowStockThreshold: item.lowStockThreshold ?? null,
         status: item.status || "ACTIVE",
         primaryImage:
           ImageService.getImage({
@@ -61,7 +61,7 @@ export default class CentralCatalogService {
           .map((img) => ImageService.getImage({ name: img, type: "brand" }))
           .filter(Boolean),
         subVendorAdoptions: item.subVendorAdoptions || item.adoptions || [],
-        createdAt: item.createdAt || item.created_at || new Date().toISOString(),
+        createdAt: item.createdAt || item.created_at || null,
       }));
 
       return {
@@ -75,15 +75,7 @@ export default class CentralCatalogService {
       };
     } catch (err) {
       console.error("Error fetching central catalog products:", err);
-      return {
-        status: 200,
-        data: {
-          products: [],
-          total: 0,
-          page: Number(page),
-          totalPages: 1,
-        },
-      };
+      throw err;
     }
   }
 
