@@ -26,7 +26,7 @@ export function catalogProductDetails(item) {
     is_shipping_available: fields.ShippingMethod?.includes("ShippingAvailable") ?? true,
     is_pickup_available: fields.ShippingMethod?.includes("PickupAvailable") ?? true,
     is_quotation_enabled: fields.enableQuotation, is_buy_enabled: fields.enableBuyNow ?? true,
-    is_show_stock: fields.showStocks ?? true, video_url: fields.link || fields.youtubeLink || "",
+    is_show_stock: fields.showStocks ?? true, video_url: item.videoUrl || item.video_url || item.youtube_link || (Array.isArray(item.videos) && item.videos[0]) || fields.link || fields.youtubeLink || "",
     image: item.images.slice(1).map(name => ({ name })), thumbnail: item.images[0] || "",
     bundleProducts: [], combination: combinations,
     attributeValue: (fields.attributeValues || []).flatMap(a => a.values.map(value => ({ attribute: { id: a.attributeId }, value }))),
@@ -37,7 +37,8 @@ export function catalogProductDetails(item) {
 export function catalogListingChanges(data) {
   return { title: data.productName, shortDescription: data.shortDescription ?? "", description: data.description ?? "",
     images: [data.thumbnail, ...(data.productImages || [])].filter(Boolean),
-    sellingPrice: Number(String(data.unitPrice).replaceAll(",", "")) };
+    sellingPrice: Number(String(data.unitPrice).replaceAll(",", "")),
+    ...(data.videoUrl !== undefined ? { videoUrl: String(data.videoUrl || "").trim() } : {}) };
 }
 
 export function masterProductChanges(data, original) {
