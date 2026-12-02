@@ -53,8 +53,10 @@ import {
   CheckCircleOutline as CheckCircleOutlineIcon,
   PauseCircleOutline as PauseCircleOutlineIcon,
   AccessTime as AccessTimeIcon,
+  FileUpload as ImportCsvIcon,
 } from "@mui/icons-material";
 import CentralCatalogService from "../../../service/CentralCatalogService";
+import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import { showAlterToast, confirmDialog } from "../../../utils/swalHelper";
 
 function formatLKR(amount) {
@@ -162,6 +164,7 @@ export default function CentralCatalogList() {
   // Adoption Details Modal
   const [selectedProductAdoptions, setSelectedProductAdoptions] = useState(null);
   const [isAdoptionsModalOpen, setIsAdoptionsModalOpen] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
 
   // Load KPI Stats
   const loadStats = useCallback(async () => {
@@ -298,31 +301,46 @@ export default function CentralCatalogList() {
       <Box
         sx={{
           display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
+          flexDirection: { xs: "column", md: "row" },
           justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: "center" },
+          alignItems: { xs: "stretch", md: "center" },
           gap: 2,
           mb: 3,
         }}
       >
-        <Box>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="h5" fontWeight={700} color="#0F172A">
             Central Master Product Catalog
           </Typography>
           <Typography variant="body2" color="#64748B">
-            Master inventory & wholesale catalog. Sub-vendors browse, import, and sell these items.
+            Master inventory &amp; wholesale catalog. Sub-vendors browse, import, and sell these items.
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1.5}>
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          justifyContent="flex-end"
+          sx={{
+            flexShrink: 0,
+            flexWrap: { xs: "wrap", sm: "nowrap" },
+          }}
+        >
           <Button
             variant="outlined"
+            size="small"
             startIcon={<ExportIcon />}
             sx={{
               borderColor: "#CBD5E1",
               color: "#334155",
               textTransform: "none",
               fontWeight: 600,
+              fontSize: "0.84rem",
+              px: 1.5,
+              py: 0.85,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
               "&:hover": { borderColor: "#94A3B8", bgcolor: "#F1F5F9" },
             }}
             onClick={() => showAlterToast({ icon: "info", title: "Catalog export started (CSV)" })}
@@ -330,13 +348,39 @@ export default function CentralCatalogList() {
             Export Catalog
           </Button>
           <Button
+            variant="outlined"
+            size="small"
+            startIcon={<ImportCsvIcon />}
+            sx={{
+              borderColor: "#0284C7",
+              color: "#0284C7",
+              textTransform: "none",
+              fontWeight: 600,
+              fontSize: "0.84rem",
+              px: 1.5,
+              py: 0.85,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              "&:hover": { borderColor: "#0369A1", bgcolor: alpha("#0284C7", 0.06) },
+            }}
+            onClick={() => setBulkImportOpen(true)}
+          >
+            Bulk Upload (CSV)
+          </Button>
+          <Button
             variant="contained"
+            size="small"
             startIcon={<AddIcon />}
             sx={{
               bgcolor: "#0284C7",
               color: "#FFFFFF",
               textTransform: "none",
               fontWeight: 600,
+              fontSize: "0.84rem",
+              px: 1.75,
+              py: 0.85,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
               boxShadow: "0 2px 8px rgba(2, 132, 199, 0.25)",
               "&:hover": { bgcolor: "#0369A1" },
             }}
@@ -1167,6 +1211,16 @@ export default function CentralCatalogList() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Bulk CSV Import Modal */}
+      <BulkCatalogImportModal
+        open={bulkImportOpen}
+        onClose={() => setBulkImportOpen(false)}
+        onImported={() => {
+          fetchProducts();
+          loadStats();
+        }}
+      />
     </Box>
   );
 }

@@ -3,7 +3,7 @@ import { catalogListingChanges, catalogProductDetails, masterProductChanges } fr
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, CircularProgress, Container, Grid, Typography, } from "@mui/material";
-import { PropaneTank } from "@mui/icons-material";
+import { PropaneTank, FileUpload as ImportCsvIcon } from "@mui/icons-material";
 // import AddNewProducts from '../../../components/Vendor/AddNewProduct/AddNewProduct';
 import AddNewProducts from "../../../components/Vendor/AddNewProductNew/AddNewProduct";
 import GeneralSetup from "../../../components/Vendor/AddNewProduct/GeneralSetup";
@@ -20,6 +20,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useUserRole, useShopId } from "../../../hooks/useUserData";
 import { combinedProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
 import ProductPreviewModal from "../../../components/Vendor/AddNewProduct/ProductPreviewModal";
+import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import { showAlterToast } from "../../../utils/swalHelper.js";
 
 // brands/list
@@ -42,6 +43,8 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
   const userRole = useUserRole();
   const [hasVariationStock, setHasVariationStock] = useState([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
+  const [hasBulkImported, setHasBulkImported] = useState(false);
   const [productDetails, setProductDetails] = useState(null);
 
   const methods = useForm({
@@ -543,14 +546,28 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1,
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1.5,
             marginBottom: 2,
           }}
         >
-          <PropaneTank sx={{ fontSize: 30 }} />
-          <Typography variant="h5" color="textPrimary">
-            {masterCatalog ? (id ? "Edit Master Product" : "Add Master Product") : catalogListing ? "Publish Catalog Product" : id ? "Edit Product" : "Add New Product"}
-          </Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <PropaneTank sx={{ fontSize: 30 }} />
+            <Typography variant="h5" color="textPrimary">
+              {masterCatalog ? (id ? "Edit Master Product" : "Add Master Product") : catalogListing ? "Publish Catalog Product" : id ? "Edit Product" : "Add New Product"}
+            </Typography>
+          </Box>
+          {masterCatalog && !id && (
+            <Button
+              variant="outlined"
+              startIcon={<ImportCsvIcon />}
+              onClick={() => setBulkImportOpen(true)}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              Bulk Upload (CSV)
+            </Button>
+          )}
         </Box>
 
         <Box
@@ -703,6 +720,19 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
         onClose={handleClosePreview}
         product={methods.getValues()}
       />
+
+      {masterCatalog && !id && (
+        <BulkCatalogImportModal
+          open={bulkImportOpen}
+          onClose={() => {
+            setBulkImportOpen(false);
+            if (hasBulkImported) {
+              navigate("/central-catalog/products");
+            }
+          }}
+          onImported={() => setHasBulkImported(true)}
+        />
+      )}
     </FormProvider>
   );
 }
