@@ -346,7 +346,7 @@ export default function CentralDropshipOrders() {
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                    A-Z WHOLESALE BILLED
+                    WHOLESALE BILLED
                   </Typography>
                   <Typography variant="h4" sx={{ fontWeight: 800, color: theme.palette.primary.main, mt: 0.5 }}>
                     ${kpis.totalWholesaleVolume?.toFixed(2)}
@@ -445,7 +445,7 @@ export default function CentralDropshipOrders() {
                 <TableCell sx={{ fontWeight: 700 }}>Customer & City</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Dropship Items</TableCell>
                 <TableCell sx={{ fontWeight: 700 }} align="right">
-                  A-Z Wholesale
+                  Wholesale
                 </TableCell>
                 <TableCell sx={{ fontWeight: 700 }} align="right">
                   Retail / Profit
@@ -538,7 +538,7 @@ export default function CentralDropshipOrders() {
                           ${order.financialSummary.totalWholesaleCost.toFixed(2)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
-                          A-Z Cost
+                          Wholesale Cost
                         </Typography>
                       </TableCell>
 

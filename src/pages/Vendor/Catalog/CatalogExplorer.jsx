@@ -233,11 +233,6 @@ export default function CatalogExplorer() {
               <Typography variant="subtitle1" fontWeight={800} color="#0369A1">
                 {newProductsCount} New Master Products Added!
               </Typography>
-              <Typography variant="body2" color="#0284C7">
-                Products added to catalog since your previous login (
-                {previousLoginAt ? new Date(previousLoginAt).toLocaleDateString() : "earlier session"}
-                ). Review and toggle to show in your shop.
-              </Typography>
             </Box>
           </Stack>
 
@@ -253,7 +248,7 @@ export default function CatalogExplorer() {
               borderColor: "#0284C7",
             }}
           >
-            {newOnly ? "Showing New Products Only" : `Review New Arrivals (${newProductsCount})`}
+            {newOnly ? "View All Products" : `View New Arrivals Only (${newProductsCount})`}
           </Button>
         </Card>
       )}

@@ -25,7 +25,7 @@ class DropshipNotificationService {
             targetRole: "Vendor",
             type: "CATALOG_NEW_PRODUCT",
             title: "New catalog product",
-            message: `A-Z Shop added ‘${data.productTitle}’ to the central catalog.`,
+            message: `New product ‘${data.productTitle}’ was added to the central catalog.`,
             timestamp: item.createdAt || item.timestamp || new Date().toISOString(),
             read: Boolean(item.read_at || item.read),
             targetUrl: `/catalog/browse?highlight=${data.productId}`,

@@ -667,7 +667,7 @@ export default function AddEditCatalogProduct() {
                       value={formData.sku}
                       onChange={(e) => handleChange("sku", e.target.value)}
                       error={Boolean(errors.sku)}
-                      helperText={errors.sku || "Unique identifier across A-Z dropshipping warehouse."}
+                      helperText={errors.sku || "Unique identifier across the dropshipping warehouse."}
                     />
                   </Grid>
 
@@ -720,7 +720,7 @@ export default function AddEditCatalogProduct() {
                 <Grid container spacing={2.5}>
                   <Grid item xs={12} sm={6}>
                     <TextField
-                      label="Wholesale Cost (A-Z Price to Sub-Vendor)"
+                      label="Wholesale Cost"
                       fullWidth
                       required
                       type="number"

@@ -1,7 +1,7 @@
 /**
  * CentralCatalogService.js
  *
- * Live Service layer for the A-Z Shop Master Product Catalog (Wholesale/Dropshipping Platform).
+ * Live Service layer for the Central Master Product Catalog (Wholesale/Dropshipping Platform).
  * Directly wired to the backend API endpoints with zero hardcoded mock data.
  */
 
@@ -45,7 +45,7 @@ export default class CentralCatalogService {
         id: item.id || item.product_id,
         sku: item.sku || `AZ-CAT-${item.id || ""}`,
         title: item.title,
-        brand: item.brand || (typeof item.brand === "object" ? item.brand?.name : "A-Z Essentials"),
+        brand: item.brand || (typeof item.brand === "object" ? item.brand?.name : "General"),
         category: typeof item.category === "object" ? item.category?.name : (item.category || "General"),
         wholesalePrice: parseFloat(item.wholesale || item.wholesalePrice || 0),
         suggestedRetailPrice: parseFloat(item.suggestedRetail || item.suggestedRetailPrice || item.retail || 0),
@@ -101,7 +101,7 @@ export default class CentralCatalogService {
         id: raw.id || raw.product_id || id,
         sku: raw.sku || `AZ-CAT-${raw.id || id}`,
         title: raw.title || "",
-        brand: typeof raw.brand === "object" ? raw.brand?.name : (raw.brand || "A-Z Essentials"),
+        brand: typeof raw.brand === "object" ? raw.brand?.name : (raw.brand || "General"),
         category: typeof raw.category === "object" ? raw.category?.name : (raw.category || "General"),
         wholesalePrice: parseFloat(raw.wholesale || raw.wholesalePrice || 0),
         suggestedRetailPrice: parseFloat(raw.suggestedRetail || raw.suggestedRetailPrice || raw.retail || 0),
@@ -283,6 +283,6 @@ export default class CentralCatalogService {
   }
 
   static getBrands() {
-    return ["SoundWave", "HydroPeak", "GlowAura", "PulseTech", "AromaZen", "A-Z Essentials"];
+    return ["SoundWave", "HydroPeak", "GlowAura", "PulseTech", "AromaZen", "General"];
   }
 }

@@ -207,7 +207,7 @@ export default function DropshipNotificationMenu({ userRole }) {
           </Stack>
           <Typography variant="caption" color="text.secondary">
             {isSubVendor
-              ? "New Central Catalog updates & broadcasts from A-Z Shop"
+              ? "New Central Catalog updates & broadcasts"
               : "Sub-vendor store publishing alerts & live activity"}
           </Typography>
         </Box>
@@ -222,7 +222,7 @@ export default function DropshipNotificationMenu({ userRole }) {
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
                 {isSubVendor
-                  ? "You will be alerted here when A-Z Shop adds new products to the catalog."
+                  ? "You will be alerted here when the wholesaler adds new products to the catalog."
                   : "You will be alerted here when sub-vendors publish catalog products."}
               </Typography>
             </Box>

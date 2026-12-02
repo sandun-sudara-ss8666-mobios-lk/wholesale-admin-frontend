@@ -128,7 +128,7 @@ export default function VendorDropshipOrders() {
       case "PENDING_DISPATCH":
         return (
           <Chip
-            label="Pending A-Z Dispatch"
+            label="Pending Central Dispatch"
             size="small"
             sx={{
               bgcolor: alpha(theme.palette.warning.main, 0.12),
@@ -184,7 +184,7 @@ export default function VendorDropshipOrders() {
             My Dropship Customer Orders
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {shopName} • Orders fulfilled directly from A-Z Central Warehouse with real-time tracking
+            {shopName} • Orders fulfilled directly from the Central Warehouse with real-time tracking
           </Typography>
         </Box>
 
@@ -224,7 +224,7 @@ export default function VendorDropshipOrders() {
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                    WHOLESALE COST (A-Z)
+                    WHOLESALE COST
                   </Typography>
                   <Typography variant="h4" sx={{ fontWeight: 800, color: theme.palette.info.main, mt: 0.5 }}>
                     ${metrics.totalWholesaleCost.toFixed(2)}
@@ -270,7 +270,7 @@ export default function VendorDropshipOrders() {
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                    PENDING A-Z PACKING
+                    PENDING CENTRAL PACKING
                   </Typography>
                   <Typography variant="h4" sx={{ fontWeight: 800, color: theme.palette.warning.main, mt: 0.5 }}>
                     {metrics.pendingDispatchCount}
@@ -303,7 +303,7 @@ export default function VendorDropshipOrders() {
           >
             <Tab label="All Store Orders" value="ALL" sx={{ fontWeight: 600, textTransform: "none" }} />
             <Tab
-              label={`Pending A-Z Packing (${metrics.pendingDispatchCount})`}
+              label={`Pending Central Packing (${metrics.pendingDispatchCount})`}
               value="PENDING_DISPATCH"
               sx={{ fontWeight: 600, textTransform: "none" }}
             />
@@ -350,7 +350,7 @@ export default function VendorDropshipOrders() {
                 <TableCell sx={{ fontWeight: 700 }} align="right">
                   Your Net Margin
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Fulfillment by A-Z</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Central Fulfillment</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Courier Tracking</TableCell>
                 <TableCell sx={{ fontWeight: 700 }} align="center">
                   Action
@@ -597,7 +597,7 @@ export default function VendorDropshipOrders() {
                   </Stack>
                   <Stack direction="row" justifyContent="space-between">
                     <Typography variant="body2" color="text.secondary">
-                      Wholesale Cost (Payable to A-Z Warehouse):
+                      Wholesale Cost (Payable to Central Warehouse):
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       -${selectedOrder.financialSummary.totalWholesaleCost.toFixed(2)}

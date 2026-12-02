@@ -1,7 +1,7 @@
 /**
  * DropshipOrderService.js
  *
- * Live Service layer for the A-Z Dropshipping Orders & Fulfillment Hub.
+ * Live Service layer for the Central Dropshipping Orders & Fulfillment Hub.
  * Directly wired to the live backend API endpoints with zero hardcoded mock orders.
  */
 
@@ -175,7 +175,7 @@ class DropshipOrderService {
   }
 
   /**
-   * Get Fulfillment KPIs for A-Z Central Warehouse.
+   * Get Fulfillment KPIs for Central Warehouse.
    * GET /wholesale/orders/kpis
    */
   static async getFulfillmentKpis() {
