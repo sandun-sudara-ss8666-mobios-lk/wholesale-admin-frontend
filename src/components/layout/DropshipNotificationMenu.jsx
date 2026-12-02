@@ -151,16 +151,28 @@ export default function DropshipNotificationMenu({ userRole }) {
         onClose={handleClose}
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
-        PaperProps={{
-          elevation: 6,
-          sx: {
-            width: { xs: 320, sm: 380 },
-            maxHeight: 520,
-            borderRadius: 2.5,
-            mt: 1.5,
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
+        MenuListProps={{ disablePadding: true }}
+        slotProps={{
+          backdrop: {
+            sx: {
+              bgcolor: "rgba(15, 23, 42, 0.08)",
+            },
+          },
+          paper: {
+            elevation: 4,
+            sx: {
+              width: { xs: 320, sm: 390 },
+              maxHeight: 520,
+              borderRadius: 2.5,
+              mt: 1.5,
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              bgcolor: "#FFFFFF",
+              border: "1px solid #CBD5E1",
+              boxShadow:
+                "0 20px 44px -10px rgba(15, 23, 42, 0.24), 0 8px 18px -6px rgba(15, 23, 42, 0.14)",
+            },
           },
         }}
       >
@@ -169,8 +181,8 @@ export default function DropshipNotificationMenu({ userRole }) {
           sx={{
             px: 2.5,
             py: 1.8,
-            bgcolor: alpha(theme.palette.primary.main, 0.04),
-            borderBottom: `1px solid ${theme.palette.divider}`,
+            bgcolor: "#F8FAFC",
+            borderBottom: "1px solid #E2E8F0",
           }}
         >
           <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -258,7 +270,14 @@ export default function DropshipNotificationMenu({ userRole }) {
                     >
                       <ListItemButton
                         onClick={() => handleNotificationClick(notif)}
-                        sx={{ py: 1.5, px: 2, alignItems: "flex-start" }}
+                        sx={{
+                          m: 0,
+                          borderRadius: 0,
+                          py: 1.5,
+                          pl: 2,
+                          pr: 5,
+                          alignItems: "flex-start",
+                        }}
                       >
                         <ListItemAvatar sx={{ minWidth: 46, mt: 0.5 }}>
                           {notif.metadata?.image ? (
@@ -350,8 +369,8 @@ export default function DropshipNotificationMenu({ userRole }) {
           sx={{
             p: 1.2,
             textAlign: "center",
-            bgcolor: alpha(theme.palette.grey[500], 0.04),
-            borderTop: `1px solid ${theme.palette.divider}`,
+            bgcolor: "#F8FAFC",
+            borderTop: "1px solid #E2E8F0",
           }}
         >
           <Button
