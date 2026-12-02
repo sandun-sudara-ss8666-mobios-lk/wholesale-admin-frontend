@@ -233,11 +233,6 @@ export default function CatalogExplorer() {
               <Typography variant="subtitle1" fontWeight={800} color="#0369A1">
                 {newProductsCount} New Master Products Added!
               </Typography>
-              <Typography variant="body2" color="#0284C7">
-                Products added to catalog since your previous login (
-                {previousLoginAt ? new Date(previousLoginAt).toLocaleDateString() : "earlier session"}
-                ). Review and toggle to show in your shop.
-              </Typography>
             </Box>
           </Stack>
 
