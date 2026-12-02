@@ -10,6 +10,67 @@ import WholesaleCatalogService from "./WholesaleCatalogService";
 import ImageService from "./ImageService";
 
 export default class CentralCatalogService {
+  static _normalizeMediaFields(item) {
+    const rawImages = Array.isArray(item.images) ? item.images.filter(Boolean) : null;
+    const rawPrimary =
+      (rawImages && rawImages[0]) ||
+      (item.primaryImage && !String(item.primaryImage).includes("placehold.co")
+        ? item.primaryImage
+        : null);
+    const primaryImage = ImageService.getImage({
+      name: rawPrimary,
+      type: "brand",
+    });
+    const galleryImages = (rawImages ? rawImages.slice(1) : item.galleryImages || [])
+      .map((img) => ImageService.getImage({ name: img, type: "brand" }))
+      .filter(Boolean);
+
+    const mediaList = Array.isArray(item.media) ? item.media : [];
+    const mediaImageCount = mediaList.filter(
+      (m) => String(m?.type || m?.mediaType || "").toLowerCase() === "image"
+    ).length;
+    const mediaVideoCount = mediaList.filter(
+      (m) => String(m?.type || m?.mediaType || "").toLowerCase() === "video"
+    ).length;
+
+    const imageCount =
+      typeof item.imageCount === "number"
+        ? item.imageCount
+        : typeof item.imagesCount === "number"
+        ? item.imagesCount
+        : rawImages
+        ? rawImages.length
+        : rawPrimary || galleryImages.length > 0
+        ? (rawPrimary ? 1 : 0) + galleryImages.length
+        : mediaImageCount;
+
+    const rawVideos = Array.isArray(item.videos)
+      ? item.videos.filter(Boolean)
+      : Array.isArray(item.videoUrls)
+      ? item.videoUrls.filter(Boolean)
+      : null;
+    const videoUrl = item.videoUrl || item.video_url || item.youtube_link || "";
+
+    const videoCount =
+      typeof item.videoCount === "number"
+        ? item.videoCount
+        : typeof item.videosCount === "number"
+        ? item.videosCount
+        : rawVideos
+        ? rawVideos.length
+        : String(videoUrl).trim()
+        ? 1
+        : mediaVideoCount;
+
+    return {
+      primaryImage,
+      galleryImages,
+      videoUrl,
+      imageCount,
+      videoCount,
+    };
+  }
+
   /**
    * Fetch paginated Central Master Catalog products.
    * GET /wholesale/central/products
@@ -40,29 +101,29 @@ export default class CentralCatalogService {
       const total = res?.data?.total !== undefined ? res.data.total : rawItems.length;
 
       // Normalize items for CentralCatalog UI components
-      const products = rawItems.map((item) => ({
-        ...item,
-        id: item.id || item.product_id,
-        sku: item.sku || `AZ-CAT-${item.id || ""}`,
-        title: item.title,
-        brand: item.brand || (typeof item.brand === "object" ? item.brand?.name : "General"),
-        category: typeof item.category === "object" ? item.category?.name : (item.category || "General"),
-        wholesalePrice: parseFloat(item.wholesale || item.wholesalePrice || 0),
-        suggestedRetailPrice: parseFloat(item.suggestedRetail || item.suggestedRetailPrice || item.retail || 0),
-        centralStockQty: item.stock !== undefined ? item.stock : (item.centralStockQty || 0),
-        lowStockThreshold: item.lowStockThreshold || 20,
-        status: item.status || "ACTIVE",
-        primaryImage:
-          ImageService.getImage({
-            name: (item.images && item.images[0]) || item.primaryImage,
-            type: "brand",
-          }) || "https://placehold.co/60x60?text=No+Image",
-        galleryImages: (item.images?.slice(1) || item.galleryImages || [])
-          .map((img) => ImageService.getImage({ name: img, type: "brand" }))
-          .filter(Boolean),
-        subVendorAdoptions: item.subVendorAdoptions || item.adoptions || [],
-        createdAt: item.createdAt || item.created_at || new Date().toISOString(),
-      }));
+      const products = rawItems.map((item) => {
+        const media = this._normalizeMediaFields(item);
+        return {
+          ...item,
+          id: item.id || item.product_id,
+          sku: item.sku || `AZ-CAT-${item.id || ""}`,
+          title: item.title,
+          brand: item.brand || (typeof item.brand === "object" ? item.brand?.name : "General"),
+          category: typeof item.category === "object" ? item.category?.name : (item.category || "General"),
+          wholesalePrice: parseFloat(item.wholesale || item.wholesalePrice || 0),
+          suggestedRetailPrice: parseFloat(item.suggestedRetail || item.suggestedRetailPrice || item.retail || 0),
+          centralStockQty: item.stock !== undefined ? item.stock : (item.centralStockQty || 0),
+          lowStockThreshold: item.lowStockThreshold || 20,
+          status: item.status || "ACTIVE",
+          primaryImage: media.primaryImage || "https://placehold.co/60x60?text=No+Image",
+          galleryImages: media.galleryImages,
+          videoUrl: media.videoUrl,
+          imageCount: media.imageCount,
+          videoCount: media.videoCount,
+          subVendorAdoptions: item.subVendorAdoptions || item.adoptions || [],
+          createdAt: item.createdAt || item.created_at || new Date().toISOString(),
+        };
+      });
 
       return {
         status: 200,
@@ -96,6 +157,7 @@ export default class CentralCatalogService {
       const res = await apiGet({ path: `/wholesale/central/products/${id}` });
       const raw = res?.data?.product || res?.data || {};
 
+      const media = this._normalizeMediaFields(raw);
       const product = {
         ...raw,
         id: raw.id || raw.product_id || id,
@@ -110,13 +172,11 @@ export default class CentralCatalogService {
         centralStockQty: raw.stock !== undefined ? raw.stock : (raw.centralStockQty || 0),
         lowStockThreshold: raw.lowStockThreshold || 20,
         status: raw.status || "ACTIVE",
-        primaryImage: ImageService.getImage({
-          name: (raw.images && raw.images[0]) || raw.primaryImage,
-          type: "brand",
-        }),
-        galleryImages: (raw.images?.slice(1) || raw.galleryImages || [])
-          .map((img) => ImageService.getImage({ name: img, type: "brand" }))
-          .filter(Boolean),
+        primaryImage: media.primaryImage,
+        galleryImages: media.galleryImages,
+        videoUrl: media.videoUrl,
+        imageCount: media.imageCount,
+        videoCount: media.videoCount,
         specifications: raw.specifications || [],
         tags: raw.tags || [],
         subVendorAdoptions: raw.subVendorAdoptions || raw.adoptions || [],
