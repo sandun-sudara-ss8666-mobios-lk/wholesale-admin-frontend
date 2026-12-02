@@ -187,7 +187,7 @@ export default function CatalogProductDetails() {
               {adoptions.length} Shops
             </Typography>
             <Typography variant="caption" color="#64748B">
-              Active published storefronts
+              Shops with this product
             </Typography>
           </Card>
         </Grid>
@@ -326,7 +326,7 @@ export default function CatalogProductDetails() {
                 Active Sub-Vendor Store Placements
               </Typography>
               <Typography variant="body2" color="#64748B">
-                Sub-vendors who have selected this catalog product, customized their listings, and published them for sale (BR-05 & BR-06).
+                Shops that have added this product, including unpublished listings.
               </Typography>
             </Box>
 
@@ -337,7 +337,7 @@ export default function CatalogProductDetails() {
                   No Sub-Vendor Placements Yet
                 </Typography>
                 <Typography variant="body2" color="#94A3B8">
-                  When sub-vendors browse the central catalog and publish this item, their shop details and custom selling prices will show up here.
+                  When sub-vendors add this item to their shops, their shop details and custom selling prices will show up here.
                 </Typography>
               </Box>
             ) : (
@@ -351,7 +351,7 @@ export default function CatalogProductDetails() {
                       <TableCell sx={{ fontWeight: 700 }}>Sub-Vendor Retail Price</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Sub-Vendor Margin</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Units Sold</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Published Date</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Date added</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -389,7 +389,7 @@ export default function CatalogProductDetails() {
                           </TableCell>
                           <TableCell sx={{ fontWeight: 600 }}>{adv.salesCount || 0} units</TableCell>
                           <TableCell sx={{ color: "#64748B", fontSize: "0.85rem" }}>
-                            {new Date(adv.publishedAt).toLocaleDateString()}
+                            {new Date(adv.addedAt).toLocaleDateString()}
                           </TableCell>
                         </TableRow>
                       );

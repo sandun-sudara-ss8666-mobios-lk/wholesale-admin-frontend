@@ -66,12 +66,7 @@ export default function CentralCatalogList() {
   // State
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({
-    totalProducts: 0,
-    activeProducts: 0,
-    totalStoreAdoptions: 0,
-    lowOrOutOfStock: 0,
-  });
+  const [stats, setStats] = useState(null);
 
   // Filter & Search states
   const [search, setSearch] = useState("");
@@ -96,7 +91,8 @@ export default function CentralCatalogList() {
         setStats(res.data);
       }
     } catch (err) {
-      console.error("Failed to load catalog stats:", err);
+      setStats(null);
+      showAlterToast({ icon: "error", title: "Could not load catalog statistics." });
     }
   }, []);
 
@@ -180,9 +176,27 @@ export default function CentralCatalogList() {
 
   // View Sub-Vendor Adoptions Modal
   const handleOpenAdoptions = (product) => {
+    setPlacements(null);
+    setPlacementError(false);
     setSelectedProductAdoptions(product);
     setIsAdoptionsModalOpen(true);
   };
+
+  const [placements, setPlacements] = useState(null);
+  const [placementError, setPlacementError] = useState(false);
+
+  useEffect(() => {
+    if (!isAdoptionsModalOpen || !selectedProductAdoptions) return;
+    let current = true;
+    CentralCatalogService.getProductAdoptions(selectedProductAdoptions.id)
+      .then((shops) => {
+        if (current) setPlacements(shops);
+      })
+      .catch(() => {
+        if (current) setPlacementError(true);
+      });
+    return () => { current = false; };
+  }, [isAdoptionsModalOpen, selectedProductAdoptions]);
 
   // Reset Filters
   const handleResetFilters = () => {
@@ -216,7 +230,7 @@ export default function CentralCatalogList() {
             Central Master Product Catalog
           </Typography>
           <Typography variant="body2" color="#64748B">
-            Central master inventory & wholesale catalog. Sub-vendors browse, import, and sell these items.
+            Master inventory & wholesale catalog. Sub-vendors browse, import, and sell these items.
           </Typography>
         </Box>
 
@@ -272,7 +286,7 @@ export default function CentralCatalogList() {
                   Total Catalog Items
                 </Typography>
                 <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ mt: 0.5 }}>
-                  {stats.totalProducts}
+                  {stats?.totalProducts ?? "—"}
                 </Typography>
               </Box>
               <Box
@@ -306,7 +320,7 @@ export default function CentralCatalogList() {
                   Active in Sub-Vendor Catalog
                 </Typography>
                 <Typography variant="h4" fontWeight={800} color="#059669" sx={{ mt: 0.5 }}>
-                  {stats.activeProducts}
+                  {stats?.activeProducts ?? "—"}
                 </Typography>
               </Box>
               <Box
@@ -340,7 +354,7 @@ export default function CentralCatalogList() {
                   Sub-Vendor Store Placements
                 </Typography>
                 <Typography variant="h4" fontWeight={800} color="#6366F1" sx={{ mt: 0.5 }}>
-                  {stats.totalStoreAdoptions}
+                  {stats?.totalStoreAdoptions ?? "—"}
                 </Typography>
               </Box>
               <Box
@@ -374,7 +388,7 @@ export default function CentralCatalogList() {
                   Low / Out of Stock
                 </Typography>
                 <Typography variant="h4" fontWeight={800} color="#D97706" sx={{ mt: 0.5 }}>
-                  {stats.lowOrOutOfStock}
+                  {stats?.lowOrOutOfStock ?? "—"}
                 </Typography>
               </Box>
               <Box
@@ -539,12 +553,11 @@ export default function CentralCatalogList() {
             <TableHead sx={{ bgcolor: "#F8FAFC" }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 700, color: "#475569", py: 1.8 }}>Master Product</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Master SKU / Barcode</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Wholesale Cost</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Suggested Retail (MSRP)</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Profit Margin</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Central Stock</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Sub-Vendor Adoptions</TableCell>
+                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Shops using this product</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Catalog Live</TableCell>
                 <TableCell align="center" sx={{ fontWeight: 700, color: "#475569" }}>
                   Actions
@@ -629,18 +642,6 @@ export default function CentralCatalogList() {
                         </Stack>
                       </TableCell>
 
-                      {/* SKU / Barcode */}
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={600} color="#1E293B">
-                          {item.sku}
-                        </Typography>
-                        {item.barcode && (
-                          <Typography variant="caption" color="#94A3B8">
-                            UPC: {item.barcode}
-                          </Typography>
-                        )}
-                      </TableCell>
-
                       {/* Wholesale Cost */}
                       <TableCell>
                         <Typography variant="body2" fontWeight={700} color="#0284C7">
@@ -708,21 +709,21 @@ export default function CentralCatalogList() {
 
                       {/* Sub-Vendor Adoptions */}
                       <TableCell>
-                        <Tooltip title="Click to view which sub-vendor shops are selling this product">
+                        <Tooltip title="View shops that have added this product">
                           <Chip
                             clickable
                             icon={<StorefrontIcon style={{ fontSize: 14 }} />}
-                            label={`${item.subVendorAdoptions?.length || 0} Shops`}
+                            label={`${item.shopCount ?? 0} ${item.shopCount === 1 ? "shop" : "shops"}`}
                             size="small"
                             onClick={() => handleOpenAdoptions(item)}
                             sx={{
                               fontWeight: 600,
                               bgcolor:
-                                (item.subVendorAdoptions?.length || 0) > 0
+                                (item.shopCount ?? 0) > 0
                                   ? alpha("#6366F1", 0.12)
                                   : "#F1F5F9",
                               color:
-                                (item.subVendorAdoptions?.length || 0) > 0
+                                (item.shopCount ?? 0) > 0
                                   ? "#4F46E5"
                                   : "#64748B",
                               "&:hover": {
@@ -825,10 +826,14 @@ export default function CentralCatalogList() {
         </DialogTitle>
         <DialogContent dividers>
           <Typography variant="body2" color="#64748B" sx={{ mb: 2 }}>
-            Master Product: <strong>{selectedProductAdoptions?.title}</strong> ({selectedProductAdoptions?.sku})
+            Product Name : <strong>{selectedProductAdoptions?.title}</strong>
           </Typography>
 
-          {selectedProductAdoptions?.subVendorAdoptions?.length > 0 ? (
+          {placementError ? (
+            <Typography role="alert">Could not load the shops for this product.</Typography>
+          ) : placements === null ? (
+            <CircularProgress aria-label="Loading shops" size={24} />
+          ) : placements.length > 0 ? (
             <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0" }}>
               <Table size="small">
                 <TableHead sx={{ bgcolor: "#F8FAFC" }}>
@@ -838,18 +843,19 @@ export default function CentralCatalogList() {
                     <TableCell sx={{ fontWeight: 600 }}>Wholesale Cost</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Shop Selling Price</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Shop Profit</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Published Date</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Date added</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {selectedProductAdoptions.subVendorAdoptions.map((adv, idx) => {
+                  {placements.map((adv) => {
                     const wholesale = selectedProductAdoptions.wholesalePrice || 0;
                     const selling = adv.subVendorSellingPrice || 0;
                     const profit = selling - wholesale;
                     return (
-                      <TableRow key={idx}>
+                      <TableRow key={adv.shopId}>
                         <TableCell sx={{ fontWeight: 600, color: "#0F172A" }}>
-                          {adv.shopName} (Shop #{adv.shopId})
+                          {adv.shopName}
+                          <Typography variant="caption" display="block">{adv.published ? "Published" : "Unpublished"}</Typography>
                         </TableCell>
                         <TableCell sx={{ color: "#334155" }}>{adv.subVendorCustomTitle}</TableCell>
                         <TableCell>{formatLKR(wholesale)}</TableCell>
@@ -860,7 +866,7 @@ export default function CentralCatalogList() {
                           +{formatLKR(profit)}
                         </TableCell>
                         <TableCell sx={{ color: "#64748B", fontSize: "0.8rem" }}>
-                          {new Date(adv.publishedAt).toLocaleDateString()}
+                          {new Date(adv.addedAt).toLocaleDateString()}
                         </TableCell>
                       </TableRow>
                     );
@@ -872,10 +878,10 @@ export default function CentralCatalogList() {
             <Box sx={{ p: 4, textAlign: "center" }}>
               <StorefrontIcon sx={{ fontSize: 40, color: "#CBD5E1", mb: 1 }} />
               <Typography variant="body1" fontWeight={600} color="#475569">
-                No Sub-Vendors Have Adopted This Item Yet
+                No shops have added this product yet
               </Typography>
               <Typography variant="body2" color="#94A3B8">
-                When sub-vendors browse the central catalog and publish this item to their storefronts, their shop details and custom selling prices will appear here.
+                When sub-vendors add this item to their shops, their shop details and custom selling prices will appear here.
               </Typography>
             </Box>
           )}

@@ -195,7 +195,7 @@ export default function CatalogExplorer() {
             Wholesale Master Catalog
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {shopName} • Every master product appears automatically. Toggle &quot;Show in store&quot; to publish instantly.
+            Every master product appears automatically. Toggle &quot;Show in store&quot; to publish instantly.
           </Typography>
         </Box>
 
