@@ -44,9 +44,7 @@ function AddNewProducts({
       const productTypeIndex = productTypes.findIndex(
         (type) => String(type.id) === String(productDetails.product_type.id)
       );
-      if (productTypeIndex !== -1) {
-        setActiveTab(productTypeIndex);
-      }
+      setActiveTab(productTypeIndex === -1 ? false : productTypeIndex);
     }
   }, [id, productDetails, setValue, productTypes]);
 
@@ -63,21 +61,20 @@ function AddNewProducts({
     const fetchProductTypes = async () => {
       try {
         const response = await apiGet({ path: "/product-type/all" });
-          // Reverse the product types to change their order : requirement change for get Physical first
-          setProductTypes(response?.data?.data.reverse() || []);
-        console.log("Fetched Product Types:", response.data.data);
-        // If not in edit mode, set a default product type and active tab
-        if (!id && response.data.data.length > 0) {
-          const index = catalogMode ? Math.max(0, response.data.data.findIndex(type => Number(type.id) === 2)) : 0;
-          setValue("productType", String(response.data.data[index].id));
-          setActiveTab(index);
+        const physicalTypes = (response?.data?.data || []).filter(
+          (type) => type.name?.trim().toLowerCase() === "physical"
+        );
+        setProductTypes(physicalTypes);
+        if (!id && physicalTypes.length > 0) {
+          setValue("productType", String(physicalTypes[0].id));
+          setActiveTab(0);
         }
       } catch (error) {
         console.error("Error fetching product types:", error);
       }
     };
     fetchProductTypes();
-  }, [setValue, id, catalogMode]);
+  }, [setValue, id]);
 
   // Fetch bundle options from the API
   useEffect(() => {

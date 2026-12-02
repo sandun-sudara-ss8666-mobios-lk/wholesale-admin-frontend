@@ -553,7 +553,25 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
           </Typography>
         </Box>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <Box
+          component="form"
+          onSubmit={handleSubmit(handleFormSubmit)}
+          sx={id && !masterCatalog ? {
+            "& :is([inert] .MuiInputBase-root, .MuiInputBase-root.Mui-disabled, [inert] [contenteditable], [inert] :has(> input[type=file]))": {
+              backgroundColor: "#BFDBDF",
+              color: "text.disabled",
+            },
+            "& :is([inert] .MuiOutlinedInput-root, .MuiOutlinedInput-root.Mui-disabled) .MuiOutlinedInput-notchedOutline": {
+              borderColor: "#6DCBDC",
+            },
+            "& [inert] .MuiInputBase-input": {
+              WebkitTextFillColor: (theme) => theme.palette.text.disabled,
+            },
+            "& [inert] :is(.MuiButtonBase-root, .MuiSelect-icon)": {
+              color: "action.disabled",
+            },
+          } : undefined}
+        >
           <Grid container spacing={2}>
             <Grid item xs={12} {...locked}>
               <Status
@@ -677,7 +695,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
               )}
             </Button>
           </Box>
-        </form>
+        </Box>
       </Container>
 
       <ProductPreviewModal
