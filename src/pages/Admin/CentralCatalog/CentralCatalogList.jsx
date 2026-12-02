@@ -216,7 +216,7 @@ export default function CentralCatalogList() {
             Central Master Product Catalog
           </Typography>
           <Typography variant="body2" color="#64748B">
-            A-Z Shop master inventory & wholesale catalog. Sub-vendors browse, import, and sell these items.
+            Central master inventory & wholesale catalog. Sub-vendors browse, import, and sell these items.
           </Typography>
         </Box>
 

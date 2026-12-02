@@ -253,7 +253,7 @@ export default function CatalogExplorer() {
               borderColor: "#0284C7",
             }}
           >
-            {newOnly ? "Showing New Products Only" : `Review New Arrivals (${newProductsCount})`}
+            {newOnly ? "View All Products" : `View New Arrivals Only (${newProductsCount})`}
           </Button>
         </Card>
       )}

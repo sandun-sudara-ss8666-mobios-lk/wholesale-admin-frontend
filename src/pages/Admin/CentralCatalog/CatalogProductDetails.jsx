@@ -140,7 +140,7 @@ export default function CatalogProductDetails() {
               {formatLKR(wholesale)}
             </Typography>
             <Typography variant="caption" color="#94A3B8">
-              A-Z base revenue per unit
+              Base revenue per unit
             </Typography>
           </Card>
         </Grid>

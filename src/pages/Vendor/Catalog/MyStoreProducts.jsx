@@ -311,7 +311,7 @@ export default function MyStoreProducts() {
                           {formatLKR(suggested)}
                         </Typography>
                         <Typography variant="caption" color="#94A3B8">
-                          A-Z MSRP
+                          Catalog MSRP
                         </Typography>
                       </TableCell>
 
