@@ -1,6 +1,6 @@
 import { apiPost } from "../../../api/apiManager";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   Pagination,
   Box,
@@ -36,7 +36,8 @@ import {
   Refresh as RefreshIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
-import { useShopId, useShopName, useSessionCutoff } from "../../../hooks/useUserData";
+import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
+import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
 
 /**
@@ -61,13 +62,11 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
 }
 
 export default function CatalogExplorer() {
-  const navigate = useNavigate();
   const theme = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightId = searchParams.get("highlight");
 
   const shopId = useShopId();
-  const shopName = useShopName() || "My Wholesale Shop";
 
   // Server session cutoff (Increment 3)
   const { previousLoginAt, firstLogin } = useSessionCutoff();
@@ -89,6 +88,7 @@ export default function CatalogExplorer() {
 
   // Toggling state per product to show spinner during PATCH
   const [togglingId, setTogglingId] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
 
   const highlightCardRef = useRef(null);
 
@@ -558,7 +558,7 @@ export default function CatalogExplorer() {
                       size="small"
                       variant="outlined"
                       startIcon={<EditIcon sx={{ fontSize: 14 }} />}
-                      onClick={() => navigate("/catalog/publish/" + item.id)}
+                      onClick={() => setEditingProduct(item)}
                       sx={{
                         textTransform: "none",
                         fontWeight: 600,
@@ -577,9 +577,23 @@ export default function CatalogExplorer() {
         </Grid>
       )}
 
+      {totalCount > limit && (
+        <Pagination
+          page={page}
+          count={Math.ceil(totalCount / limit)}
+          onChange={(_, value) => setPage(value)}
+          sx={{ mt: 3 }}
+        />
+      )}
 
-      {totalCount > limit && <Pagination page={page} count={Math.ceil(totalCount / limit)}
-        onChange={(_, value) => setPage(value)} sx={{ mt: 3 }} />}
+      {/* Sub-Vendor Catalog Product Edit Modal */}
+      <SubVendorCatalogEditModal
+        open={Boolean(editingProduct)}
+        product={editingProduct}
+        shopId={shopId}
+        onClose={() => setEditingProduct(null)}
+        onSaved={fetchCatalog}
+      />
     </Box>
   );
 }
