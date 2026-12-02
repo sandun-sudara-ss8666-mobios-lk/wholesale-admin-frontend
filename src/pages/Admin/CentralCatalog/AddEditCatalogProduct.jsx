@@ -564,7 +564,7 @@ export default function AddEditCatalogProduct() {
               {isEdit ? "Edit Master Catalog Product" : "Add Product to Central Catalog"}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              A-Z Shop Dropship Hub • Manage wholesale offerings available to all sub-vendors
+              Manage wholesale offerings available to all sub-vendors
             </Typography>
           </Box>
         </Stack>

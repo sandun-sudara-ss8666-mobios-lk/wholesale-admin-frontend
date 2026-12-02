@@ -252,7 +252,7 @@ export default function CentralDropshipOrders() {
             Central Warehouse Dropship Fulfillment
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            A-Z Shop Central Dispatch • Fulfill dropshipped customer orders placed across Sub-Vendor storefronts
+            Fulfill dropshipped customer orders placed across Sub-Vendor storefronts
           </Typography>
         </Box>
 

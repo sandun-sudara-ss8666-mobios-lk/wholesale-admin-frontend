@@ -59,7 +59,6 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
 export default function MyStoreProducts() {
   const navigate = useNavigate();
   const shopId = useShopId();
-  const shopName = useShopName() || "My Wholesale Shop";
   const { previousLoginAt, firstLogin } = useSessionCutoff();
 
   const [products, setProducts] = useState([]);
@@ -152,7 +151,7 @@ export default function MyStoreProducts() {
       >
         <Box>
           <Typography variant="h5" fontWeight={700} color="#0F172A">
-            My Store Listings ({shopName})
+            My Store Listings
           </Typography>
           <Typography variant="body2" color="#64748B">
             Manage your store-specific titles, selling prices, and live visibility on your storefront.
@@ -286,11 +285,6 @@ export default function MyStoreProducts() {
                             <Typography variant="subtitle2" fontWeight={700} color="#0F172A" noWrap>
                               {item.title}
                             </Typography>
-                            {item.description && (
-                              <Typography variant="caption" color="#64748B" noWrap display="block">
-                                {item.description}
-                              </Typography>
-                            )}
                           </Box>
                         </Stack>
                       </TableCell>

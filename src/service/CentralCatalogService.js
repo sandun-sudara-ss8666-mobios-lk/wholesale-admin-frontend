@@ -260,64 +260,15 @@ export default class CentralCatalogService {
    * GET /wholesale/central/stats
    */
   static async getCatalogStats() {
-    try {
-      const res = await apiGet({ path: "/wholesale/central/stats" });
-      if (res && (res.status === 200 || res.status === 201) && res.data) {
-        return {
-          status: 200,
-          data: {
-            totalProducts: res.data.totalProducts || res.data.total || 0,
-            activeProducts: res.data.activeProducts || 0,
-            totalStoreAdoptions: res.data.totalStoreAdoptions || res.data.totalAdoptions || 0,
-            lowOrOutOfStock: res.data.lowOrOutOfStock || 0,
-          },
-        };
-      }
-    } catch (err) {
-      // Fallback: Calculate from catalog list
-      try {
-        const catalogRes = await this.getCatalogProducts({ limit: 100 });
-        const products = catalogRes.data?.products || [];
-        return {
-          status: 200,
-          data: {
-            totalProducts: products.length,
-            activeProducts: products.filter((p) => p.status === "ACTIVE").length,
-            totalStoreAdoptions: products.reduce((acc, p) => acc + (p.subVendorAdoptions?.length || 0), 0),
-            lowOrOutOfStock: products.filter((p) => p.centralStockQty <= (p.lowStockThreshold || 20)).length,
-          },
-        };
-      } catch (e) {
-        console.error("Could not calculate catalog stats:", e);
-      }
-    }
-
-    return {
-      status: 200,
-      data: {
-        totalProducts: 0,
-        activeProducts: 0,
-        totalStoreAdoptions: 0,
-        lowOrOutOfStock: 0,
-      },
-    };
+    return apiGet({ path: "/wholesale/central/stats" });
   }
 
-  /**
-   * Get list of sub-vendors who have published this catalog item.
-   * GET /wholesale/central/products/:id/adoptions
-   */
   static async getProductAdoptions(productId) {
-    try {
-      const res = await apiGet({ path: `/wholesale/central/products/${productId}/adoptions` });
-      if (res && res.status === 200) {
-        const adoptions = res.data?.adoptions || (Array.isArray(res.data) ? res.data : []);
-        return { status: 200, data: adoptions };
-      }
-    } catch (err) {
-      console.warn(`Could not fetch adoptions for #${productId}:`, err);
+    const res = await apiGet({ path: `/wholesale/central/products/${productId}` });
+    if (!Array.isArray(res.data?.subVendorAdoptions)) {
+      throw new Error("Shop listings unavailable");
     }
-    return { status: 200, data: [] };
+    return res.data.subVendorAdoptions;
   }
 
   static getCategories() {
