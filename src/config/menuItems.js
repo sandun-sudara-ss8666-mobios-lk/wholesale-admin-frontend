@@ -78,7 +78,7 @@ export const menuItems = [
     id: "orders",
     title: "ORDERS",
     icon: ordersIcon,
-    roles: ["Admin", "Vendor"],
+    roles: ["Admin"],
     children: [
       {
         id: "all-orders",
@@ -146,6 +146,13 @@ export const menuItems = [
     ],
   },
   {
+    id: "vendor-dropship-orders",
+    title: "MY DROPSHIP ORDERS",
+    icon: ordersIcon,
+    path: "/vendor/dropship-orders",
+    roles: ["VendorAdmin"],
+  },
+  {
     id: "refund-requests",
     title: "REFUND REQUESTS",
     icon: refundRequestsIcon,
@@ -195,12 +202,6 @@ export const menuItems = [
         title: "My Store Listings",
         icon: "",
         path: "/catalog/my-products",
-      },
-      {
-        id: "vendor-dropship-orders",
-        title: "My Dropship Orders",
-        icon: "",
-        path: "/vendor/dropship-orders",
       },
     ],
   },
@@ -288,12 +289,12 @@ export const menuItems = [
         icon: "",
         path: "/admin/dropship-activity",
       },
-      {
-        id: "dropship-warehouse-fulfillment",
-        title: "Warehouse Fulfillment",
-        icon: "",
-        path: "/admin/dropship-orders",
-      },
+      // {
+      //   id: "dropship-warehouse-fulfillment",
+      //   title: "Warehouse Fulfillment",
+      //   icon: "",
+      //   path: "/admin/dropship-orders",
+      // },
     ],
   },
   // {

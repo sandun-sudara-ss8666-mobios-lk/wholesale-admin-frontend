@@ -91,7 +91,7 @@ export default function SubVendorPublishLog() {
               Sub-Vendor Publishing Activity & Audit Feed
             </Typography>
             <Typography variant="body2" color="#64748B">
-              Live audit stream of sub-vendors publishing central catalog products to their storefronts (Contract §6).
+              Live audit stream of sub-vendors publishing central catalog products to their storefronts.
             </Typography>
           </Box>
         </Stack>

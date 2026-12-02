@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Box } from "@mui/material";
 import ShopDetails from "./ShopDetails";
 import PropTypes from 'prop-types';
@@ -13,7 +14,7 @@ function SubscriptionContent({ vendorInfo }) {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const vendorId = vendorInfo.id;
+  const vendorId = vendorInfo?.id;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -21,10 +22,14 @@ function SubscriptionContent({ vendorInfo }) {
     const fetchSubscriptionPlans = async () => {
 
       // Don't fetch if vendorId isn't available yet
-      if (!vendorId) return;
+      if (!vendorId) {
+        setLoading(false);
+        return;
+      }
 
       try {
         setLoading(true);
+        setError(null);
         const response = await apiPost({
           path: '/subscription-plan/list',
           requestBody: {
@@ -35,19 +40,32 @@ function SubscriptionContent({ vendorInfo }) {
           signal: controller.signal // Pass abort signal
         });
 
-        if (response.data.status === 201) {
+        if (controller.signal.aborted) return;
+
+        if (response.data.status === 201 || response.data.status === 200) {
           const apiData = response.data.data;
           const transformedPlans = normalizeActiveSubscriptionPlans(apiData.data);
 
           setPlans(transformedPlans);
-          setTotalPages(apiData.totalPages);
+          setTotalPages(apiData.totalPages || 1);
+        } else {
+          setError(response.data?.message || 'Failed to fetch subscription plans');
         }
       } catch (err) {
-        if (err.name !== 'AbortError') { // Ignore cancellation errors
-          setError(err.message || 'Failed to fetch subscription plans');
+        if (
+          axios.isCancel(err) ||
+          err?.name === 'AbortError' ||
+          err?.name === 'CanceledError' ||
+          err?.code === 'ERR_CANCELED'
+        ) {
+          // Ignore cancellation errors (e.g. React StrictMode remount or tab switch)
+          return;
         }
+        setError(err.message || 'Failed to fetch subscription plans');
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
