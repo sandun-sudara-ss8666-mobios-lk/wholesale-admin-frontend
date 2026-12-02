@@ -572,7 +572,7 @@ export default function CatalogExplorer() {
                         px: 1.2,
                       }}
                     >
-                      {item.listingId ? "Edit listing" : "Customize and publish"}
+                      {item.listingId ? "Edit listing" : "Customize"}
                     </Button>
                   </CardActions>
                 </Card>
