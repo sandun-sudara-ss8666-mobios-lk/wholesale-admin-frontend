@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { Alert, Box, Button, FormControl, FormControlLabel, InputLabel, MenuItem, Paper, Select, Switch, TextField, Typography } from "@mui/material";
 import TemplateService from "../../../../service/TemplateService.js";
 import { useSelector } from "react-redux";
-import defaultBanner from "../../../../assets/images/SampleBanners/BannerBiz.png";
+import defaultBanner from "../../../../assets/images/SampleBanners/default-banner.jpg";
 import { createDefaultBannerEditorData } from "../homePageDefaults.js";
 import ResponsiveBannerPanel from "./ResponsiveBannerPanel.jsx";
 import BannerAllSizesPreview, { BannerDisplayPreviewBar } from "./BannerAllSizesPreview.jsx";
@@ -480,7 +480,7 @@ const EditableBanner = forwardRef(function EditableBanner(
               tempBannerData,
               focusedPreviewDevice,
               defaultBanner
-            )}")`}
+            )}"), url("${defaultBanner}")`}
             role="region"
             aria-label="Banner preview"
             sx={{

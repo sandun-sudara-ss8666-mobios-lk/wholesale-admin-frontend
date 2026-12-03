@@ -29,7 +29,7 @@ import {
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import TemplateService from "../../../../service/TemplateService.js";
-import defaultBannerImg from "../../../../assets/images/SampleBanners/BannerBiz.png";
+import defaultBannerImg from "../../../../assets/images/SampleBanners/default-banner.jpg";
 import ResponsiveBannerPanel from "./ResponsiveBannerPanel.jsx";
 import BannerAllSizesPreview, { BannerDisplayPreviewBar } from "./BannerAllSizesPreview.jsx";
 import {
@@ -1366,6 +1366,10 @@ const EditableBannerBlack = forwardRef(function EditableBannerBlack(
                       component="img"
                       src={sb.url}
                       alt="Banner option"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = defaultBannerImg;
+                      }}
                       sx={{ width: "100%", height: 140, objectFit: "cover", display: "block" }}
                     />
                     {isSelected && (

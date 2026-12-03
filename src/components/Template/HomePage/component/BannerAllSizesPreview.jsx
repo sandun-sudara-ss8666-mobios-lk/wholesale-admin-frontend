@@ -6,6 +6,7 @@ import {
   PhoneIphone,
   TabletMac,
 } from "@mui/icons-material";
+import defaultPreviewBanner from "../../../../assets/images/SampleBanners/default-banner.jpg";
 import {
   BANNER_DEVICES,
   normalizeResponsiveBanners,
@@ -394,6 +395,10 @@ const BannerAllSizesPreview = ({
                               component="img"
                               src={imageUrl}
                               alt={`${device.label} banner preview`}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = defaultPreviewBanner;
+                              }}
                               sx={{
                                 width: "100%",
                                 height: "100%",
