@@ -6,6 +6,10 @@ import App from './App';
 import './index.css';
 import store, { persistor } from './app/store';
 
+import { installImageFallback } from "./utils/installImageFallback";
+
+installImageFallback();
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>

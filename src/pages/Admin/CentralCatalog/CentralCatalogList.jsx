@@ -782,12 +782,8 @@ export default function CentralCatalogList() {
                         <Stack direction="row" spacing={1.25} alignItems="center">
                           <Box
                             component="img"
-                            src={item.primaryImage || "https://placehold.co/80x80?text=No+Image"}
+                            src={item.primaryImage || "/no-image.png"}
                             alt={item.title}
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = "https://placehold.co/80x80?text=No+Image";
-                            }}
                             sx={{
                               width: 44,
                               height: 44,

@@ -216,12 +216,8 @@ export default function CatalogProductDetails() {
               <Grid item xs={12} md={5}>
                 <Box
                   component="img"
-                  src={product.primaryImage || "https://placehold.co/400x400?text=No+Image"}
+                  src={product.primaryImage || "/no-image.png"}
                   alt={product.title}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = "https://placehold.co/400x400?text=No+Image";
-                  }}
                   sx={{
                     width: "100%",
                     height: 320,
@@ -240,10 +236,6 @@ export default function CatalogProductDetails() {
                           component="img"
                           src={gImg}
                           alt={`Gallery ${idx}`}
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = "https://placehold.co/150x150?text=No+Image";
-                          }}
                           sx={{
                             width: "100%",
                             height: 70,
