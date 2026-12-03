@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Box,
+  Chip,
   Typography,
   Paper,
   Tooltip,
@@ -11,13 +12,14 @@ import PropTypes from "prop-types";
 import { useForm } from "react-hook-form";
 import Image from "../../../assets/images/image-.png";
 import DeleteIcon from "@mui/icons-material/Delete";
+import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { apiPost } from "../../../api/apiManager";
 import ImageService from "../../../service/ImageService";
 import ImageCropper from "../../../utils/ImageCropper";
 import { useFormContext } from "react-hook-form";
 import { useMediaUserId } from "../../../hooks/useSpecialData";
 
-function ProductThumbnail({ setValue, productDetails, id }) {
+function ProductThumbnail({ setValue, productDetails, id, masterLayout = false }) {
   const {
     formState: { errors },
     getValues,
@@ -141,11 +143,161 @@ function ProductThumbnail({ setValue, productDetails, id }) {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          height: "100vh",
+          height: masterLayout ? 180 : "100vh",
         }}
       >
-        <CircularProgress />
+        <CircularProgress size={masterLayout ? 24 : 40} />
       </Box>
+    );
+  }
+
+  if (masterLayout) {
+    return (
+      <>
+        <Box sx={{ width: "100%" }}>
+          <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 1 }}>
+            Main Image <span style={{ color: "#DC2626" }}>*</span>
+          </Typography>
+
+          <Box
+            sx={{
+              position: "relative",
+              width: "100%",
+              height: 190,
+              borderRadius: 2,
+              border: errors.thumbnail ? "1.5px solid #DC2626" : "1.5px dashed #CBD5E1",
+              bgcolor: "#F8FAFC",
+              overflow: "hidden",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transition: "border-color 0.15s, background-color 0.15s",
+              "&:hover": { borderColor: "#0284C7", bgcolor: "#F0F9FF" },
+            }}
+          >
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/jpg"
+              onChange={handleImageChange}
+              style={{ display: "none" }}
+              id="product-thumbnail-upload"
+              onDrop={(e) => {
+                e.preventDefault();
+                handleImageChange(e);
+              }}
+              onDragOver={(e) => e.preventDefault()}
+            />
+
+            {image ? (
+              <>
+                <Chip
+                  label="Main Image"
+                  size="small"
+                  sx={{
+                    position: "absolute",
+                    top: 8,
+                    left: 8,
+                    zIndex: 2,
+                    height: 22,
+                    fontSize: "0.7rem",
+                    fontWeight: 700,
+                    bgcolor: "#0284C7",
+                    color: "#FFFFFF",
+                  }}
+                />
+                <Tooltip title="Remove main image">
+                  <IconButton
+                    size="small"
+                    onClick={removeImage}
+                    sx={{
+                      position: "absolute",
+                      top: 6,
+                      right: 6,
+                      zIndex: 2,
+                      bgcolor: "rgba(255,255,255,0.92)",
+                      color: "#DC2626",
+                      border: "1px solid #E2E8F0",
+                      "&:hover": { bgcolor: "#FEF2F2" },
+                    }}
+                  >
+                    <DeleteIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </Tooltip>
+                <label
+                  htmlFor="product-thumbnail-upload"
+                  style={{ width: "100%", height: "100%", cursor: "pointer", display: "block" }}
+                >
+                  <Box
+                    component="img"
+                    src={image}
+                    alt="Main product preview"
+                    sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
+                </label>
+              </>
+            ) : (
+              <label
+                htmlFor="product-thumbnail-upload"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "16px",
+                  textAlign: "center",
+                }}
+              >
+                <AddPhotoAlternateOutlinedIcon sx={{ fontSize: 34, color: "#0284C7", mb: 0.75 }} />
+                <Typography variant="body2" fontWeight={600} color="#0F172A">
+                  Upload Main Image
+                </Typography>
+                <Typography variant="caption" color="#64748B" sx={{ mt: 0.4 }}>
+                  JPG, PNG, JPEG · Max 2 MB
+                </Typography>
+              </label>
+            )}
+
+            {isUploading && (
+              <Box
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  bgcolor: "rgba(255,255,255,0.75)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  zIndex: 3,
+                }}
+              >
+                <CircularProgress size={26} />
+              </Box>
+            )}
+          </Box>
+
+          {errors.thumbnail && (
+            <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.5 }}>
+              {errors.thumbnail.message}
+            </Typography>
+          )}
+          {error && (
+            <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.5 }}>
+              {error}
+            </Typography>
+          )}
+        </Box>
+
+        <ImageCropper
+          src={src}
+          originalFileType={originalFileType}
+          onImageCropped={handleImageCropped}
+          onError={setError}
+          onClose={handleCropperClose}
+          openCrop={openCrop}
+        />
+      </>
     );
   }
 
@@ -328,6 +480,7 @@ ProductThumbnail.propTypes = {
   setValue: PropTypes.func.isRequired,
   productDetails: PropTypes.object,
   id: PropTypes.any,
+  masterLayout: PropTypes.bool,
 };
 
 export default ProductThumbnail;

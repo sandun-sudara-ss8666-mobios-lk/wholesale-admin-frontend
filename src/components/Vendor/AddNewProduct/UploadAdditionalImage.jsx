@@ -1,5 +1,6 @@
 import {
   Box,
+  Grid,
   Typography,
   Paper,
   Tooltip,
@@ -10,11 +11,12 @@ import PropTypes from "prop-types";
 import { useState, useEffect } from "react";
 import Image from "../../../assets/images/image-.png";
 import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
 import { apiPost } from "../../../api/apiManager";
 import ImageService from "../../../service/ImageService";
 import { useMediaUserId } from "../../../hooks/useSpecialData";
 
-function UploadAdditionalImage({ setValue, productDetails, id }) {
+function UploadAdditionalImage({ setValue, productDetails, id, masterLayout = false }) {
   const [images, setImages] = useState([]);
   const [error, setError] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -84,7 +86,7 @@ function UploadAdditionalImage({ setValue, productDetails, id }) {
 
       // Wrap FileReader processing in a promise for better flow control
       const readFile = () =>
-        new Promise((resolve, reject) => {
+        new Promise((resolve) => {
           reader.onloadend = () => {
             newImages.push({
               src: reader.result,
@@ -155,10 +157,122 @@ function UploadAdditionalImage({ setValue, productDetails, id }) {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          height: "100vh",
+          height: masterLayout ? 180 : "100vh",
         }}
       >
-        <CircularProgress />
+        <CircularProgress size={masterLayout ? 24 : 40} />
+      </Box>
+    );
+  }
+
+  if (masterLayout) {
+    return (
+      <Box sx={{ width: "100%" }}>
+        <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 1 }}>
+          Gallery Images ({images.length})
+        </Typography>
+
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/jpg"
+          onChange={handleImageChange}
+          style={{ display: "none" }}
+          id="additional-image-upload"
+          multiple
+          onDrop={(e) => {
+            e.preventDefault();
+            handleImageChange(e);
+          }}
+          onDragOver={(e) => e.preventDefault()}
+        />
+
+        <Grid container spacing={1.25}>
+          {images.map((image, index) => (
+            <Grid item xs={6} key={index}>
+              <Box
+                sx={{
+                  position: "relative",
+                  width: "100%",
+                  aspectRatio: "1 / 1",
+                  borderRadius: 2,
+                  overflow: "hidden",
+                  border: "1px solid #E2E8F0",
+                  bgcolor: "#F8FAFC",
+                }}
+              >
+                <Tooltip title="Remove image">
+                  <IconButton
+                    size="small"
+                    onClick={() => removeImage(index)}
+                    sx={{
+                      position: "absolute",
+                      top: 4,
+                      right: 4,
+                      zIndex: 2,
+                      bgcolor: "rgba(255,255,255,0.92)",
+                      color: "#DC2626",
+                      border: "1px solid #E2E8F0",
+                      "&:hover": { bgcolor: "#FEF2F2" },
+                    }}
+                  >
+                    <DeleteIcon sx={{ fontSize: 15 }} />
+                  </IconButton>
+                </Tooltip>
+                <Box
+                  component="img"
+                  src={image.src}
+                  alt={`Gallery ${index + 1}`}
+                  sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                />
+              </Box>
+            </Grid>
+          ))}
+
+          <Grid item xs={images.length === 0 ? 12 : 6}>
+            <Box
+              component="label"
+              htmlFor="additional-image-upload"
+              sx={{
+                width: "100%",
+                aspectRatio: images.length === 0 ? "auto" : "1 / 1",
+                height: images.length === 0 ? 190 : "auto",
+                minHeight: images.length === 0 ? 190 : 90,
+                borderRadius: 2,
+                border: "1.5px dashed #CBD5E1",
+                bgcolor: "#F8FAFC",
+                cursor: "pointer",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                p: 1.5,
+                textAlign: "center",
+                transition: "border-color 0.15s, background-color 0.15s",
+                "&:hover": { borderColor: "#0284C7", bgcolor: "#F0F9FF" },
+              }}
+            >
+              {isUploading ? (
+                <CircularProgress size={22} />
+              ) : (
+                <>
+                  <AddIcon sx={{ fontSize: 24, color: "#475569", mb: 0.4 }} />
+                  <Typography variant="caption" fontWeight={700} color="#334155">
+                    Add Images
+                  </Typography>
+                  <Typography variant="caption" color="#64748B" sx={{ fontSize: "0.68rem" }}>
+                    Max 2 MB each
+                  </Typography>
+                </>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
+
+        {error && (
+          <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.75 }}>
+            {error}
+          </Typography>
+        )}
       </Box>
     );
   }
@@ -337,6 +451,7 @@ UploadAdditionalImage.propTypes = {
   setValue: PropTypes.func.isRequired,
   productDetails: PropTypes.object,
   id: PropTypes.any,
+  masterLayout: PropTypes.bool,
 };
 
 export default UploadAdditionalImage;
