@@ -56,7 +56,7 @@ export default class CentralCatalogService {
           ImageService.getImage({
             name: (item.images && item.images[0]) || item.primaryImage,
             type: "brand",
-          }) || "https://placehold.co/60x60?text=No+Image",
+          }) || "/no-image.png",
         galleryImages: (item.images?.slice(1) || item.galleryImages || [])
           .map((img) => ImageService.getImage({ name: img, type: "brand" }))
           .filter(Boolean),

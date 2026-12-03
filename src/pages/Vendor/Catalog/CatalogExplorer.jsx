@@ -448,7 +448,7 @@ export default function CatalogExplorer() {
                   <CardMedia
                     component="img"
                     height="180"
-                    image={item.images?.[0] || "https://placehold.co/300x200?text=Master+Product"}
+                    image={item.images?.[0] || "/no-image.png"}
                     alt={item.title}
                     sx={{ objectFit: "cover", bgcolor: "#F8FAFC" }}
                   />

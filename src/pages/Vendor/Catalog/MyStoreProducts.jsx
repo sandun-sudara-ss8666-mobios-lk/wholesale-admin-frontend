@@ -268,7 +268,7 @@ export default function MyStoreProducts() {
                   const { profit, marginPct } = calculateProfitAndMargin(selling, wholesale);
                   const isLive = Boolean(item.published);
                   const isToggling = togglingId === item.id;
-                  const primaryImg = (item.images && item.images[0]) || "https://placehold.co/60x60?text=No+Image";
+                  const primaryImg = (item.images && item.images[0]) || "/no-image.png";
 
                   return (
                     <TableRow key={item.id} hover>
