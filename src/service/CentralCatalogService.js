@@ -10,6 +10,67 @@ import WholesaleCatalogService from "./WholesaleCatalogService";
 import ImageService from "./ImageService";
 
 export default class CentralCatalogService {
+  static _normalizeMediaFields(item) {
+    const rawImages = Array.isArray(item.images) ? item.images.filter(Boolean) : null;
+    const rawPrimary =
+      (rawImages && rawImages[0]) ||
+      (item.primaryImage && !String(item.primaryImage).includes("placehold.co")
+        ? item.primaryImage
+        : null);
+    const primaryImage = ImageService.getImage({
+      name: rawPrimary,
+      type: "brand",
+    });
+    const galleryImages = (rawImages ? rawImages.slice(1) : item.galleryImages || [])
+      .map((img) => ImageService.getImage({ name: img, type: "brand" }))
+      .filter(Boolean);
+
+    const mediaList = Array.isArray(item.media) ? item.media : [];
+    const mediaImageCount = mediaList.filter(
+      (m) => String(m?.type || m?.mediaType || "").toLowerCase() === "image"
+    ).length;
+    const mediaVideoCount = mediaList.filter(
+      (m) => String(m?.type || m?.mediaType || "").toLowerCase() === "video"
+    ).length;
+
+    const imageCount =
+      typeof item.imageCount === "number"
+        ? item.imageCount
+        : typeof item.imagesCount === "number"
+        ? item.imagesCount
+        : rawImages
+        ? rawImages.length
+        : rawPrimary || galleryImages.length > 0
+        ? (rawPrimary ? 1 : 0) + galleryImages.length
+        : mediaImageCount;
+
+    const rawVideos = Array.isArray(item.videos)
+      ? item.videos.filter(Boolean)
+      : Array.isArray(item.videoUrls)
+      ? item.videoUrls.filter(Boolean)
+      : null;
+    const videoUrl = item.videoUrl || item.video_url || item.youtube_link || "";
+
+    const videoCount =
+      typeof item.videoCount === "number"
+        ? item.videoCount
+        : typeof item.videosCount === "number"
+        ? item.videosCount
+        : rawVideos
+        ? rawVideos.length
+        : String(videoUrl).trim()
+        ? 1
+        : mediaVideoCount;
+
+    return {
+      primaryImage,
+      galleryImages,
+      videoUrl,
+      imageCount,
+      videoCount,
+    };
+  }
+
   /**
    * Fetch paginated Central Master Catalog products.
    * GET /wholesale/central/products
@@ -96,6 +157,7 @@ export default class CentralCatalogService {
       const res = await apiGet({ path: `/wholesale/central/products/${id}` });
       const raw = res?.data?.product || res?.data || {};
 
+      const media = this._normalizeMediaFields(raw);
       const product = {
         ...raw,
         id: raw.id || raw.product_id || id,
@@ -117,6 +179,9 @@ export default class CentralCatalogService {
         galleryImages: (raw.images?.slice(1) || raw.galleryImages || [])
           .map((img) => ImageService.getImage({ name: img, type: "brand" }))
           .filter(Boolean),
+          videoUrl: media.videoUrl,
+          imageCount: media.imageCount,
+          videoCount: media.videoCount,
         specifications: raw.specifications || [],
         tags: raw.tags || [],
         subVendorAdoptions: raw.subVendorAdoptions || raw.adoptions || [],

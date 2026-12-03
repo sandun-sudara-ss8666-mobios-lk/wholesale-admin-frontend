@@ -1,6 +1,6 @@
 import { apiPost } from "../../../api/apiManager";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   Pagination,
   Box,
@@ -21,6 +21,7 @@ import {
   Stack,
   Switch,
   TextField,
+  Tooltip,
   Typography,
   alpha,
   useTheme,
@@ -36,7 +37,8 @@ import {
   Refresh as RefreshIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
-import { useShopId, useShopName, useSessionCutoff } from "../../../hooks/useUserData";
+import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
+import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
 
 /**
@@ -61,13 +63,11 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
 }
 
 export default function CatalogExplorer() {
-  const navigate = useNavigate();
   const theme = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightId = searchParams.get("highlight");
 
   const shopId = useShopId();
-  const shopName = useShopName() || "My Wholesale Shop";
 
   // Server session cutoff (Increment 3)
   const { previousLoginAt, firstLogin } = useSessionCutoff();
@@ -76,6 +76,7 @@ export default function CatalogExplorer() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const [totalNewArrivals, setTotalNewArrivals] = useState(0);
 
   // Filters
   const [search, setSearch] = useState("");
@@ -89,27 +90,89 @@ export default function CatalogExplorer() {
 
   // Toggling state per product to show spinner during PATCH
   const [togglingId, setTogglingId] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
 
   const highlightCardRef = useRef(null);
 
-  // Fetch Catalog
+  const newParam = searchParams.get("new");
+
+  // Ensure clicking a notification resets search/filters so new arrivals & highlighted product are visible
+  useEffect(() => {
+    if (highlightId) {
+      setPage(1);
+      setSearch("");
+      setCategoryId("ALL");
+      setPublishedFilter("ALL");
+      if (newParam !== "true") {
+        setNewOnly(false);
+      }
+    }
+  }, [highlightId, newParam]);
+
+  // Fetch Catalog & accurate total New Arrivals count
   const fetchCatalog = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await WholesaleCatalogService.getVendorCatalog(shopId, {
-        page,
-        limit,
-        q: search,
-        categoryId: categoryId === "ALL" ? null : categoryId,
-        newOnly, publishedFilter, productId: highlightId,
-        sort: "newFirst",
-        previousLoginAt,
-        firstLogin,
-      });
+      const [catalogRes, newArrivalsRes] = await Promise.all([
+        WholesaleCatalogService.getVendorCatalog(shopId, {
+          page,
+          limit,
+          q: search,
+          categoryId: categoryId === "ALL" ? null : categoryId,
+          newOnly,
+          publishedFilter,
+          sort: "newFirst",
+          previousLoginAt,
+          firstLogin,
+        }),
+        !firstLogin
+          ? WholesaleCatalogService.getVendorCatalog(shopId, {
+              page: 1,
+              limit: 1,
+              newOnly: true,
+              previousLoginAt,
+              firstLogin,
+            }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
 
-      if (res.status === 200 && res.data?.items) {
-        setProducts(res.data.items);
-        setTotalCount(res.data.total);
+      let items = catalogRes?.status === 200 && catalogRes.data?.items ? catalogRes.data.items : [];
+      const total = catalogRes?.data?.total ?? items.length;
+
+      // If arriving from a notification and the highlighted item isn't on the current page,
+      // fetch just that item and pin it at the top without hiding the rest of the catalog.
+      if (
+        highlightId &&
+        page === 1 &&
+        !search &&
+        categoryId === "ALL" &&
+        publishedFilter === "ALL" &&
+        !items.some((p) => String(p.id) === String(highlightId))
+      ) {
+        try {
+          const singleRes = await WholesaleCatalogService.getVendorCatalog(shopId, {
+            page: 1,
+            limit: 1,
+            productId: highlightId,
+            previousLoginAt,
+            firstLogin,
+          });
+          const highlightedItem = singleRes?.data?.items?.[0];
+          if (highlightedItem) {
+            items = [highlightedItem, ...items];
+          }
+        } catch {
+          // Non-fatal: still display the catalog
+        }
+      }
+
+      if (catalogRes?.status === 200) {
+        setProducts(items);
+        setTotalCount(total);
+      }
+
+      if (newArrivalsRes?.status === 200) {
+        setTotalNewArrivals(newArrivalsRes.data?.total ?? 0);
       }
     } catch (err) {
       console.error("Error fetching vendor catalog:", err);
@@ -125,8 +188,9 @@ export default function CatalogExplorer() {
 
   useEffect(() => { setPage(1); }, [search, newOnly, categoryId, publishedFilter]);
 
-  // Count new products
-  const newProductsCount = products.filter((p) => p.isNew === true).length;
+  // Accurate new products count across all new arrivals (never capped to a single highlighted item)
+  const pageNewCount = products.filter((p) => p.isNew === true).length;
+  const newProductsCount = Math.max(totalNewArrivals, pageNewCount);
 
   // Auto-scroll to highlighted product from notification
   useEffect(() => {
@@ -181,7 +245,6 @@ export default function CatalogExplorer() {
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
-      {highlightId && <Button onClick={() => setSearchParams({})}>View full catalog</Button>}
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -199,15 +262,28 @@ export default function CatalogExplorer() {
           </Typography>
         </Box>
 
-        <Button
-          variant="outlined"
-          startIcon={<RefreshIcon />}
-          onClick={fetchCatalog}
-          size="small"
-          sx={{ textTransform: "none", fontWeight: 600 }}
-        >
-          Refresh Catalog
-        </Button>
+        <Stack direction="row" spacing={1} alignItems="center">
+          {highlightId && (
+            <Button
+              variant="outlined"
+              size="small"
+              color="warning"
+              onClick={() => setSearchParams({})}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              Clear highlight
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={fetchCatalog}
+            size="small"
+            sx={{ textTransform: "none", fontWeight: 600 }}
+          >
+            Refresh Catalog
+          </Button>
+        </Stack>
       </Stack>
 
       {/* Requirement 3: Surface New Arrivals on Login */}
@@ -231,7 +307,7 @@ export default function CatalogExplorer() {
             <NewBadgeIcon sx={{ color: "#0284C7", fontSize: 32 }} />
             <Box>
               <Typography variant="subtitle1" fontWeight={800} color="#0369A1">
-                {newProductsCount} New Master Products Added!
+                {newProductsCount} New Master Product{newProductsCount === 1 ? "" : "s"} Added!
               </Typography>
             </Box>
           </Stack>
@@ -283,69 +359,149 @@ export default function CatalogExplorer() {
       )}
 
       {/* Filter and Search Bar */}
-      <Card elevation={0} sx={{ p: 2.5, mb: 3, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} sm={6} md={4}>
-            <TextField
-              fullWidth
-              size="small"
-              placeholder="Search by product title"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: "#94A3B8" }} />
-                  </InputAdornment>
-                ),
+      <Card
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 3,
+          borderRadius: 2.5,
+          border: "1px solid #E2E8F0",
+          bgcolor: "#FFFFFF",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 1.5,
+            alignItems: "center",
+          }}
+        >
+          <TextField
+            size="small"
+            placeholder="Search by product title"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: "#94A3B8" }} />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              flex: "1 1 220px",
+              minWidth: { xs: "100%", sm: 220 },
+              bgcolor: "#F8FAFC",
+              "& .MuiOutlinedInput-root": { height: 40 },
+            }}
+          />
+
+          <FormControl
+            size="small"
+            sx={{
+              flex: { xs: "1 1 calc(50% - 6px)", md: "0 1 180px" },
+              minWidth: 155,
+            }}
+          >
+            <InputLabel id="cat-label">Category</InputLabel>
+            <Select
+              labelId="cat-label"
+              label="Category"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              sx={{ height: 40 }}
+            >
+              <MenuItem value="ALL">All Categories</MenuItem>
+              {categories.map((c) => (
+                <MenuItem key={c.id} value={c.id}>
+                  {c.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl
+            size="small"
+            sx={{
+              flex: { xs: "1 1 calc(50% - 6px)", md: "0 1 190px" },
+              minWidth: 165,
+            }}
+          >
+            <InputLabel id="pub-filter-label">Store Visibility</InputLabel>
+            <Select
+              labelId="pub-filter-label"
+              label="Store Visibility"
+              value={publishedFilter}
+              onChange={(e) => setPublishedFilter(e.target.value)}
+              sx={{ height: 40 }}
+            >
+              <MenuItem value="ALL">All Products</MenuItem>
+              <MenuItem value="PUBLISHED">Shown in Store Only</MenuItem>
+              <MenuItem value="UNPUBLISHED">Hidden from Store Only</MenuItem>
+            </Select>
+          </FormControl>
+
+          <Tooltip title="Hide products that are already shown in your store">
+            <Box
+              onClick={() =>
+                setPublishedFilter((prev) =>
+                  prev === "UNPUBLISHED" ? "ALL" : "UNPUBLISHED"
+                )
+              }
+              sx={{
+                height: 40,
+                px: 1.5,
+                ml: { xs: 0, lg: "auto" },
+                flexShrink: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 1,
+                borderRadius: 1.5,
+                cursor: "pointer",
+                userSelect: "none",
+                border:
+                  publishedFilter === "UNPUBLISHED"
+                    ? "1.5px solid #0284C7"
+                    : "1px solid #CBD5E1",
+                bgcolor:
+                  publishedFilter === "UNPUBLISHED"
+                    ? alpha("#0284C7", 0.08)
+                    : "#F8FAFC",
+                transition: "border-color 0.15s, background-color 0.15s",
+                "&:hover": {
+                  borderColor: "#0284C7",
+                  bgcolor: alpha("#0284C7", 0.06),
+                },
               }}
-              sx={{ bgcolor: "#F8FAFC" }}
-            />
-          </Grid>
-
-          <Grid item xs={6} sm={3} md={3}>
-            <FormControl fullWidth size="small">
-              <InputLabel id="cat-label">Category</InputLabel>
-              <Select
-                labelId="cat-label"
-                label="Category"
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-              >
-                <MenuItem value="ALL">All Categories</MenuItem>
-                {categories.map(c => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={6} sm={3} md={2.5}>
-            <FormControl fullWidth size="small">
-              <InputLabel id="pub-filter-label">Store Visibility</InputLabel>
-              <Select
-                labelId="pub-filter-label"
-                label="Store Visibility"
-                value={publishedFilter}
-                onChange={(e) => setPublishedFilter(e.target.value)}
-              >
-                <MenuItem value="ALL">All Products</MenuItem>
-                <MenuItem value="PUBLISHED">Shown in Store Only</MenuItem>
-                <MenuItem value="UNPUBLISHED">Hidden from Store Only</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={12} sm={12} md={2.5}>
-            <Stack direction="row" spacing={1} justifyContent="flex-end" alignItems="center">
-              <Chip
-                clickable
-                label={newOnly ? "Filter: New Products Only" : "Filter: All Products"}
-                color={newOnly ? "primary" : "default"}
-                onClick={() => setNewOnly((prev) => !prev)}
-                sx={{ fontWeight: 700 }}
+            >
+              <Switch
+                size="small"
+                inputProps={{ "aria-label": "Hide In-Store Products" }}
+                checked={publishedFilter === "UNPUBLISHED"}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  setPublishedFilter(e.target.checked ? "UNPUBLISHED" : "ALL");
+                }}
+                onClick={(e) => e.stopPropagation()}
+                color="primary"
+                sx={{ mr: -0.5 }}
               />
-            </Stack>
-          </Grid>
-        </Grid>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: "0.82rem",
+                  color:
+                    publishedFilter === "UNPUBLISHED" ? "#0369A1" : "#334155",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Hide In-Store Products
+              </Typography>
+            </Box>
+          </Tooltip>
+        </Box>
       </Card>
 
       {/* Catalog Grid View */}
@@ -372,7 +528,7 @@ export default function CatalogExplorer() {
 
             const { profit, marginPct } = calculateProfitAndMargin(effectiveSellingPrice, wholesaleCost);
             const isShownInStore = Boolean(item.published);
-            const isHighlighted = item.id === highlightId;
+            const isHighlighted = Boolean(highlightId) && String(item.id) === String(highlightId);
             const isTogglingThis = togglingId === item.id;
 
             return (
@@ -558,7 +714,7 @@ export default function CatalogExplorer() {
                       size="small"
                       variant="outlined"
                       startIcon={<EditIcon sx={{ fontSize: 14 }} />}
-                      onClick={() => navigate("/catalog/publish/" + item.id)}
+                      onClick={() => setEditingProduct(item)}
                       sx={{
                         textTransform: "none",
                         fontWeight: 600,
@@ -567,7 +723,7 @@ export default function CatalogExplorer() {
                         px: 1.2,
                       }}
                     >
-                      {item.listingId ? "Edit listing" : "Customize"}
+                      {item.listingId ? "Edit Product" : "Customize"}
                     </Button>
                   </CardActions>
                 </Card>
@@ -577,9 +733,23 @@ export default function CatalogExplorer() {
         </Grid>
       )}
 
+      {totalCount > limit && (
+        <Pagination
+          page={page}
+          count={Math.ceil(totalCount / limit)}
+          onChange={(_, value) => setPage(value)}
+          sx={{ mt: 3 }}
+        />
+      )}
 
-      {totalCount > limit && <Pagination page={page} count={Math.ceil(totalCount / limit)}
-        onChange={(_, value) => setPage(value)} sx={{ mt: 3 }} />}
+      {/* Sub-Vendor Catalog Product Edit Modal */}
+      <SubVendorCatalogEditModal
+        open={Boolean(editingProduct)}
+        product={editingProduct}
+        shopId={shopId}
+        onClose={() => setEditingProduct(null)}
+        onSaved={fetchCatalog}
+      />
     </Box>
   );
 }

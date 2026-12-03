@@ -34,7 +34,8 @@ import {
   Inventory2Outlined as StockIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
-import { useShopId, useShopName, useSessionCutoff } from "../../../hooks/useUserData";
+import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
+import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
 
 /**
@@ -68,6 +69,7 @@ export default function MyStoreProducts() {
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [togglingId, setTogglingId] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
 
   const fetchStoreListings = useCallback(async () => {
     setLoading(true);
@@ -371,8 +373,8 @@ export default function MyStoreProducts() {
 
                       {/* Action */}
                       <TableCell align="center">
-                        <Tooltip title="Customize Listing (Title, Description, Selling Price)">
-                          <IconButton size="small" onClick={() => navigate("/catalog/publish/" + item.id)} sx={{ color: "#0284C7" }}>
+                        <Tooltip title="Edit Listing (Price, Title, Description, Images)">
+                          <IconButton size="small" onClick={() => setEditingProduct(item)} sx={{ color: "#0284C7" }}>
                             <EditIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -387,6 +389,13 @@ export default function MyStoreProducts() {
       </Card>
 
       {/* Edit Listing Modal */}
+      <SubVendorCatalogEditModal
+        open={Boolean(editingProduct)}
+        product={editingProduct}
+        shopId={shopId}
+        onClose={() => setEditingProduct(null)}
+        onSaved={fetchStoreListings}
+      />
 
       {total > 100 && <Pagination count={Math.ceil(total / 100)} page={page} onChange={(_, n) => setPage(n)} />}
     </Box>
