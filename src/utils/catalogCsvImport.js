@@ -668,13 +668,17 @@ export async function buildAndValidateCatalogRow(raw, rowNumber, metadata) {
     }
   }
 
+  const baseStatus = allErrors.length === 0 ? "READY" : "INVALID";
+
   return {
     id: `row-${rowNumber}`,
     rowNumber,
     formData,
     payload,
+    baseErrors: allErrors,
+    baseStatus,
     errors: allErrors,
-    importStatus: allErrors.length === 0 ? "READY" : "INVALID",
+    importStatus: baseStatus,
     apiError: "",
     preview: {
       title: formData.productName || "(Untitled)",
@@ -690,4 +694,161 @@ export async function buildAndValidateCatalogRow(raw, rowNumber, metadata) {
       additionalCount: formData.productImages.length,
     },
   };
+}
+
+function normalizeFingerprintSpecs(specs) {
+  if (!Array.isArray(specs)) return [];
+  return specs
+    .map((s) => ({
+      k: String(s?.specification ?? s?.name ?? s?.key ?? "").trim().toLowerCase(),
+      v: String(s?.details ?? s?.value ?? "").trim().toLowerCase(),
+    }))
+    .filter((s) => s.k && s.v)
+    .sort((a, b) => a.k.localeCompare(b.k) || a.v.localeCompare(b.v));
+}
+
+function normalizeFingerprintDetails(details) {
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    return null;
+  }
+  const discountType = String(details.DiscountType || "NONE").trim().toUpperCase();
+  const freeShipping = Boolean(details.freeShipping);
+  const processingFeeEnabled = Boolean(details.processingFeeEnabled);
+  const newBadge = String(details.NewProductBadge || "N").trim().toUpperCase();
+
+  return {
+    subCategoryId: details.subCategory?.value != null ? String(details.subCategory.value) : "",
+    subSubCategoryId: details.subSubCategory?.value != null ? String(details.subSubCategory.value) : "",
+    subSubSubCategoryId: details.subSubSubCategory?.value != null ? String(details.subSubSubCategory.value) : "",
+    brandId: details.brand?.value != null ? String(details.brand.value) : "",
+    sku: String(details.productSKU || "").trim().toLowerCase(),
+    unit: String(details.unit || "").trim().toLowerCase(),
+    searchtags: (Array.isArray(details.searchtags) ? details.searchtags : [])
+      .map((t) => String(t).trim().toLowerCase())
+      .filter(Boolean)
+      .sort(),
+    priceCurrency: String(details.price_currency || "").trim().toUpperCase(),
+    comparePrice: String(details.comparePrice || "").trim(),
+    minimumOrderQty: Number(details.MinimumOrderQty || 1),
+    discountType,
+    discountAmount: discountType !== "NONE" ? Number(details.DiscountAmount || 0) : 0,
+    taxCalculation: String(details.TaxCalculation || "INCLUDE").trim().toUpperCase(),
+    taxAmount: Number(details.TaxAmount || 0),
+    shippingMethod: (Array.isArray(details.ShippingMethod) ? details.ShippingMethod : [])
+      .map((m) => String(m).trim())
+      .filter(Boolean)
+      .sort(),
+    freeShipping,
+    shippingCost: freeShipping ? 0 : Number(details.ShippingCost || 0),
+    shippingDays: Number(details.ShippingDays || 0),
+    shippingCostMultiply: Boolean(details.shippingCostMultiply),
+    processingFeeEnabled,
+    processingFeeName: processingFeeEnabled ? String(details.processingFeeName || "").trim().toLowerCase() : "",
+    processingFee: processingFeeEnabled ? Number(details.processingFee || 0) : 0,
+    enableBuyNow: Boolean(details.enableBuyNow ?? true),
+    showStocks: Boolean(details.showStocks ?? true),
+    enableQuotation: Boolean(details.enableQuotation ?? false),
+    specifications: normalizeFingerprintSpecs(details.specifications),
+    videoUrl: String(details.link || details.youtubeLink || "").trim(),
+    newProductBadge: newBadge,
+    badgeLabel: newBadge === "Y" ? String(details.BadgeLabel || "").trim().toUpperCase() : "",
+    featureProduct: String(details.FeatureProduct || "N").trim().toUpperCase(),
+    clearanceSale: String(details.ClearanceSale || "N").trim().toUpperCase(),
+  };
+}
+
+/**
+ * Builds a canonical JSON fingerprint matching the backend duplicate check so
+ * identical product name + details are caught before upload.
+ */
+export function buildCatalogProductFingerprint(product) {
+  if (!product || typeof product !== "object") return "";
+  const details = product.details && typeof product.details === "object" ? product.details : null;
+  const variants = (Array.isArray(product.variants) ? product.variants : [])
+    .map((v) => String(v?.name || "").trim().toLowerCase())
+    .filter(Boolean)
+    .sort();
+
+  const images = (Array.isArray(product.images) ? product.images : [])
+    .map((img) => ImageService.extractImageName(img) || String(img || "").trim())
+    .filter(Boolean);
+
+  return JSON.stringify({
+    title: String(product.title || "").trim().toLowerCase(),
+    shortDescription: String(product.shortDescription ?? details?.shortDescription ?? "").trim(),
+    description: String(product.description ?? "").trim(),
+    categoryId:
+      product.categoryId != null
+        ? Number(product.categoryId)
+        : details?.category?.value != null
+        ? Number(details.category.value)
+        : null,
+    wholesale: Number(product.wholesale ?? 0),
+    retail: Number(product.retail ?? product.suggestedRetail ?? 0),
+    images,
+    variants,
+    details: normalizeFingerprintDetails(details),
+  });
+}
+
+/**
+ * Flags rows that duplicate an existing Central Catalog product or an earlier row
+ * in the same CSV file (matching both name and product details).
+ */
+export function markDuplicateCatalogRows(rows = [], existingProducts = []) {
+  const existingFingerprints = new Set(
+    (Array.isArray(existingProducts) ? existingProducts : [])
+      .map((item) => buildCatalogProductFingerprint(item))
+      .filter(Boolean)
+  );
+  const seenInCsv = new Map();
+
+  return rows.map((row) => {
+    if (row.importStatus === "IMPORTED" || row.importStatus === "IMPORTING") {
+      if (row.payload) {
+        const fp = buildCatalogProductFingerprint(row.payload);
+        if (fp && !seenInCsv.has(fp)) seenInCsv.set(fp, row.rowNumber);
+      }
+      return row;
+    }
+
+    if (!row.payload) {
+      return {
+        ...row,
+        errors: row.baseErrors || row.errors || [],
+        importStatus: row.baseStatus || "INVALID",
+      };
+    }
+
+    const fingerprint = buildCatalogProductFingerprint(row.payload);
+
+    if (existingFingerprints.has(fingerprint)) {
+      return {
+        ...row,
+        errors: [
+          "Duplicate: A product with the same name and details already exists in the Central Catalog.",
+        ],
+        importStatus: "DUPLICATE",
+      };
+    }
+
+    if (seenInCsv.has(fingerprint)) {
+      const firstRowNumber = seenInCsv.get(fingerprint);
+      return {
+        ...row,
+        errors: [
+          `Duplicate of row #${firstRowNumber} in this CSV (same product name and details).`,
+        ],
+        importStatus: "DUPLICATE",
+      };
+    }
+
+    seenInCsv.set(fingerprint, row.rowNumber);
+
+    return {
+      ...row,
+      errors: [],
+      importStatus: row.importStatus === "FAILED" ? "FAILED" : "READY",
+    };
+  });
 }

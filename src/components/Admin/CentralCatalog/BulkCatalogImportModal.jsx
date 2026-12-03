@@ -49,6 +49,7 @@ import {
   CSV_TEMPLATE_COLUMNS,
   buildAndValidateCatalogRow,
   generateSampleCsv,
+  markDuplicateCatalogRows,
   parseCsvText,
 } from "../../../utils/catalogCsvImport";
 import { showAlterToast } from "../../../utils/swalHelper";
@@ -69,6 +70,8 @@ function getRowStatusBadge(row) {
       return { label: "Importing...", bgcolor: "#DBEAFE", color: "#1D4ED8" };
     case "FAILED":
       return { label: "Failed", bgcolor: "#FEE2E2", color: "#B91C1C" };
+    case "DUPLICATE":
+      return { label: "Duplicate", bgcolor: "#FFEDD5", color: "#C2410C" };
     case "INVALID":
       return { label: "Invalid", bgcolor: "#FEF3C7", color: "#B45309" };
     default:
@@ -93,6 +96,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState("");
   const [rows, setRows] = useState([]);
+  const [existingProducts, setExistingProducts] = useState([]);
   const [filterMode, setFilterMode] = useState("ALL"); // ALL | READY | ISSUES
   const [guideOpen, setGuideOpen] = useState(false);
   const [brokenThumbs, setBrokenThumbs] = useState({});
@@ -100,7 +104,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
 
-  // Load categories, brands, product types & saved currencies when opened
+  // Load categories, brands, product types, saved currencies & existing master products when opened
   useEffect(() => {
     if (!open) return;
 
@@ -108,13 +112,35 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     setMetadataLoading(true);
     setParseError("");
 
+    const loadExistingProducts = async () => {
+      try {
+        const firstPage = await WholesaleCatalogService.getMasterProducts({ page: 1, limit: 100 });
+        const firstItems = firstPage?.data?.items || [];
+        const total = Number(firstPage?.data?.total || firstItems.length);
+        const totalPages = Math.min(20, Math.ceil(total / 100));
+        if (totalPages <= 1) return firstItems;
+
+        const restPages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, idx) =>
+            WholesaleCatalogService.getMasterProducts({ page: idx + 2, limit: 100 })
+              .then((res) => res?.data?.items || [])
+              .catch(() => [])
+          )
+        );
+        return [...firstItems, ...restPages.flat()];
+      } catch {
+        return [];
+      }
+    };
+
     Promise.all([
       apiPost({ path: "/categories/list", requestBody: {} }).catch(() => ({ data: { data: [] } })),
       apiGet({ path: "/brands/list" }).catch(() => ({ data: { data: [] } })),
       apiGet({ path: "/product-type/all" }).catch(() => ({ data: { data: [] } })),
       apiGet({ path: "/exchange-rates" }).catch(() => ({ data: { rates: {} } })),
+      loadExistingProducts(),
     ])
-      .then(async ([catRes, brandRes, typeRes, rateRes]) => {
+      .then(async ([catRes, brandRes, typeRes, rateRes, catalogItems]) => {
         if (!active) return;
 
         const categories = catRes?.data?.data || [];
@@ -143,6 +169,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
         }
 
         if (active) {
+          setExistingProducts(catalogItems || []);
           setMetadata({
             categories,
             subCategoriesByCatId,
@@ -331,7 +358,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
           buildAndValidateCatalogRow(raw, rowNumber, fullMetadata)
         )
       );
-      setRows(validatedRows);
+      setRows(markDuplicateCatalogRows(validatedRows, existingProducts));
     } catch (err) {
       console.error("Failed to parse CSV:", err);
       setParseError("Could not read or parse the CSV file. Please check the file encoding.");
@@ -341,13 +368,19 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
   };
 
   const handleRemoveRow = (rowId) => {
-    setRows((prev) => prev.filter((r) => r.id !== rowId));
+    setRows((prev) =>
+      markDuplicateCatalogRows(
+        prev.filter((r) => r.id !== rowId),
+        existingProducts
+      )
+    );
   };
 
   const counts = useMemo(() => {
-    const summary = { total: rows.length, ready: 0, invalid: 0, imported: 0, failed: 0 };
+    const summary = { total: rows.length, ready: 0, duplicate: 0, invalid: 0, imported: 0, failed: 0 };
     rows.forEach((r) => {
       if (r.importStatus === "READY") summary.ready += 1;
+      else if (r.importStatus === "DUPLICATE") summary.duplicate += 1;
       else if (r.importStatus === "INVALID") summary.invalid += 1;
       else if (r.importStatus === "IMPORTED") summary.imported += 1;
       else if (r.importStatus === "FAILED") summary.failed += 1;
@@ -360,7 +393,12 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
       return rows.filter((r) => r.importStatus === "READY" || r.importStatus === "IMPORTED");
     }
     if (filterMode === "ISSUES") {
-      return rows.filter((r) => r.importStatus === "INVALID" || r.importStatus === "FAILED");
+      return rows.filter(
+        (r) =>
+          r.importStatus === "INVALID" ||
+          r.importStatus === "FAILED" ||
+          r.importStatus === "DUPLICATE"
+      );
     }
     return rows;
   }, [rows, filterMode]);
@@ -386,6 +424,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
       try {
         await WholesaleCatalogService.createMasterProduct(target.payload);
         successCount += 1;
+        setExistingProducts((prev) => [...prev, target.payload]);
         setRows((prev) =>
           prev.map((r) =>
             r.id === target.id ? { ...r, importStatus: "IMPORTED", apiError: "" } : r
@@ -393,13 +432,20 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
         );
       } catch (err) {
         failCount += 1;
+        const status = err?.response?.status;
         const msg =
           err?.response?.data?.message ||
           err?.message ||
           "Server rejected this product.";
         setRows((prev) =>
           prev.map((r) =>
-            r.id === target.id ? { ...r, importStatus: "FAILED", apiError: msg } : r
+            r.id === target.id
+              ? {
+                  ...r,
+                  importStatus: status === 409 ? "DUPLICATE" : "FAILED",
+                  apiError: msg,
+                }
+              : r
           )
         );
       }
@@ -680,6 +726,13 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                     label={`Ready: ${counts.ready}`}
                     sx={{ fontWeight: 700, bgcolor: "#E0F2FE", color: "#0369A1" }}
                   />
+                  {counts.duplicate > 0 && (
+                    <Chip
+                      size="small"
+                      label={`Duplicates: ${counts.duplicate}`}
+                      sx={{ fontWeight: 700, bgcolor: "#FFEDD5", color: "#C2410C" }}
+                    />
+                  )}
                   {counts.invalid > 0 && (
                     <Chip
                       size="small"
@@ -709,7 +762,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                   {[
                     { key: "ALL", label: "All" },
                     { key: "READY", label: "Ready" },
-                    { key: "ISSUES", label: "Errors Only" },
+                    { key: "ISSUES", label: "Issues & Duplicates" },
                   ].map((tab) => (
                     <Chip
                       key={tab.key}
@@ -724,6 +777,14 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                   ))}
                 </Stack>
               </Box>
+
+              {counts.duplicate > 0 && (
+                <Alert severity="warning" sx={{ borderRadius: 0, borderBottom: "1px solid #FED7AA" }}>
+                  {counts.duplicate} duplicate product row{counts.duplicate === 1 ? "" : "s"} (matching an existing
+                  Central Catalog product or an earlier row in this CSV with the same name and details) will be
+                  skipped.
+                </Alert>
+              )}
 
               <TableContainer sx={{ maxHeight: 380 }}>
                 <Table size="small" stickyHeader>
