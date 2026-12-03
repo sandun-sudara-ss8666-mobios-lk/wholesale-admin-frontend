@@ -32,6 +32,7 @@ import {
   TrendingUp as TrendingUpIcon,
   Add as AddIcon,
   Inventory2Outlined as StockIcon,
+  InfoOutlined as InfoOutlinedIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
@@ -56,6 +57,23 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
   const marginPct = sellNum > 0 ? (profit / sellNum) * 100 : 0;
   return { profit, marginPct };
 }
+
+const HEAD_CELL_SX = {
+  fontWeight: 700,
+  fontSize: "0.85rem",
+  color: "#475569",
+  whiteSpace: "nowrap",
+  py: 1.4,
+  px: 0.75,
+  borderBottom: "1px solid #E2E8F0",
+};
+
+const BODY_CELL_SX = {
+  py: 1.35,
+  px: 0.75,
+  verticalAlign: "middle",
+  borderBottom: "1px solid #F1F5F9",
+};
 
 export default function MyStoreProducts() {
   const navigate = useNavigate();
@@ -178,7 +196,16 @@ export default function MyStoreProducts() {
       </Box>
 
       {/* Tabs & Search */}
-      <Card elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: 2.5, bgcolor: "#FFFFFF", mb: 3 }}>
+      <Card
+        elevation={0}
+        sx={{
+          border: "1px solid #E2E8F0",
+          borderRadius: 2.5,
+          bgcolor: "#FFFFFF",
+          mb: 3,
+          overflow: "hidden",
+        }}
+      >
         <Box
           sx={{
             p: 2,
@@ -218,18 +245,48 @@ export default function MyStoreProducts() {
         <Divider />
 
         {/* Listings Table */}
-        <TableContainer>
-          <Table sx={{ minWidth: 900 }}>
+        <TableContainer sx={{ overflowX: { xs: "auto", md: "hidden" } }}>
+          <Table
+            sx={{
+              width: "100%",
+              tableLayout: "fixed",
+              minWidth: { xs: 840, md: "100%" },
+            }}
+          >
             <TableHead sx={{ bgcolor: "#F8FAFC" }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Storefront Listing</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Wholesale Cost (Floor)</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Suggested Retail (MSRP)</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Selling Price</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Profit & Margin</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Central Stock</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#475569" }}>Show in Store</TableCell>
-                <TableCell align="center" sx={{ fontWeight: 700, color: "#475569" }}>
+                <TableCell align="left" sx={{ ...HEAD_CELL_SX, pl: 2, width: "19%" }}>
+                  Storefront Listing
+                </TableCell>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
+                  <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
+                    <span>Wholesale Cost</span>
+                    <Tooltip title="Wholesale cost floor">
+                      <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
+                    </Tooltip>
+                  </Stack>
+                </TableCell>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
+                  <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
+                    <span>Retail (MSRP)</span>
+                    <Tooltip title="Suggested / Recommended Retail Price (MSRP)">
+                      <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
+                    </Tooltip>
+                  </Stack>
+                </TableCell>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
+                  Selling Price
+                </TableCell>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "16.5%" }}>
+                  Profit &amp; Margin
+                </TableCell>
+                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "10.5%" }}>
+                  Central Stock
+                </TableCell>
+                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "11%" }}>
+                  Show in Store
+                </TableCell>
+                <TableCell align="center" sx={{ ...HEAD_CELL_SX, pr: 2, width: "6.5%" }}>
                   Actions
                 </TableCell>
               </TableRow>
@@ -273,83 +330,155 @@ export default function MyStoreProducts() {
                   const primaryImg = (item.images && item.images[0]) || "https://placehold.co/60x60?text=No+Image";
 
                   return (
-                    <TableRow key={item.id} hover>
+                    <TableRow
+                      key={item.id}
+                      hover
+                      sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                    >
                       {/* Storefront Title & Image */}
-                      <TableCell>
-                        <Stack direction="row" spacing={1.5} alignItems="center">
+                      <TableCell align="left" sx={{ ...BODY_CELL_SX, pl: 2, overflow: "hidden" }}>
+                        <Stack direction="row" spacing={1.25} alignItems="center">
                           <Box
                             component="img"
                             src={primaryImg}
                             alt={item.title}
-                            sx={{ width: 48, height: 48, borderRadius: 2, objectFit: "cover", bgcolor: "#F1F5F9" }}
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = "https://placehold.co/60x60?text=No+Image";
+                            }}
+                            sx={{
+                              width: 44,
+                              height: 44,
+                              flexShrink: 0,
+                              borderRadius: 1.5,
+                              objectFit: "cover",
+                              border: "1px solid #E2E8F0",
+                              bgcolor: "#F1F5F9",
+                            }}
                           />
-                          <Box sx={{ maxWidth: 220 }}>
-                            <Typography variant="subtitle2" fontWeight={700} color="#0F172A" noWrap>
-                              {item.title}
-                            </Typography>
+                          <Box sx={{ minWidth: 0, flex: 1 }}>
+                            <Tooltip title={item.title || ""}>
+                              <Typography
+                                variant="subtitle2"
+                                fontWeight={700}
+                                color="#0F172A"
+                                noWrap
+                                sx={{ fontSize: "0.8125rem" }}
+                              >
+                                {item.title}
+                              </Typography>
+                            </Tooltip>
                           </Box>
                         </Stack>
                       </TableCell>
 
                       {/* Wholesale Cost */}
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={700} color="#0284C7">
+                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                        <Typography
+                          variant="body2"
+                          fontWeight={700}
+                          color="#0284C7"
+                          noWrap
+                          sx={{ fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}
+                        >
                           {formatLKR(wholesale)}
                         </Typography>
-                        <Typography variant="caption" color="#94A3B8">
+                        <Typography variant="caption" color="#94A3B8" noWrap display="block" sx={{ fontSize: "0.68rem" }}>
                           Cost floor
                         </Typography>
                       </TableCell>
 
                       {/* Suggested Retail */}
-                      <TableCell>
-                        <Typography variant="body2" color="#64748B">
+                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                        <Typography
+                          variant="body2"
+                          color="#475569"
+                          fontWeight={600}
+                          noWrap
+                          sx={{ fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}
+                        >
                           {formatLKR(suggested)}
                         </Typography>
-                        <Typography variant="caption" color="#94A3B8">
+                        <Typography variant="caption" color="#94A3B8" noWrap display="block" sx={{ fontSize: "0.68rem" }}>
                           Catalog MSRP
                         </Typography>
                       </TableCell>
 
                       {/* Your Selling Price */}
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={800} color="#059669">
+                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                        <Typography
+                          variant="body2"
+                          fontWeight={800}
+                          color="#059669"
+                          noWrap
+                          sx={{ fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}
+                        >
                           {formatLKR(selling)}
                         </Typography>
-                        <Typography variant="caption" color="#64748B">
+                        <Typography variant="caption" color="#64748B" noWrap display="block" sx={{ fontSize: "0.68rem" }}>
                           Storefront price
                         </Typography>
                       </TableCell>
 
                       {/* Profit & Margin */}
-                      <TableCell>
-                        <Chip
-                          icon={<TrendingUpIcon style={{ fontSize: 13 }} />}
-                          label={`+${formatLKR(profit)} (${marginPct.toFixed(1)}%)`}
-                          size="small"
-                          sx={{
-                            fontWeight: 700,
-                            bgcolor: profit >= 0 ? alpha("#059669", 0.12) : alpha("#DC2626", 0.12),
-                            color: profit >= 0 ? "#059669" : "#DC2626",
-                          }}
-                        />
+                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                        <Tooltip title={`+${formatLKR(profit)} (${marginPct.toFixed(1)}%)`}>
+                          <Chip
+                            icon={<TrendingUpIcon style={{ fontSize: 12 }} />}
+                            label={`+${formatLKR(profit)} (${marginPct.toFixed(1)}%)`}
+                            size="small"
+                            sx={{
+                              maxWidth: "100%",
+                              height: 22,
+                              fontWeight: 700,
+                              fontSize: "0.7rem",
+                              fontVariantNumeric: "tabular-nums",
+                              bgcolor: profit >= 0 ? alpha("#059669", 0.12) : alpha("#DC2626", 0.12),
+                              color: profit >= 0 ? "#059669" : "#DC2626",
+                              "& .MuiChip-icon": {
+                                color: profit >= 0 ? "#059669" : "#DC2626",
+                                ml: 0.6,
+                              },
+                              "& .MuiChip-label": {
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                px: 0.8,
+                              },
+                            }}
+                          />
+                        </Tooltip>
                       </TableCell>
 
                       {/* Central Stock */}
-                      <TableCell>
-                        <Stack direction="row" spacing={0.5} alignItems="center">
-                          <StockIcon sx={{ fontSize: 16, color: "#64748B" }} />
-                          <Typography variant="body2" fontWeight={600} color={item.stock > 0 ? "#334155" : "#DC2626"}>
+                      <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
+                        <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="center">
+                          <StockIcon
+                            sx={{
+                              fontSize: 15,
+                              color: item.stock > 0 ? "#64748B" : "#DC2626",
+                              flexShrink: 0,
+                            }}
+                          />
+                          <Typography
+                            variant="body2"
+                            fontWeight={600}
+                            noWrap
+                            sx={{
+                              fontSize: "0.78rem",
+                              fontVariantNumeric: "tabular-nums",
+                              color: item.stock > 0 ? "#334155" : "#DC2626",
+                            }}
+                          >
                             {item.stock > 0 ? `${item.stock} in stock` : "Out of stock"}
                           </Typography>
                         </Stack>
                       </TableCell>
 
                       {/* Show in Store Switch */}
-                      <TableCell>
-                        <Stack direction="row" spacing={1} alignItems="center">
+                      <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
+                        <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
                           {isToggling ? (
-                            <CircularProgress size={20} sx={{ color: "#059669", mx: 1 }} />
+                            <CircularProgress size={18} sx={{ color: "#059669", mx: 1 }} />
                           ) : (
                             <Switch
                               size="small"
@@ -362,20 +491,22 @@ export default function MyStoreProducts() {
                             label={isLive ? "Visible" : "Hidden"}
                             size="small"
                             sx={{
+                              height: 22,
                               fontWeight: 700,
-                              fontSize: "0.72rem",
+                              fontSize: "0.7rem",
                               bgcolor: isLive ? alpha("#059669", 0.12) : "#F1F5F9",
                               color: isLive ? "#059669" : "#64748B",
+                              "& .MuiChip-label": { px: 0.8 },
                             }}
                           />
                         </Stack>
                       </TableCell>
 
                       {/* Action */}
-                      <TableCell align="center">
+                      <TableCell align="center" sx={{ ...BODY_CELL_SX, pr: 2, whiteSpace: "nowrap" }}>
                         <Tooltip title="Edit Listing (Price, Title, Description, Images)">
-                          <IconButton size="small" onClick={() => setEditingProduct(item)} sx={{ color: "#0284C7" }}>
-                            <EditIcon fontSize="small" />
+                          <IconButton size="small" onClick={() => setEditingProduct(item)} sx={{ color: "#0284C7", p: 0.4 }}>
+                            <EditIcon sx={{ fontSize: 18 }} />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
