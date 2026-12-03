@@ -1,0 +1,133 @@
+import dayjs from "dayjs";
+
+/**
+ * Extracts the timestamp when the main vendor added the product to the central catalog.
+ */
+export function getCatalogItemAddedAt(item) {
+  return item?.createdAt ?? item?.created_at ?? null;
+}
+
+/**
+ * Formats a product's added time for card metadata (e.g. "10:30 AM").
+ */
+export function formatAddedTime(value) {
+  if (!value) return "";
+  const parsed = dayjs(value);
+  return parsed.isValid() ? parsed.format("h:mm A") : "";
+}
+
+/**
+ * Formats a product's full added date and time for tooltips.
+ */
+export function formatAddedFullTimestamp(value) {
+  if (!value) return "Added date unavailable";
+  const parsed = dayjs(value);
+  return parsed.isValid() ? parsed.format("MMM D, YYYY [at] h:mm A") : "Added date unavailable";
+}
+
+/**
+ * Builds human-readable section labels for a local calendar day relative to `referenceDate`.
+ */
+function describeDateSection(dayStart, referenceDayStart) {
+  const diffDays = referenceDayStart.diff(dayStart, "day");
+  const fullDate = dayStart.format("MMM D, YYYY");
+  const weekday = dayStart.format("dddd");
+
+  if (diffDays === 0) {
+    return {
+      title: "Today",
+      shortLabel: "Today",
+      subtitle: `${weekday}, ${fullDate}`,
+      isToday: true,
+      isYesterday: false,
+    };
+  }
+
+  if (diffDays === 1) {
+    return {
+      title: "Yesterday",
+      shortLabel: "Yesterday",
+      subtitle: `${weekday}, ${fullDate}`,
+      isToday: false,
+      isYesterday: true,
+    };
+  }
+
+  return {
+    title: fullDate,
+    shortLabel: dayStart.year() === referenceDayStart.year() ? dayStart.format("MMM D") : fullDate,
+    subtitle: weekday,
+    isToday: false,
+    isYesterday: false,
+  };
+}
+
+/**
+ * Groups central catalog products into date-based sections ordered newest-first
+ * by the date they were added by the main vendor.
+ */
+export function groupCatalogProductsByDate(products = [], referenceNow = new Date()) {
+  if (!Array.isArray(products) || products.length === 0) {
+    return [];
+  }
+
+  const referenceDayStart = dayjs(referenceNow).startOf("day");
+  const groupsMap = new Map();
+
+  products.forEach((item, index) => {
+    const rawDate = getCatalogItemAddedAt(item);
+    const parsed = rawDate ? dayjs(rawDate) : null;
+    const isValidDate = Boolean(parsed && parsed.isValid());
+
+    const key = isValidDate ? parsed.format("YYYY-MM-DD") : "unknown";
+
+    if (!groupsMap.has(key)) {
+      const meta = isValidDate
+        ? describeDateSection(parsed.startOf("day"), referenceDayStart)
+        : {
+            title: "Earlier Additions",
+            shortLabel: "Earlier",
+            subtitle: "Added date unavailable",
+            isToday: false,
+            isYesterday: false,
+          };
+
+      groupsMap.set(key, {
+        key,
+        ...meta,
+        sortValue: isValidDate ? parsed.startOf("day").valueOf() : Number.NEGATIVE_INFINITY,
+        entries: [],
+      });
+    }
+
+    groupsMap.get(key).entries.push({
+      item,
+      index,
+      timestamp: isValidDate ? parsed.valueOf() : Number.NEGATIVE_INFINITY,
+    });
+  });
+
+  return Array.from(groupsMap.values())
+    .sort((a, b) => b.sortValue - a.sortValue)
+    .map(({ entries, key, title, shortLabel, subtitle, isToday, isYesterday }) => {
+      const items = entries
+        .sort((a, b) => {
+          if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+          return a.index - b.index;
+        })
+        .map((entry) => entry.item);
+
+      return {
+        key,
+        title,
+        shortLabel,
+        subtitle,
+        isToday,
+        isYesterday,
+        items,
+        totalCount: items.length,
+        newCount: items.filter((item) => item.isNew === true).length,
+        publishedCount: items.filter((item) => Boolean(item.published)).length,
+      };
+    });
+}

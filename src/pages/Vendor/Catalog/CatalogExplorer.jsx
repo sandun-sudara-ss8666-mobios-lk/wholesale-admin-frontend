@@ -1,19 +1,14 @@
 import { apiPost } from "../../../api/apiManager";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Pagination,
   Box,
   Button,
   Card,
-  CardActions,
-  CardContent,
-  CardMedia,
   Chip,
   CircularProgress,
-  Divider,
   FormControl,
-  Grid,
   InputAdornment,
   InputLabel,
   MenuItem,
@@ -29,38 +24,18 @@ import {
 import {
   Search as SearchIcon,
   Storefront as StorefrontIcon,
-  CheckCircle as CheckIcon,
-  TrendingUp as TrendingUpIcon,
-  Edit as EditIcon,
   NewReleases as NewBadgeIcon,
-  Inventory2Outlined as StockIcon,
   Refresh as RefreshIcon,
+  CalendarTodayOutlined as CalendarIcon,
+  UnfoldLess as CollapseAllIcon,
+  UnfoldMore as ExpandAllIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
+import CatalogDateSection from "../../../components/Vendor/Catalog/CatalogDateSection";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
+import { groupCatalogProductsByDate } from "../../../utils/catalogDateSections";
 import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
-
-/**
- * Format currency in LKR per Wholesale API Contract
- */
-function formatLKR(amount) {
-  const num = Number(amount) || 0;
-  return `LKR ${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-/**
- * Calculate profit and margin safely handling zero selling price
- * profit = sellingPrice - wholesale
- * margin = sellingPrice > 0 ? (profit / sellingPrice) * 100 : 0
- */
-function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
-  const sellNum = parseFloat(sellingPrice) || 0;
-  const wholesaleNum = parseFloat(wholesaleCost) || 0;
-  const profit = sellNum - wholesaleNum;
-  const marginPct = sellNum > 0 ? (profit / sellNum) * 100 : 0;
-  return { profit, marginPct };
-}
 
 export default function CatalogExplorer() {
   const theme = useTheme();
@@ -91,8 +66,10 @@ export default function CatalogExplorer() {
   // Toggling state per product to show spinner during PATCH
   const [togglingId, setTogglingId] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [collapsedSections, setCollapsedSections] = useState({});
 
   const highlightCardRef = useRef(null);
+  const sectionRefs = useRef({});
 
   const newParam = searchParams.get("new");
 
@@ -192,15 +169,56 @@ export default function CatalogExplorer() {
   const pageNewCount = products.filter((p) => p.isNew === true).length;
   const newProductsCount = Math.max(totalNewArrivals, pageNewCount);
 
-  // Auto-scroll to highlighted product from notification
+  // Group current page products into date-based sections (newest first)
+  const dateSections = useMemo(() => groupCatalogProductsByDate(products), [products]);
+
+  const allCollapsed =
+    dateSections.length > 0 && dateSections.every((section) => Boolean(collapsedSections[section.key]));
+
+  const handleToggleSection = useCallback((sectionKey) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [sectionKey]: !prev[sectionKey],
+    }));
+  }, []);
+
+  const handleToggleAllSections = useCallback(() => {
+    if (allCollapsed) {
+      setCollapsedSections({});
+      return;
+    }
+    const next = {};
+    dateSections.forEach((section) => {
+      next[section.key] = true;
+    });
+    setCollapsedSections(next);
+  }, [allCollapsed, dateSections]);
+
+  const handleJumpToSection = useCallback((sectionKey) => {
+    setCollapsedSections((prev) => ({ ...prev, [sectionKey]: false }));
+    requestAnimationFrame(() => {
+      sectionRefs.current[sectionKey]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
+
+  // Auto-expand section and scroll to highlighted product from notification
   useEffect(() => {
-    if (highlightId && !loading && highlightCardRef.current) {
+    if (!highlightId || loading) return;
+    const targetSection = dateSections.find((section) =>
+      section.items.some((p) => String(p.id) === String(highlightId))
+    );
+    if (targetSection) {
+      setCollapsedSections((prev) =>
+        prev[targetSection.key] ? { ...prev, [targetSection.key]: false } : prev
+      );
+    }
+    if (highlightCardRef.current) {
       const timer = setTimeout(() => {
         highlightCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [highlightId, loading, products]);
+  }, [highlightId, loading, dateSections]);
 
   /**
    * BR-05 & Requirement 2: Instant "Show in store" toggle
@@ -504,7 +522,7 @@ export default function CatalogExplorer() {
         </Box>
       </Card>
 
-      {/* Catalog Grid View */}
+      {/* Catalog Section-Wise Date View */}
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
           <CircularProgress size={40} sx={{ color: theme.palette.primary.main }} />
@@ -520,226 +538,113 @@ export default function CatalogExplorer() {
           </Typography>
         </Card>
       ) : (
-        <Grid container spacing={2.5}>
-          {products.map((item) => {
-            const wholesaleCost = parseFloat(item.wholesale) || 0;
-            const suggestedRetail = parseFloat(item.suggestedRetail) || 0;
-            const effectiveSellingPrice = parseFloat(item.sellingPrice) || suggestedRetail;
+        <Box>
+          {/* Date Quick-Jump & Section Controls */}
+          <Card
+            elevation={0}
+            sx={{
+              px: 2,
+              py: 1.25,
+              mb: 2.5,
+              borderRadius: 2.5,
+              border: "1px solid #E2E8F0",
+              bgcolor: "#FFFFFF",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 1.25,
+            }}
+          >
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mr: 0.5 }}>
+                <CalendarIcon sx={{ fontSize: 16, color: "#0284C7" }} />
+                <Typography variant="caption" fontWeight={700} color="#475569">
+                  Jump to date:
+                </Typography>
+              </Stack>
 
-            const { profit, marginPct } = calculateProfitAndMargin(effectiveSellingPrice, wholesaleCost);
-            const isShownInStore = Boolean(item.published);
-            const isHighlighted = Boolean(highlightId) && String(item.id) === String(highlightId);
-            const isTogglingThis = togglingId === item.id;
-
-            return (
-              <Grid
-                item
-                xs={12}
-                sm={6}
-                md={4}
-                lg={3}
-                key={item.id}
-                ref={isHighlighted ? highlightCardRef : null}
-              >
-                <Card
-                  elevation={isHighlighted ? 4 : 0}
+              {dateSections.map((section) => (
+                <Chip
+                  key={section.key}
+                  clickable
+                  size="small"
+                  label={`${section.shortLabel} (${section.totalCount})`}
+                  onClick={() => handleJumpToSection(section.key)}
                   sx={{
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    borderRadius: 2.5,
-                    border: isHighlighted
-                      ? "2px solid #F59E0B"
-                      : isShownInStore
-                      ? "2px solid #059669"
-                      : "1px solid #E2E8F0",
-                    bgcolor: "#FFFFFF",
-                    position: "relative",
-                    boxShadow: isHighlighted ? "0 0 0 3px rgba(245, 158, 11, 0.25)" : "none",
-                    transition: "transform 0.2s, box-shadow 0.2s",
+                    height: 26,
+                    fontWeight: 600,
+                    fontSize: "0.74rem",
+                    bgcolor: section.isToday ? alpha("#0284C7", 0.1) : "#F8FAFC",
+                    color: section.isToday ? "#0369A1" : "#334155",
+                    border: section.isToday ? "1px solid #BAE6FD" : "1px solid #E2E8F0",
                     "&:hover": {
-                      transform: "translateY(-3px)",
-                      boxShadow: isHighlighted
-                        ? "0 8px 24px rgba(245, 158, 11, 0.3)"
-                        : "0 8px 20px rgba(0,0,0,0.06)",
+                      bgcolor: section.isToday ? alpha("#0284C7", 0.18) : "#F1F5F9",
                     },
                   }}
-                >
-                  {/* Status Badges */}
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      top: 10,
-                      left: 10,
-                      zIndex: 2,
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: 0.5,
-                    }}
-                  >
-                    {item.isNew && (
-                      <Chip
-                        label="NEW PRODUCT"
-                        size="small"
-                        sx={{ bgcolor: "#0284C7", color: "#FFF", fontWeight: 800, fontSize: "0.68rem" }}
-                      />
-                    )}
-                    {isShownInStore ? (
-                      <Chip
-                        icon={<CheckIcon style={{ fontSize: 13, color: "#FFF" }} />}
-                        label="Shown in Store"
-                        size="small"
-                        sx={{ bgcolor: "#059669", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
-                      />
-                    ) : (
-                      <Chip
-                        label="Hidden"
-                        size="small"
-                        sx={{ bgcolor: "#64748B", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
-                      />
-                    )}
-                  </Box>
+                />
+              ))}
+            </Stack>
 
-                  {/* Thumbnail Image */}
-                  <CardMedia
-                    component="img"
-                    height="180"
-                    image={item.images?.[0] || "/no-image.png"}
-                    alt={item.title}
-                    sx={{ objectFit: "cover", bgcolor: "#F8FAFC" }}
-                  />
+            {dateSections.length > 1 && (
+              <Button
+                size="small"
+                variant="text"
+                startIcon={allCollapsed ? <ExpandAllIcon fontSize="small" /> : <CollapseAllIcon fontSize="small" />}
+                onClick={handleToggleAllSections}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  fontSize: "0.78rem",
+                  color: "#475569",
+                  flexShrink: 0,
+                }}
+              >
+                {allCollapsed ? "Expand all dates" : "Collapse all dates"}
+              </Button>
+            )}
+          </Card>
 
-                  {/* Body Content */}
-                  <CardContent sx={{ flexGrow: 1, p: 2 }}>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center">
-                      <Typography variant="caption" color="text.secondary" fontWeight={600} textTransform="uppercase">
-                        Master Catalog Item
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                        <StockIcon sx={{ fontSize: 13, verticalAlign: "middle", mr: 0.3 }} />
-                        Stock: {item.stock}
-                      </Typography>
-                    </Stack>
-
-                    <Typography
-                      variant="subtitle2"
-                      fontWeight={700}
-                      color="#0F172A"
-                      sx={{
-                        mt: 0.5,
-                        mb: 1.5,
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                        minHeight: 40,
-                      }}
-                      title={item.title}
-                    >
-                      {item.title}
-                    </Typography>
-
-                    <Divider sx={{ my: 1 }} />
-
-                    {/* Pricing Matrix */}
-                    <Stack spacing={0.8} sx={{ mb: 1.5 }}>
-                      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                        <Typography variant="caption" color="text.secondary">
-                          Wholesale Cost (Read-Only):
-                        </Typography>
-                        <Typography variant="caption" fontWeight={700} color="#0284C7">
-                          {formatLKR(wholesaleCost)}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                        <Typography variant="caption" color="text.secondary">
-                          Suggested Retail (MSRP):
-                        </Typography>
-                        <Typography variant="caption" fontWeight={600} color="#64748B">
-                          {formatLKR(suggestedRetail)}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                        <Typography variant="caption" fontWeight={700} color="#0F172A">
-                          Your Selling Price:
-                        </Typography>
-                        <Typography variant="body2" fontWeight={800} color="#0F172A">
-                          {formatLKR(effectiveSellingPrice)}
-                        </Typography>
-                      </Box>
-                    </Stack>
-
-                    {/* Live Margin Calculation */}
-                    <Chip
-                      icon={<TrendingUpIcon style={{ fontSize: 13 }} />}
-                      label={`Profit: ${formatLKR(profit)} (${marginPct.toFixed(1)}%)`}
-                      size="small"
-                      sx={{
-                        width: "100%",
-                        fontWeight: 700,
-                        fontSize: "0.72rem",
-                        bgcolor: alpha("#059669", 0.1),
-                        color: "#059669",
-                        border: "1px solid rgba(5, 150, 105, 0.25)",
-                      }}
-                    />
-                  </CardContent>
-
-                  {/* Requirement 2: Clearly labeled "Show in store" switch & Edit button */}
-                  <CardActions
-                    sx={{
-                      p: 2,
-                      pt: 0,
-                      bgcolor: alpha("#F8FAFC", 0.8),
-                      borderTop: "1px solid #F1F5F9",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <Switch
-                        size="small"
-                        checked={isShownInStore}
-                        disabled={isTogglingThis}
-                        onChange={() => handleToggleShowInStore(item)}
-                        color="success"
-                      />
-                      <Typography variant="caption" fontWeight={700} color={isShownInStore ? "#059669" : "#64748B"}>
-                        {isTogglingThis ? "Saving..." : "Show in store"}
-                      </Typography>
-                    </Stack>
-
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      startIcon={<EditIcon sx={{ fontSize: 14 }} />}
-                      onClick={() => setEditingProduct(item)}
-                      sx={{
-                        textTransform: "none",
-                        fontWeight: 600,
-                        fontSize: "0.78rem",
-                        py: 0.3,
-                        px: 1.2,
-                      }}
-                    >
-                      {item.listingId ? "Edit Product" : "Customize"}
-                    </Button>
-                  </CardActions>
-                </Card>
-              </Grid>
-            );
-          })}
-        </Grid>
+          {/* Date-Grouped Product Sections */}
+          {dateSections.map((section) => (
+            <CatalogDateSection
+              key={section.key}
+              section={section}
+              collapsed={Boolean(collapsedSections[section.key])}
+              onToggleCollapse={handleToggleSection}
+              sectionRef={(el) => {
+                if (el) sectionRefs.current[section.key] = el;
+                else delete sectionRefs.current[section.key];
+              }}
+              highlightId={highlightId}
+              highlightCardRef={highlightCardRef}
+              togglingId={togglingId}
+              onToggleShowInStore={handleToggleShowInStore}
+              onEditProduct={setEditingProduct}
+            />
+          ))}
+        </Box>
       )}
 
       {totalCount > limit && (
-        <Pagination
-          page={page}
-          count={Math.ceil(totalCount / limit)}
-          onChange={(_, value) => setPage(value)}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems="center"
+          spacing={1.5}
           sx={{ mt: 3 }}
-        />
+        >
+          <Typography variant="body2" color="#64748B">
+            Showing {products.length} of {totalCount} master catalog products
+          </Typography>
+          <Pagination
+            page={page}
+            count={Math.ceil(totalCount / limit)}
+            onChange={(_, value) => setPage(value)}
+            color="primary"
+            shape="rounded"
+          />
+        </Stack>
       )}
 
       {/* Sub-Vendor Catalog Product Edit Modal */}
