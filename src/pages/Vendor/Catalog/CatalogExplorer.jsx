@@ -32,6 +32,7 @@ import {
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import CatalogDateSection from "../../../components/Vendor/Catalog/CatalogDateSection";
+import CatalogProductPreviewModal from "../../../components/Vendor/Catalog/CatalogProductPreviewModal";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
 import { groupCatalogProductsByDate } from "../../../utils/catalogDateSections";
 import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
@@ -65,6 +66,7 @@ export default function CatalogExplorer() {
 
   // Toggling state per product to show spinner during PATCH
   const [togglingId, setTogglingId] = useState(null);
+  const [previewProduct, setPreviewProduct] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [collapsedSections, setCollapsedSections] = useState({});
 
@@ -620,6 +622,7 @@ export default function CatalogExplorer() {
               highlightCardRef={highlightCardRef}
               togglingId={togglingId}
               onToggleShowInStore={handleToggleShowInStore}
+              onViewProduct={setPreviewProduct}
               onEditProduct={setEditingProduct}
             />
           ))}
@@ -646,6 +649,15 @@ export default function CatalogExplorer() {
           />
         </Stack>
       )}
+
+      {/* Catalog Product Preview Modal */}
+      <CatalogProductPreviewModal
+        open={Boolean(previewProduct)}
+        product={previewProduct}
+        shopId={shopId}
+        onClose={() => setPreviewProduct(null)}
+        onEdit={(prod) => setEditingProduct(prod)}
+      />
 
       {/* Sub-Vendor Catalog Product Edit Modal */}
       <SubVendorCatalogEditModal
