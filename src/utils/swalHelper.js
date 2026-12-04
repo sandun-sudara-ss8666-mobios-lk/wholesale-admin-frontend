@@ -5,6 +5,13 @@ const COLORS = {
     CANCEL: '#C70000'
 };
 
+const ensureTopZIndex = () => {
+    const container = Swal.getContainer();
+    if (container) {
+        container.style.zIndex = '2000';
+    }
+};
+
 const AlterMixin = Swal.mixin({
     toast: true,
     position: 'bottom-right',
@@ -12,6 +19,7 @@ const AlterMixin = Swal.mixin({
     timer: 3000,
     timerProgressBar: true,
     didOpen: (toast) => {
+        ensureTopZIndex();
         toast.onmouseenter = Swal.stopTimer;
         toast.onmouseleave = Swal.resumeTimer;
     }
@@ -23,13 +31,17 @@ const ConfirmMixin = Swal.mixin({
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Yes',
-    cancelButtonText: 'Cancel'
+    cancelButtonText: 'Cancel',
+    didOpen: () => {
+        ensureTopZIndex();
+    }
 });
 
-export const showAlterToast = async ({icon, title}) => {
+export const showAlterToast = async ({icon, title, ...rest}) => {
     return AlterMixin.fire({
         icon: icon,
-        title: title
+        title: title,
+        ...rest
     });
 };
 

@@ -76,3 +76,8 @@ input[type="checkbox"] {
     background-color: #f9f9f9;
   }
 }
+
+.swal2-container,
+.swal-high-zindex {
+  z-index: 2000 !important;
+}
