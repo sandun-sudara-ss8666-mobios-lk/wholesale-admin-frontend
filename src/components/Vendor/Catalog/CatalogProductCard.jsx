@@ -20,6 +20,7 @@ import {
   Edit as EditIcon,
   Inventory2Outlined as StockIcon,
   TrendingUp as TrendingUpIcon,
+  VisibilityOutlined as ViewIcon,
 } from "@mui/icons-material";
 import {
   formatAddedFullTimestamp,
@@ -45,6 +46,7 @@ export default function CatalogProductCard({
   isHighlighted,
   isToggling,
   onToggleShowInStore,
+  onView,
   onEdit,
 }) {
   const wholesaleCost = parseFloat(item.wholesale) || 0;
@@ -219,17 +221,18 @@ export default function CatalogProductCard({
         />
       </CardContent>
 
-      {/* Store visibility toggle & Edit button */}
+      {/* Store visibility toggle, View & Edit buttons */}
       <CardActions
         sx={{
-          px: 1.5,
-          py: 1.25,
+          px: 1.25,
+          py: 1.15,
           bgcolor: alpha("#F8FAFC", 0.8),
           borderTop: "1px solid #F1F5F9",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: 1,
+          flexWrap: "wrap",
+          gap: 0.75,
         }}
       >
         <Stack direction="row" alignItems="center" spacing={0.25} sx={{ minWidth: 0 }}>
@@ -250,26 +253,54 @@ export default function CatalogProductCard({
           </Typography>
         </Stack>
 
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={<EditIcon sx={{ fontSize: 14 }} />}
-          onClick={() => onEdit(item)}
-          sx={{
-            textTransform: "none",
-            fontWeight: 600,
-            fontSize: "0.75rem",
-            lineHeight: 1.2,
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-            py: 0.45,
-            px: 1,
-            minWidth: "auto",
-            "& .MuiButton-startIcon": { mr: 0.5 },
-          }}
-        >
-          {item.listingId ? "Edit Product" : "Customize"}
-        </Button>
+        <Stack direction="row" alignItems="center" spacing={0.75} sx={{ flexShrink: 0, ml: "auto" }}>
+          <Tooltip title="Preview product details & images">
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<ViewIcon sx={{ fontSize: 14 }} />}
+              onClick={() => onView(item)}
+              sx={{
+                textTransform: "none",
+                fontWeight: 600,
+                fontSize: "0.73rem",
+                lineHeight: 1.2,
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+                py: 0.4,
+                px: 0.85,
+                minWidth: "auto",
+                borderColor: "#CBD5E1",
+                color: "#334155",
+                "& .MuiButton-startIcon": { mr: 0.4 },
+                "&:hover": { borderColor: "#0284C7", color: "#0284C7", bgcolor: "#F0F9FF" },
+              }}
+            >
+              View
+            </Button>
+          </Tooltip>
+
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<EditIcon sx={{ fontSize: 14 }} />}
+            onClick={() => onEdit(item)}
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              fontSize: "0.73rem",
+              lineHeight: 1.2,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              py: 0.4,
+              px: 0.85,
+              minWidth: "auto",
+              "& .MuiButton-startIcon": { mr: 0.4 },
+            }}
+          >
+            {item.listingId ? "Edit Product" : "Customize"}
+          </Button>
+        </Stack>
       </CardActions>
     </Card>
   );
@@ -291,5 +322,6 @@ CatalogProductCard.propTypes = {
   isHighlighted: PropTypes.bool,
   isToggling: PropTypes.bool,
   onToggleShowInStore: PropTypes.func.isRequired,
+  onView: PropTypes.func.isRequired,
   onEdit: PropTypes.func.isRequired,
 };

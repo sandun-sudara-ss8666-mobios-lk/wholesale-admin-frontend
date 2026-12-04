@@ -27,6 +27,7 @@ export default function CatalogDateSection({
   highlightCardRef,
   togglingId,
   onToggleShowInStore,
+  onViewProduct,
   onEditProduct,
 }) {
   const accentColor = section.isToday ? "#0284C7" : "#475569";
@@ -183,6 +184,7 @@ export default function CatalogDateSection({
                   isHighlighted={isHighlighted}
                   isToggling={togglingId === item.id}
                   onToggleShowInStore={onToggleShowInStore}
+                  onView={onViewProduct}
                   onEdit={onEditProduct}
                 />
               </Grid>
@@ -214,5 +216,6 @@ CatalogDateSection.propTypes = {
   highlightCardRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
   togglingId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   onToggleShowInStore: PropTypes.func.isRequired,
+  onViewProduct: PropTypes.func.isRequired,
   onEditProduct: PropTypes.func.isRequired,
 };
