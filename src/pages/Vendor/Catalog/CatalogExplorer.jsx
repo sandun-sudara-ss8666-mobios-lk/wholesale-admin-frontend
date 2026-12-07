@@ -10,6 +10,7 @@ import {
   CircularProgress,
   Divider,
   FormControl,
+  Grid,
   InputAdornment,
   InputLabel,
   MenuItem,
@@ -17,6 +18,8 @@ import {
   Stack,
   Switch,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
   alpha,
@@ -29,15 +32,18 @@ import {
   CheckCircleOutline as PublishedIcon,
   Clear as ClearIcon,
   EditNote as DraftIcon,
+  GridViewOutlined as TileViewIcon,
   NewReleases as NewBadgeIcon,
   Refresh as RefreshIcon,
   Search as SearchIcon,
   Storefront as StorefrontIcon,
   UnfoldLess as CollapseAllIcon,
   UnfoldMore as ExpandAllIcon,
+  ViewAgendaOutlined as DateSectionViewIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import CatalogDateSection from "../../../components/Vendor/Catalog/CatalogDateSection";
+import CatalogProductCard from "../../../components/Vendor/Catalog/CatalogProductCard";
 import CatalogProductPreviewModal from "../../../components/Vendor/Catalog/CatalogProductPreviewModal";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
 import {
@@ -47,6 +53,25 @@ import {
 } from "../../../utils/catalogDateSections";
 import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
+
+const VIEW_MODES = {
+  DATE_SECTIONS: "DATE_SECTIONS",
+  TILE: "TILE",
+};
+
+const VIEW_MODE_STORAGE_KEY = "wholesale_catalog_explorer_view_mode";
+
+function getInitialViewMode() {
+  try {
+    const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === VIEW_MODES.TILE || saved === VIEW_MODES.DATE_SECTIONS) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access failures in restricted environments
+  }
+  return VIEW_MODES.DATE_SECTIONS;
+}
 
 const STATUS_FILTER_OPTIONS = [
   {
@@ -106,6 +131,7 @@ export default function CatalogExplorer() {
   const [categoryId, setCategoryId] = useState("ALL");
   const [newOnly, setNewOnly] = useState(() => searchParams.get("new") === "true");
   const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | NOT_ADDED | DRAFT | PUBLISHED
+  const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [page, setPage] = useState(1);
   const [limit] = useState(24);
 
@@ -311,6 +337,16 @@ export default function CatalogExplorer() {
     requestAnimationFrame(() => {
       sectionRefs.current[sectionKey]?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+  }, []);
+
+  const handleViewModeChange = useCallback((_, nextMode) => {
+    if (!nextMode) return;
+    setViewMode(nextMode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage write errors
+    }
   }, []);
 
   // Auto-expand section and scroll to highlighted product from notification
@@ -588,56 +624,114 @@ export default function CatalogExplorer() {
 
           <Divider />
 
-          {/* Bottom Row: Segmented Product Status Filter */}
+          {/* Bottom Row: Segmented Product Status Filter & View Mode Switcher */}
           <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            flexWrap="wrap"
-            useFlexGap
+            direction={{ xs: "column", md: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", md: "center" }}
+            spacing={1.5}
           >
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 700, color: "#475569", mr: 0.5, textTransform: "uppercase", letterSpacing: 0.3 }}
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              flexWrap="wrap"
+              useFlexGap
             >
-              Product Status:
-            </Typography>
-            {STATUS_FILTER_OPTIONS.map((opt) => {
-              const isSelected = statusFilter === opt.value;
-              const IconComp = opt.Icon;
-              return (
-                <Tooltip key={opt.value} title={opt.tooltip}>
-                  <Chip
-                    clickable
-                    icon={
-                      <IconComp
-                        style={{
-                          fontSize: 16,
-                          color: isSelected ? opt.color : "#64748B",
-                        }}
-                      />
-                    }
-                    label={opt.label}
-                    onClick={() => setStatusFilter(opt.value)}
-                    sx={{
-                      height: 32,
-                      px: 0.5,
-                      fontWeight: isSelected ? 700 : 600,
-                      fontSize: "0.8rem",
-                      borderRadius: 1.5,
-                      bgcolor: isSelected ? opt.bg : "#F8FAFC",
-                      color: isSelected ? opt.color : "#475569",
-                      border: isSelected
-                        ? `1.5px solid ${alpha(opt.color, 0.55)}`
-                        : "1px solid #E2E8F0",
+              <Typography
+                variant="caption"
+                sx={{ fontWeight: 700, color: "#475569", mr: 0.5, textTransform: "uppercase", letterSpacing: 0.3 }}
+              >
+                Product Status:
+              </Typography>
+              {STATUS_FILTER_OPTIONS.map((opt) => {
+                const isSelected = statusFilter === opt.value;
+                const IconComp = opt.Icon;
+                return (
+                  <Tooltip key={opt.value} title={opt.tooltip}>
+                    <Chip
+                      clickable
+                      icon={
+                        <IconComp
+                          style={{
+                            fontSize: 16,
+                            color: isSelected ? opt.color : "#64748B",
+                          }}
+                        />
+                      }
+                      label={opt.label}
+                      onClick={() => setStatusFilter(opt.value)}
+                      sx={{
+                        height: 32,
+                        px: 0.5,
+                        fontWeight: isSelected ? 700 : 600,
+                        fontSize: "0.8rem",
+                        borderRadius: 1.5,
+                        bgcolor: isSelected ? opt.bg : "#F8FAFC",
+                        color: isSelected ? opt.color : "#475569",
+                        border: isSelected
+                          ? `1.5px solid ${alpha(opt.color, 0.55)}`
+                          : "1px solid #E2E8F0",
+                        "&:hover": {
+                          bgcolor: isSelected ? opt.bg : "#F1F5F9",
+                        },
+                      }}
+                    />
+                  </Tooltip>
+                );
+              })}
+            </Stack>
+
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Typography
+                variant="caption"
+                sx={{ fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: 0.3 }}
+              >
+                View:
+              </Typography>
+              <ToggleButtonGroup
+                value={viewMode}
+                exclusive
+                size="small"
+                onChange={handleViewModeChange}
+                aria-label="Catalog display view"
+                sx={{
+                  bgcolor: "#F8FAFC",
+                  p: 0.35,
+                  borderRadius: 1.5,
+                  border: "1px solid #E2E8F0",
+                  "& .MuiToggleButton-root": {
+                    border: "none",
+                    borderRadius: "6px !important",
+                    px: 1.25,
+                    py: 0.5,
+                    textTransform: "none",
+                    fontSize: "0.78rem",
+                    fontWeight: 600,
+                    color: "#475569",
+                    gap: 0.6,
+                    "&.Mui-selected": {
+                      bgcolor: "#FFFFFF",
+                      color: "#0284C7",
+                      fontWeight: 700,
+                      boxShadow: "0 1px 3px rgba(15, 23, 42, 0.1)",
                       "&:hover": {
-                        bgcolor: isSelected ? opt.bg : "#F1F5F9",
+                        bgcolor: "#FFFFFF",
                       },
-                    }}
-                  />
-                </Tooltip>
-              );
-            })}
+                    },
+                  },
+                }}
+              >
+                <ToggleButton value={VIEW_MODES.DATE_SECTIONS} aria-label="Date-wise section view">
+                  <DateSectionViewIcon sx={{ fontSize: 16 }} />
+                  <span>Date Sections</span>
+                </ToggleButton>
+                <ToggleButton value={VIEW_MODES.TILE} aria-label="Tile view">
+                  <TileViewIcon sx={{ fontSize: 16 }} />
+                  <span>Tile View</span>
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Stack>
           </Stack>
         </Stack>
       </Card>
@@ -686,6 +780,32 @@ export default function CatalogExplorer() {
             </Button>
           )}
         </Card>
+      ) : viewMode === VIEW_MODES.TILE ? (
+        /* Flat Tile View (Grid without date-wise sections) */
+        <Grid container spacing={2.5}>
+          {products.map((item) => {
+            const isHighlighted = Boolean(highlightId) && String(item.id) === String(highlightId);
+
+            return (
+              <Grid
+                item
+                xs={12}
+                sm={6}
+                md={4}
+                lg={3}
+                key={item.id}
+                ref={isHighlighted ? highlightCardRef : null}
+              >
+                <CatalogProductCard
+                  item={item}
+                  isHighlighted={isHighlighted}
+                  onView={setPreviewProduct}
+                  onEdit={setEditingProduct}
+                />
+              </Grid>
+            );
+          })}
+        </Grid>
       ) : (
         <Box>
           {/* Date Quick-Jump & Section Controls */}
