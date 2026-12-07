@@ -47,7 +47,7 @@ import { apiGet, apiPost } from "../../../api/apiManager";
 import { useOrderShopId } from "../../../hooks/useSpecialData";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserRole, useShopId } from "../../../hooks/useUserData";
-import { combinedProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
+import { combinedProductSchema, masterProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
 import ProductPreviewModal from "../../../components/Vendor/AddNewProduct/ProductPreviewModal";
 import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import { showAlterToast } from "../../../utils/swalHelper.js";
@@ -93,6 +93,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       unit: "",
       searchtags: [],
       unitPrice: "",
+      dropshipPrice: "",
       price_currency: "",
       MinimumOrderQty: "",
       CurrentStockQty: "",
@@ -125,7 +126,13 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       ClearanceSale: "N",
       BadgeLabel: "",
     },
-    resolver: yupResolver(catalogListing ? combinedProductSchema.pick(["productName", "shortDescription", "description", "unitPrice"]) : combinedProductSchema),
+    resolver: yupResolver(
+      catalogListing
+        ? combinedProductSchema.pick(["productName", "shortDescription", "description", "unitPrice"])
+        : masterCatalog
+        ? masterProductSchema
+        : combinedProductSchema
+    ),
   });
 
   const {
@@ -205,8 +212,24 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     request.then(({ data }) => {
       if (!active) return;
       const details = catalogProductDetails(data);
-      reset({ ...methods.getValues(), ...data.details, unitPrice: String(details.unit_price),
-        productName: details.name, shortDescription: details.short_description, description: details.description });
+      reset({
+        ...methods.getValues(),
+        ...data.details,
+        unitPrice: String(details.unit_price),
+        ...(masterCatalog
+          ? {
+              dropshipPrice:
+                details.dropship_price !== "" &&
+                details.dropship_price !== null &&
+                details.dropship_price !== undefined
+                  ? String(details.dropship_price)
+                  : "",
+            }
+          : {}),
+        productName: details.name,
+        shortDescription: details.short_description,
+        description: details.description,
+      });
       setSource(data);
       setProductDetails(details);
     }).catch(() => { if (active) setLoadError("Could not load the catalog product."); });

@@ -323,3 +323,51 @@ export const combinedProductSchema = yup.object().shape({
   FeatureProduct: yup.string(),
   ClearanceSale: yup.string(),
 });
+
+export const masterProductSchema = combinedProductSchema.shape({
+  dropshipPrice: yup
+    .string()
+    .required("Drop Ship Price is required")
+    .matches(
+      unitPriceRegex,
+      "Drop Ship Price must be a positive number and can include commas"
+    )
+    .test(
+      "is-greater-than-zero",
+      "Drop Ship Price must be greater than zero",
+      (value) => {
+        if (!value) return true;
+        return parseFloat(String(value).replace(/,/g, "")) > 0;
+      }
+    )
+    .test(
+      "not-exceed-market-price",
+      "Drop Ship Price cannot exceed Market Price",
+      function (value) {
+        if (!value) return true;
+        const dropshipNum = parseFloat(String(value).replace(/,/g, ""));
+        const marketRaw = this.parent.unitPrice;
+        if (!marketRaw) return true;
+        const marketNum = parseFloat(String(marketRaw).replace(/,/g, ""));
+        if (Number.isNaN(dropshipNum) || Number.isNaN(marketNum) || marketNum <= 0) {
+          return true;
+        }
+        return dropshipNum <= marketNum;
+      }
+    ),
+  unitPrice: yup
+    .string()
+    .required("Market Price is required")
+    .matches(
+      unitPriceRegex,
+      "Market Price must be a positive number and can include commas"
+    )
+    .test(
+      "is-greater-than-zero",
+      "Market Price must be greater than zero",
+      (value) => {
+        if (!value) return true;
+        return parseFloat(String(value).replace(/,/g, "")) > 0;
+      }
+    ),
+});

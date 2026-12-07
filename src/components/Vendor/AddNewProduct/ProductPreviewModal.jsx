@@ -79,7 +79,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
   }, [attributeIdsString]);
 
   const calculateFinalPrice = () => {
-    const unitPrice = parseFloat(product.unitPrice) || 0;
+    const unitPrice = parseFloat(String(product.unitPrice || "").replaceAll(",", "")) || 0;
     const discountAmount = parseFloat(product.DiscountAmount) || 0;
 
     if (product.DiscountType === "FLAT") {
@@ -91,7 +91,12 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
   };
 
   const finalPrice = calculateFinalPrice();
-  const unitPrice = parseFloat(product.unitPrice) || 0;
+  const unitPrice = parseFloat(String(product.unitPrice || "").replaceAll(",", "")) || 0;
+  const hasDropshipPrice =
+    product.dropshipPrice !== undefined &&
+    product.dropshipPrice !== null &&
+    String(product.dropshipPrice).trim() !== "";
+  const dropshipPrice = parseFloat(String(product.dropshipPrice || "").replaceAll(",", "")) || 0;
 
   return (
     <Modal open={open} onClose={onClose}>
@@ -208,18 +213,37 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
               {product.shortDescription}
             </Typography>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-              <Typography variant="h6" color="primary">
-                Rs. {finalPrice.toFixed(2)}
-              </Typography>
-              {unitPrice !== finalPrice && (
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  sx={{ textDecoration: "line-through" }}
-                >
-                  Rs. {unitPrice.toFixed(2)}
-                </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
+              <Box>
+                {hasDropshipPrice && (
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                    Market Price
+                  </Typography>
+                )}
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <Typography variant="h6" color="primary">
+                    Rs. {finalPrice.toFixed(2)}
+                  </Typography>
+                  {unitPrice !== finalPrice && (
+                    <Typography
+                      variant="body1"
+                      color="text.secondary"
+                      sx={{ textDecoration: "line-through" }}
+                    >
+                      Rs. {unitPrice.toFixed(2)}
+                    </Typography>
+                  )}
+                </Box>
+              </Box>
+              {hasDropshipPrice && (
+                <Box sx={{ pl: 1.5, borderLeft: "1px solid #e0e0e0" }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                    Drop Ship Price
+                  </Typography>
+                  <Typography variant="h6" color="text.primary">
+                    Rs. {dropshipPrice.toFixed(2)}
+                  </Typography>
+                </Box>
               )}
             </Box>
 
@@ -354,8 +378,9 @@ ProductPreviewModal.propTypes = {
     ),
     productName: PropTypes.string,
     shortDescription: PropTypes.string,
-    productType: PropTypes.number,
+    productType: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     unitPrice: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    dropshipPrice: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     DiscountAmount: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     DiscountType: PropTypes.oneOf(["FLAT", "PERCENT"]),
     attributeValues: PropTypes.arrayOf(
