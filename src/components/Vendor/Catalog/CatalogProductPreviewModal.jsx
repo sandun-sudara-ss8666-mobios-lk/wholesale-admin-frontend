@@ -28,10 +28,10 @@ import {
 } from "@mui/material";
 import {
   AccessTimeOutlined as TimeIcon,
+  AddCircleOutline as AddIcon,
   ChevronLeft as PrevIcon,
   ChevronRight as NextIcon,
   Close as CloseIcon,
-  EditOutlined as EditIcon,
   Inventory2Outlined as StockIcon,
   OpenInNew as OpenInNewIcon,
   PlayArrow as PlayArrowIcon,
@@ -1088,7 +1088,7 @@ export default function CatalogProductPreviewModal({
         {onEdit && (
           <Button
             variant="contained"
-            startIcon={<EditIcon sx={{ fontSize: 16 }} />}
+            startIcon={<AddIcon sx={{ fontSize: 16 }} />}
             onClick={() => {
               const target = activeData;
               onClose();
@@ -1101,7 +1101,7 @@ export default function CatalogProductPreviewModal({
               "&:hover": { bgcolor: "#0369A1" },
             }}
           >
-            {activeData.listingId ? "Edit Product" : "Customize"}
+            Add Product
           </Button>
         )}
       </DialogActions>

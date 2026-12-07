@@ -161,7 +161,8 @@ export default function SubVendorCatalogEditModal({
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [submitError, setSubmitError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [savingAction, setSavingAction] = useState(null);
+  const saving = Boolean(savingAction);
 
   const [moreEditOpen, setMoreEditOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -371,8 +372,8 @@ export default function SubVendorCatalogEditModal({
     onClose();
   };
 
-  const handleSave = async () => {
-    if (!product?.id || !shopId) return;
+  const handleSave = async (mode = "save") => {
+    if (!product?.id || !shopId || saving) return;
     setSubmitError("");
     clearErrors();
 
@@ -418,7 +419,7 @@ export default function SubVendorCatalogEditModal({
     const normalizedPrice = Number(
       String(values.unitPrice).replaceAll(",", "")
     );
-    const payload = moreOptionsChanged
+    const basePayload = moreOptionsChanged
       ? {
           ...catalogListingChanges({
             ...values,
@@ -432,7 +433,14 @@ export default function SubVendorCatalogEditModal({
         }
       : { sellingPrice: normalizedPrice };
 
-    setSaving(true);
+    const payload =
+      mode === "publish"
+        ? { ...basePayload, published: true }
+        : mode === "draft"
+        ? { ...basePayload, published: false }
+        : basePayload;
+
+    setSavingAction(mode);
     try {
       const res = await WholesaleCatalogService.updateShopListing(
         shopId,
@@ -443,11 +451,18 @@ export default function SubVendorCatalogEditModal({
         throw new Error(res?.message || "Failed to update listing.");
       }
 
+      const successMessage =
+        mode === "publish"
+          ? "Product saved and published to your store."
+          : mode === "draft"
+          ? "Product saved as draft."
+          : moreOptionsChanged
+          ? "Store listing data saved successfully."
+          : "Selling price saved successfully.";
+
       showAlterToast({
         icon: "success",
-        title: moreOptionsChanged
-          ? "Store listing updated successfully."
-          : "Selling price updated successfully.",
+        title: successMessage,
       });
 
       if (onSaved) {
@@ -463,7 +478,7 @@ export default function SubVendorCatalogEditModal({
         "Could not save changes. Please verify your inputs and try again.";
       setSubmitError(errMsg);
     } finally {
-      setSaving(false);
+      setSavingAction(null);
     }
   };
 
@@ -796,7 +811,7 @@ export default function SubVendorCatalogEditModal({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      handleSave();
+                      handleSave("save");
                     }
                   }}
                 >
@@ -1524,8 +1539,10 @@ export default function SubVendorCatalogEditModal({
           bgcolor: "#F8FAFC",
           borderTop: "1px solid #E2E8F0",
           gap: 1,
+          flexWrap: "wrap",
           flexDirection: { xs: "column-reverse", sm: "row" },
-          "& > button": {
+          justifyContent: "space-between",
+          "& > button, & > div > button": {
             width: { xs: "100%", sm: "auto" },
           },
         }}
@@ -1543,21 +1560,73 @@ export default function SubVendorCatalogEditModal({
         >
           Cancel
         </Button>
-        <Button
-          variant="contained"
-          onClick={handleSave}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color="inherit" /> : null}
-          sx={{
-            textTransform: "none",
-            fontWeight: 700,
-            bgcolor: "#0284C7",
-            px: 3,
-            "&:hover": { bgcolor: "#0369A1" },
-          }}
+
+        <Stack
+          direction={{ xs: "column-reverse", sm: "row" }}
+          spacing={1}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
-          {saving ? "Saving..." : "Save changes"}
-        </Button>
+          <Button
+            variant="outlined"
+            onClick={() => handleSave("draft")}
+            disabled={saving}
+            startIcon={
+              savingAction === "draft" ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : null
+            }
+            sx={{
+              textTransform: "none",
+              fontWeight: 700,
+              borderColor: "#94A3B8",
+              color: "#334155",
+              px: 2.25,
+              "&:hover": { borderColor: "#64748B", bgcolor: "#F1F5F9" },
+            }}
+          >
+            {savingAction === "draft" ? "Saving Draft..." : "Draft"}
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={() => handleSave("save")}
+            disabled={saving}
+            startIcon={
+              savingAction === "save" ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : null
+            }
+            sx={{
+              textTransform: "none",
+              fontWeight: 700,
+              bgcolor: "#0284C7",
+              px: 2.5,
+              "&:hover": { bgcolor: "#0369A1" },
+            }}
+          >
+            {savingAction === "save" ? "Saving..." : "Save Data"}
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={() => handleSave("publish")}
+            disabled={saving}
+            startIcon={
+              savingAction === "publish" ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : null
+            }
+            sx={{
+              textTransform: "none",
+              fontWeight: 700,
+              bgcolor: "#059669",
+              px: 2.5,
+              "&:hover": { bgcolor: "#047857" },
+            }}
+          >
+            {savingAction === "publish" ? "Publishing..." : "Publish"}
+          </Button>
+        </Stack>
       </DialogActions>
     </Dialog>
   );

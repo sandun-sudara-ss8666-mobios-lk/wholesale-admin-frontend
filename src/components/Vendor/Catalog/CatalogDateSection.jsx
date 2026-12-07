@@ -25,8 +25,6 @@ export default function CatalogDateSection({
   sectionRef,
   highlightId,
   highlightCardRef,
-  togglingId,
-  onToggleShowInStore,
   onViewProduct,
   onEditProduct,
 }) {
@@ -182,8 +180,6 @@ export default function CatalogDateSection({
                 <CatalogProductCard
                   item={item}
                   isHighlighted={isHighlighted}
-                  isToggling={togglingId === item.id}
-                  onToggleShowInStore={onToggleShowInStore}
                   onView={onViewProduct}
                   onEdit={onEditProduct}
                 />
@@ -214,8 +210,6 @@ CatalogDateSection.propTypes = {
   sectionRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
   highlightId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   highlightCardRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
-  togglingId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  onToggleShowInStore: PropTypes.func.isRequired,
   onViewProduct: PropTypes.func.isRequired,
   onEditProduct: PropTypes.func.isRequired,
 };

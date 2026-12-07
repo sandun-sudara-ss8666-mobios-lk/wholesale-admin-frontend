@@ -64,8 +64,6 @@ export default function CatalogExplorer() {
   const [page, setPage] = useState(1);
   const [limit] = useState(24);
 
-  // Toggling state per product to show spinner during PATCH
-  const [togglingId, setTogglingId] = useState(null);
   const [previewProduct, setPreviewProduct] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [collapsedSections, setCollapsedSections] = useState({});
@@ -222,47 +220,6 @@ export default function CatalogExplorer() {
     }
   }, [highlightId, loading, dateSections]);
 
-  /**
-   * BR-05 & Requirement 2: Instant "Show in store" toggle
-   * - Toggling ON publishes immediately using master details and suggested retail price
-   * - Restores previous switch state if saving fails!
-   */
-  const handleToggleShowInStore = async (product) => {
-    const previousState = Boolean(product.published);
-    const nextState = !previousState;
-
-    // Optimistically update local state for instantaneous UI response
-    setProducts((prev) =>
-      prev.map((p) => (p.id === product.id ? { ...p, published: nextState } : p))
-    );
-    setTogglingId(product.id);
-
-    try {
-      await WholesaleCatalogService.updateShopListing(shopId, product.id, {
-        published: nextState,
-      });
-
-      showAlterToast({
-        icon: "success",
-        title: nextState
-          ? `"${product.title}" is now visible in your storefront!`
-          : `"${product.title}" has been removed from your storefront.`,
-      });
-    } catch (err) {
-      console.error("Failed to toggle show in store:", err);
-      // Revert to previous switch state on failure!
-      setProducts((prev) =>
-        prev.map((p) => (p.id === product.id ? { ...p, published: previousState } : p))
-      );
-
-      const errorMessage =
-        err?.response?.data?.message || err.message || "Failed to update store visibility.";
-      showAlterToast({ icon: "error", title: errorMessage });
-    } finally {
-      setTogglingId(null);
-    }
-  };
-
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
       {/* Header */}
@@ -278,7 +235,7 @@ export default function CatalogExplorer() {
             Wholesale Master Catalog
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Every master product appears automatically. Toggle &quot;Show in store&quot; to publish instantly.
+            Every master product appears automatically. Click &quot;Add Product&quot; to customize pricing, save as draft, or publish to your store.
           </Typography>
         </Box>
 
@@ -371,8 +328,8 @@ export default function CatalogExplorer() {
               👋 Welcome to your Wholesale Storefront Catalog!
             </Typography>
             <Typography variant="body2" color="#065F46">
-              All master products below are ready for you. Simply toggle &quot;Show in store&quot; on any product to start
-              selling immediately at recommended retail prices, or customize your profit margin.
+              All master products below are ready for you. Click &quot;Add Product&quot; on any product to customize your
+              profit margin, save as a draft, or publish to your store.
             </Typography>
           </Box>
         </Card>
@@ -620,8 +577,6 @@ export default function CatalogExplorer() {
               }}
               highlightId={highlightId}
               highlightCardRef={highlightCardRef}
-              togglingId={togglingId}
-              onToggleShowInStore={handleToggleShowInStore}
               onViewProduct={setPreviewProduct}
               onEditProduct={setEditingProduct}
             />
