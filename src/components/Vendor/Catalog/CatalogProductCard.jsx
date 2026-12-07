@@ -17,14 +17,17 @@ import {
   AccessTimeOutlined as TimeIcon,
   AddCircleOutline as AddIcon,
   CheckCircle as CheckIcon,
+  EditOutlined as EditIcon,
   Inventory2Outlined as StockIcon,
   TrendingUp as TrendingUpIcon,
   VisibilityOutlined as ViewIcon,
 } from "@mui/icons-material";
 import {
+  CATALOG_LISTING_STATUS,
   formatAddedFullTimestamp,
   formatAddedTime,
   getCatalogItemAddedAt,
+  getCatalogListingStatus,
 } from "../../../utils/catalogDateSections";
 
 function formatLKR(amount) {
@@ -50,11 +53,21 @@ export default function CatalogProductCard({
   const suggestedRetail = parseFloat(item.suggestedRetail) || 0;
   const effectiveSellingPrice = parseFloat(item.sellingPrice) || suggestedRetail;
   const { profit, marginPct } = calculateProfitAndMargin(effectiveSellingPrice, wholesaleCost);
-  const isShownInStore = Boolean(item.published);
+  const listingStatus = getCatalogListingStatus(item);
+  const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
+  const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
 
   const addedAt = getCatalogItemAddedAt(item);
   const addedTimeLabel = formatAddedTime(addedAt);
   const addedFullLabel = formatAddedFullTimestamp(addedAt);
+
+  const actionLabel = isPublished
+    ? "Edit Product"
+    : isDraft
+    ? "Edit Draft"
+    : "Add Product";
+
+  const actionColor = isPublished ? "#059669" : isDraft ? "#4F46E5" : "#0284C7";
 
   return (
     <Card
@@ -66,8 +79,10 @@ export default function CatalogProductCard({
         borderRadius: 2.5,
         border: isHighlighted
           ? "2px solid #F59E0B"
-          : isShownInStore
+          : isPublished
           ? "2px solid #059669"
+          : isDraft
+          ? "1.5px solid #A5B4FC"
           : "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
         position: "relative",
@@ -101,18 +116,24 @@ export default function CatalogProductCard({
             sx={{ bgcolor: "#0284C7", color: "#FFF", fontWeight: 800, fontSize: "0.68rem" }}
           />
         )}
-        {isShownInStore ? (
+        {isPublished ? (
           <Chip
             icon={<CheckIcon style={{ fontSize: 13, color: "#FFF" }} />}
-            label="Shown in Store"
+            label="Published"
             size="small"
             sx={{ bgcolor: "#059669", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
           />
+        ) : isDraft ? (
+          <Chip
+            label="Draft"
+            size="small"
+            sx={{ bgcolor: "#4F46E5", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
+          />
         ) : (
           <Chip
-            label="Hidden"
+            label="Not Added"
             size="small"
-            sx={{ bgcolor: "#64748B", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
+            sx={{ bgcolor: "#475569", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
           />
         )}
       </Box>
@@ -261,7 +282,13 @@ export default function CatalogProductCard({
           fullWidth
           size="small"
           variant="outlined"
-          startIcon={<AddIcon sx={{ fontSize: 15 }} />}
+          startIcon={
+            isPublished || isDraft ? (
+              <EditIcon sx={{ fontSize: 15 }} />
+            ) : (
+              <AddIcon sx={{ fontSize: 15 }} />
+            )
+          }
           onClick={() => onEdit(item)}
           sx={{
             textTransform: "none",
@@ -272,10 +299,16 @@ export default function CatalogProductCard({
             py: 0.6,
             px: 1,
             minWidth: 0,
+            borderColor: alpha(actionColor, 0.55),
+            color: actionColor,
             "& .MuiButton-startIcon": { mr: 0.5 },
+            "&:hover": {
+              borderColor: actionColor,
+              bgcolor: alpha(actionColor, 0.08),
+            },
           }}
         >
-          Add Product
+          {actionLabel}
         </Button>
       </CardActions>
     </Card>

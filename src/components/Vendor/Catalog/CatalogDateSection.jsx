@@ -135,9 +135,37 @@ export default function CatalogDateSection({
             />
           )}
 
+          {section.notAddedCount > 0 && (
+            <Chip
+              label={`${section.notAddedCount} Not Added`}
+              size="small"
+              sx={{
+                height: 24,
+                fontWeight: 700,
+                fontSize: "0.74rem",
+                bgcolor: "#F1F5F9",
+                color: "#475569",
+              }}
+            />
+          )}
+
+          {section.draftCount > 0 && (
+            <Chip
+              label={`${section.draftCount} Draft`}
+              size="small"
+              sx={{
+                height: 24,
+                fontWeight: 700,
+                fontSize: "0.74rem",
+                bgcolor: "#E0E7FF",
+                color: "#3730A3",
+              }}
+            />
+          )}
+
           {section.publishedCount > 0 && (
             <Chip
-              label={`${section.publishedCount} in Store`}
+              label={`${section.publishedCount} Published`}
               size="small"
               sx={{
                 height: 24,
@@ -202,6 +230,8 @@ CatalogDateSection.propTypes = {
     isYesterday: PropTypes.bool,
     totalCount: PropTypes.number.isRequired,
     newCount: PropTypes.number.isRequired,
+    notAddedCount: PropTypes.number,
+    draftCount: PropTypes.number,
     publishedCount: PropTypes.number.isRequired,
     items: PropTypes.arrayOf(PropTypes.object).isRequired,
   }).isRequired,

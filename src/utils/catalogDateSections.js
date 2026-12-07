@@ -1,5 +1,27 @@
 import dayjs from "dayjs";
 
+export const CATALOG_LISTING_STATUS = {
+  PUBLISHED: "PUBLISHED",
+  DRAFT: "DRAFT",
+  NOT_ADDED: "NOT_ADDED",
+};
+
+/**
+ * Resolves a sub-vendor's listing status for a central catalog product:
+ * - PUBLISHED: live in the sub-vendor's store
+ * - DRAFT: saved/edited in the sub-vendor's store but unpublished
+ * - NOT_ADDED: newly added by main vendor and not yet drafted or published
+ */
+export function getCatalogListingStatus(item) {
+  if (item?.published) {
+    return CATALOG_LISTING_STATUS.PUBLISHED;
+  }
+  if (item?.listingId !== null && item?.listingId !== undefined && item?.listingId !== "") {
+    return CATALOG_LISTING_STATUS.DRAFT;
+  }
+  return CATALOG_LISTING_STATUS.NOT_ADDED;
+}
+
 /**
  * Extracts the timestamp when the main vendor added the product to the central catalog.
  */
@@ -127,7 +149,15 @@ export function groupCatalogProductsByDate(products = [], referenceNow = new Dat
         items,
         totalCount: items.length,
         newCount: items.filter((item) => item.isNew === true).length,
-        publishedCount: items.filter((item) => Boolean(item.published)).length,
+        notAddedCount: items.filter(
+          (item) => getCatalogListingStatus(item) === CATALOG_LISTING_STATUS.NOT_ADDED
+        ).length,
+        draftCount: items.filter(
+          (item) => getCatalogListingStatus(item) === CATALOG_LISTING_STATUS.DRAFT
+        ).length,
+        publishedCount: items.filter(
+          (item) => getCatalogListingStatus(item) === CATALOG_LISTING_STATUS.PUBLISHED
+        ).length,
       };
     });
 }

@@ -32,6 +32,7 @@ import {
   ChevronLeft as PrevIcon,
   ChevronRight as NextIcon,
   Close as CloseIcon,
+  EditOutlined as EditIcon,
   Inventory2Outlined as StockIcon,
   OpenInNew as OpenInNewIcon,
   PlayArrow as PlayArrowIcon,
@@ -43,8 +44,10 @@ import ImageService from "../../../service/ImageService";
 import { catalogProductDetails } from "../../../pages/Vendor/AddNewProduct/catalogProductDetails";
 import { getYouTubeVideoId } from "./CatalogProductMedia";
 import {
+  CATALOG_LISTING_STATUS,
   formatAddedFullTimestamp,
   getCatalogItemAddedAt,
+  getCatalogListingStatus,
 } from "../../../utils/catalogDateSections";
 
 function formatMoney(amount, currency = "LKR") {
@@ -285,7 +288,14 @@ export default function CatalogProductPreviewModal({
   const profit = sellingPrice - wholesaleCost;
   const marginPct = sellingPrice > 0 ? (profit / sellingPrice) * 100 : 0;
 
-  const isPublished = Boolean(activeData.published);
+  const listingStatus = getCatalogListingStatus(activeData);
+  const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
+  const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
+  const actionLabel = isPublished
+    ? "Edit Product"
+    : isDraft
+    ? "Edit Draft"
+    : "Add Product";
   const addedTimestamp = formatAddedFullTimestamp(getCatalogItemAddedAt(activeData));
 
   const categoryName = fields.category?.label || normalizedDetails?.category?.name || "—";
@@ -383,14 +393,18 @@ export default function CatalogProductPreviewModal({
                 />
               )}
               <Chip
-                label={isPublished ? "Shown in Store" : "Hidden"}
+                label={isPublished ? "Published" : isDraft ? "Draft" : "Not Added"}
                 size="small"
                 sx={{
                   height: 22,
                   fontSize: "0.7rem",
                   fontWeight: 700,
-                  bgcolor: isPublished ? alpha("#059669", 0.12) : "#F1F5F9",
-                  color: isPublished ? "#059669" : "#64748B",
+                  bgcolor: isPublished
+                    ? alpha("#059669", 0.12)
+                    : isDraft
+                    ? "#E0E7FF"
+                    : "#F1F5F9",
+                  color: isPublished ? "#059669" : isDraft ? "#3730A3" : "#475569",
                 }}
               />
             </Stack>
@@ -1088,7 +1102,13 @@ export default function CatalogProductPreviewModal({
         {onEdit && (
           <Button
             variant="contained"
-            startIcon={<AddIcon sx={{ fontSize: 16 }} />}
+            startIcon={
+              isPublished || isDraft ? (
+                <EditIcon sx={{ fontSize: 16 }} />
+              ) : (
+                <AddIcon sx={{ fontSize: 16 }} />
+              )
+            }
             onClick={() => {
               const target = activeData;
               onClose();
@@ -1101,7 +1121,7 @@ export default function CatalogProductPreviewModal({
               "&:hover": { bgcolor: "#0369A1" },
             }}
           >
-            Add Product
+            {actionLabel}
           </Button>
         )}
       </DialogActions>

@@ -51,6 +51,10 @@ import {
 import MTextField from "../../MarketTextField/MTextField";
 import MDescription from "../../MarketDescription/MDescription";
 import CatalogProductMedia, { getYouTubeVideoId } from "./CatalogProductMedia";
+import {
+  CATALOG_LISTING_STATUS,
+  getCatalogListingStatus,
+} from "../../../utils/catalogDateSections";
 import { showAlterToast } from "../../../utils/swalHelper";
 
 const listingEditSchema = combinedProductSchema
@@ -329,7 +333,10 @@ export default function SubVendorCatalogEditModal({
   const suggestedRetail = Number(
     activeData.suggestedRetail ?? activeData.retail ?? 0
   );
-  const isPublished = Boolean(activeData.published);
+  const listingStatus = getCatalogListingStatus(activeData);
+  const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
+  const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
+  const isNotAdded = listingStatus === CATALOG_LISTING_STATUS.NOT_ADDED;
 
   const previewImage = useMemo(() => {
     const raw =
@@ -676,10 +683,10 @@ export default function SubVendorCatalogEditModal({
                 <Chip
                   label={
                     isPublished
-                      ? "Shown in Store"
-                      : activeData.listingId
-                      ? "Hidden from Store"
-                      : "Not Listed Yet"
+                      ? "Published"
+                      : isDraft
+                      ? "Draft"
+                      : "Not Added"
                   }
                   size="small"
                   sx={{
@@ -688,8 +695,14 @@ export default function SubVendorCatalogEditModal({
                     fontWeight: 700,
                     bgcolor: isPublished
                       ? alpha("#059669", 0.12)
+                      : isDraft
+                      ? "#E0E7FF"
                       : "#F1F5F9",
-                    color: isPublished ? "#059669" : "#64748B",
+                    color: isPublished
+                      ? "#059669"
+                      : isDraft
+                      ? "#3730A3"
+                      : "#475569",
                   }}
                 />
                 {activeData.sku && (
@@ -811,7 +824,7 @@ export default function SubVendorCatalogEditModal({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      handleSave("save");
+                      handleSave(isNotAdded ? "draft" : "save");
                     }
                   }}
                 >
@@ -1566,66 +1579,86 @@ export default function SubVendorCatalogEditModal({
           spacing={1}
           sx={{ width: { xs: "100%", sm: "auto" } }}
         >
-          <Button
-            variant="outlined"
-            onClick={() => handleSave("draft")}
-            disabled={saving}
-            startIcon={
-              savingAction === "draft" ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : null
-            }
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              borderColor: "#94A3B8",
-              color: "#334155",
-              px: 2.25,
-              "&:hover": { borderColor: "#64748B", bgcolor: "#F1F5F9" },
-            }}
-          >
-            {savingAction === "draft" ? "Saving Draft..." : "Draft"}
-          </Button>
+          {(isNotAdded || isPublished) && (
+            <Button
+              variant="outlined"
+              onClick={() => handleSave("draft")}
+              disabled={saving}
+              startIcon={
+                savingAction === "draft" ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+              sx={{
+                textTransform: "none",
+                fontWeight: 700,
+                borderColor: isPublished ? "#6366F1" : "#94A3B8",
+                color: isPublished ? "#4338CA" : "#334155",
+                px: 2.25,
+                "&:hover": {
+                  borderColor: isPublished ? "#4F46E5" : "#64748B",
+                  bgcolor: isPublished ? "#EEF2FF" : "#F1F5F9",
+                },
+              }}
+            >
+              {savingAction === "draft" ? "Saving Draft..." : "Save as Draft"}
+            </Button>
+          )}
 
-          <Button
-            variant="contained"
-            onClick={() => handleSave("save")}
-            disabled={saving}
-            startIcon={
-              savingAction === "save" ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : null
-            }
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              bgcolor: "#0284C7",
-              px: 2.5,
-              "&:hover": { bgcolor: "#0369A1" },
-            }}
-          >
-            {savingAction === "save" ? "Saving..." : "Save Data"}
-          </Button>
+          {(isDraft || isPublished) && (
+            <Button
+              variant={isPublished ? "contained" : "outlined"}
+              onClick={() => handleSave("save")}
+              disabled={saving}
+              startIcon={
+                savingAction === "save" ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+              sx={
+                isPublished
+                  ? {
+                      textTransform: "none",
+                      fontWeight: 700,
+                      bgcolor: "#0284C7",
+                      px: 2.5,
+                      "&:hover": { bgcolor: "#0369A1" },
+                    }
+                  : {
+                      textTransform: "none",
+                      fontWeight: 700,
+                      borderColor: "#0284C7",
+                      color: "#0284C7",
+                      px: 2.5,
+                      "&:hover": { borderColor: "#0369A1", bgcolor: "#F0F9FF" },
+                    }
+              }
+            >
+              {savingAction === "save" ? "Saving..." : "Save Changes"}
+            </Button>
+          )}
 
-          <Button
-            variant="contained"
-            onClick={() => handleSave("publish")}
-            disabled={saving}
-            startIcon={
-              savingAction === "publish" ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : null
-            }
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              bgcolor: "#059669",
-              px: 2.5,
-              "&:hover": { bgcolor: "#047857" },
-            }}
-          >
-            {savingAction === "publish" ? "Publishing..." : "Publish"}
-          </Button>
+          {(isNotAdded || isDraft) && (
+            <Button
+              variant="contained"
+              onClick={() => handleSave("publish")}
+              disabled={saving}
+              startIcon={
+                savingAction === "publish" ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+              sx={{
+                textTransform: "none",
+                fontWeight: 700,
+                bgcolor: "#059669",
+                px: 2.5,
+                "&:hover": { bgcolor: "#047857" },
+              }}
+            >
+              {savingAction === "publish" ? "Publishing..." : "Publish Product"}
+            </Button>
+          )}
         </Stack>
       </DialogActions>
     </Dialog>
