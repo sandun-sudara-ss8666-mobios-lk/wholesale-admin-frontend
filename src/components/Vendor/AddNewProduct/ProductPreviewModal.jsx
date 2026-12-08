@@ -20,8 +20,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { apiPost } from '../../../api/apiManager';
-
-const BASE_URL = import.meta.env.VITE_BASE_URL;
+import ImageService from '../../../service/ImageService';
 
 const ProductPreviewModal = ({ open, onClose, product }) => {
   const [selectedImage, setSelectedImage] = useState(product.thumbnail);
@@ -162,7 +161,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                       }}
                     >
                       <img
-                        src={`${BASE_URL}/media/${image}?type=brand`}
+                        src={ImageService.getImage({ name: image, type: "brand" })}
                         alt={`Thumbnail ${index + 1}`}
                         style={{
                           width: "100%",
@@ -191,7 +190,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                   }}
                 >
                   <img
-                    src={`${BASE_URL}/media/${product.thumbnail}?type=brand`}
+                    src={ImageService.getImage({ name: product.thumbnail, type: "brand" })}
                     alt="Selected product"
                     style={{ width: "100%", height: "auto" }}
                     onError={() => {

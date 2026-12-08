@@ -39,7 +39,7 @@ import {
   TrendingUp as TrendingUpIcon,
   YouTube as YouTubeIcon,
 } from "@mui/icons-material";
-import { apiGet } from "../../../api/apiManager";
+import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import ImageService from "../../../service/ImageService";
 import { catalogProductDetails } from "../../../pages/Vendor/AddNewProduct/catalogProductDetails";
 import { getYouTubeVideoId } from "./CatalogProductMedia";
@@ -163,7 +163,7 @@ export default function CatalogProductPreviewModal({
 
     let active = true;
     setLoadingDetails(true);
-    apiGet({ path: `/wholesale/shops/${shopId}/catalog/${product.id}` })
+    WholesaleCatalogService.getVendorCatalogProductById(shopId, product.id)
       .then((res) => {
         if (!active || !res?.data) return;
         setSource({
@@ -747,30 +747,102 @@ export default function CatalogProductPreviewModal({
                     borderColor: "#BAE6FD",
                   }}
                 >
-                  <Grid container spacing={2} alignItems="center">
-                    <Grid item xs={6} sm={4}>
-                      <Typography variant="caption" color="#0369A1" fontWeight={700} display="block">
-                        Wholesale Cost
-                      </Typography>
-                      <Typography variant="h6" fontWeight={800} color="#0284C7">
-                        {formatMoney(wholesaleCost, currency)}
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <Typography variant="caption" color="#475569" fontWeight={600} display="block">
-                        Suggested Retail (MSRP)
-                      </Typography>
-                      <Typography variant="subtitle1" fontWeight={700} color="#334155">
-                        {formatMoney(suggestedRetail, currency)}
-                      </Typography>
+                  <Grid container spacing={1.5} alignItems="stretch">
+                    <Grid item xs={12} sm={4}>
+                      <Box
+                        sx={{
+                          height: "100%",
+                          p: 1.25,
+                          borderRadius: 1.5,
+                          bgcolor: "#FFFFFF",
+                          border: "1px solid #BAE6FD",
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          color="#0369A1"
+                          fontWeight={700}
+                          display="block"
+                          sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
+                        >
+                          Drop Shipping Price
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: "1.125rem",
+                            fontWeight: 800,
+                            color: "#0284C7",
+                            mt: 0.35,
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          {formatMoney(wholesaleCost, currency)}
+                        </Typography>
+                      </Box>
                     </Grid>
                     <Grid item xs={12} sm={4}>
-                      <Typography variant="caption" color="#0F172A" fontWeight={700} display="block">
-                        Your Selling Price
-                      </Typography>
-                      <Typography variant="h6" fontWeight={800} color="#0F172A">
-                        {formatMoney(sellingPrice, currency)}
-                      </Typography>
+                      <Box
+                        sx={{
+                          height: "100%",
+                          p: 1.25,
+                          borderRadius: 1.5,
+                          bgcolor: "#FFFFFF",
+                          border: "1px solid #E2E8F0",
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          color="#475569"
+                          fontWeight={700}
+                          display="block"
+                          sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
+                        >
+                          Suggested Price
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: "1.125rem",
+                            fontWeight: 800,
+                            color: "#334155",
+                            mt: 0.35,
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
+                        </Typography>
+                      </Box>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <Box
+                        sx={{
+                          height: "100%",
+                          p: 1.25,
+                          borderRadius: 1.5,
+                          bgcolor: "#FFFFFF",
+                          border: "1px solid #CBD5E1",
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          color="#0F172A"
+                          fontWeight={700}
+                          display="block"
+                          sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
+                        >
+                          Your Selling Price
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: "1.125rem",
+                            fontWeight: 800,
+                            color: "#0F172A",
+                            mt: 0.35,
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          {formatMoney(sellingPrice, currency)}
+                        </Typography>
+                      </Box>
                     </Grid>
                   </Grid>
 

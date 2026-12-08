@@ -1,4 +1,3 @@
-import { apiPost } from "../../../api/apiManager";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -126,8 +125,10 @@ export default function CatalogExplorer() {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [categories, setCategories] = useState([]);
-  useEffect(() => { apiPost({ path: "/categories/list", requestBody: {} }).then(res => setCategories(res.data?.data || [])).catch(() => setCategories([])); }, []);
+  const [categories, setCategories] = useState(() => WholesaleCatalogService.getCatalogCategories());
+  useEffect(() => {
+    setCategories(WholesaleCatalogService.getCatalogCategories());
+  }, []);
   const [categoryId, setCategoryId] = useState("ALL");
   const [newOnly, setNewOnly] = useState(() => searchParams.get("new") === "true");
   const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | NOT_ADDED | DRAFT | PUBLISHED

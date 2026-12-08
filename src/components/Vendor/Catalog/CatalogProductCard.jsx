@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -5,7 +6,6 @@ import {
   Card,
   CardActions,
   CardContent,
-  CardMedia,
   Chip,
   Divider,
   Stack,
@@ -60,6 +60,13 @@ export default function CatalogProductCard({
   const addedAt = getCatalogItemAddedAt(item);
   const addedTimeLabel = formatAddedTime(addedAt);
   const addedFullLabel = formatAddedFullTimestamp(addedAt);
+
+  const primaryImageSrc = item.images?.[0] || "/no-image.png";
+  const [imgSrc, setImgSrc] = useState(primaryImageSrc);
+
+  useEffect(() => {
+    setImgSrc(primaryImageSrc);
+  }, [primaryImageSrc]);
 
   const actionLabel = isPublished
     ? "Edit Product"
@@ -138,18 +145,58 @@ export default function CatalogProductCard({
         )}
       </Box>
 
-      {/* Thumbnail Image */}
-      <CardMedia
-        component="img"
-        height="180"
-        image={item.images?.[0] || "/no-image.png"}
-        alt={item.title}
-        onError={(e) => {
-          e.currentTarget.onerror = null;
-          e.currentTarget.src = "/no-image.png";
+      {/* Uniform 1:1 Thumbnail Frame (Uncropped & Unstretched) */}
+      <Box
+        sx={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: "1 / 1",
+          bgcolor: "#F8FAFC",
+          borderBottom: "1px solid #F1F5F9",
+          overflow: "hidden",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
         }}
-        sx={{ objectFit: "cover", bgcolor: "#F8FAFC" }}
-      />
+      >
+        {/* Soft edge-matched ambient fill for non-1:1 aspect ratio images */}
+        <Box
+          component="img"
+          src={imgSrc}
+          alt=""
+          aria-hidden="true"
+          sx={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            filter: "blur(16px) saturate(1.05)",
+            transform: "scale(1.15)",
+            opacity: 0.35,
+            pointerEvents: "none",
+          }}
+        />
+        <Box
+          component="img"
+          src={imgSrc}
+          alt={item.title}
+          onError={() => {
+            if (imgSrc !== "/no-image.png") {
+              setImgSrc("/no-image.png");
+            }
+          }}
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            display: "block",
+          }}
+        />
+      </Box>
 
       {/* Body Content */}
       <CardContent sx={{ flexGrow: 1, p: 2 }}>
