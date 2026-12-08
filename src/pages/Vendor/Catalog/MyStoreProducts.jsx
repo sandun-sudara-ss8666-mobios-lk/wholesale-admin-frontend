@@ -131,16 +131,16 @@ export default function MyStoreProducts() {
     try {
       const res = await WholesaleCatalogService.updateShopListing(shopId, item.id, {
         published: newState,
-
       });
 
-      if (res.status === 200) {
+      if (res.status === 200 && res.data?.published === newState) {
         showAlterToast({
           icon: "success",
           title: newState
             ? `"${item.title}" is now visible in your storefront.`
             : `"${item.title}" is now hidden from your storefront.`,
         });
+        await fetchStoreListings();
       } else {
         throw new Error(res.message || "Failed to update status");
       }

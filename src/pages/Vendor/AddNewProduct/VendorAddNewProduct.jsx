@@ -43,7 +43,7 @@ import ProductThumbnail from "../../../components/Vendor/AddNewProduct/ProductTh
 import UploadAdditionalImage from "../../../components/Vendor/AddNewProduct/UploadAdditionalImage";
 import MasterProductSectionCard from "../../../components/Admin/CentralCatalog/MasterProductSectionCard";
 import { FormProvider, useForm } from "react-hook-form";
-import { apiGet, apiPost } from "../../../api/apiManager";
+import { apiPost } from "../../../api/apiManager";
 import { useOrderShopId } from "../../../hooks/useSpecialData";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserRole, useShopId } from "../../../hooks/useUserData";
@@ -208,7 +208,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     if (!catalogMode || !id || (catalogListing && !vendorShopId)) return;
     let active = true;
     const request = masterCatalog ? WholesaleCatalogService.getMasterProductById(id)
-      : apiGet({ path: "/wholesale/shops/" + vendorShopId + "/catalog/" + id });
+      : WholesaleCatalogService.getVendorCatalogProductById(vendorShopId, id);
     request.then(({ data }) => {
       if (!active) return;
       const details = catalogProductDetails(data);

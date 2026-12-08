@@ -125,9 +125,13 @@ export default function CatalogExplorer() {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [categories, setCategories] = useState(() => WholesaleCatalogService.getCatalogCategories());
+  const [categories, setCategories] = useState([]);
   useEffect(() => {
-    setCategories(WholesaleCatalogService.getCatalogCategories());
+    let active = true;
+    WholesaleCatalogService.getCatalogCategories()
+      .then((items) => { if (active) setCategories(items); })
+      .catch((error) => console.error("Could not load catalog categories:", error));
+    return () => { active = false; };
   }, []);
   const [categoryId, setCategoryId] = useState("ALL");
   const [newOnly, setNewOnly] = useState(() => searchParams.get("new") === "true");

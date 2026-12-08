@@ -7,7 +7,7 @@
 
 import WholesaleCatalogService from "./WholesaleCatalogService";
 import ImageService from "./ImageService";
-import DefaultCatalogStore from "../data/defaultCatalogStore";
+import { apiDelete, apiGet } from "../api/apiManager";
 
 export default class CentralCatalogService {
   static _normalizeMediaFields(item) {
@@ -49,7 +49,8 @@ export default class CentralCatalogService {
       : Array.isArray(item.videoUrls)
       ? item.videoUrls.filter(Boolean)
       : null;
-    const videoUrl = item.videoUrl || item.video_url || item.youtube_link || "";
+    const videoUrl = item.videoUrl || item.video_url || item.youtube_link ||
+      item.details?.link || item.details?.youtubeLink || "";
 
     const videoCount =
       typeof item.videoCount === "number"
@@ -80,69 +81,40 @@ export default class CentralCatalogService {
     limit = 10,
     search = "",
     category = "ALL",
-    brand = "ALL",
     stockStatus = "ALL",
     status = "ALL",
     sortBy = "NEWEST",
   } = {}) {
-    try {
-      const { items: rawItems, total } = DefaultCatalogStore.getMasterProducts({
-        page,
-        limit,
-        search,
-        category,
-        brand,
-        stockStatus,
-        status,
-        sortBy,
-      });
-
-      // Normalize items for CentralCatalog UI components
-      const products = rawItems.map((item) => {
-        const media = this._normalizeMediaFields(item);
-        return {
-          ...item,
-          id: item.id || item.product_id,
-          sku: item.sku || `AZ-CAT-${item.id || ""}`,
-          title: item.title,
-          brand: typeof item.brand === "object" ? item.brand?.name : (item.brand || "General"),
-          category: typeof item.category === "object" ? item.category?.name : (item.category || "General"),
-          wholesalePrice: parseFloat(item.wholesale || item.wholesalePrice || 0),
-          suggestedRetailPrice: parseFloat(item.suggestedRetail || item.suggestedRetailPrice || item.retail || 0),
-          centralStockQty: item.stock !== undefined ? item.stock : (item.centralStockQty || 0),
-          lowStockThreshold: item.lowStockThreshold || 20,
-          status: item.status || "ACTIVE",
-          primaryImage: media.primaryImage || "/no-image.png",
-          galleryImages: media.galleryImages,
-          videoUrl: media.videoUrl,
-          imageCount: media.imageCount,
-          videoCount: media.videoCount,
-          subVendorAdoptions: item.subVendorAdoptions || item.adoptions || [],
-          createdAt: item.createdAt || item.created_at || new Date().toISOString(),
-        };
-      });
-
+    const res = await WholesaleCatalogService.getMasterProducts({
+      page,
+      limit,
+      search,
+      categoryId: category,
+      stockStatus,
+      status,
+      sort: sortBy,
+    });
+    const { items, total } = res.data;
+    const products = items.map((item) => {
+      const media = this._normalizeMediaFields(item);
       return {
-        status: 200,
-        data: {
-          products,
-          total,
-          page: Number(page),
-          totalPages: Math.ceil(total / limit) || 1,
-        },
+        ...item,
+        ...media,
+        sku: item.details?.productSKU || `AZ-CAT-${item.id}`,
+        brand: item.details?.brand?.label || "General",
+        category: item.details?.category?.label,
+        wholesalePrice: item.wholesale,
+        suggestedRetailPrice: item.retail,
+        centralStockQty: item.stock,
+        lowStockThreshold: 20,
+        status: String(item.details?.status) === "0" ? "DRAFT" : "ACTIVE",
+        primaryImage: media.primaryImage || "/no-image.png",
       };
-    } catch (err) {
-      console.error("Error fetching central catalog products:", err);
-      return {
-        status: 200,
-        data: {
-          products: [],
-          total: 0,
-          page: Number(page),
-          totalPages: 1,
-        },
-      };
-    }
+    });
+    return {
+      ...res,
+      data: { products, total, page: Number(page), totalPages: Math.ceil(total / limit) || 1 },
+    };
   }
 
   /**
@@ -151,26 +123,23 @@ export default class CentralCatalogService {
    */
   static async getCatalogProductById(id) {
     try {
-      const raw = DefaultCatalogStore.getMasterProductById(id);
-      if (!raw) {
-        return { status: 404, message: "Product not found." };
-      }
+      const { data: raw } = await WholesaleCatalogService.getMasterProductById(id);
 
       const media = this._normalizeMediaFields(raw);
       const product = {
         ...raw,
         id: raw.id || raw.product_id || id,
-        sku: raw.sku || `AZ-CAT-${raw.id || id}`,
+        sku: raw.sku || raw.details?.productSKU || `AZ-CAT-${raw.id || id}`,
         title: raw.title || "",
-        brand: typeof raw.brand === "object" ? raw.brand?.name : (raw.brand || "General"),
-        category: typeof raw.category === "object" ? raw.category?.name : (raw.category || "General"),
+        brand: raw.details?.brand?.label || "",
+        category: raw.details?.category?.label || "General",
         wholesalePrice: parseFloat(raw.wholesale || raw.wholesalePrice || 0),
         suggestedRetailPrice: parseFloat(raw.suggestedRetail || raw.suggestedRetailPrice || raw.retail || 0),
         minAllowedPrice: parseFloat(raw.minAllowedPrice || raw.wholesale || 0),
         maxAllowedPrice: parseFloat(raw.maxAllowedPrice || raw.suggestedRetail || 0),
         centralStockQty: raw.stock !== undefined ? raw.stock : (raw.centralStockQty || 0),
         lowStockThreshold: raw.lowStockThreshold || 20,
-        status: raw.status || "ACTIVE",
+        status: String(raw.details?.status) === "0" ? "DRAFT" : "ACTIVE",
         primaryImage: media.primaryImage || "/no-image.png",
         galleryImages: media.galleryImages,
         videoUrl: media.videoUrl,
@@ -283,28 +252,15 @@ export default class CentralCatalogService {
    * DELETE /wholesale/central/products/:id
    */
   static async deleteCatalogProduct(id) {
-    DefaultCatalogStore.deleteMasterProduct(id);
-    return {
-      status: 200,
-      message: "Product deleted from Central Catalog.",
-      data: { id },
-    };
+    return apiDelete({ path: `/wholesale/central/products/${encodeURIComponent(id)}` });
   }
 
   /**
    * Toggle product active/draft status.
-   * PATCH /wholesale/central/products/:id/status
+   * PATCH /wholesale/central/products/:id
    */
-  static async toggleProductStatus(id) {
-    const updated = DefaultCatalogStore.toggleMasterProductStatus(id);
-    if (!updated) {
-      throw new Error("Product not found.");
-    }
-    return {
-      status: 200,
-      message: "Product status updated.",
-      data: updated,
-    };
+  static setCatalogStatus(id, status) {
+    return WholesaleCatalogService.updateMasterProduct(id, { status: status === "ACTIVE" ? 1 : 0 });
   }
 
   /**
@@ -312,25 +268,19 @@ export default class CentralCatalogService {
    * GET /wholesale/central/stats
    */
   static async getCatalogStats() {
-    return {
-      status: 200,
-      data: DefaultCatalogStore.getCatalogStats(),
-    };
+    return apiGet({ path: "/wholesale/central/stats" });
   }
 
   static async getProductAdoptions(productId) {
-    const product = DefaultCatalogStore.getMasterProductById(productId);
+    const { data: product } = await WholesaleCatalogService.getMasterProductById(productId);
     if (!product || !Array.isArray(product.subVendorAdoptions)) {
       throw new Error("Shop listings unavailable");
     }
     return product.subVendorAdoptions;
   }
 
-  static getCategories() {
-    return DefaultCatalogStore.getCategories();
-  }
-
-  static getBrands() {
-    return DefaultCatalogStore.getBrands();
+  static async getBrands() {
+    const res = await apiGet({ path: "/brands/list" });
+    return res.data.data.map(({ name }) => name);
   }
 }

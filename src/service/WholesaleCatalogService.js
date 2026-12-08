@@ -13,9 +13,8 @@
  * - PUT /wholesale/notifications/:id/read
  */
 
-import { apiGet, apiPut } from "../api/apiManager";
+import { apiGet, apiPatch, apiPost, apiPut } from "../api/apiManager";
 import ImageService from "./ImageService";
-import DefaultCatalogStore from "../data/defaultCatalogStore";
 
 function normalizeCatalogItemImages(item) {
   if (!item || typeof item !== "object") return item;
@@ -48,42 +47,30 @@ export default class WholesaleCatalogService {
     listed = false,
     productId = null,
     publishedFilter = "ALL", // ALL | PUBLISHED | UNPUBLISHED
-    previousLoginAt = null,
-    firstLogin = false,
   } = {}) {
-    const res = DefaultCatalogStore.getVendorCatalog(shopId, {
-      page,
-      limit,
-      q,
-      categoryId,
-      newOnly,
-      sort,
-      listed,
-      productId,
-      publishedFilter,
-      previousLoginAt,
-      firstLogin,
-    });
+    const params = new URLSearchParams({ page, limit, sort });
+    if (q) params.set("q", q);
+    if (categoryId && categoryId !== "ALL") params.set("categoryId", categoryId);
+    if (newOnly) params.set("newOnly", "true");
+    if (listed) params.set("listed", "true");
+    if (productId) params.set("productId", productId);
+    if (publishedFilter === "PUBLISHED" || publishedFilter === "UNPUBLISHED") {
+      params.set("published", String(publishedFilter === "PUBLISHED"));
+    }
+    const res = await apiGet({ path: `/wholesale/shops/${shopId}/catalog?${params}` });
     return {
-      status: 200,
+      ...res,
       data: {
-        items: res.items.map(normalizeCatalogItemImages),
-        total: res.total,
-        page: res.page,
-        limit: res.limit,
+        items: res.data.items.map(normalizeCatalogItemImages),
+        total: res.data.total,
+        page: Number(page),
+        limit: Number(limit),
       },
     };
   }
 
   static async getVendorCatalogProductById(shopId, productId) {
-    const item = DefaultCatalogStore.getVendorCatalogProductById(shopId, productId);
-    if (!item) {
-      return { status: 404, message: "Catalog product not found." };
-    }
-    return {
-      status: 200,
-      data: normalizeCatalogItemImages(item),
-    };
+    return apiGet({ path: `/wholesale/shops/${shopId}/catalog/${encodeURIComponent(productId)}` });
   }
 
   /**
@@ -91,14 +78,10 @@ export default class WholesaleCatalogService {
    * PATCH /wholesale/shops/:shopId/catalog/:productId
    */
   static async updateShopListing(shopId, productId, payload) {
-    const updated = DefaultCatalogStore.updateShopListing(shopId, productId, payload);
-    if (!updated) {
-      return { status: 404, message: "Catalog product not found." };
-    }
-    return {
-      status: 200,
-      data: normalizeCatalogItemImages(updated),
-    };
+    return apiPatch({
+      path: `/wholesale/shops/${shopId}/catalog/${encodeURIComponent(productId)}`,
+      requestBody: payload,
+    });
   }
 
   /**
@@ -106,11 +89,7 @@ export default class WholesaleCatalogService {
    * POST /wholesale/central/products
    */
   static async createMasterProduct(payload) {
-    const created = DefaultCatalogStore.createMasterProduct(payload);
-    return {
-      status: 201,
-      data: normalizeCatalogItemImages(created),
-    };
+    return apiPost({ path: "/wholesale/central/products", requestBody: payload });
   }
 
   /**
@@ -118,14 +97,10 @@ export default class WholesaleCatalogService {
    * PATCH /wholesale/central/products/:productId
    */
   static async updateMasterProduct(productId, payload) {
-    const updated = DefaultCatalogStore.updateMasterProduct(productId, payload);
-    if (!updated) {
-      throw new Error("Master product not found.");
-    }
-    return {
-      status: 200,
-      data: normalizeCatalogItemImages(updated),
-    };
+    return apiPatch({
+      path: `/wholesale/central/products/${encodeURIComponent(productId)}`,
+      requestBody: payload,
+    });
   }
 
   /**
@@ -137,24 +112,16 @@ export default class WholesaleCatalogService {
     limit = 20,
     search = "",
     categoryId = null,
+    stockStatus = "ALL",
+    status = "ALL",
     sort = "newFirst",
   } = {}) {
-    const res = DefaultCatalogStore.getMasterProducts({
-      page,
-      limit,
-      search,
-      categoryId,
-      sort,
-    });
-    return {
-      status: 200,
-      data: {
-        items: res.items.map(normalizeCatalogItemImages),
-        total: res.total,
-        page: res.page,
-        limit: res.limit,
-      },
-    };
+    const params = new URLSearchParams({ page, limit, sort });
+    if (search) params.set("search", search);
+    if (categoryId && categoryId !== "ALL") params.set("categoryId", categoryId);
+    if (stockStatus !== "ALL") params.set("stockStatus", stockStatus);
+    if (status !== "ALL") params.set("status", status);
+    return apiGet({ path: `/wholesale/central/products?${params}` });
   }
 
   /**
@@ -162,18 +129,12 @@ export default class WholesaleCatalogService {
    * GET /wholesale/central/products/:id
    */
   static async getMasterProductById(id) {
-    const product = DefaultCatalogStore.getMasterProductById(id);
-    if (!product) {
-      throw new Error("Master product not found.");
-    }
-    return {
-      status: 200,
-      data: normalizeCatalogItemImages(product),
-    };
+    return apiGet({ path: `/wholesale/central/products/${encodeURIComponent(id)}` });
   }
 
-  static getCatalogCategories() {
-    return DefaultCatalogStore.getCatalogCategoryObjects();
+  static async getCatalogCategories() {
+    const res = await apiPost({ path: "/categories/list", requestBody: {} });
+    return res.data.data;
   }
 
   /**

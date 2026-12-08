@@ -56,6 +56,7 @@ import {
   FileUpload as ImportCsvIcon,
 } from "@mui/icons-material";
 import CentralCatalogService from "../../../service/CentralCatalogService";
+import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import { showAlterToast, confirmDialog } from "../../../utils/swalHelper";
 
@@ -153,7 +154,7 @@ export default function CentralCatalogList() {
   // Filter & Search states
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("ALL");
-  const [brand, setBrand] = useState("ALL");
+  const [categories, setCategories] = useState([]);
   const [stockStatus, setStockStatus] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [sortBy, setSortBy] = useState("NEWEST");
@@ -188,7 +189,6 @@ export default function CentralCatalogList() {
         limit: 8,
         search,
         category,
-        brand,
         stockStatus,
         status,
         sortBy,
@@ -205,7 +205,7 @@ export default function CentralCatalogList() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, category, brand, stockStatus, status, sortBy]);
+  }, [page, search, category, stockStatus, status, sortBy]);
 
   useEffect(() => {
     fetchProducts();
@@ -215,14 +215,23 @@ export default function CentralCatalogList() {
     loadStats();
   }, [loadStats]);
 
+  useEffect(() => {
+    let active = true;
+    WholesaleCatalogService.getCatalogCategories()
+      .then((items) => { if (active) setCategories(items); })
+      .catch((error) => console.error("Could not load catalog categories:", error));
+    return () => { active = false; };
+  }, []);
+
   // Toggle Active/Draft Status
   const handleToggleStatus = async (product) => {
+    const nextStatus = product.status === "ACTIVE" ? "DRAFT" : "ACTIVE";
     try {
-      const res = await CentralCatalogService.toggleProductStatus(product.id);
+      const res = await CentralCatalogService.setCatalogStatus(product.id, nextStatus);
       if (res.status === 200) {
         showAlterToast({
           icon: "success",
-          title: `Product status updated to ${res.data.status}`,
+          title: `Product status updated to ${nextStatus}`,
         });
         fetchProducts();
         loadStats();
@@ -285,15 +294,11 @@ export default function CentralCatalogList() {
   const handleResetFilters = () => {
     setSearch("");
     setCategory("ALL");
-    setBrand("ALL");
     setStockStatus("ALL");
     setStatus("ALL");
     setSortBy("NEWEST");
     setPage(1);
   };
-
-  const categories = CentralCatalogService.getCategories();
-  const brands = CentralCatalogService.getBrands();
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "#F8FAFC", minHeight: "100vh" }}>
@@ -578,9 +583,9 @@ export default function CentralCatalogList() {
                 }}
               >
                 <MenuItem value="ALL">All Categories</MenuItem>
-                {categories.map((c) => (
-                  <MenuItem key={c} value={c}>
-                    {c}
+                {categories.map(({ id, name }) => (
+                  <MenuItem key={id} value={id}>
+                    {name}
                   </MenuItem>
                 ))}
               </Select>
@@ -624,7 +629,6 @@ export default function CentralCatalogList() {
                 <MenuItem value="ALL">All Status</MenuItem>
                 <MenuItem value="ACTIVE">Active (Published)</MenuItem>
                 <MenuItem value="DRAFT">Draft</MenuItem>
-                <MenuItem value="ARCHIVED">Archived</MenuItem>
               </Select>
             </FormControl>
           </Grid>
@@ -766,7 +770,8 @@ export default function CentralCatalogList() {
                   const { imageCount, videoCount } = getMediaCounts(item);
                   const statusConfig = getStatusConfig(item.status);
                   const skuText = item.sku || `AZ-CAT-${item.id}`;
-                  const categoryText = item.category || "General";
+                  const categoryText = item.category ||
+                    categories.find(({ id }) => id === item.categoryId)?.name || "General";
 
                   return (
                     <TableRow
