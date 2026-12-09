@@ -49,7 +49,7 @@ function TypedFeatureFields({ control, features }) {
 
       {features.length === 0 ? (
         <Alert severity="info">
-          No feature definitions are available. Create them on the Subscription Features page.
+          No feature definitions are available.
         </Alert>
       ) : (
         <>

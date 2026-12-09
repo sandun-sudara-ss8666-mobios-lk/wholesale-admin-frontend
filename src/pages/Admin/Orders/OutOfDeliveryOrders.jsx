@@ -55,7 +55,7 @@ function OutOfDeliveryOrders() {
     const requestBody = {
       limit: limit,
       page: pageNumber,
-      status: 'OUT_OF_DELIVERY',
+      status: 'DISPATCHED',
       user_id: filterData.user_id || '',
       order_type: filterData.order_type || (userId ? 'VENDOR' : ''),
       date_from: filterData.date_from || '',
@@ -93,9 +93,8 @@ function OutOfDeliveryOrders() {
             phone: item.shippingAddress?.contact_phone || (item.shipping_method === 'PICK_UP' ? '' : 'N/A'),
           },
           totalAmount: item.total ? formatPrice(item.total) : formatPrice(0),
-          orderStatus: item.status || 'OUT_OF_DELIVERY',
-          koombiyo_waybill: item.koombiyo_waybill,
-          delivery_provider: item.delivery_provider,
+          orderStatus: item.status || 'DISPATCHED',
+          waybill_number: item.waybill_number,
           checkout_type: item.checkout_type || item.user?.checkout_type || '',
         }));
         setOrders(formattedOrders);
@@ -159,7 +158,7 @@ function OutOfDeliveryOrders() {
             loading={loading}
             limit={limit}
             setLimit={setLimit}
-            status="OUT_OF_DELIVERY"
+            status="DISPATCHED"
             filterData={filterData}
             searchTerm={filterData.name || ''}
             onSearchChange={(value) => setFilterData(prev => ({ ...prev, name: value }))}

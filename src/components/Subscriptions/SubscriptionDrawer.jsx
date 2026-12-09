@@ -30,11 +30,6 @@ import {
 } from "./subscriptionFeatureUtils";
 
 const numericFields = [
-  ["ServiceCount", "Service count"],
-  ["ProductCount", "Product count"],
-  ["BannerCount", "Banner count"],
-  ["FeaturedProductCount", "Featured product count"],
-  ["NewArrivalProductCount", "New arrival product count"],
   ["GracePeriod", "Grace period (days)"],
   ["RemainderDayCount", "Reminder day count"],
 ];
@@ -64,10 +59,12 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
     if (!open) return;
 
     let active = true;
+    setFeatures([]);
     setFeaturesLoading(true);
     apiPost({ path: "/subscription-plan/feature/list", requestBody: {} })
       .then((response) => {
-        if (active) setFeatures(response.data?.data ?? []);
+        if (active) setFeatures((response.data?.data ?? []).filter(feature =>
+          ['product_limit', 'banner_limit', 'quotation_enabled', 'store_enabled', 'verified_badge_enabled'].includes(feature.feature_key)));
       })
       .catch(() =>
         showAlterToast({
@@ -89,13 +86,16 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
   };
 
   const onSubmit = async (data) => {
+    for (const feature of features.filter(item => item.value_type === 'integer' && data.FeatureAssignments?.[item.id])) {
+      const raw = data.FeatureValues?.[feature.id];
+      if (raw == null || raw === '' || !Number.isSafeInteger(Number(raw)) || Number(raw) < 0) {
+        showAlterToast({ icon: 'error', title: `Enter a non-negative whole number for ${feature.name}.` });
+        return;
+      }
+    }
     const payload = {
       ...(isEdit ? { id: defaultValues.id, is_active: data.IsActive } : {}),
       subscription_name: data.SubscriptionName,
-      product_count: Number.parseInt(data.ProductCount, 10),
-      service_count: Number.parseInt(data.ServiceCount, 10),
-      feature_product_count: Number.parseInt(data.FeaturedProductCount, 10),
-      banner_count: Number.parseInt(data.BannerCount, 10),
       grace_period_days: Number.parseInt(data.GracePeriod, 10),
       payment_reminder_days: Number.parseInt(data.RemainderDayCount, 10),
       is_quotation_enabled: data.RequestQuotationAvailability,
@@ -104,7 +104,6 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
       price: Number(String(data.SubscriptionPrice).replace(/,/g, "")),
       setup_price: Number(String(data.SetupPrice).replace(/,/g, "")),
       subscription_days: Number.parseInt(data.SubscriptionDuration, 10),
-      new_product_count: Number.parseInt(data.NewArrivalProductCount, 10),
       features: buildFeaturePayload(features, data),
     };
 
@@ -240,10 +239,10 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
 
             <Box>
               <Typography variant="subtitle1" fontWeight="fontWeightMedium" mb={0.5}>
-                Usage limits
+                Billing timing
               </Typography>
               <Typography variant="body2" color="text.secondary" mb={1.5}>
-                Define how much content a subscriber can publish and promote.
+                Grace days extend access after the term ends. Reminder days set how far in advance to notify the vendor.
               </Typography>
               <Grid container spacing={2}>
                 {numericFields.map(([name, label]) => (
@@ -360,7 +359,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
           <Button
             variant="contained"
             type="submit"
-            disabled={saving || featuresLoading}
+            disabled={saving || featuresLoading || !features.length}
             startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveOutlined />}
           >
             {saving ? "Saving..." : isEdit ? "Save changes" : "Create subscription"}

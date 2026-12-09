@@ -185,10 +185,9 @@ function VendorSubscriptionView() {
             setupPrice={subscription?.setup_price}
             duration={subscription?.subscription_days}
             features={{
-              product_count: subscription?.product_count,
-              feature_product_count: subscription?.feature_product_count,
-              new_product_count: subscription?.new_product_count,
-              banner_count: subscription?.banner_count,
+              ...Object.fromEntries((subscription?.plan_features ?? [])
+                .filter(row => ['product_limit', 'banner_limit'].includes(row.feature.feature_key))
+                .map(row => [row.feature.name, row.value_integer])),
               is_quotation_enabled: subscription?.is_quotation_enabled,
               is_store_enabled: subscription?.is_store_enabled,
               is_verified_badge_enabled:

@@ -4,7 +4,6 @@ import {
   Grid,
   FormControlLabel,
   Switch,
-  CircularProgress,
   useTheme,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
@@ -15,9 +14,8 @@ import ChipTextFieldSTag from "../../MarketTextField/ChipTextFieldSTag";
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { apiGet, apiPost } from "../../../api/apiManager";
-import { useUserId } from "../../../hooks/useUserData";
 
-function GeneralSetup({ catalogMode = false, masterLayout = false, control, productType, productDetails, setValue, id }) {
+function GeneralSetup({ masterLayout = false, control, productType, productDetails, setValue, id }) {
   const { handleSubmit } = useForm();
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState([]);
@@ -28,10 +26,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [selectedSubSubCategory, setSelectedSubSubCategory] = useState(null);
   const [showBadgeLabel, setShowBadgeLabel] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showNewProductBadge, setShowNewProductBadge] = useState(false);
-  const [showFeatureProduct, setShowFeatureProduct] = useState(false);
-  const userId = useUserId();
   const theme = useTheme();
 
   // Fetch categories and brands on mount
@@ -72,36 +66,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
     fetchCategories();
     fetchBrands();
   }, []);
-
-  // Fetch subscription plan details
-  useEffect(() => {
-    const fetchSubscriptionPlan = async () => {
-      if (userId) {
-        try {
-          const response = await apiPost({
-            path: "/vendor/view",
-            requestBody: { id: userId },
-          });
-          setShowNewProductBadge(
-            response.data.data.subscriptionPlan.new_product_count > 0
-          );
-          setShowFeatureProduct(
-            response.data.data.subscriptionPlan.feature_product_count > 0
-          );
-        } catch (error) {
-          console.error("Error fetching subscription plan:", error);
-        } finally {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    if (catalogMode) {
-      setShowNewProductBadge(true);
-      setShowFeatureProduct(true);
-      setIsLoading(false);
-    } else fetchSubscriptionPlan();
-  }, [userId, catalogMode]);
 
   // Fetch sub-categories when a category is selected
   useEffect(() => {
@@ -267,21 +231,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
   const onSubmit = (data) => {
     console.log("add new product data", data);
   };
-
-  if (isLoading) {
-    return (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: masterLayout ? 140 : "100vh",
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
-  }
 
   const fieldsGrid = (
     <Grid container spacing={2} sx={{ marginBottom: masterLayout ? 0 : 2 }}>
@@ -456,7 +405,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
           }
         >
           <Grid container spacing={2} alignItems="center">
-            {showNewProductBadge && (
               <Grid item xs={12} sm={6} md={4}>
                 <Controller
                   name="NewProductBadge"
@@ -479,7 +427,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
                   )}
                 />
               </Grid>
-            )}
 
             {showBadgeLabel && (
               <Grid item xs={12} sm={6} md={4}>
@@ -498,7 +445,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
               </Grid>
             )}
 
-            {showFeatureProduct && (
               <Grid item xs={12} sm={6} md={4}>
                 <Controller
                   name="FeatureProduct"
@@ -520,7 +466,6 @@ function GeneralSetup({ catalogMode = false, masterLayout = false, control, prod
                   )}
                 />
               </Grid>
-            )}
 
             <Grid item xs={12} sm={6} md={4}>
               <Controller

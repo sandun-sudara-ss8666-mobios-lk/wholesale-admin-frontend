@@ -56,8 +56,7 @@ function OrderDetails() {
           paymentStatus: data.payment_status,
           shippingMethod: data.shipping_method,
           trackingId: data.tracking_id,
-          deliveryProvider: data.delivery_provider,
-          waybill: data.koombiyo_waybill,
+          waybill: data.waybill_number,
           items: data.orderProducts.map((product) => {
             return {
               name: product.product.name,

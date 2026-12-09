@@ -4,6 +4,7 @@ import MDropDown from "../../MarketDropDown/MDropDown";
 import {useEffect, useState} from 'react';
 import {useParams} from 'react-router-dom';
 import PropTypes from 'prop-types';
+import {useUserRole} from '../../../hooks/useUserData';
 import {useOrderUserId} from '../../../hooks/useSpecialData';
 import {apiPost} from '../../../api/apiManager';
 import {confirmDialog, showAlterToast} from "../../../utils/swalHelper.js";
@@ -12,6 +13,7 @@ import {confirmDialog, showAlterToast} from "../../../utils/swalHelper.js";
 function OrderShipping({ initialValues }) {
 
   const { orderId } = useParams();
+  const role = useUserRole();
   const userId = useOrderUserId();
 
   const [isLoadinguserId, setIsLoadinguserId] = useState(true);
@@ -32,16 +34,16 @@ function OrderShipping({ initialValues }) {
   const [paymentStatus, setPaymentStatus] = useState(initialValues.paymentStatus === 'PAID');
   const [selectedOrderStatus, setSelectedOrderStatus] = useState(initialValues.orderStatus);
 
-  const orderStatusOptions = [
-    { value: 'PENDING', label: 'Pending' },
-    { value: 'PACKAGING', label: 'Packaging' },
-    { value: 'OUT_OF_DELIVERY', label: 'Out of Delivery' },
-    { value: 'DELIVERED', label: 'Delivered' },
-    { value: 'COMPLETED', label: 'Completed' },
-    { value: 'RETURNED', label: 'Returned' },
-    { value: 'FAILED_TO_DELIVER', label: 'Failed to Deliver' },
-    { value: 'CANCELED', label: 'Cancelled' },
-  ];
+  const next = {
+    PENDING: ['CONFIRMED','CANCELED'], CONFIRMED: ['PROCESSING','CANCELED'],
+    PROCESSING: ['DISPATCHED'], DISPATCHED: ['DELIVERED','FAILED_TO_DELIVER'],
+    DELIVERED: ['RETURNED'], FAILED_TO_DELIVER: ['RETURNED'],
+  };
+  const available = (next[selectedOrderStatus] || []).filter(s => role === 'Vendor'
+    ? ['CONFIRMED','CANCELED'].includes(s) : role === 'Admin' && s !== 'CONFIRMED');
+  const orderStatusOptions = [selectedOrderStatus,...available].filter(Boolean).map(value=>({
+    value,label:value === 'CANCELED' ? 'Cancelled' : value.charAt(0) + value.slice(1).toLowerCase().replaceAll('_',' '),
+  }));
 
   useEffect(() => {
     setValue('orderStatus', initialValues.orderStatus);
@@ -73,12 +75,14 @@ function OrderShipping({ initialValues }) {
         }
 
         // Sample API call to update the field
+        const note = value === 'CANCELED' ? window.prompt('Cancellation reason')?.trim() : undefined;
+        if (value === 'CANCELED' && !note) return;
         await apiPost({
           path: path,
           requestBody: {
             order_id: orderId, // Replace with actual order ID
             vendor_id: userId, // Replace with actual vendor ID
-            status: value,
+            status: value, note,
           },
         });
 

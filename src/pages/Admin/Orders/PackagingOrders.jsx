@@ -55,7 +55,7 @@ function PackagingOrders() {
     const requestBody = {
       limit: limit,
       page: pageNumber,
-      status: 'PACKAGING',
+      status: 'PROCESSING',
       user_id: filterData.user_id || '',
       order_type: filterData.order_type || (userId ? 'VENDOR' : ''),
       date_from: filterData.date_from || '',
@@ -94,8 +94,7 @@ function PackagingOrders() {
           },
           totalAmount: item.total ? formatPrice(item.total) : formatPrice(0),
           orderStatus: item.status || 'Packaging',
-          koombiyo_waybill: item.koombiyo_waybill,
-          delivery_provider: item.delivery_provider,
+          waybill_number: item.waybill_number,
           checkout_type: item.checkout_type || item.user?.checkout_type || '',
         }));
         setOrders(formattedOrders);
@@ -159,7 +158,7 @@ function PackagingOrders() {
             loading={loading}
             limit={limit}
             setLimit={setLimit}
-            status="PACKAGING"
+            status="PROCESSING"
             filterData={filterData}
             searchTerm={filterData.name || ''}
             onSearchChange={(value) => setFilterData(prev => ({ ...prev, name: value }))}

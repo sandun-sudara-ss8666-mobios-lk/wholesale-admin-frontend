@@ -344,7 +344,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
                         fontSize: theme.typography.body2.fontSize,
                       }}
                     >
-                      {pkg.product_count}
+                      {pkg.features?.find(feature => feature.key === 'product_limit')?.value ?? 0}
                     </td>
                     <td
                       style={{
@@ -353,7 +353,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
                         fontSize: theme.typography.body2.fontSize,
                       }}
                     >
-                      {pkg.banner_count}
+                      {pkg.features?.find(feature => feature.key === 'banner_limit')?.value ?? 0}
                     </td>
                     <td style={{ padding: "12px 16px", textAlign: "center" }}>
                       <Switch

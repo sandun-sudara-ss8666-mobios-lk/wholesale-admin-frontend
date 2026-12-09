@@ -424,12 +424,6 @@ export const menuItems = [
         path: "/subscription",
       },
       {
-        id: "subscription-features",
-        title: "Subscription Features",
-        icon: "",
-        path: "/subscription-features",
-      },
-      {
         id: "vendor-subscription",
         title: "Vendor Subscription",
         icon: "",

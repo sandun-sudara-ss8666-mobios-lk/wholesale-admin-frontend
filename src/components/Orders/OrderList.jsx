@@ -104,10 +104,10 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
       case 'PENDING':
         color = theme.palette.warning.light;
         break;
-      case 'PACKAGING':
+      case 'PROCESSING':
         color = theme.palette.secondary.main;
         break;
-      case 'OUT_OF_DELIVERY':
+      case 'DISPATCHED':
         color = theme.palette.error.dark;
         break;
       case 'DELIVERED':
@@ -262,7 +262,7 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
                   <tr key={order.id}>
                     <td style={leftCellStyle}>{index + 1}</td>
                     <td style={leftCellStyle}>{order.orderId}</td>
-                    <td style={baseCellStyle}>{order?.koombiyo_waybill || '-'}</td>
+                    <td style={baseCellStyle}>{order?.waybill_number || '-'}</td>
                     <td style={baseCellStyle}>{order?.delivery_provider || '-'}</td>
                     <td style={baseCellStyle}>{order.orderDate}</td>
                     <td style={baseCellStyle}>

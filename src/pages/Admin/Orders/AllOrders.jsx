@@ -94,8 +94,7 @@ function AllOrders() {
           },
           totalAmount: item.total ? formatPrice(item.total) : formatPrice(0),
           orderStatus: item.status || '',
-          koombiyo_waybill: item.koombiyo_waybill,
-          delivery_provider: item.delivery_provider,
+          waybill_number: item.waybill_number,
           checkout_type: item.checkout_type || item.user?.checkout_type || '',
         }));
         setOrders(formattedOrders);
