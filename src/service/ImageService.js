@@ -158,7 +158,9 @@ class ImageService {
       trimmed.startsWith("http://") ||
       trimmed.startsWith("https://") ||
       trimmed.startsWith("data:") ||
-      trimmed.startsWith("blob:")
+      trimmed.startsWith("blob:") ||
+      trimmed.startsWith("/default-products/") ||
+      trimmed === "/no-image.png"
     ) {
       return trimmed;
     }

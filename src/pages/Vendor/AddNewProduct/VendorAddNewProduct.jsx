@@ -43,11 +43,11 @@ import ProductThumbnail from "../../../components/Vendor/AddNewProduct/ProductTh
 import UploadAdditionalImage from "../../../components/Vendor/AddNewProduct/UploadAdditionalImage";
 import MasterProductSectionCard from "../../../components/Admin/CentralCatalog/MasterProductSectionCard";
 import { FormProvider, useForm } from "react-hook-form";
-import { apiGet, apiPost } from "../../../api/apiManager";
+import { apiPost } from "../../../api/apiManager";
 import { useOrderShopId } from "../../../hooks/useSpecialData";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserRole, useShopId } from "../../../hooks/useUserData";
-import { combinedProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
+import { combinedProductSchema, masterProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
 import ProductPreviewModal from "../../../components/Vendor/AddNewProduct/ProductPreviewModal";
 import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import { showAlterToast } from "../../../utils/swalHelper.js";
@@ -93,6 +93,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       unit: "",
       searchtags: [],
       unitPrice: "",
+      dropshipPrice: "",
       price_currency: "",
       MinimumOrderQty: "",
       CurrentStockQty: "",
@@ -125,7 +126,13 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       ClearanceSale: "N",
       BadgeLabel: "",
     },
-    resolver: yupResolver(catalogListing ? combinedProductSchema.pick(["productName", "shortDescription", "description", "unitPrice"]) : combinedProductSchema),
+    resolver: yupResolver(
+      catalogListing
+        ? combinedProductSchema.pick(["productName", "shortDescription", "description", "unitPrice"])
+        : masterCatalog
+        ? masterProductSchema
+        : combinedProductSchema
+    ),
   });
 
   const {
@@ -201,12 +208,45 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     if (!catalogMode || !id || (catalogListing && !vendorShopId)) return;
     let active = true;
     const request = masterCatalog ? WholesaleCatalogService.getMasterProductById(id)
-      : apiGet({ path: "/wholesale/shops/" + vendorShopId + "/catalog/" + id });
+      : WholesaleCatalogService.getVendorCatalogProductById(vendorShopId, id);
     request.then(({ data }) => {
       if (!active) return;
       const details = catalogProductDetails(data);
-      reset({ ...methods.getValues(), ...data.details, unitPrice: String(details.unit_price),
-        productName: details.name, shortDescription: details.short_description, description: details.description });
+      const currentVariants = Array.isArray(data.variants) ? data.variants : [];
+      const savedCombinations = Array.isArray(data.details?.combinations)
+        ? data.details.combinations
+        : [];
+      reset({
+        ...methods.getValues(),
+        ...data.details,
+        ...(masterCatalog
+          ? {
+              CurrentStockQty: String(data.stock ?? details.current_stock ?? ""),
+              combinations: currentVariants.map((variant) => ({
+                ...savedCombinations.find(
+                  (combination) =>
+                    combination.attributeVariation === variant.name,
+                ),
+                attributeVariation: variant.name,
+                stock: variant.stock,
+              })),
+            }
+          : {}),
+        unitPrice: String(details.unit_price),
+        ...(masterCatalog
+          ? {
+              dropshipPrice:
+                details.dropship_price !== "" &&
+                details.dropship_price !== null &&
+                details.dropship_price !== undefined
+                  ? String(details.dropship_price)
+                  : "",
+            }
+          : {}),
+        productName: details.name,
+        shortDescription: details.short_description,
+        description: details.description,
+      });
       setSource(data);
       setProductDetails(details);
     }).catch(() => { if (active) setLoadError("Could not load the catalog product."); });

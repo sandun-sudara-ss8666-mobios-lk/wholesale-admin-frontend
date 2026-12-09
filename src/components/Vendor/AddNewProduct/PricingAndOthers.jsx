@@ -1,9 +1,20 @@
 import { savedCurrencyOptions } from '../../../utils/exchangeRates.js';
 import { apiGet } from '../../../api/apiManager.js';
 import { showAlterToast } from '../../../utils/swalHelper.js';
-import { Box, Checkbox, Divider, FormControlLabel, Grid, Switch, Typography, useTheme, } from "@mui/material";
+import {
+  alpha,
+  Box,
+  Checkbox,
+  Divider,
+  FormControlLabel,
+  Grid,
+  InputAdornment,
+  Switch,
+  Typography,
+  useTheme,
+} from "@mui/material";
 import PropTypes from "prop-types";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
 import MDropDown from "../../MarketDropDown/MDropDown";
 import MTextField from "../../MarketTextField/MTextField";
 import MultipleValuesCheckmarksDropDown from "../../MarketDropDown/MultipleValuesCheckmarksDropDown";
@@ -19,10 +30,14 @@ function PricingAndOthers({
   id,
 }) {
   const { handleSubmit } = useForm();
+  const formContext = useFormContext();
+  const trigger = formContext?.trigger;
   const [currencyOptions, setCurrencyOptions] = useState([]);
   const [ratesLoading, setRatesLoading] = useState(true);
   const [ratesFailed, setRatesFailed] = useState(false);
   const selectedCurrency = useWatch({ control, name: 'price_currency' });
+  const watchedDropshipPrice = useWatch({ control, name: 'dropshipPrice' });
+  const watchedUnitPrice = useWatch({ control, name: 'unitPrice' });
   useEffect(() => {
     let active = true;
     apiGet({ path: '/exchange-rates' }).then(response => {
@@ -43,7 +58,20 @@ function PricingAndOthers({
   useEffect(() => {
     if (id && productDetails) {
       setValue("price_currency", productDetails.price_currency || "");
-      setValue("unitPrice", productDetails?.unit_price);
+      if (masterLayout) {
+        setValue(
+          "dropshipPrice",
+          productDetails?.dropship_price !== undefined && productDetails?.dropship_price !== null
+            ? String(productDetails.dropship_price)
+            : ""
+        );
+      }
+      setValue(
+        "unitPrice",
+        productDetails?.unit_price !== undefined && productDetails?.unit_price !== null
+          ? String(productDetails.unit_price)
+          : ""
+      );
       setValue("MinimumOrderQty", productDetails?.minimum_order_qty);
       setValue("CurrentStockQty", productDetails?.current_stock ?? "");
       setValue("DiscountType", productDetails.discount_type);
@@ -79,7 +107,7 @@ function PricingAndOthers({
         setValue("ShippingCost", 0);
       }
     }
-  }, [id, productDetails, setValue]);
+  }, [id, masterLayout, productDetails, setValue]);
 
   useEffect(() => {
     if (freeShipping) {
@@ -110,6 +138,20 @@ function PricingAndOthers({
   };
 
 
+  const parsedDropshipPrice = parseFloat(String(watchedDropshipPrice || "").replaceAll(",", ""));
+  const parsedMarketPrice = parseFloat(String(watchedUnitPrice || "").replaceAll(",", ""));
+  const hasValidMasterPrices =
+    masterLayout &&
+    String(watchedDropshipPrice || "").trim() !== "" &&
+    String(watchedUnitPrice || "").trim() !== "" &&
+    !Number.isNaN(parsedDropshipPrice) &&
+    !Number.isNaN(parsedMarketPrice) &&
+    parsedDropshipPrice > 0 &&
+    parsedMarketPrice > 0;
+  const marginAmount = hasValidMasterPrices ? parsedMarketPrice - parsedDropshipPrice : 0;
+  const marginPercent = hasValidMasterPrices ? ((marginAmount / parsedMarketPrice) * 100).toFixed(1) : "0.0";
+  const currencyPrefix = selectedCurrency || "";
+
   const fieldsContent = (
     <Grid container spacing={2} sx={{ marginBottom: masterLayout ? 0 : 2 }}>
       {/* Currency */}
@@ -130,26 +172,142 @@ function PricingAndOthers({
         </Typography>
       </Grid>
 
-      {/* Unit Price */}
-      <Grid item xs={12} sm={6}>
-        <MTextField
-          control={control}
-          name="unitPrice"
-          label={masterLayout ? "Recommended Selling Price" : "Unit Price"}
-          placeholder="Enter Unit Price"
-          required
-        />
-      </Grid>
+      {masterLayout ? (
+        <>
+          {/* Drop Ship Price */}
+          <Grid item xs={12} sm={6}>
+            <MTextField
+              control={control}
+              name="dropshipPrice"
+              label="Drop Ship Price"
+              placeholder="Enter Drop Ship Price"
+              required
+              InputProps={
+                currencyPrefix
+                  ? {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Typography variant="caption" fontWeight={700} color="#475569">
+                            {currencyPrefix}
+                          </Typography>
+                        </InputAdornment>
+                      ),
+                    }
+                  : undefined
+              }
+            />
+            <Typography variant="caption" color="#64748B" sx={{ display: "block", mt: 0.4 }}>
+              Main vendor price open for dropshippers to purchase.
+            </Typography>
+          </Grid>
 
-      {/* Compare-at Price */}
-      <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
-        <MTextField
-          control={control}
-          name="comparePrice"
-          label="Compare-at Price"
-          placeholder="Enter Compare Price"
-        />
-      </Grid>
+          {/* Market Price */}
+          <Grid item xs={12} sm={6}>
+            <MTextField
+              control={control}
+              name="unitPrice"
+              label="Market Price"
+              placeholder="Enter Market Price"
+              required
+              onChange={() => {
+                if (trigger && String(watchedDropshipPrice || "").trim() !== "") {
+                  trigger("dropshipPrice");
+                }
+              }}
+              InputProps={
+                currencyPrefix
+                  ? {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Typography variant="caption" fontWeight={700} color="#475569">
+                            {currencyPrefix}
+                          </Typography>
+                        </InputAdornment>
+                      ),
+                    }
+                  : undefined
+              }
+            />
+            <Typography variant="caption" color="#64748B" sx={{ display: "block", mt: 0.4 }}>
+              Recommended selling price for sub-dropshippers.
+            </Typography>
+          </Grid>
+
+          {hasValidMasterPrices && (
+            <Grid item xs={12}>
+              <Box
+                sx={{
+                  px: 1.5,
+                  py: 1,
+                  borderRadius: 1.5,
+                  bgcolor:
+                    marginAmount >= 0
+                      ? alpha(theme.palette.success.main, 0.08)
+                      : alpha(theme.palette.error.main, 0.08),
+                  border: `1px solid ${
+                    marginAmount >= 0
+                      ? alpha(theme.palette.success.main, 0.28)
+                      : alpha(theme.palette.error.main, 0.28)
+                  }`,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 1,
+                }}
+              >
+                <Typography
+                  variant="caption"
+                  fontWeight={600}
+                  color={marginAmount >= 0 ? "success.dark" : "error.main"}
+                >
+                  {marginAmount >= 0
+                    ? "Estimated Sub-Dropshipper Margin"
+                    : "Drop Ship Price exceeds Market Price"}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  fontWeight={700}
+                  color={marginAmount >= 0 ? "success.main" : "error.main"}
+                >
+                  {marginAmount >= 0
+                    ? `+${currencyPrefix ? `${currencyPrefix} ` : ""}${marginAmount.toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })} (${marginPercent}%)`
+                    : `-${currencyPrefix ? `${currencyPrefix} ` : ""}${Math.abs(marginAmount).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`}
+                </Typography>
+              </Box>
+            </Grid>
+          )}
+        </>
+      ) : (
+        <>
+          {/* Unit Price */}
+          <Grid item xs={12} sm={6}>
+            <MTextField
+              control={control}
+              name="unitPrice"
+              label="Unit Price"
+              placeholder="Enter Unit Price"
+              required
+            />
+          </Grid>
+
+          {/* Compare-at Price */}
+          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
+            <MTextField
+              control={control}
+              name="comparePrice"
+              label="Compare-at Price"
+              placeholder="Enter Compare Price"
+            />
+          </Grid>
+        </>
+      )}
 
       {/* Inventory */}
       {productType != "1" && (
@@ -479,6 +637,7 @@ PricingAndOthers.propTypes = {
   productType: PropTypes.string,
   productDetails: PropTypes.shape({
     price_currency: PropTypes.string,
+    dropship_price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     unit_price: PropTypes.number,
     minimum_order_qty: PropTypes.number,
     current_stock: PropTypes.number,

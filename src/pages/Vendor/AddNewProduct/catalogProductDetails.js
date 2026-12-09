@@ -10,7 +10,9 @@ export function catalogProductDetails(item) {
   return {
     ...fields, name: item.title, description: item.description,
     short_description: item.shortDescription ?? fields.shortDescription ?? item.description,
-    unit_price: item.sellingPrice ?? item.retail, price_currency: fields.price_currency ?? "LKR",
+    unit_price: item.sellingPrice ?? item.retail,
+    dropship_price: item.wholesale ?? fields.dropshipPrice ?? "",
+    price_currency: fields.price_currency ?? "LKR",
     product_type: { id: Number(fields.productType || 2) }, status: fields.status ?? 1,
     category: relation(fields.category) || { id: item.categoryId, name: String(item.categoryId ?? "") },
     sub_category: relation(fields.subCategory), sub_sub_category: relation(fields.subSubCategory),
@@ -26,7 +28,7 @@ export function catalogProductDetails(item) {
     is_shipping_available: fields.ShippingMethod?.includes("ShippingAvailable") ?? true,
     is_pickup_available: fields.ShippingMethod?.includes("PickupAvailable") ?? true,
     is_quotation_enabled: fields.enableQuotation, is_buy_enabled: fields.enableBuyNow ?? true,
-    is_show_stock: fields.showStocks ?? true, video_url: item.videoUrl || item.video_url || item.youtube_link || (Array.isArray(item.videos) && item.videos[0]) || fields.link || fields.youtubeLink || "",
+    is_show_stock: fields.showStocks ?? true, video_url: item.videoUrl ?? (item.video_url || item.youtube_link || (Array.isArray(item.videos) && item.videos[0]) || fields.link || fields.youtubeLink || ""),
     image: item.images.slice(1).map(name => ({ name })), thumbnail: item.images[0] || "",
     bundleProducts: [], combination: combinations,
     attributeValue: (fields.attributeValues || []).flatMap(a => a.values.map(value => ({ attribute: { id: a.attributeId }, value }))),
@@ -45,8 +47,23 @@ export function masterProductChanges(data, original) {
   const { sellingPrice, ...display } = catalogListingChanges(data);
   const variants = (data.combinations || []).map(row => ({ name: row.attributeVariation, stock: Number(row.stock) }));
   const stock = variants.length ? variants.reduce((sum, row) => sum + row.stock, 0) : Number(data.CurrentStockQty || 0);
-  const payload = { ...display, details: data, retail: sellingPrice, categoryId: Number(data.category.value) };
-  if (!original) payload.wholesale = sellingPrice;
+  const masterDetails = { ...data };
+  delete masterDetails.comparePrice;
+
+  const hasDropshipPrice =
+    data.dropshipPrice !== undefined &&
+    data.dropshipPrice !== null &&
+    String(data.dropshipPrice).trim() !== "";
+  const wholesalePrice = hasDropshipPrice
+    ? Number(String(data.dropshipPrice).replaceAll(",", ""))
+    : null;
+
+  const payload = { ...display, details: masterDetails, retail: sellingPrice, categoryId: Number(data.category.value) };
+  if (wholesalePrice !== null && !Number.isNaN(wholesalePrice)) {
+    payload.wholesale = wholesalePrice;
+  } else if (!original) {
+    payload.wholesale = sellingPrice;
+  }
   if (!original || original.stock !== stock) payload.stock = stock;
   if (!original || JSON.stringify(original.variants) !== JSON.stringify(variants)) payload.variants = variants;
   return payload;

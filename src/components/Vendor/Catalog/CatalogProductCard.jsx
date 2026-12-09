@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -5,26 +6,28 @@ import {
   Card,
   CardActions,
   CardContent,
-  CardMedia,
   Chip,
   Divider,
   Stack,
-  Switch,
   Tooltip,
   Typography,
   alpha,
 } from "@mui/material";
 import {
   AccessTimeOutlined as TimeIcon,
+  AddCircleOutline as AddIcon,
   CheckCircle as CheckIcon,
-  Edit as EditIcon,
+  EditOutlined as EditIcon,
   Inventory2Outlined as StockIcon,
   TrendingUp as TrendingUpIcon,
+  VisibilityOutlined as ViewIcon,
 } from "@mui/icons-material";
 import {
+  CATALOG_LISTING_STATUS,
   formatAddedFullTimestamp,
   formatAddedTime,
   getCatalogItemAddedAt,
+  getCatalogListingStatus,
 } from "../../../utils/catalogDateSections";
 
 function formatLKR(amount) {
@@ -43,19 +46,35 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
 export default function CatalogProductCard({
   item,
   isHighlighted,
-  isToggling,
-  onToggleShowInStore,
+  onView,
   onEdit,
 }) {
   const wholesaleCost = parseFloat(item.wholesale) || 0;
   const suggestedRetail = parseFloat(item.suggestedRetail) || 0;
   const effectiveSellingPrice = parseFloat(item.sellingPrice) || suggestedRetail;
   const { profit, marginPct } = calculateProfitAndMargin(effectiveSellingPrice, wholesaleCost);
-  const isShownInStore = Boolean(item.published);
+  const listingStatus = getCatalogListingStatus(item);
+  const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
+  const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
 
   const addedAt = getCatalogItemAddedAt(item);
   const addedTimeLabel = formatAddedTime(addedAt);
   const addedFullLabel = formatAddedFullTimestamp(addedAt);
+
+  const primaryImageSrc = item.images?.[0] || "/no-image.png";
+  const [imgSrc, setImgSrc] = useState(primaryImageSrc);
+
+  useEffect(() => {
+    setImgSrc(primaryImageSrc);
+  }, [primaryImageSrc]);
+
+  const actionLabel = isPublished
+    ? "Edit Product"
+    : isDraft
+    ? "Edit Draft"
+    : "Add Product";
+
+  const actionColor = isPublished ? "#059669" : isDraft ? "#4F46E5" : "#0284C7";
 
   return (
     <Card
@@ -67,8 +86,10 @@ export default function CatalogProductCard({
         borderRadius: 2.5,
         border: isHighlighted
           ? "2px solid #F59E0B"
-          : isShownInStore
+          : isPublished
           ? "2px solid #059669"
+          : isDraft
+          ? "1.5px solid #A5B4FC"
           : "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
         position: "relative",
@@ -102,34 +123,80 @@ export default function CatalogProductCard({
             sx={{ bgcolor: "#0284C7", color: "#FFF", fontWeight: 800, fontSize: "0.68rem" }}
           />
         )}
-        {isShownInStore ? (
+        {isPublished ? (
           <Chip
             icon={<CheckIcon style={{ fontSize: 13, color: "#FFF" }} />}
-            label="Shown in Store"
+            label="Published"
             size="small"
             sx={{ bgcolor: "#059669", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
           />
+        ) : isDraft ? (
+          <Chip
+            label="Draft"
+            size="small"
+            sx={{ bgcolor: "#4F46E5", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
+          />
         ) : (
           <Chip
-            label="Hidden"
+            label="Not Added"
             size="small"
-            sx={{ bgcolor: "#64748B", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
+            sx={{ bgcolor: "#475569", color: "#FFF", fontWeight: 700, fontSize: "0.68rem" }}
           />
         )}
       </Box>
 
-      {/* Thumbnail Image */}
-      <CardMedia
-        component="img"
-        height="180"
-        image={item.images?.[0] || "/no-image.png"}
-        alt={item.title}
-        onError={(e) => {
-          e.currentTarget.onerror = null;
-          e.currentTarget.src = "/no-image.png";
+      {/* Uniform 1:1 Thumbnail Frame (Uncropped & Unstretched) */}
+      <Box
+        sx={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: "1 / 1",
+          bgcolor: "#F8FAFC",
+          borderBottom: "1px solid #F1F5F9",
+          overflow: "hidden",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
         }}
-        sx={{ objectFit: "cover", bgcolor: "#F8FAFC" }}
-      />
+      >
+        {/* Soft edge-matched ambient fill for non-1:1 aspect ratio images */}
+        <Box
+          component="img"
+          src={imgSrc}
+          alt=""
+          aria-hidden="true"
+          sx={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            filter: "blur(16px) saturate(1.05)",
+            transform: "scale(1.15)",
+            opacity: 0.35,
+            pointerEvents: "none",
+          }}
+        />
+        <Box
+          component="img"
+          src={imgSrc}
+          alt={item.title}
+          onError={() => {
+            if (imgSrc !== "/no-image.png") {
+              setImgSrc("/no-image.png");
+            }
+          }}
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            display: "block",
+          }}
+        />
+      </Box>
 
       {/* Body Content */}
       <CardContent sx={{ flexGrow: 1, p: 2 }}>
@@ -219,41 +286,56 @@ export default function CatalogProductCard({
         />
       </CardContent>
 
-      {/* Store visibility toggle & Edit button */}
+      {/* View & Add Product buttons */}
       <CardActions
+        disableSpacing
         sx={{
-          px: 1.5,
+          px: 2,
           py: 1.25,
           bgcolor: alpha("#F8FAFC", 0.8),
           borderTop: "1px solid #F1F5F9",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
           gap: 1,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={0.25} sx={{ minWidth: 0 }}>
-          <Switch
+        <Tooltip title="Preview product details & images">
+          <Button
+            fullWidth
             size="small"
-            checked={isShownInStore}
-            disabled={isToggling}
-            onChange={() => onToggleShowInStore(item)}
-            color="success"
-          />
-          <Typography
-            variant="caption"
-            fontWeight={700}
-            noWrap
-            color={isShownInStore ? "#059669" : "#64748B"}
+            variant="outlined"
+            startIcon={<ViewIcon sx={{ fontSize: 15 }} />}
+            onClick={() => onView(item)}
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              fontSize: "0.75rem",
+              lineHeight: 1.2,
+              whiteSpace: "nowrap",
+              py: 0.6,
+              px: 1,
+              minWidth: 0,
+              borderColor: "#CBD5E1",
+              color: "#334155",
+              "& .MuiButton-startIcon": { mr: 0.5 },
+              "&:hover": { borderColor: "#0284C7", color: "#0284C7", bgcolor: "#F0F9FF" },
+            }}
           >
-            {isToggling ? "Saving..." : "Show in store"}
-          </Typography>
-        </Stack>
+            View
+          </Button>
+        </Tooltip>
 
         <Button
+          fullWidth
           size="small"
           variant="outlined"
-          startIcon={<EditIcon sx={{ fontSize: 14 }} />}
+          startIcon={
+            isPublished || isDraft ? (
+              <EditIcon sx={{ fontSize: 15 }} />
+            ) : (
+              <AddIcon sx={{ fontSize: 15 }} />
+            )
+          }
           onClick={() => onEdit(item)}
           sx={{
             textTransform: "none",
@@ -261,14 +343,19 @@ export default function CatalogProductCard({
             fontSize: "0.75rem",
             lineHeight: 1.2,
             whiteSpace: "nowrap",
-            flexShrink: 0,
-            py: 0.45,
+            py: 0.6,
             px: 1,
-            minWidth: "auto",
+            minWidth: 0,
+            borderColor: alpha(actionColor, 0.55),
+            color: actionColor,
             "& .MuiButton-startIcon": { mr: 0.5 },
+            "&:hover": {
+              borderColor: actionColor,
+              bgcolor: alpha(actionColor, 0.08),
+            },
           }}
         >
-          {item.listingId ? "Edit Product" : "Customize"}
+          {actionLabel}
         </Button>
       </CardActions>
     </Card>
@@ -289,7 +376,6 @@ CatalogProductCard.propTypes = {
     listingId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   }).isRequired,
   isHighlighted: PropTypes.bool,
-  isToggling: PropTypes.bool,
-  onToggleShowInStore: PropTypes.func.isRequired,
+  onView: PropTypes.func.isRequired,
   onEdit: PropTypes.func.isRequired,
 };

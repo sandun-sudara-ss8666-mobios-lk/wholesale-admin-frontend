@@ -1,4 +1,3 @@
-import { apiPost } from "../../../api/apiManager";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -8,7 +7,9 @@ import {
   Card,
   Chip,
   CircularProgress,
+  Divider,
   FormControl,
+  Grid,
   InputAdornment,
   InputLabel,
   MenuItem,
@@ -16,26 +17,95 @@ import {
   Stack,
   Switch,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
   alpha,
   useTheme,
 } from "@mui/material";
 import {
-  Search as SearchIcon,
-  Storefront as StorefrontIcon,
+  AddCircleOutline as NotAddedIcon,
+  Apps as AllProductsIcon,
+  CalendarTodayOutlined as CalendarIcon,
+  CheckCircleOutline as PublishedIcon,
+  Clear as ClearIcon,
+  EditNote as DraftIcon,
+  GridViewOutlined as TileViewIcon,
   NewReleases as NewBadgeIcon,
   Refresh as RefreshIcon,
-  CalendarTodayOutlined as CalendarIcon,
+  Search as SearchIcon,
+  Storefront as StorefrontIcon,
   UnfoldLess as CollapseAllIcon,
   UnfoldMore as ExpandAllIcon,
+  ViewAgendaOutlined as DateSectionViewIcon,
 } from "@mui/icons-material";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import CatalogDateSection from "../../../components/Vendor/Catalog/CatalogDateSection";
+import CatalogProductCard from "../../../components/Vendor/Catalog/CatalogProductCard";
+import CatalogProductPreviewModal from "../../../components/Vendor/Catalog/CatalogProductPreviewModal";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
-import { groupCatalogProductsByDate } from "../../../utils/catalogDateSections";
+import {
+  CATALOG_LISTING_STATUS,
+  getCatalogListingStatus,
+  groupCatalogProductsByDate,
+} from "../../../utils/catalogDateSections";
 import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
+
+const VIEW_MODES = {
+  DATE_SECTIONS: "DATE_SECTIONS",
+  TILE: "TILE",
+};
+
+const VIEW_MODE_STORAGE_KEY = "wholesale_catalog_explorer_view_mode";
+
+function getInitialViewMode() {
+  try {
+    const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === VIEW_MODES.TILE || saved === VIEW_MODES.DATE_SECTIONS) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access failures in restricted environments
+  }
+  return VIEW_MODES.DATE_SECTIONS;
+}
+
+const STATUS_FILTER_OPTIONS = [
+  {
+    value: "ALL",
+    label: "All Products",
+    tooltip: "Show all master catalog products (Not Added, Drafts, and Published)",
+    color: "#0284C7",
+    bg: "#E0F2FE",
+    Icon: AllProductsIcon,
+  },
+  {
+    value: CATALOG_LISTING_STATUS.NOT_ADDED,
+    label: "Not Added",
+    tooltip: "Newly added master products not yet drafted or published",
+    color: "#334155",
+    bg: "#E2E8F0",
+    Icon: NotAddedIcon,
+  },
+  {
+    value: CATALOG_LISTING_STATUS.DRAFT,
+    label: "Drafts",
+    tooltip: "Products edited or saved as draft, not yet published to your store",
+    color: "#4338CA",
+    bg: "#E0E7FF",
+    Icon: DraftIcon,
+  },
+  {
+    value: CATALOG_LISTING_STATUS.PUBLISHED,
+    label: "Published",
+    tooltip: "Products currently live and visible in your store",
+    color: "#047857",
+    bg: "#D1FAE5",
+    Icon: PublishedIcon,
+  },
+];
 
 export default function CatalogExplorer() {
   const theme = useTheme();
@@ -56,15 +126,21 @@ export default function CatalogExplorer() {
   // Filters
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState([]);
-  useEffect(() => { apiPost({ path: "/categories/list", requestBody: {} }).then(res => setCategories(res.data?.data || [])).catch(() => setCategories([])); }, []);
+  useEffect(() => {
+    let active = true;
+    WholesaleCatalogService.getCatalogCategories()
+      .then((items) => { if (active) setCategories(items); })
+      .catch((error) => console.error("Could not load catalog categories:", error));
+    return () => { active = false; };
+  }, []);
   const [categoryId, setCategoryId] = useState("ALL");
   const [newOnly, setNewOnly] = useState(() => searchParams.get("new") === "true");
-  const [publishedFilter, setPublishedFilter] = useState("ALL"); // ALL | PUBLISHED | UNPUBLISHED
+  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | NOT_ADDED | DRAFT | PUBLISHED
+  const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [page, setPage] = useState(1);
   const [limit] = useState(24);
 
-  // Toggling state per product to show spinner during PATCH
-  const [togglingId, setTogglingId] = useState(null);
+  const [previewProduct, setPreviewProduct] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [collapsedSections, setCollapsedSections] = useState({});
 
@@ -79,7 +155,7 @@ export default function CatalogExplorer() {
       setPage(1);
       setSearch("");
       setCategoryId("ALL");
-      setPublishedFilter("ALL");
+      setStatusFilter("ALL");
       if (newParam !== "true") {
         setNewOnly(false);
       }
@@ -90,18 +166,85 @@ export default function CatalogExplorer() {
   const fetchCatalog = useCallback(async () => {
     setLoading(true);
     try {
+      const normalizedCategoryId = categoryId === "ALL" ? null : categoryId;
+
+      const fetchCatalogPromise =
+        statusFilter === CATALOG_LISTING_STATUS.NOT_ADDED
+          ? (async () => {
+              const batchLimit = 100;
+              const firstRes = await WholesaleCatalogService.getVendorCatalog(shopId, {
+                page: 1,
+                limit: batchLimit,
+                q: search,
+                categoryId: normalizedCategoryId,
+                newOnly,
+                publishedFilter: "UNPUBLISHED",
+                sort: "newFirst",
+                previousLoginAt,
+                firstLogin,
+              });
+              const firstItems = firstRes?.data?.items || [];
+              const totalUnpublished = firstRes?.data?.total ?? firstItems.length;
+              const extraPages = Math.min(Math.ceil(totalUnpublished / batchLimit), 10);
+              let allUnpublished = [...firstItems];
+
+              if (extraPages > 1) {
+                const restResponses = await Promise.all(
+                  Array.from({ length: extraPages - 1 }, (_, idx) =>
+                    WholesaleCatalogService.getVendorCatalog(shopId, {
+                      page: idx + 2,
+                      limit: batchLimit,
+                      q: search,
+                      categoryId: normalizedCategoryId,
+                      newOnly,
+                      publishedFilter: "UNPUBLISHED",
+                      sort: "newFirst",
+                      previousLoginAt,
+                      firstLogin,
+                    })
+                  )
+                );
+                restResponses.forEach((res) => {
+                  if (res?.data?.items?.length) {
+                    allUnpublished = [...allUnpublished, ...res.data.items];
+                  }
+                });
+              }
+
+              const notAddedItems = allUnpublished.filter(
+                (item) => getCatalogListingStatus(item) === CATALOG_LISTING_STATUS.NOT_ADDED
+              );
+              const startIdx = (page - 1) * limit;
+              return {
+                status: 200,
+                data: {
+                  items: notAddedItems.slice(startIdx, startIdx + limit),
+                  total: notAddedItems.length,
+                  page,
+                  limit,
+                },
+              };
+            })()
+          : WholesaleCatalogService.getVendorCatalog(shopId, {
+              page,
+              limit,
+              q: search,
+              categoryId: normalizedCategoryId,
+              newOnly,
+              listed: statusFilter === CATALOG_LISTING_STATUS.DRAFT,
+              publishedFilter:
+                statusFilter === CATALOG_LISTING_STATUS.PUBLISHED
+                  ? "PUBLISHED"
+                  : statusFilter === CATALOG_LISTING_STATUS.DRAFT
+                  ? "UNPUBLISHED"
+                  : "ALL",
+              sort: "newFirst",
+              previousLoginAt,
+              firstLogin,
+            });
+
       const [catalogRes, newArrivalsRes] = await Promise.all([
-        WholesaleCatalogService.getVendorCatalog(shopId, {
-          page,
-          limit,
-          q: search,
-          categoryId: categoryId === "ALL" ? null : categoryId,
-          newOnly,
-          publishedFilter,
-          sort: "newFirst",
-          previousLoginAt,
-          firstLogin,
-        }),
+        fetchCatalogPromise,
         !firstLogin
           ? WholesaleCatalogService.getVendorCatalog(shopId, {
               page: 1,
@@ -123,7 +266,7 @@ export default function CatalogExplorer() {
         page === 1 &&
         !search &&
         categoryId === "ALL" &&
-        publishedFilter === "ALL" &&
+        statusFilter === "ALL" &&
         !items.some((p) => String(p.id) === String(highlightId))
       ) {
         try {
@@ -157,13 +300,13 @@ export default function CatalogExplorer() {
     } finally {
       setLoading(false);
     }
-  }, [shopId, highlightId, page, limit, search, categoryId, newOnly, publishedFilter, previousLoginAt, firstLogin]);
+  }, [shopId, highlightId, page, limit, search, categoryId, newOnly, statusFilter, previousLoginAt, firstLogin]);
 
   useEffect(() => {
     if (shopId) fetchCatalog();
   }, [fetchCatalog, shopId]);
 
-  useEffect(() => { setPage(1); }, [search, newOnly, categoryId, publishedFilter]);
+  useEffect(() => { setPage(1); }, [search, newOnly, categoryId, statusFilter]);
 
   // Accurate new products count across all new arrivals (never capped to a single highlighted item)
   const pageNewCount = products.filter((p) => p.isNew === true).length;
@@ -201,6 +344,16 @@ export default function CatalogExplorer() {
     });
   }, []);
 
+  const handleViewModeChange = useCallback((_, nextMode) => {
+    if (!nextMode) return;
+    setViewMode(nextMode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, []);
+
   // Auto-expand section and scroll to highlighted product from notification
   useEffect(() => {
     if (!highlightId || loading) return;
@@ -220,47 +373,6 @@ export default function CatalogExplorer() {
     }
   }, [highlightId, loading, dateSections]);
 
-  /**
-   * BR-05 & Requirement 2: Instant "Show in store" toggle
-   * - Toggling ON publishes immediately using master details and suggested retail price
-   * - Restores previous switch state if saving fails!
-   */
-  const handleToggleShowInStore = async (product) => {
-    const previousState = Boolean(product.published);
-    const nextState = !previousState;
-
-    // Optimistically update local state for instantaneous UI response
-    setProducts((prev) =>
-      prev.map((p) => (p.id === product.id ? { ...p, published: nextState } : p))
-    );
-    setTogglingId(product.id);
-
-    try {
-      await WholesaleCatalogService.updateShopListing(shopId, product.id, {
-        published: nextState,
-      });
-
-      showAlterToast({
-        icon: "success",
-        title: nextState
-          ? `"${product.title}" is now visible in your storefront!`
-          : `"${product.title}" has been removed from your storefront.`,
-      });
-    } catch (err) {
-      console.error("Failed to toggle show in store:", err);
-      // Revert to previous switch state on failure!
-      setProducts((prev) =>
-        prev.map((p) => (p.id === product.id ? { ...p, published: previousState } : p))
-      );
-
-      const errorMessage =
-        err?.response?.data?.message || err.message || "Failed to update store visibility.";
-      showAlterToast({ icon: "error", title: errorMessage });
-    } finally {
-      setTogglingId(null);
-    }
-  };
-
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
       {/* Header */}
@@ -276,7 +388,7 @@ export default function CatalogExplorer() {
             Wholesale Master Catalog
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Every master product appears automatically. Toggle &quot;Show in store&quot; to publish instantly.
+            Browse master products added by the main vendor. Add new items, save edits as draft, or publish directly to your store.
           </Typography>
         </Box>
 
@@ -369,8 +481,8 @@ export default function CatalogExplorer() {
               👋 Welcome to your Wholesale Storefront Catalog!
             </Typography>
             <Typography variant="body2" color="#065F46">
-              All master products below are ready for you. Simply toggle &quot;Show in store&quot; on any product to start
-              selling immediately at recommended retail prices, or customize your profit margin.
+              All master products below are ready for you. Click &quot;Add Product&quot; on any product to customize your
+              profit margin, save as a draft, or publish directly to your store.
             </Typography>
           </Box>
         </Card>
@@ -387,139 +499,246 @@ export default function CatalogExplorer() {
           bgcolor: "#FFFFFF",
         }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 1.5,
-            alignItems: "center",
-          }}
-        >
-          <TextField
-            size="small"
-            placeholder="Search by product title"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ color: "#94A3B8" }} />
-                </InputAdornment>
-              ),
-            }}
+        <Stack spacing={1.75}>
+          {/* Top Row: Search, Category, New Arrivals & Reset */}
+          <Box
             sx={{
-              flex: "1 1 220px",
-              minWidth: { xs: "100%", sm: 220 },
-              bgcolor: "#F8FAFC",
-              "& .MuiOutlinedInput-root": { height: 40 },
-            }}
-          />
-
-          <FormControl
-            size="small"
-            sx={{
-              flex: { xs: "1 1 calc(50% - 6px)", md: "0 1 180px" },
-              minWidth: 155,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 1.5,
+              alignItems: "center",
             }}
           >
-            <InputLabel id="cat-label">Category</InputLabel>
-            <Select
-              labelId="cat-label"
-              label="Category"
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              sx={{ height: 40 }}
-            >
-              <MenuItem value="ALL">All Categories</MenuItem>
-              {categories.map((c) => (
-                <MenuItem key={c.id} value={c.id}>
-                  {c.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <FormControl
-            size="small"
-            sx={{
-              flex: { xs: "1 1 calc(50% - 6px)", md: "0 1 190px" },
-              minWidth: 165,
-            }}
-          >
-            <InputLabel id="pub-filter-label">Store Visibility</InputLabel>
-            <Select
-              labelId="pub-filter-label"
-              label="Store Visibility"
-              value={publishedFilter}
-              onChange={(e) => setPublishedFilter(e.target.value)}
-              sx={{ height: 40 }}
-            >
-              <MenuItem value="ALL">All Products</MenuItem>
-              <MenuItem value="PUBLISHED">Shown in Store Only</MenuItem>
-              <MenuItem value="UNPUBLISHED">Hidden from Store Only</MenuItem>
-            </Select>
-          </FormControl>
-
-          <Tooltip title="Hide products that are already shown in your store">
-            <Box
-              onClick={() =>
-                setPublishedFilter((prev) =>
-                  prev === "UNPUBLISHED" ? "ALL" : "UNPUBLISHED"
-                )
-              }
+            <TextField
+              size="small"
+              placeholder="Search by product title..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: "#94A3B8" }} />
+                  </InputAdornment>
+                ),
+              }}
               sx={{
-                height: 40,
-                px: 1.5,
-                ml: { xs: 0, lg: "auto" },
-                flexShrink: 0,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 1,
-                borderRadius: 1.5,
-                cursor: "pointer",
-                userSelect: "none",
-                border:
-                  publishedFilter === "UNPUBLISHED"
-                    ? "1.5px solid #0284C7"
-                    : "1px solid #CBD5E1",
-                bgcolor:
-                  publishedFilter === "UNPUBLISHED"
-                    ? alpha("#0284C7", 0.08)
-                    : "#F8FAFC",
-                transition: "border-color 0.15s, background-color 0.15s",
-                "&:hover": {
-                  borderColor: "#0284C7",
-                  bgcolor: alpha("#0284C7", 0.06),
-                },
+                flex: "1 1 240px",
+                minWidth: { xs: "100%", sm: 220 },
+                bgcolor: "#F8FAFC",
+                "& .MuiOutlinedInput-root": { height: 40 },
+              }}
+            />
+
+            <FormControl
+              size="small"
+              sx={{
+                flex: { xs: "1 1 100%", sm: "0 1 210px" },
+                minWidth: 170,
               }}
             >
-              <Switch
+              <InputLabel id="cat-label">Category</InputLabel>
+              <Select
+                labelId="cat-label"
+                label="Category"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                sx={{ height: 40 }}
+              >
+                <MenuItem value="ALL">All Categories</MenuItem>
+                {categories.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            {(!firstLogin && (newProductsCount > 0 || newOnly)) && (
+              <Tooltip title="Show only newly added products since your previous login">
+                <Box
+                  onClick={() => setNewOnly((prev) => !prev)}
+                  sx={{
+                    height: 40,
+                    px: 1.5,
+                    flexShrink: 0,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 1,
+                    borderRadius: 1.5,
+                    cursor: "pointer",
+                    userSelect: "none",
+                    border: newOnly ? "1.5px solid #0284C7" : "1px solid #CBD5E1",
+                    bgcolor: newOnly ? alpha("#0284C7", 0.08) : "#F8FAFC",
+                    transition: "border-color 0.15s, background-color 0.15s",
+                    "&:hover": {
+                      borderColor: "#0284C7",
+                      bgcolor: alpha("#0284C7", 0.06),
+                    },
+                  }}
+                >
+                  <Switch
+                    size="small"
+                    inputProps={{ "aria-label": "New Arrivals Only" }}
+                    checked={newOnly}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      setNewOnly(e.target.checked);
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    color="primary"
+                    sx={{ mr: -0.5 }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: "0.82rem",
+                      color: newOnly ? "#0369A1" : "#334155",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    New Arrivals
+                  </Typography>
+                </Box>
+              </Tooltip>
+            )}
+
+            {(search || categoryId !== "ALL" || statusFilter !== "ALL" || newOnly) && (
+              <Button
                 size="small"
-                inputProps={{ "aria-label": "Hide In-Store Products" }}
-                checked={publishedFilter === "UNPUBLISHED"}
-                onChange={(e) => {
-                  e.stopPropagation();
-                  setPublishedFilter(e.target.checked ? "UNPUBLISHED" : "ALL");
+                variant="text"
+                startIcon={<ClearIcon fontSize="small" />}
+                onClick={() => {
+                  setSearch("");
+                  setCategoryId("ALL");
+                  setStatusFilter("ALL");
+                  setNewOnly(false);
                 }}
-                onClick={(e) => e.stopPropagation()}
-                color="primary"
-                sx={{ mr: -0.5 }}
-              />
-              <Typography
-                variant="body2"
                 sx={{
+                  height: 40,
+                  textTransform: "none",
                   fontWeight: 600,
-                  fontSize: "0.82rem",
-                  color:
-                    publishedFilter === "UNPUBLISHED" ? "#0369A1" : "#334155",
-                  whiteSpace: "nowrap",
+                  color: "#64748B",
+                  "&:hover": { color: "#0F172A", bgcolor: "#F1F5F9" },
                 }}
               >
-                Hide In-Store Products
+                Reset
+              </Button>
+            )}
+          </Box>
+
+          <Divider />
+
+          {/* Bottom Row: Segmented Product Status Filter & View Mode Switcher */}
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", md: "center" }}
+            spacing={1.5}
+          >
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              flexWrap="wrap"
+              useFlexGap
+            >
+              <Typography
+                variant="caption"
+                sx={{ fontWeight: 700, color: "#475569", mr: 0.5, textTransform: "uppercase", letterSpacing: 0.3 }}
+              >
+                Product Status:
               </Typography>
-            </Box>
-          </Tooltip>
-        </Box>
+              {STATUS_FILTER_OPTIONS.map((opt) => {
+                const isSelected = statusFilter === opt.value;
+                const IconComp = opt.Icon;
+                return (
+                  <Tooltip key={opt.value} title={opt.tooltip}>
+                    <Chip
+                      clickable
+                      icon={
+                        <IconComp
+                          style={{
+                            fontSize: 16,
+                            color: isSelected ? opt.color : "#64748B",
+                          }}
+                        />
+                      }
+                      label={opt.label}
+                      onClick={() => setStatusFilter(opt.value)}
+                      sx={{
+                        height: 32,
+                        px: 0.5,
+                        fontWeight: isSelected ? 700 : 600,
+                        fontSize: "0.8rem",
+                        borderRadius: 1.5,
+                        bgcolor: isSelected ? opt.bg : "#F8FAFC",
+                        color: isSelected ? opt.color : "#475569",
+                        border: isSelected
+                          ? `1.5px solid ${alpha(opt.color, 0.55)}`
+                          : "1px solid #E2E8F0",
+                        "&:hover": {
+                          bgcolor: isSelected ? opt.bg : "#F1F5F9",
+                        },
+                      }}
+                    />
+                  </Tooltip>
+                );
+              })}
+            </Stack>
+
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Typography
+                variant="caption"
+                sx={{ fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: 0.3 }}
+              >
+                View:
+              </Typography>
+              <ToggleButtonGroup
+                value={viewMode}
+                exclusive
+                size="small"
+                onChange={handleViewModeChange}
+                aria-label="Catalog display view"
+                sx={{
+                  bgcolor: "#F8FAFC",
+                  p: 0.35,
+                  borderRadius: 1.5,
+                  border: "1px solid #E2E8F0",
+                  "& .MuiToggleButton-root": {
+                    border: "none",
+                    borderRadius: "6px !important",
+                    px: 1.25,
+                    py: 0.5,
+                    textTransform: "none",
+                    fontSize: "0.78rem",
+                    fontWeight: 600,
+                    color: "#475569",
+                    gap: 0.6,
+                    "&.Mui-selected": {
+                      bgcolor: "#FFFFFF",
+                      color: "#0284C7",
+                      fontWeight: 700,
+                      boxShadow: "0 1px 3px rgba(15, 23, 42, 0.1)",
+                      "&:hover": {
+                        bgcolor: "#FFFFFF",
+                      },
+                    },
+                  },
+                }}
+              >
+                <ToggleButton value={VIEW_MODES.DATE_SECTIONS} aria-label="Date-wise section view">
+                  <DateSectionViewIcon sx={{ fontSize: 16 }} />
+                  <span>Date Sections</span>
+                </ToggleButton>
+                <ToggleButton value={VIEW_MODES.TILE} aria-label="Tile view">
+                  <TileViewIcon sx={{ fontSize: 16 }} />
+                  <span>Tile View</span>
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Stack>
+          </Stack>
+        </Stack>
       </Card>
 
       {/* Catalog Section-Wise Date View */}
@@ -531,12 +750,67 @@ export default function CatalogExplorer() {
         <Card elevation={0} sx={{ p: 6, textAlign: "center", borderRadius: 2.5, border: "1px solid #E2E8F0" }}>
           <StorefrontIcon sx={{ fontSize: 50, color: "#CBD5E1", mb: 1.5 }} />
           <Typography variant="h6" fontWeight={700} color="#475569">
-            No Catalog Products Match Your Filters
+            {statusFilter === CATALOG_LISTING_STATUS.NOT_ADDED
+              ? "No Unadded Master Products Found"
+              : statusFilter === CATALOG_LISTING_STATUS.DRAFT
+              ? "No Draft Products Found"
+              : statusFilter === CATALOG_LISTING_STATUS.PUBLISHED
+              ? "No Published Products Found"
+              : "No Catalog Products Match Your Filters"}
           </Typography>
           <Typography variant="body2" color="#94A3B8" sx={{ mt: 0.5 }}>
-            {newOnly ? "No new products added since your previous login." : "Try resetting your search query or filters."}
+            {newOnly
+              ? "No new products added since your previous login."
+              : statusFilter === CATALOG_LISTING_STATUS.NOT_ADDED
+              ? "All matching master products have already been drafted or published."
+              : statusFilter === CATALOG_LISTING_STATUS.DRAFT
+              ? "Save any product as a draft to continue editing it before publishing."
+              : statusFilter === CATALOG_LISTING_STATUS.PUBLISHED
+              ? "Publish any catalog product to make it live in your storefront."
+              : "Try resetting your search query or filters."}
           </Typography>
+          {(search || categoryId !== "ALL" || statusFilter !== "ALL" || newOnly) && (
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => {
+                setSearch("");
+                setCategoryId("ALL");
+                setStatusFilter("ALL");
+                setNewOnly(false);
+              }}
+              sx={{ mt: 2, textTransform: "none", fontWeight: 600 }}
+            >
+              Show All Products
+            </Button>
+          )}
         </Card>
+      ) : viewMode === VIEW_MODES.TILE ? (
+        /* Flat Tile View (Grid without date-wise sections) */
+        <Grid container spacing={2.5}>
+          {products.map((item) => {
+            const isHighlighted = Boolean(highlightId) && String(item.id) === String(highlightId);
+
+            return (
+              <Grid
+                item
+                xs={12}
+                sm={6}
+                md={4}
+                lg={3}
+                key={item.id}
+                ref={isHighlighted ? highlightCardRef : null}
+              >
+                <CatalogProductCard
+                  item={item}
+                  isHighlighted={isHighlighted}
+                  onView={setPreviewProduct}
+                  onEdit={setEditingProduct}
+                />
+              </Grid>
+            );
+          })}
+        </Grid>
       ) : (
         <Box>
           {/* Date Quick-Jump & Section Controls */}
@@ -618,8 +892,7 @@ export default function CatalogExplorer() {
               }}
               highlightId={highlightId}
               highlightCardRef={highlightCardRef}
-              togglingId={togglingId}
-              onToggleShowInStore={handleToggleShowInStore}
+              onViewProduct={setPreviewProduct}
               onEditProduct={setEditingProduct}
             />
           ))}
@@ -646,6 +919,15 @@ export default function CatalogExplorer() {
           />
         </Stack>
       )}
+
+      {/* Catalog Product Preview Modal */}
+      <CatalogProductPreviewModal
+        open={Boolean(previewProduct)}
+        product={previewProduct}
+        shopId={shopId}
+        onClose={() => setPreviewProduct(null)}
+        onEdit={(prod) => setEditingProduct(prod)}
+      />
 
       {/* Sub-Vendor Catalog Product Edit Modal */}
       <SubVendorCatalogEditModal

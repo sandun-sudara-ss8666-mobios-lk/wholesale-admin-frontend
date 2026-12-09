@@ -47,49 +47,30 @@ export default class WholesaleCatalogService {
     listed = false,
     productId = null,
     publishedFilter = "ALL", // ALL | PUBLISHED | UNPUBLISHED
-    previousLoginAt = null,
-    firstLogin = false,
   } = {}) {
-    const params = new URLSearchParams();
-    if (page) params.append("page", page.toString());
-    if (limit) params.append("limit", limit.toString());
-    if (q) params.append("q", q);
-    if (categoryId && categoryId !== "ALL") params.append("categoryId", categoryId.toString());
-    if (productId) params.append("productId", productId);
-    if (listed) params.append("listed", "true");
-    if (newOnly) params.append("newOnly", "true");
-    if (sort) params.append("sort", sort);
-    if (publishedFilter && publishedFilter !== "ALL") {
-      params.append("published", publishedFilter === "PUBLISHED" ? "true" : "false");
+    const params = new URLSearchParams({ page, limit, sort });
+    if (q) params.set("q", q);
+    if (categoryId && categoryId !== "ALL") params.set("categoryId", categoryId);
+    if (newOnly) params.set("newOnly", "true");
+    if (listed) params.set("listed", "true");
+    if (productId) params.set("productId", productId);
+    if (publishedFilter === "PUBLISHED" || publishedFilter === "UNPUBLISHED") {
+      params.set("published", String(publishedFilter === "PUBLISHED"));
     }
-
-    const queryString = params.toString() ? `?${params.toString()}` : "";
-    const res = await apiGet({ path: `/wholesale/shops/${shopId}/catalog${queryString}` });
-
-    if (res && (res.status === 200 || res.status === 201)) {
-      const rawItems = res.data?.items || (Array.isArray(res.data) ? res.data : []);
-      const items = rawItems.map(normalizeCatalogItemImages);
-      const total = res.data?.total !== undefined ? res.data.total : items.length;
-      return {
-        status: 200,
-        data: {
-          items,
-          total,
-          page: Number(page),
-          limit: Number(limit),
-        },
-      };
-    }
-
+    const res = await apiGet({ path: `/wholesale/shops/${shopId}/catalog?${params}` });
     return {
-      status: 200,
+      ...res,
       data: {
-        items: [],
-        total: 0,
+        items: res.data.items.map(normalizeCatalogItemImages),
+        total: res.data.total,
         page: Number(page),
         limit: Number(limit),
       },
     };
+  }
+
+  static async getVendorCatalogProductById(shopId, productId) {
+    return apiGet({ path: `/wholesale/shops/${shopId}/catalog/${encodeURIComponent(productId)}` });
   }
 
   /**
@@ -97,11 +78,10 @@ export default class WholesaleCatalogService {
    * PATCH /wholesale/shops/:shopId/catalog/:productId
    */
   static async updateShopListing(shopId, productId, payload) {
-    const res = await apiPatch({
-      path: `/wholesale/shops/${shopId}/catalog/${productId}`,
+    return apiPatch({
+      path: `/wholesale/shops/${shopId}/catalog/${encodeURIComponent(productId)}`,
       requestBody: payload,
     });
-    return res;
   }
 
   /**
@@ -109,11 +89,7 @@ export default class WholesaleCatalogService {
    * POST /wholesale/central/products
    */
   static async createMasterProduct(payload) {
-    const res = await apiPost({
-      path: "/wholesale/central/products",
-      requestBody: payload,
-    });
-    return res;
+    return apiPost({ path: "/wholesale/central/products", requestBody: payload });
   }
 
   /**
@@ -121,11 +97,10 @@ export default class WholesaleCatalogService {
    * PATCH /wholesale/central/products/:productId
    */
   static async updateMasterProduct(productId, payload) {
-    const res = await apiPatch({
-      path: `/wholesale/central/products/${productId}`,
+    return apiPatch({
+      path: `/wholesale/central/products/${encodeURIComponent(productId)}`,
       requestBody: payload,
     });
-    return res;
   }
 
   /**
@@ -137,42 +112,16 @@ export default class WholesaleCatalogService {
     limit = 20,
     search = "",
     categoryId = null,
+    stockStatus = "ALL",
+    status = "ALL",
     sort = "newFirst",
   } = {}) {
-    const params = new URLSearchParams();
-    if (page) params.append("page", page.toString());
-    if (limit) params.append("limit", limit.toString());
-    if (search) params.append("search", search);
-    if (categoryId && categoryId !== "ALL") params.append("categoryId", categoryId.toString());
-    if (sort) params.append("sort", sort);
-
-    const queryString = params.toString() ? `?${params.toString()}` : "";
-    const res = await apiGet({ path: `/wholesale/central/products${queryString}` });
-
-    if (res && (res.status === 200 || res.status === 201)) {
-      const rawItems = res.data?.items || res.data?.products || (Array.isArray(res.data) ? res.data : []);
-      const items = rawItems.map(normalizeCatalogItemImages);
-      const total = res.data?.total !== undefined ? res.data.total : items.length;
-      return {
-        status: 200,
-        data: {
-          items,
-          total,
-          page: Number(page),
-          limit: Number(limit),
-        },
-      };
-    }
-
-    return {
-      status: 200,
-      data: {
-        items: [],
-        total: 0,
-        page: Number(page),
-        limit: Number(limit),
-      },
-    };
+    const params = new URLSearchParams({ page, limit, sort });
+    if (search) params.set("search", search);
+    if (categoryId && categoryId !== "ALL") params.set("categoryId", categoryId);
+    if (stockStatus !== "ALL") params.set("stockStatus", stockStatus);
+    if (status !== "ALL") params.set("status", status);
+    return apiGet({ path: `/wholesale/central/products?${params}` });
   }
 
   /**
@@ -180,8 +129,12 @@ export default class WholesaleCatalogService {
    * GET /wholesale/central/products/:id
    */
   static async getMasterProductById(id) {
-    const res = await apiGet({ path: `/wholesale/central/products/${id}` });
-    return res;
+    return apiGet({ path: `/wholesale/central/products/${encodeURIComponent(id)}` });
+  }
+
+  static async getCatalogCategories() {
+    const res = await apiPost({ path: "/categories/list", requestBody: {} });
+    return res.data.data;
   }
 
   /**

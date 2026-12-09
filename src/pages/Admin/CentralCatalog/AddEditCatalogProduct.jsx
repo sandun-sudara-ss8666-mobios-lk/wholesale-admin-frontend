@@ -159,9 +159,8 @@ export default function AddEditCatalogProduct() {
     try {
       fetchCatalogMetadata({ path: "/categories/list", requestBody: {} })
         .then(res => setCategories(res.data.data)).catch(() => setCategories([]));
-      const brs = CentralCatalogService.getBrands();
-
-      setBrands(brs || []);
+      CentralCatalogService.getBrands()
+        .then(setBrands).catch(() => setBrands([]));
     } catch (e) {
       console.error("Failed to load catalog metadata", e);
     }

@@ -40,7 +40,6 @@ import {
   TrendingUp as TrendingUpIcon,
   OpenInNew as OpenInNewIcon,
 } from "@mui/icons-material";
-import { apiGet } from "../../../api/apiManager";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import ImageService from "../../../service/ImageService";
 import { combinedProductSchema } from "../../../schema/AddProduct/combinedProductSchema";
@@ -51,6 +50,10 @@ import {
 import MTextField from "../../MarketTextField/MTextField";
 import MDescription from "../../MarketDescription/MDescription";
 import CatalogProductMedia, { getYouTubeVideoId } from "./CatalogProductMedia";
+import {
+  CATALOG_LISTING_STATUS,
+  getCatalogListingStatus,
+} from "../../../utils/catalogDateSections";
 import { showAlterToast } from "../../../utils/swalHelper";
 
 const listingEditSchema = combinedProductSchema
@@ -161,7 +164,8 @@ export default function SubVendorCatalogEditModal({
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [submitError, setSubmitError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [savingAction, setSavingAction] = useState(null);
+  const saving = Boolean(savingAction);
 
   const [moreEditOpen, setMoreEditOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -248,7 +252,7 @@ export default function SubVendorCatalogEditModal({
 
     let active = true;
     setLoadingDetails(true);
-    apiGet({ path: `/wholesale/shops/${shopId}/catalog/${product.id}` })
+    WholesaleCatalogService.getVendorCatalogProductById(shopId, product.id)
       .then((res) => {
         if (!active) return;
         const data = res?.data;
@@ -328,7 +332,10 @@ export default function SubVendorCatalogEditModal({
   const suggestedRetail = Number(
     activeData.suggestedRetail ?? activeData.retail ?? 0
   );
-  const isPublished = Boolean(activeData.published);
+  const listingStatus = getCatalogListingStatus(activeData);
+  const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
+  const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
+  const isNotAdded = listingStatus === CATALOG_LISTING_STATUS.NOT_ADDED;
 
   const previewImage = useMemo(() => {
     const raw =
@@ -371,8 +378,8 @@ export default function SubVendorCatalogEditModal({
     onClose();
   };
 
-  const handleSave = async () => {
-    if (!product?.id || !shopId) return;
+  const handleSave = async (mode = "save") => {
+    if (!product?.id || !shopId || saving) return;
     setSubmitError("");
     clearErrors();
 
@@ -418,7 +425,7 @@ export default function SubVendorCatalogEditModal({
     const normalizedPrice = Number(
       String(values.unitPrice).replaceAll(",", "")
     );
-    const payload = moreOptionsChanged
+    const basePayload = moreOptionsChanged
       ? {
           ...catalogListingChanges({
             ...values,
@@ -432,7 +439,14 @@ export default function SubVendorCatalogEditModal({
         }
       : { sellingPrice: normalizedPrice };
 
-    setSaving(true);
+    const payload =
+      mode === "publish"
+        ? { ...basePayload, published: true }
+        : mode === "draft"
+        ? { ...basePayload, published: false }
+        : basePayload;
+
+    setSavingAction(mode);
     try {
       const res = await WholesaleCatalogService.updateShopListing(
         shopId,
@@ -443,11 +457,18 @@ export default function SubVendorCatalogEditModal({
         throw new Error(res?.message || "Failed to update listing.");
       }
 
+      const successMessage =
+        mode === "publish"
+          ? "Product saved and published to your store."
+          : mode === "draft"
+          ? "Product saved as draft."
+          : moreOptionsChanged
+          ? "Store listing data saved successfully."
+          : "Selling price saved successfully.";
+
       showAlterToast({
         icon: "success",
-        title: moreOptionsChanged
-          ? "Store listing updated successfully."
-          : "Selling price updated successfully.",
+        title: successMessage,
       });
 
       if (onSaved) {
@@ -463,7 +484,7 @@ export default function SubVendorCatalogEditModal({
         "Could not save changes. Please verify your inputs and try again.";
       setSubmitError(errMsg);
     } finally {
-      setSaving(false);
+      setSavingAction(null);
     }
   };
 
@@ -661,10 +682,10 @@ export default function SubVendorCatalogEditModal({
                 <Chip
                   label={
                     isPublished
-                      ? "Shown in Store"
-                      : activeData.listingId
-                      ? "Hidden from Store"
-                      : "Not Listed Yet"
+                      ? "Published"
+                      : isDraft
+                      ? "Draft"
+                      : "Not Added"
                   }
                   size="small"
                   sx={{
@@ -673,8 +694,14 @@ export default function SubVendorCatalogEditModal({
                     fontWeight: 700,
                     bgcolor: isPublished
                       ? alpha("#059669", 0.12)
+                      : isDraft
+                      ? "#E0E7FF"
                       : "#F1F5F9",
-                    color: isPublished ? "#059669" : "#64748B",
+                    color: isPublished
+                      ? "#059669"
+                      : isDraft
+                      ? "#3730A3"
+                      : "#475569",
                   }}
                 />
                 {activeData.sku && (
@@ -730,73 +757,105 @@ export default function SubVendorCatalogEditModal({
               }}
             >
               <Stack spacing={2}>
-                {/* Read-only Current Wholesale Price */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: { xs: "column", sm: "row" },
-                    justifyContent: "space-between",
-                    alignItems: { xs: "flex-start", sm: "center" },
-                    gap: 1.5,
-                    p: 1.5,
-                    borderRadius: 1.5,
-                    bgcolor: "#FFFFFF",
-                    border: "1px solid #E2E8F0",
-                  }}
-                >
-                  <Box>
-                    <Stack direction="row" spacing={0.75} alignItems="center">
-                      <LockIcon sx={{ fontSize: 15, color: "#64748B" }} />
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontWeight: 700,
-                          color: "#475569",
-                          textTransform: "uppercase",
-                          letterSpacing: 0.3,
-                        }}
-                      >
-                        Current Wholesale Price
-                      </Typography>
-                    </Stack>
-                    <Typography
-                      variant="caption"
-                      sx={{ color: "#64748B", display: "block", mt: 0.25 }}
-                    >
-                      Set by main vendor (read-only)
-                    </Typography>
-                  </Box>
-
-                  <Box sx={{ textAlign: { xs: "left", sm: "right" } }}>
-                    <Typography
-                      variant="h6"
+                {/* Read-only Drop Shipping Price & Suggested Price (equal size) */}
+                <Grid container spacing={1.5}>
+                  <Grid item xs={12} sm={6}>
+                    <Box
                       sx={{
-                        fontWeight: 800,
-                        color: "#0284C7",
-                        fontSize: "1.1rem",
-                        fontVariantNumeric: "tabular-nums",
+                        height: "100%",
+                        p: 1.5,
+                        borderRadius: 1.5,
+                        bgcolor: "#FFFFFF",
+                        border: "1px solid #BAE6FD",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        gap: 0.75,
                       }}
                     >
-                      {formatMoney(wholesaleCost, currency)}
-                    </Typography>
-                    {suggestedRetail > 0 && (
+                      <Stack direction="row" spacing={0.6} alignItems="center">
+                        <LockIcon sx={{ fontSize: 14, color: "#0369A1" }} />
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontWeight: 700,
+                            color: "#0369A1",
+                            textTransform: "uppercase",
+                            letterSpacing: 0.3,
+                          }}
+                        >
+                          Drop Shipping Price
+                        </Typography>
+                      </Stack>
                       <Typography
-                        variant="caption"
-                        sx={{ color: "#64748B", display: "block" }}
+                        sx={{
+                          fontWeight: 800,
+                          color: "#0284C7",
+                          fontSize: "1.15rem",
+                          lineHeight: 1.25,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
                       >
-                        Suggested Retail (MSRP):{" "}
-                        <strong>{formatMoney(suggestedRetail, currency)}</strong>
+                        {formatMoney(wholesaleCost, currency)}
                       </Typography>
-                    )}
-                  </Box>
-                </Box>
+                      <Typography variant="caption" sx={{ color: "#64748B" }}>
+                        Main vendor cost (read-only)
+                      </Typography>
+                    </Box>
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <Box
+                      sx={{
+                        height: "100%",
+                        p: 1.5,
+                        borderRadius: 1.5,
+                        bgcolor: "#FFFFFF",
+                        border: "1px solid #E2E8F0",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        gap: 0.75,
+                      }}
+                    >
+                      <Stack direction="row" spacing={0.6} alignItems="center">
+                        <LockIcon sx={{ fontSize: 14, color: "#64748B" }} />
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontWeight: 700,
+                            color: "#475569",
+                            textTransform: "uppercase",
+                            letterSpacing: 0.3,
+                          }}
+                        >
+                          Suggested Price
+                        </Typography>
+                      </Stack>
+                      <Typography
+                        sx={{
+                          fontWeight: 800,
+                          color: "#0F172A",
+                          fontSize: "1.15rem",
+                          lineHeight: 1.25,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: "#64748B" }}>
+                        Recommended selling price (read-only)
+                      </Typography>
+                    </Box>
+                  </Grid>
+                </Grid>
 
                 {/* Editable Your Selling Price */}
                 <Box
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      handleSave();
+                      handleSave(isNotAdded ? "draft" : "save");
                     }
                   }}
                 >
@@ -1214,13 +1273,13 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Wholesale Cost"
+                              label="Drop Shipping Price"
                               value={formatMoney(wholesaleCost, currency)}
                             />
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Suggested Retail (MSRP)"
+                              label="Suggested Price"
                               value={
                                 suggestedRetail > 0
                                   ? formatMoney(suggestedRetail, currency)
@@ -1524,8 +1583,10 @@ export default function SubVendorCatalogEditModal({
           bgcolor: "#F8FAFC",
           borderTop: "1px solid #E2E8F0",
           gap: 1,
+          flexWrap: "wrap",
           flexDirection: { xs: "column-reverse", sm: "row" },
-          "& > button": {
+          justifyContent: "space-between",
+          "& > button, & > div > button": {
             width: { xs: "100%", sm: "auto" },
           },
         }}
@@ -1543,21 +1604,93 @@ export default function SubVendorCatalogEditModal({
         >
           Cancel
         </Button>
-        <Button
-          variant="contained"
-          onClick={handleSave}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color="inherit" /> : null}
-          sx={{
-            textTransform: "none",
-            fontWeight: 700,
-            bgcolor: "#0284C7",
-            px: 3,
-            "&:hover": { bgcolor: "#0369A1" },
-          }}
+
+        <Stack
+          direction={{ xs: "column-reverse", sm: "row" }}
+          spacing={1}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
-          {saving ? "Saving..." : "Save changes"}
-        </Button>
+          {(isNotAdded || isPublished) && (
+            <Button
+              variant="outlined"
+              onClick={() => handleSave("draft")}
+              disabled={saving}
+              startIcon={
+                savingAction === "draft" ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+              sx={{
+                textTransform: "none",
+                fontWeight: 700,
+                borderColor: isPublished ? "#6366F1" : "#94A3B8",
+                color: isPublished ? "#4338CA" : "#334155",
+                px: 2.25,
+                "&:hover": {
+                  borderColor: isPublished ? "#4F46E5" : "#64748B",
+                  bgcolor: isPublished ? "#EEF2FF" : "#F1F5F9",
+                },
+              }}
+            >
+              {savingAction === "draft" ? "Saving Draft..." : "Save as Draft"}
+            </Button>
+          )}
+
+          {(isDraft || isPublished) && (
+            <Button
+              variant={isPublished ? "contained" : "outlined"}
+              onClick={() => handleSave("save")}
+              disabled={saving}
+              startIcon={
+                savingAction === "save" ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+              sx={
+                isPublished
+                  ? {
+                      textTransform: "none",
+                      fontWeight: 700,
+                      bgcolor: "#0284C7",
+                      px: 2.5,
+                      "&:hover": { bgcolor: "#0369A1" },
+                    }
+                  : {
+                      textTransform: "none",
+                      fontWeight: 700,
+                      borderColor: "#0284C7",
+                      color: "#0284C7",
+                      px: 2.5,
+                      "&:hover": { borderColor: "#0369A1", bgcolor: "#F0F9FF" },
+                    }
+              }
+            >
+              {savingAction === "save" ? "Saving..." : "Save Changes"}
+            </Button>
+          )}
+
+          {(isNotAdded || isDraft) && (
+            <Button
+              variant="contained"
+              onClick={() => handleSave("publish")}
+              disabled={saving}
+              startIcon={
+                savingAction === "publish" ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+              sx={{
+                textTransform: "none",
+                fontWeight: 700,
+                bgcolor: "#059669",
+                px: 2.5,
+                "&:hover": { bgcolor: "#047857" },
+              }}
+            >
+              {savingAction === "publish" ? "Publishing..." : "Publish Product"}
+            </Button>
+          )}
+        </Stack>
       </DialogActions>
     </Dialog>
   );
