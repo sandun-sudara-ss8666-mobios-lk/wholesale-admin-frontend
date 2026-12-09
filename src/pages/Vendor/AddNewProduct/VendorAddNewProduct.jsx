@@ -212,9 +212,26 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     request.then(({ data }) => {
       if (!active) return;
       const details = catalogProductDetails(data);
+      const currentVariants = Array.isArray(data.variants) ? data.variants : [];
+      const savedCombinations = Array.isArray(data.details?.combinations)
+        ? data.details.combinations
+        : [];
       reset({
         ...methods.getValues(),
         ...data.details,
+        ...(masterCatalog
+          ? {
+              CurrentStockQty: String(data.stock ?? details.current_stock ?? ""),
+              combinations: currentVariants.map((variant) => ({
+                ...savedCombinations.find(
+                  (combination) =>
+                    combination.attributeVariation === variant.name,
+                ),
+                attributeVariation: variant.name,
+                stock: variant.stock,
+              })),
+            }
+          : {}),
         unitPrice: String(details.unit_price),
         ...(masterCatalog
           ? {

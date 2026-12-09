@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, useRoutes } from 'react-router-dom';
+import { Navigate, Outlet, useRoutes, useSearchParams } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
+import { reportSelectionParam } from '../config/reportNavigation';
 import { ProtectedRoute } from '../routes/components/ProtectedRoute';
 import MySubscription from '../components/Settings/MySubscription';
 import MyBundle from '../components/Settings/MyBundle';
@@ -197,6 +198,7 @@ const VendorAddNewProduct = lazy(() => import('../pages/Vendor/AddNewProduct/Ven
 const ProductReviews = lazy(() => import('../pages/Vendor/ProductReviews/ProductReviews'));
 
 // Report And Analysis
+const Reports = lazy(() => import('../pages/Reports/Reports'));
 const VendorTransactionReports = lazy(() => import('../pages/Vendor/ReportAndAnalysis/VendorTransactionReports'));
 const ProductReport = lazy(() => import('../pages/Vendor/ReportAndAnalysis/ProductReport.jsx'));
 const OrderReport = lazy(() => import('../pages/Vendor/ReportAndAnalysis/OrderReports'));
@@ -233,6 +235,12 @@ function SuspenseWrapper({ children }) {
   );
 }
 
+
+// eslint-disable-next-line react/prop-types
+function ReportPage({ children }) {
+  const [params] = useSearchParams();
+  return params.has(reportSelectionParam) ? <Reports /> : children;
+}
 
 export default function Sections() {
   const routes = useRoutes([
@@ -727,11 +735,11 @@ export default function Sections() {
         },
         {
           path: 'transactions-reports',
-          element: <ProtectedRoute><VendorTransactionReports /></ProtectedRoute>,
+          element: <ProtectedRoute><ReportPage><VendorTransactionReports /></ReportPage></ProtectedRoute>,
         },
         {
           path: 'stock-reports',
-          element: <ProtectedRoute><VendorTransactionReports /></ProtectedRoute>,
+          element: <ProtectedRoute><ReportPage><VendorTransactionReports /></ReportPage></ProtectedRoute>,
         },
         {
           path: 'product-reports',
@@ -739,11 +747,11 @@ export default function Sections() {
         },
         {
           path: 'order-reports',
-          element: <ProtectedRoute><OrderReport /></ProtectedRoute>,
+          element: <ProtectedRoute><ReportPage><OrderReport /></ReportPage></ProtectedRoute>,
         },
         {
           path: 'sales-reports',
-          element: <ProtectedRoute><SalesReport /></ProtectedRoute>,
+          element: <ProtectedRoute><ReportPage><SalesReport /></ReportPage></ProtectedRoute>,
         },
         {
           path: 'employees/employes',

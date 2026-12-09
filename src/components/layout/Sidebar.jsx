@@ -17,7 +17,9 @@ import {
 } from "@mui/material";
 import {ChevronRight, Search} from "lucide-react";
 import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
 import {useLocation, useNavigate} from "react-router-dom";
+import { reportRole, reportSelectionParam } from "../../config/reportNavigation";
 import {
   useSideProperty,
   useUserRole,
@@ -29,6 +31,10 @@ import {
 
 const DRAWER_WIDTH = "270px";
 const COLLAPSED_WIDTH = 64;
+const REPORT_BACKGROUND = "#111726";
+const REPORT_ACTIVE_BACKGROUND = "#142434";
+const REPORT_ACTIVE_COLOR = "#30d5ef";
+const REPORT_TEXT_COLOR = "#f1f5fb";
 
 export const Sidebar = ({ open, items, onClose }) => {
   const theme = useTheme();
@@ -37,6 +43,9 @@ export const Sidebar = ({ open, items, onClose }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const userRole = useUserRole();
+  const reportsRole = useSelector((state) => reportRole(state.auth.userData));
+  const selectedReport = new URLSearchParams(location.search)
+    .get(reportSelectionParam)?.toUpperCase();
   const sideProperty = useSideProperty();
   const isSuperAdmin = useIsSuperAdmin();
   const isWholesaleManager = useIsWholesaleManager();
@@ -63,7 +72,7 @@ export const Sidebar = ({ open, items, onClose }) => {
 
       // Navigate to first child when expanding
       if (!wasExpanded) {
-        const firstChild = item.children.find((child) => child.path);
+        const firstChild = item.children.find((child) => child.path && isItemVisible(child));
         if (firstChild) {
           navigate(firstChild.path);
           if (isMobile && onClose) onClose(); // Close drawer on mobile
@@ -78,6 +87,11 @@ export const Sidebar = ({ open, items, onClose }) => {
 
   const isItemVisible = (item) => {
     if (item.id === "central-catalog") return isSuperAdmin;
+    if (item.reportMenu) {
+      return Boolean(
+        reportsRole && (!item.reportRole || item.reportRole === reportsRole)
+      );
+    }
     if (!item.roles) return true;
 
     // Sub-vendors have no wholesale catalog access per contract Section 2
@@ -107,7 +121,12 @@ export const Sidebar = ({ open, items, onClose }) => {
   };
 
   const isItemActive = (item) => {
-    if (item.path === location.pathname) return true;
+    if (item.path) {
+      const [pathname, query] = item.path.split("?");
+      const itemReport = new URLSearchParams(query)
+        .get(reportSelectionParam)?.toUpperCase();
+      if (pathname === location.pathname && itemReport === selectedReport) return true;
+    }
     if (item.children) {
       return item.children.some((child) => isItemActive(child));
     }
@@ -134,9 +153,13 @@ export const Sidebar = ({ open, items, onClose }) => {
 
   // Step 1: Create filteredMenuItems based on sideProperty and roles
   const filteredMenuItems = useMemo(() => {
-    // If sideProperty is empty, return original items
+    const availableItems = items.filter(
+      (item) =>
+        !item.reportMenu ||
+        (reportsRole && (!item.reportRole || item.reportRole === reportsRole))
+    );
     if (Object.keys(sideProperty).length === 0) {
-      return items;
+      return availableItems;
     }
 
     let currentSectionVisible = false;
@@ -150,11 +173,12 @@ export const Sidebar = ({ open, items, onClose }) => {
       "PROMOTION MANAGEMENT": "is_promotion_management",
       "HELP & SUPPORT": "is_help_and_support",
       "REPORTS & ANALYSIS": "is_reports_and_analysis",
+      "REPORT RESOURCES": "is_reports_and_analysis",
       "USER MANAGEMENT": "is_user_management",
       "SYSTEM SETTINGS": "is_system_settings",
     };
 
-    return items.reduce((acc, item) => {
+    return availableItems.reduce((acc, item) => {
       if (item.id === "dropship-catalog" && userRole === "Vendor" && !isSubVendor) return [...acc, item];
       // Handle Dashboard
       if (item.id === "dashboard") {
@@ -204,7 +228,7 @@ export const Sidebar = ({ open, items, onClose }) => {
 
       return acc;
     }, []);
-  }, [items, sideProperty, userRole, isWholesaleManager, isVendorAdmin, isSubVendor]);
+  }, [items, reportsRole, sideProperty, userRole, isWholesaleManager, isVendorAdmin, isSubVendor]);
 
   // Step 2: Update useEffect to use filteredMenuItems for search
   useEffect(() => {
@@ -225,37 +249,71 @@ export const Sidebar = ({ open, items, onClose }) => {
     const isExpanded = expandedItems.includes(item.id);
     const isActive = isItemActive(item);
 
-    const selectedColor = theme.palette.primary.main;
+    const reportMenu = item.reportMenu;
+    const selectedColor = reportMenu
+      ? REPORT_ACTIVE_COLOR
+      : theme.palette.primary.main;
+    const textColor = reportMenu
+      ? REPORT_TEXT_COLOR
+      : theme.palette.custom.sidebar.textColor;
 
     // In the renderMenuItem function where you handle titles:
     if (item.isTitle) {
       return (
-        <ListItem
-          key={item.id}
-          disablePadding
-          sx={{
-            pl: open ? level * 2 : 0,
-            py: 1,
-            px: open ? 2.5 : 2,
-            justifyContent: open ? "initial" : "center",
-          }}
-        >
-          <ListItemText
-            primary={open ? item.title.toUpperCase() : "..."}
-            primaryTypographyProps={{
-              variant: "body2",
-              color: theme.palette.custom.sidebar.textColor,
-              style: {
-                fontWeight: theme.typography.h2.fontWeight,
-                textAlign: open ? "left" : "center",
-              },
-            }}
-            sx={{
-              opacity: open ? 1 : 1, // Keep opacity 1 even when closed
-              px: open ? 0 : 1, // Add some padding when collapsed
-            }}
-          />
-        </ListItem>
+        <React.Fragment key={item.id}>
+          <ListItem disablePadding sx={{ pl: open ? level * 2 : 0, py: 1 }}>
+            <ListItemButton
+              onClick={item.children ? () => handleExpand(item.id) : undefined}
+              aria-expanded={item.children ? isExpanded : undefined}
+              aria-controls={item.children ? `${item.id}-children` : undefined}
+              sx={{
+                minHeight: 40,
+                px: open ? 2.5 : 2,
+                justifyContent: open ? "initial" : "center",
+                "&:hover": {
+                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
+                },
+              }}
+            >
+              <ListItemText
+                primary={open ? item.title.toUpperCase() : "..."}
+                primaryTypographyProps={{
+                  variant: "body2",
+                  color: textColor,
+                  style: {
+                    fontWeight: theme.typography.h2.fontWeight,
+                    textAlign: open ? "left" : "center",
+                  },
+                }}
+                sx={{ px: open ? 0 : 1 }}
+              />
+              {open && item.children && (
+                <ChevronRight
+                  size={18}
+                  style={{
+                    color: theme.palette.custom.sidebar.textColor,
+                    transform: isExpanded ? "rotate(90deg)" : "none",
+                    transition: "transform 0.3s",
+                  }}
+                />
+              )}
+            </ListItemButton>
+          </ListItem>
+          {item.children && open && (
+            <Collapse
+              id={`${item.id}-children`}
+              in={isExpanded}
+              timeout="auto"
+              unmountOnExit
+            >
+              <List component="div" disablePadding>
+                {item.children.map((child) =>
+                  renderMenuItem(child, level + 1, isSearchMode)
+                )}
+              </List>
+            </Collapse>
+          )}
+        </React.Fragment>
       );
     }
 
@@ -267,6 +325,10 @@ export const Sidebar = ({ open, items, onClose }) => {
           sx={{
             display: "block",
             pl: open ? level * 2 : 0,
+            ...(reportMenu && {
+              backgroundColor: REPORT_BACKGROUND,
+              py: "1.5px",
+            }),
           }}
         >
           <Tooltip
@@ -277,6 +339,7 @@ export const Sidebar = ({ open, items, onClose }) => {
           >
             <ListItemButton
               // selected={isActive}
+              aria-current={item.path && isActive ? "page" : undefined}
               onClick={() => handleItemClick(item)}
               sx={{
                 minHeight: 40,
@@ -295,17 +358,33 @@ export const Sidebar = ({ open, items, onClose }) => {
                 "&:hover": {
                   backgroundColor: alpha(theme.palette.primary.main, 0.08),
                 },
+                ...(reportMenu && {
+                  minHeight: 44,
+                  my: 0,
+                  ml: open ? "14px" : "6px",
+                  mr: open ? "5px" : "6px",
+                  pl: open ? "11px" : 0,
+                  pr: open ? "8px" : 0,
+                  py: "9px",
+                  borderRadius: "9px",
+                  borderLeft: `2px solid ${isActive ? selectedColor : "transparent"}`,
+                  backgroundColor: isActive ? REPORT_ACTIVE_BACKGROUND : "transparent",
+                  "&:hover, &.Mui-focusVisible": {
+                    backgroundColor: REPORT_ACTIVE_BACKGROUND,
+                  },
+                }),
               }}
             >
               {item.icon && (
                 <ListItemIcon
                   sx={{
-                    minWidth: 0,
-                    mr: open ? 1 : "auto",
+                    minWidth: reportMenu ? 18 : 0,
+                    mr: open ? (reportMenu ? "10px" : 1) : "auto",
+                    ml: !open && reportMenu ? "auto" : undefined,
                     justifyContent: "center",
                     color: isActive
                       ? selectedColor
-                      : theme.palette.custom.sidebar.textColor,
+                      : reportMenu ? "#dce5f3" : textColor,
                   }}
                 >
                   {typeof item.icon === "string" ? (
@@ -315,7 +394,12 @@ export const Sidebar = ({ open, items, onClose }) => {
                       style={{ width: 24, height: 24 }}
                     />
                   ) : (
-                    <item.icon style={{ fontSize: 24 }} />
+                    <item.icon
+                      aria-hidden="true"
+                      size={reportMenu ? 17 : undefined}
+                      strokeWidth={reportMenu ? 1.75 : undefined}
+                      style={{ fontSize: 24 }}
+                    />
                   )}
                 </ListItemIcon>
               )}
@@ -326,6 +410,7 @@ export const Sidebar = ({ open, items, onClose }) => {
                     alignItems: "center",
                     justifyContent: "space-between",
                     flex: 1,
+                    minWidth: reportMenu ? 0 : undefined,
                   }}
                 >
                   <ListItemText
@@ -333,13 +418,19 @@ export const Sidebar = ({ open, items, onClose }) => {
                     primaryTypographyProps={{
                       style: {
                         fontSize: theme.typography.body2.fontSize,
+                        ...(reportMenu && {
+                          fontFamily: "Arial, sans-serif",
+                          fontSize: "14px",
+                          fontWeight: 500,
+                          lineHeight: 1.22,
+                          whiteSpace: "normal",
+                        }),
                       },
                     }}
                     sx={{
                       opacity: open ? 1 : 0,
-                      color: isActive
-                        ? selectedColor
-                        : theme.palette.custom.sidebar.textColor,
+                      color: isActive ? selectedColor : textColor,
+                      ...(reportMenu && { my: 0 }),
                     }}
                   />
                   {item.count !== undefined && (

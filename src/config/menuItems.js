@@ -16,15 +16,14 @@ import employeesIcon from "@mui/icons-material/CategoryOutlined";
 import inHouseProductsIcon from "@mui/icons-material/CategoryOutlined";
 import productAttributesIcon from "@mui/icons-material/CategoryOutlined";
 import systemSetupIcon from "@mui/icons-material/CategoryOutlined";
-import vendorProductsIcon from "@mui/icons-material/CategoryOutlined";
 import vendorsIcon from "@mui/icons-material/CategoryOutlined";
 import CrownIcon from "@mui/icons-material/CategoryOutlined";
 import BundlesIcon from "@mui/icons-material/CategoryOutlined";
 import inboxIcon from "@mui/icons-material/ArchiveOutlined";
 // import refundRequestsIcon from '../assets/icons/refundRequests.png';
-import reportIcon from "@mui/icons-material/ContentPasteGoOutlined";
 import businessSetupIcon from "@mui/icons-material/SettingsOutlined";
 import Language from '@mui/icons-material/Language';
+import { reportMenuItems } from "./reportNavigation";
 
 export const menuItems = [
   // Dashboard
@@ -486,73 +485,7 @@ export const menuItems = [
     roles: ["Admin"],
   },
 
-  // Reports & Analysis
-  {
-    id: "reports-analysis-title",
-    title: "REPORTS & ANALYSIS",
-    isTitle: true,
-  },
-  //   commented for that need implement for API integration
-  // {
-  //   id: "sales-transaction",
-  //   title: "SALES & TRANSACTION",
-  //   icon: salesIcon,
-  //   roles: ["Admin"],
-  //   children: [
-  //     {
-  //       id: "earning-report",
-  //       title: "Earning Report",
-  //       icon: "",
-  //       path: "/sales-transaction/earning-report",
-  //     },
-  //     {
-  //       id: "inhouse-sales",
-  //       title: "Inhouse Sales",
-  //       icon: "",
-  //       path: "/sales-transaction/inhouse-sales",
-  //     },
-  //     {
-  //       id: "vendor-sales",
-  //       title: "Vendor Sales",
-  //       icon: "",
-  //       path: "/sales-transaction/vendor-sales",
-  //     },
-  //     {
-  //       id: "transactions-reports",
-  //       title: "Transaction Report",
-  //       icon: "",
-  //       path: "/sales-transaction/transactions-reports",
-  //     },
-  //   ],
-  // },
-  {
-    id: "stock-reports",
-    title: "STOCK REPORTS",
-    icon: reportIcon,
-    path: "/stock-reports",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "product-reports",
-    title: "PRODUCTS REPORTS",
-    icon: reportIcon,
-    path: "/product-reports",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "order-reports",
-    title: "ORDER REPORTS",
-    icon: reportIcon,
-    path: "/order-reports",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "sales-reports",
-    title: "SALES REPORTS",
-    icon: reportIcon,
-    path: "/sales-reports",
-    roles: ["Admin", "Vendor"],
-  },
+  ...reportMenuItems,
 
   // User Management
   {

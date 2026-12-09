@@ -1,0 +1,1016 @@
+{
+  "reports": [
+    {
+      "id": "MAIN_STORE_BUSINESS_OVERVIEW",
+      "prototype": "MS-01",
+      "type": "overview",
+      "role": "main",
+      "title": "Business Overview",
+      "subtitle": "Store summary, order pipeline, collections and merchant settlements."
+    },
+    {
+      "id": "MAIN_STORE_DROPSHIPPER_PERFORMANCE",
+      "prototype": "MS-02",
+      "type": "performance",
+      "role": "main",
+      "title": "Dropshipper Performance",
+      "subtitle": "Compare order confirmation, delivery outcomes and merchant earnings."
+    },
+    {
+      "id": "MAIN_STORE_INVENTORY_AND_STOCK_MOVEMENT",
+      "prototype": "MS-03",
+      "type": "inventory",
+      "role": "main",
+      "title": "Inventory & Stock Movement",
+      "subtitle": "Inspect available stock, reservations, returns and reorder levels."
+    },
+    {
+      "id": "MAIN_STORE_DISPATCH_AND_DELIVERY_OPERATIONS",
+      "prototype": "MS-04",
+      "type": "dispatch",
+      "role": "main",
+      "title": "Dispatch & Delivery Operations",
+      "subtitle": "Follow confirmed orders from picking through courier handover and delivery."
+    },
+    {
+      "id": "MAIN_STORE_CASH_AND_COURIER_RECONCILIATION",
+      "prototype": "MS-05",
+      "type": "courier",
+      "role": "main",
+      "title": "Cash & Courier Reconciliation",
+      "subtitle": "Reconcile customer collections, courier fee offsets and bank deposits."
+    },
+    {
+      "id": "MAIN_STORE_PROFITABILITY",
+      "prototype": "MS-06",
+      "type": "profit",
+      "role": "main",
+      "title": "Main Store Profitability",
+      "subtitle": "Retained product charges less acquisition costs, before overhead and tax."
+    },
+    {
+      "id": "MAIN_STORE_ADJUSTMENTS_AND_AUDIT_TRAIL",
+      "prototype": "MS-07",
+      "type": "audit",
+      "role": "main",
+      "title": "Adjustments & Audit Trail",
+      "subtitle": "Review selected price changes, payout actions, holds and return adjustments."
+    },
+    {
+      "id": "DROPSHIPPER_SHOP_OVERVIEW",
+      "prototype": "DS-01",
+      "type": "overview",
+      "role": "drop",
+      "title": "Shop Overview",
+      "subtitle": "Your shop summary, order pipeline and earnings position."
+    },
+    {
+      "id": "DROPSHIPPER_CUSTOMER_CONFIRMATION_AND_FOLLOW_UP",
+      "prototype": "DS-02",
+      "type": "confirmation",
+      "role": "drop",
+      "title": "Customer Confirmation & Follow-up",
+      "subtitle": "Track customer calls, order confirmation and follow-up appointments."
+    },
+    {
+      "id": "DROPSHIPPER_CUSTOMER_HISTORY",
+      "prototype": "DS-03",
+      "type": "customers",
+      "role": "drop",
+      "title": "Customer History",
+      "subtitle": "View your customers, retained purchases and past delivery outcomes."
+    },
+    {
+      "id": "MAIN_STORE_ORDER_DETAILS",
+      "prototype": "SH-01-M",
+      "type": "orders",
+      "role": "main",
+      "title": "Order Details Report",
+      "subtitle": "Track, filter and inspect orders with product and delivery details."
+    },
+    {
+      "id": "MAIN_STORE_SALES",
+      "prototype": "SH-02-M",
+      "type": "sales",
+      "role": "main",
+      "title": "Sales Report",
+      "subtitle": "Product performance, units retained, discounts, refunds and margins."
+    },
+    {
+      "id": "MAIN_STORE_ORDER_EARNINGS",
+      "prototype": "SH-03-M",
+      "type": "financial",
+      "role": "main",
+      "title": "Order Earnings Report",
+      "subtitle": "See collected money, store charges, delivery costs and order earnings."
+    },
+    {
+      "id": "MAIN_STORE_SETTLEMENT_AND_BALANCE",
+      "prototype": "SH-04-M",
+      "type": "settlement",
+      "role": "main",
+      "title": "Settlement & Balance Statement",
+      "subtitle": "Separate available, held, awaiting-remittance and estimated earnings."
+    },
+    {
+      "id": "MAIN_STORE_PAYOUT_HISTORY",
+      "prototype": "SH-05-M",
+      "type": "payout",
+      "role": "main",
+      "title": "Payout History",
+      "subtitle": "Review bank transfers and the order credits settled by each payout."
+    },
+    {
+      "id": "MAIN_STORE_RETURNS_AND_FAILED_DELIVERIES",
+      "prototype": "SH-06-M",
+      "type": "returns",
+      "role": "main",
+      "title": "Returns & Failed Deliveries",
+      "subtitle": "Review cancellations, customer refunds, delivery losses and stock disposition."
+    },
+    {
+      "id": "DROPSHIPPER_ORDER_DETAILS",
+      "prototype": "SH-01-D",
+      "type": "orders",
+      "role": "drop",
+      "title": "Order Details Report",
+      "subtitle": "Track, filter and inspect orders with product and delivery details."
+    },
+    {
+      "id": "DROPSHIPPER_SALES",
+      "prototype": "SH-02-D",
+      "type": "sales",
+      "role": "drop",
+      "title": "Sales Report",
+      "subtitle": "Product performance, units retained, discounts, refunds and margins."
+    },
+    {
+      "id": "DROPSHIPPER_ORDER_EARNINGS",
+      "prototype": "SH-03-D",
+      "type": "financial",
+      "role": "drop",
+      "title": "Order Earnings Report",
+      "subtitle": "See collected money, store charges, delivery costs and order earnings."
+    },
+    {
+      "id": "DROPSHIPPER_SETTLEMENT_AND_BALANCE",
+      "prototype": "SH-04-D",
+      "type": "settlement",
+      "role": "drop",
+      "title": "Settlement & Balance Statement",
+      "subtitle": "Separate available, held, awaiting-remittance and estimated earnings."
+    },
+    {
+      "id": "DROPSHIPPER_PAYOUT_HISTORY",
+      "prototype": "SH-05-D",
+      "type": "payout",
+      "role": "drop",
+      "title": "Payout History",
+      "subtitle": "Review bank transfers and the order credits settled by each payout."
+    },
+    {
+      "id": "DROPSHIPPER_RETURNS_AND_FAILED_DELIVERIES",
+      "prototype": "SH-06-D",
+      "type": "returns",
+      "role": "drop",
+      "title": "Returns & Failed Deliveries",
+      "subtitle": "Review cancellations, customer refunds, delivery losses and stock disposition."
+    }
+  ],
+  "schemas": {
+    "overview": [
+      {
+        "key": "status",
+        "label": "Order Status",
+        "type": "status",
+        "width": 25
+      },
+      {
+        "key": "orders",
+        "label": "Orders",
+        "type": "number",
+        "width": 11
+      },
+      {
+        "key": "units",
+        "label": "Units",
+        "type": "number",
+        "width": 10
+      },
+      {
+        "key": "collected",
+        "label": "Cash Collected",
+        "type": "money",
+        "width": 19
+      },
+      {
+        "key": "refund",
+        "label": "Customer Refunds",
+        "type": "money",
+        "width": 19
+      },
+      {
+        "key": "netcash",
+        "label": "Net Customer Cash",
+        "type": "money",
+        "width": 19
+      },
+      {
+        "key": "store",
+        "label": "Store Product Charges",
+        "type": "money",
+        "width": 19
+      },
+      {
+        "key": "logistics",
+        "label": "Logistics Cost",
+        "type": "money",
+        "width": 19
+      },
+      {
+        "key": "earning",
+        "label": "Realized Earnings",
+        "type": "money",
+        "width": 19
+      }
+    ],
+    "performance": [
+      {
+        "key": "shop",
+        "label": "Dropshipper Shop",
+        "type": "text",
+        "width": 24
+      },
+      {
+        "key": "orders",
+        "label": "Orders",
+        "type": "number",
+        "width": 10
+      },
+      {
+        "key": "confirmed",
+        "label": "Confirmed",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "confirmrate",
+        "label": "Confirmation Rate",
+        "type": "percent",
+        "width": 17
+      },
+      {
+        "key": "delivered",
+        "label": "Delivered",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "attempted",
+        "label": "Completed Outcomes",
+        "type": "number",
+        "width": 20
+      },
+      {
+        "key": "success",
+        "label": "Delivery Success",
+        "type": "percent",
+        "width": 18
+      },
+      {
+        "key": "returns",
+        "label": "Returned",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "cancelled",
+        "label": "Cancelled",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "earning",
+        "label": "Realized Earnings",
+        "type": "money",
+        "width": 20
+      }
+    ],
+    "inventory": [
+      {
+        "key": "sku",
+        "label": "SKU",
+        "type": "text",
+        "width": 15
+      },
+      {
+        "key": "product",
+        "label": "Product",
+        "type": "text",
+        "width": 25
+      },
+      {
+        "key": "opening",
+        "label": "Opening Units",
+        "type": "number",
+        "width": 15
+      },
+      {
+        "key": "receipts",
+        "label": "Receipts",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "sent",
+        "label": "Sent Out",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "restocked",
+        "label": "Restocked",
+        "type": "number",
+        "width": 13
+      },
+      {
+        "key": "onhand",
+        "label": "On Hand",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "reserved",
+        "label": "Reserved",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "available",
+        "label": "Available",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "reorder",
+        "label": "Reorder Level",
+        "type": "number",
+        "width": 16
+      },
+      {
+        "key": "flag",
+        "label": "Stock Status",
+        "type": "status",
+        "width": 16
+      }
+    ],
+    "dispatch": [
+      {
+        "key": "id",
+        "label": "Order ID",
+        "type": "text",
+        "width": 16
+      },
+      {
+        "key": "shop",
+        "label": "Shop",
+        "type": "text",
+        "width": 22
+      },
+      {
+        "key": "product",
+        "label": "Product",
+        "type": "text",
+        "width": 26
+      },
+      {
+        "key": "qty",
+        "label": "Total Qty",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "status",
+        "width": 25
+      },
+      {
+        "key": "courier",
+        "label": "Courier",
+        "type": "text",
+        "width": 20
+      },
+      {
+        "key": "tracking",
+        "label": "Tracking Number",
+        "type": "text",
+        "width": 20
+      },
+      {
+        "key": "date",
+        "label": "Dispatch Date",
+        "type": "date",
+        "width": 17
+      },
+      {
+        "key": "action",
+        "label": "Next Action",
+        "type": "text",
+        "width": 22
+      }
+    ],
+    "courier": [
+      {
+        "key": "courier",
+        "label": "Courier",
+        "type": "text",
+        "width": 24
+      },
+      {
+        "key": "collected",
+        "label": "Customer COD Collected",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "remitted",
+        "label": "Gross COD Remitted",
+        "type": "money",
+        "width": 24
+      },
+      {
+        "key": "fees",
+        "label": "Fee Offsets",
+        "type": "money",
+        "width": 18
+      },
+      {
+        "key": "deposit",
+        "label": "Net Bank Deposit",
+        "type": "money",
+        "width": 22
+      },
+      {
+        "key": "outstanding",
+        "label": "Collected Not Remitted",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "expected",
+        "label": "Dispatched COD Expected",
+        "type": "money",
+        "width": 27
+      }
+    ],
+    "profit": [
+      {
+        "key": "sku",
+        "label": "SKU",
+        "type": "text",
+        "width": 15
+      },
+      {
+        "key": "product",
+        "label": "Product",
+        "type": "text",
+        "width": 26
+      },
+      {
+        "key": "units",
+        "label": "Retained Units",
+        "type": "number",
+        "width": 17
+      },
+      {
+        "key": "store",
+        "label": "Store Product Charges",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "acquisition",
+        "label": "Acquisition Cost",
+        "type": "money",
+        "width": 22
+      },
+      {
+        "key": "contribution",
+        "label": "Product Contribution",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "margin",
+        "label": "Margin",
+        "type": "percent",
+        "width": 15
+      }
+    ],
+    "audit": [
+      {
+        "key": "date",
+        "label": "Event Date",
+        "type": "date",
+        "width": 17
+      },
+      {
+        "key": "time",
+        "label": "Time",
+        "type": "text",
+        "width": 12
+      },
+      {
+        "key": "actor",
+        "label": "Staff Member",
+        "type": "text",
+        "width": 23
+      },
+      {
+        "key": "entity",
+        "label": "Entity",
+        "type": "text",
+        "width": 18
+      },
+      {
+        "key": "action",
+        "label": "Action",
+        "type": "text",
+        "width": 25
+      },
+      {
+        "key": "before",
+        "label": "Before",
+        "type": "text",
+        "width": 24
+      },
+      {
+        "key": "after",
+        "label": "After",
+        "type": "status",
+        "width": 24
+      },
+      {
+        "key": "reason",
+        "label": "Reason / Evidence",
+        "type": "text",
+        "width": 54
+      }
+    ],
+    "confirmation": [
+      {
+        "key": "id",
+        "label": "Order ID",
+        "type": "text",
+        "width": 16
+      },
+      {
+        "key": "customer",
+        "label": "Customer",
+        "type": "text",
+        "width": 22
+      },
+      {
+        "key": "phone",
+        "label": "Masked Phone",
+        "type": "text",
+        "width": 20
+      },
+      {
+        "key": "status",
+        "label": "Outcome",
+        "type": "status",
+        "width": 27
+      },
+      {
+        "key": "calls",
+        "label": "Call Attempts",
+        "type": "number",
+        "width": 16
+      },
+      {
+        "key": "lastcall",
+        "label": "Last Call",
+        "type": "text",
+        "width": 23
+      },
+      {
+        "key": "followup",
+        "label": "Follow-up Due",
+        "type": "text",
+        "width": 23
+      },
+      {
+        "key": "note",
+        "label": "Note",
+        "type": "text",
+        "width": 32
+      }
+    ],
+    "customers": [
+      {
+        "key": "customer",
+        "label": "Customer",
+        "type": "text",
+        "width": 24
+      },
+      {
+        "key": "city",
+        "label": "City",
+        "type": "text",
+        "width": 17
+      },
+      {
+        "key": "orders",
+        "label": "Orders",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "delivered",
+        "label": "Delivered",
+        "type": "number",
+        "width": 13
+      },
+      {
+        "key": "exceptions",
+        "label": "Return / Failed / Cancelled",
+        "type": "number",
+        "width": 30
+      },
+      {
+        "key": "spend",
+        "label": "Retained Product Spend",
+        "type": "money",
+        "width": 27
+      },
+      {
+        "key": "date",
+        "label": "Last Order Date",
+        "type": "date",
+        "width": 19
+      }
+    ],
+    "orders": [
+      {
+        "key": "id",
+        "label": "Order ID",
+        "type": "text",
+        "width": 16
+      },
+      {
+        "key": "shop",
+        "label": "Shop",
+        "type": "text",
+        "width": 22
+      },
+      {
+        "key": "product",
+        "label": "Product & Variant",
+        "type": "text",
+        "width": 27
+      },
+      {
+        "key": "qty",
+        "label": "Total Qty",
+        "type": "number",
+        "width": 12
+      },
+      {
+        "key": "status",
+        "label": "Order Status",
+        "type": "status",
+        "width": 26
+      },
+      {
+        "key": "date",
+        "label": "Created Date",
+        "type": "date",
+        "width": 18
+      },
+      {
+        "key": "delivery",
+        "label": "Delivery Date",
+        "type": "date",
+        "width": 18
+      },
+      {
+        "key": "customer",
+        "label": "Buyer",
+        "type": "text",
+        "width": 23
+      },
+      {
+        "key": "city",
+        "label": "City",
+        "type": "text",
+        "width": 15
+      },
+      {
+        "key": "billed",
+        "label": "Order Value",
+        "type": "money",
+        "width": 20
+      },
+      {
+        "key": "tracking",
+        "label": "Tracking Number",
+        "type": "text",
+        "width": 20
+      }
+    ],
+    "sales": [
+      {
+        "key": "sku",
+        "label": "SKU",
+        "type": "text",
+        "width": 15
+      },
+      {
+        "key": "product",
+        "label": "Product & Variant",
+        "type": "text",
+        "width": 27
+      },
+      {
+        "key": "orders",
+        "label": "Orders",
+        "type": "number",
+        "width": 11
+      },
+      {
+        "key": "units",
+        "label": "Units Retained",
+        "type": "number",
+        "width": 17
+      },
+      {
+        "key": "returns",
+        "label": "Returned Units",
+        "type": "number",
+        "width": 17
+      },
+      {
+        "key": "gross",
+        "label": "Gross Product Sales",
+        "type": "money",
+        "width": 24
+      },
+      {
+        "key": "discount",
+        "label": "Discounts",
+        "type": "money",
+        "width": 17
+      },
+      {
+        "key": "refund",
+        "label": "Product Refunds",
+        "type": "money",
+        "width": 21
+      },
+      {
+        "key": "net",
+        "label": "Net Product Sales",
+        "type": "money",
+        "width": 23
+      },
+      {
+        "key": "store",
+        "label": "Store Product Charges",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "margin",
+        "label": "Product Margin",
+        "type": "money",
+        "width": 20
+      }
+    ],
+    "financial": [
+      {
+        "key": "id",
+        "label": "Order ID",
+        "type": "text",
+        "width": 16
+      },
+      {
+        "key": "shop",
+        "label": "Shop",
+        "type": "text",
+        "width": 22
+      },
+      {
+        "key": "status",
+        "label": "Outcome",
+        "type": "status",
+        "width": 25
+      },
+      {
+        "key": "collected",
+        "label": "Customer Collected",
+        "type": "money",
+        "width": 23
+      },
+      {
+        "key": "refund",
+        "label": "Refunded",
+        "type": "money",
+        "width": 17
+      },
+      {
+        "key": "store",
+        "label": "Store Product Charges",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "logistics",
+        "label": "Logistics Cost",
+        "type": "money",
+        "width": 19
+      },
+      {
+        "key": "earning",
+        "label": "Final Earnings",
+        "type": "money",
+        "width": 20
+      },
+      {
+        "key": "bucket",
+        "label": "Earnings Status",
+        "type": "status",
+        "width": 31
+      }
+    ],
+    "settlement": [
+      {
+        "key": "shop",
+        "label": "Shop",
+        "type": "text",
+        "width": 24
+      },
+      {
+        "key": "opening",
+        "label": "Opening Balance",
+        "type": "money",
+        "width": 22
+      },
+      {
+        "key": "released",
+        "label": "Released Credits",
+        "type": "money",
+        "width": 22
+      },
+      {
+        "key": "loss",
+        "label": "Return / Failure Debits",
+        "type": "money",
+        "width": 27
+      },
+      {
+        "key": "paid",
+        "label": "Payouts Completed",
+        "type": "money",
+        "width": 24
+      },
+      {
+        "key": "available",
+        "label": "Available Closing",
+        "type": "money",
+        "width": 24
+      },
+      {
+        "key": "held",
+        "label": "Held Earnings",
+        "type": "money",
+        "width": 20
+      },
+      {
+        "key": "awaiting",
+        "label": "Awaiting Remittance",
+        "type": "money",
+        "width": 25
+      },
+      {
+        "key": "estimated",
+        "label": "Estimated Earnings",
+        "type": "money",
+        "width": 24
+      }
+    ],
+    "payout": [
+      {
+        "key": "batch",
+        "label": "Payout Batch",
+        "type": "text",
+        "width": 19
+      },
+      {
+        "key": "shop",
+        "label": "Shop",
+        "type": "text",
+        "width": 23
+      },
+      {
+        "key": "date",
+        "label": "Payout Date",
+        "type": "date",
+        "width": 19
+      },
+      {
+        "key": "id",
+        "label": "Orders Included",
+        "type": "text",
+        "width": 20
+      },
+      {
+        "key": "released",
+        "label": "Released Credit",
+        "type": "money",
+        "width": 21
+      },
+      {
+        "key": "deductions",
+        "label": "Batch Deductions",
+        "type": "money",
+        "width": 23
+      },
+      {
+        "key": "paid",
+        "label": "Amount Transferred",
+        "type": "money",
+        "width": 24
+      },
+      {
+        "key": "reference",
+        "label": "Bank Reference",
+        "type": "text",
+        "width": 27
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "status",
+        "width": 16
+      }
+    ],
+    "returns": [
+      {
+        "key": "id",
+        "label": "Order ID",
+        "type": "text",
+        "width": 16
+      },
+      {
+        "key": "shop",
+        "label": "Shop",
+        "type": "text",
+        "width": 22
+      },
+      {
+        "key": "status",
+        "label": "Outcome",
+        "type": "status",
+        "width": 25
+      },
+      {
+        "key": "reason",
+        "label": "Reason",
+        "type": "text",
+        "width": 31
+      },
+      {
+        "key": "refund",
+        "label": "Customer Refund",
+        "type": "money",
+        "width": 22
+      },
+      {
+        "key": "reversed",
+        "label": "Product Charge Reversed",
+        "type": "money",
+        "width": 28
+      },
+      {
+        "key": "logistics",
+        "label": "Logistics Charged",
+        "type": "money",
+        "width": 23
+      },
+      {
+        "key": "earning",
+        "label": "Earnings Impact",
+        "type": "money",
+        "width": 22
+      },
+      {
+        "key": "stock",
+        "label": "Stock Action",
+        "type": "text",
+        "width": 29
+      }
+    ]
+  }
+}
