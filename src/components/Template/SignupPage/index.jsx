@@ -124,19 +124,12 @@ const EditSignupCom = forwardRef(({
   const [tempLogoImage, setTempLogoImage] = useState();
   const [tempLogoImageSize, setTempLogoImageSize] = useState(32);
 
-  const [isChanged, setIsChanged] = useState(false);
+  const [, setIsChanged] = useState(false);
 
   useImperativeHandle(ref, () => ({
     handleSaveChanges: () => handleSaveChanges(),
     handleCancelChanges: () => handleCancelChanges(),
     getContent: async () => {
-      if (!isChanged) {
-        return {
-          isSuccess: true,
-          message: "No changes to save. in SignUp page",
-          name: "SignUp page",
-        };
-      }
       let heroImageUrl = heroImage?.name || null;
       let logoImageUrl = centralLogoName || logoImage?.name || null;
       try {
@@ -253,7 +246,6 @@ const EditSignupCom = forwardRef(({
           name: "signup_page",
           path: "signup",
           vendor_id: vendorId,
-          template_id: 1,
           preview_image: null,
           components: signupPageContent,
         });
