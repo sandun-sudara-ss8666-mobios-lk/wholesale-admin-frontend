@@ -1,9 +1,4 @@
 export const legacyFeatureFields = {
-  product_limit: 'ProductCount',
-  service_limit: 'ServiceCount',
-  featured_product_limit: 'FeaturedProductCount',
-  new_product_limit: 'NewArrivalProductCount',
-  banner_limit: 'BannerCount',
   quotation_enabled: 'RequestQuotationAvailability',
   store_enabled: 'StoreAvailable',
   verified_badge_enabled: 'VerifiedBadge',
@@ -14,13 +9,8 @@ export const emptySubscriptionValues = {
   SubscriptionDuration: '',
   SubscriptionPrice: '',
   SetupPrice: '',
-  ProductCount: '',
-  ServiceCount: '',
-  BannerCount: '',
-  FeaturedProductCount: '',
   GracePeriod: '',
   RemainderDayCount: '',
-  NewArrivalProductCount: '',
   VerifiedBadge: false,
   RequestQuotationAvailability: false,
   StoreAvailable: false,
@@ -39,7 +29,7 @@ export const getFeatureFormValue = (feature, data) => {
   const rawValue = field ? data[field] : data.FeatureValues?.[feature.id];
 
   if (feature.value_type === 'boolean') return Boolean(rawValue);
-  if (feature.value_type === 'integer') return Number.parseInt(rawValue, 10);
+  if (feature.value_type === 'integer') return Number(rawValue);
   if (feature.value_type === 'decimal') return Number(rawValue);
   return rawValue;
 };

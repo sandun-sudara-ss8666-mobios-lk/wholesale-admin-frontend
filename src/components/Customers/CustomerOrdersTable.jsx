@@ -207,10 +207,10 @@ function CustomerOrdersTable({
             case 'PENDING':
                 color = theme.palette.warning.light;
                 break;
-            case 'PACKAGING':
+            case 'PROCESSING':
                 color = theme.palette.secondary.main;
                 break;
-            case 'OUT_OF_DELIVERY':
+            case 'DISPATCHED':
                 color = theme.palette.error.dark;
                 break;
             case 'DELIVERED':

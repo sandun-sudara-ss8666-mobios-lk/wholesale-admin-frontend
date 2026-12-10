@@ -20,11 +20,11 @@ const addSubscriptionSchema = yup.object({
     .required("Subscription Duration is required")
     .test(
       "is-positive-integer",
-      "Subscription Duration must be a positive integer",
+      "Subscription Duration must be a non-negative integer",
       (value) => {
         if (!value) return true; // Let required handle empty
         const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
+        return !isNaN(num) && Number.isInteger(num) && num >= 0;
       },
     ),
 
@@ -33,7 +33,7 @@ const addSubscriptionSchema = yup.object({
     .required("Subscription Price is required")
     .test(
       "is-positive-number",
-      "Subscription Price must be a valid positive number",
+      "Subscription Price must be a valid non-negative number",
       (value) => {
         if (
           value === undefined ||
@@ -46,7 +46,7 @@ const addSubscriptionSchema = yup.object({
           typeof value === "number"
             ? value
             : Number(String(value).replace(/,/g, ""));
-        return !isNaN(numericValue) && numericValue > 0;
+        return !isNaN(numericValue) && numericValue >= 0;
       },
     ),
 
@@ -72,57 +72,9 @@ const addSubscriptionSchema = yup.object({
       },
     ),
 
-  ProductCount: yup
-    .string()
-    .required("Product Count is required")
-    .test(
-      "is-positive-integer",
-      "Product Count must be a positive integer",
-      (value) => {
-        if (!value) return true; // Let required handle empty
-        const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
-      },
-    ),
 
-  ServiceCount: yup
-    .string()
-    .required("Service Count is required")
-    .test(
-      "is-positive-integer",
-      "Service Count must be a positive integer",
-      (value) => {
-        if (!value) return true;
-        const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
-      },
-    ),
 
-  BannerCount: yup
-    .string()
-    .required("Banner Count is required")
-    .test(
-      "is-positive-integer",
-      "Banner Count must be a positive integer",
-      (value) => {
-        if (!value) return true; // Let required handle empty
-        const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
-      },
-    ),
 
-  FeaturedProductCount: yup
-    .string()
-    .required("Featured Product Count is required")
-    .test(
-      "is-positive-integer",
-      "Featured Product Count must be a positive integer",
-      (value) => {
-        if (!value) return true; // Let required handle empty
-        const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
-      },
-    ),
 
   GracePeriod: yup
     .string()
@@ -142,26 +94,14 @@ const addSubscriptionSchema = yup.object({
     .required("Remainder Day Count is required")
     .test(
       "is-positive-integer",
-      "Remainder Day Count must be a positive integer",
+      "Remainder Day Count must be a non-negative integer",
       (value) => {
         if (!value) return true; // Let required handle empty
         const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
+        return !isNaN(num) && Number.isInteger(num) && num >= 0;
       },
     ),
 
-  NewArrivalProductCount: yup
-    .string()
-    .required("New Arrival Product Count is required")
-    .test(
-      "is-positive-integer",
-      "New Arrival Product Count must be a positive integer",
-      (value) => {
-        if (!value) return true; // Let required handle empty
-        const num = Number(value);
-        return !isNaN(num) && Number.isInteger(num) && num > 0;
-      },
-    ),
 
   VerifiedBadge: yup.boolean(),
   RequestQuotationAvailability: yup.boolean(),

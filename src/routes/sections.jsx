@@ -131,7 +131,6 @@ const Announcement = lazy(() => import('../pages/Admin/Announcement/Announcement
 
 // Packages
 const Subscription = lazy(() => import('../pages/Admin/Subscription/Subscription'));
-const SubscriptionFeatures = lazy(() => import('../pages/Admin/Subscription/SubscriptionFeatures'));
 const VendorSubscription = lazy(() => import('../pages/Admin/Subscription/VendorSubscription'));
 const VendorSubscriptionView = lazy(() => import('../pages/Admin/Subscription/VendorSubscriptionView'));
 
@@ -672,10 +671,6 @@ export default function Sections() {
         {
           path: 'subscription',
           element: <ProtectedRoute><Subscription /></ProtectedRoute>,
-        },
-        {
-          path: 'subscription-features',
-          element: <ProtectedRoute roles={['Admin']}><SubscriptionFeatures /></ProtectedRoute>,
         },
         {
           path: 'vendor-subscription',
