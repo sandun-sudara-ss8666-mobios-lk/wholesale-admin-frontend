@@ -516,10 +516,6 @@ export default function SubVendorCatalogEditModal({
       ? activeData.brand?.name
       : activeData.brand) ||
     "—";
-  const productTypeLabel =
-    String(fields.productType || productDetails?.product_type?.id || "2") === "1"
-      ? "Digital"
-      : "Physical";
   const productStatusLabel =
     Number(fields.status ?? productDetails?.status ?? 1) === 1
       ? "Active"
@@ -1097,12 +1093,6 @@ export default function SubVendorCatalogEditModal({
                             <DetailItem
                               label="Product Status"
                               value={productStatusLabel}
-                            />
-                          </Grid>
-                          <Grid item xs={6} sm={4}>
-                            <DetailItem
-                              label="Product Type"
-                              value={productTypeLabel}
                             />
                           </Grid>
                           <Grid item xs={6} sm={4}>

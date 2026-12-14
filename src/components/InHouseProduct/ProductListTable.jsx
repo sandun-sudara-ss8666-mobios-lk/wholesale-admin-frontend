@@ -260,7 +260,6 @@ function ProductListTable({ products, page, totalPages, setPage, searchTerm, set
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Product Name</th>
-                <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Product Type</th>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Unit Price</th>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Quantity</th>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Active Status</th>
@@ -271,7 +270,7 @@ function ProductListTable({ products, page, totalPages, setPage, searchTerm, set
             <tbody>
               {products.length === 0 ? (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '20px' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>
                     <Box sx={{ textAlign: 'center' }}>
                       <img src={NoData} alt="No Data" style={{ width: '135px', marginBottom: '5px', marginTop: '5px' }} />
                       <Typography variant="body2" color="textSecondary">
@@ -302,9 +301,7 @@ function ProductListTable({ products, page, totalPages, setPage, searchTerm, set
                       />
                       <span>{truncateName(product.name, 30)}</span> 
                     </td>
-                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'center' }}>
-                    {product.product_type?.name || 'Unknown Type'}
-                    </td>
+
                     <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'center' }}>
                      {formatProductPrice(product)}
                     </td>

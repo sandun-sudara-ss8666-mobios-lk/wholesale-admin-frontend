@@ -82,7 +82,6 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       productName: "",
       description: "",
       shortDescription: "",
-      productType: "",
       bundle: null,
       category: null,
       subCategory: null,
@@ -153,9 +152,6 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
   }, [errors]);
 
 
-  const productType = id
-    ? productDetails?.product_type?.id?.toString()
-    : watch("productType");
 
   const discountType = watch("DiscountType");
 
@@ -336,30 +332,30 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       name: data.productName,
       description: data.description,
       short_description: data.shortDescription,
-      product_type_id: data.productType,
+
       category_id: data.category?.value,
       sub_category_id: data.subCategory?.value,
       sub_sub_category_id: data.subSubCategory?.value || null,
       sub_sub_sub_category_id: data.subSubSubCategory?.value || null,
       brand_id: data.brand?.value || null,
-      sku: productType == "2" ? data.productSKU : null,
-      unit: productType == "2" ? data.unit : null,
+      sku: data.productSKU,
+      unit: data.unit,
       search_tag: data.searchtags,
       price_currency: data.price_currency || null,
       unit_price: parseFloat(data.unitPrice.replace(/,/g, "")),
 
       minimum_order_qty:
-        productType == "2" ? parseInt(data.MinimumOrderQty, 10) : null,
-      qty: productType == "2" ? parseInt(data.CurrentStockQty, 10) : null,
+        parseInt(data.MinimumOrderQty, 10),
+      qty: parseInt(data.CurrentStockQty, 10),
       discount: data.DiscountType === "NONE" ? "0" : data.DiscountAmount || "0",
       discount_type: data.DiscountType || "NONE",
       tax: data.TaxAmount,
       tax_type: "PERCENT",
       tax_model: data.TaxCalculation,
-      shipping_cost: productType == "2" ? parseFloat(data.ShippingCost) : null,
+      shipping_cost: parseFloat(data.ShippingCost),
       shipping_days:
-        productType == "2" ? parseInt(data.ShippingDays, 10) : null,
-      multiply_qty: productType == "2" ? data.shippingCostMultiply : false,
+        parseInt(data.ShippingDays, 10),
+      multiply_qty: data.shippingCostMultiply,
       thumbnail: data.thumbnail,
       product_images: data.productImages,
       video_provider: "YOUTUBE",
@@ -368,8 +364,8 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       meta_title: "null",
       meta_description: "null",
       meta_image: "null",
-      attributeValues: productType == "2" ? preparedAttributeValues : [],
-      combinations: productType == "2" ? preparedCombinations : [],
+      attributeValues: preparedAttributeValues,
+      combinations: preparedCombinations,
       specifications: preparedSpecifications,
       is_quotation_enabled: data.enableQuotation,
       is_buy_enabled: data.enableBuyNow,
@@ -464,30 +460,30 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       name: data.productName,
       description: data.description,
       short_description: data.shortDescription,
-      product_type_id: data.productType,
+
       category_id: data.category?.value,
       sub_category_id: data.subCategory?.value,
       sub_sub_category_id: data.subSubCategory?.value || null,
       sub_sub_sub_category_id: data.subSubSubCategory?.value || null,
       brand_id: data.brand?.value || null,
-      sku: productType === "2" ? data.productSKU : null,
-      unit: productType === "2" ? data.unit : null,
+      sku: data.productSKU,
+      unit: data.unit,
       search_tag: data.searchtags,
       price_currency: data.price_currency || null,
       unit_price: parseFloat(data.unitPrice),
       minimum_order_qty:
-        productType === "2" ? parseInt(data.MinimumOrderQty, 10) : null,
-      qty: productType === "2" ? parseInt(data.CurrentStockQty, 10) : null,
+        parseInt(data.MinimumOrderQty, 10),
+      qty: parseInt(data.CurrentStockQty, 10),
       discount:
         data.DiscountType === "NONE" ? "0" : String(data.DiscountAmount || "0"),
       discount_type: data.DiscountType || "NONE",
       tax: String(data.TaxAmount),
       tax_type: "PERCENT",
       tax_model: data.TaxCalculation,
-      shipping_cost: productType === "2" ? parseFloat(data.ShippingCost) : null,
+      shipping_cost: parseFloat(data.ShippingCost),
       shipping_days:
-        productType === "2" ? parseInt(data.ShippingDays, 10) : null,
-      multiply_qty: productType === "2" ? data.shippingCostMultiply : false,
+        parseInt(data.ShippingDays, 10),
+      multiply_qty: data.shippingCostMultiply,
       thumbnail: data.thumbnail || productDetails.thumbnail,
       product_images: data.productImages,
       video_provider: "YOUTUBE",
@@ -496,8 +492,8 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       meta_title: "null",
       meta_description: "null",
       meta_image: "null",
-      attributeValues: productType === "2" ? preparedAttributeValues : [],
-      combinations: productType === "2" ? preparedCombinations : [],
+      attributeValues: preparedAttributeValues,
+      combinations: preparedCombinations,
       specifications: preparedSpecifications,
       is_quotation_enabled: data.enableQuotation,
       is_buy_enabled: data.enableBuyNow,
@@ -570,21 +566,6 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
   };
 
   useEffect(() => {
-    if (productType == "1") {
-      setValue("brand", null);
-      setValue("productSKU", "");
-      setValue("unit", "");
-      setValue("searchtags", []);
-      setValue("MinimumOrderQty", "");
-      setValue("CurrentStockQty", "");
-      setValue("ShippingCost", "");
-      setValue("ShippingDays", "");
-      setValue("shippingCostMultiply", false);
-      setValue("attributeValues", []);
-      setValue("combinations", []);
-      setValue("ShippingMethod", []);
-    }
-
     // Set default values for required fields if they're empty
     const currentValues = methods.getValues();
     if (!currentValues.DiscountType) {
@@ -596,7 +577,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     if (!currentValues.TaxAmount) {
       setValue("TaxAmount", "0");
     }
-  }, [productType, setValue, methods]);
+  }, [setValue, methods]);
 
   if (loadError) return <Alert severity="error">{loadError}</Alert>;
   if (id && catalogMode && !source) return <CircularProgress aria-label="Loading catalog product" />;
@@ -734,7 +715,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
                         masterLayout
                         control={control}
                         handleSubmit={handleSubmit}
-                        productType={productType}
+
                         setValue={setValue}
                         productDetails={productDetails}
                         id={id}
@@ -757,28 +738,26 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
                         masterLayout
                         control={control}
                         setValue={setValue}
-                        productType={productType}
+
                         productDetails={productDetails}
                         id={id}
                       />
                     </MasterProductSectionCard>
 
-                    {productType != "1" && (
-                      <MasterProductSectionCard
-                        title="Product Variations"
-                        subtitle="Optional attribute combinations"
-                        icon={<VariationIcon sx={{ fontSize: 20 }} />}
-                      >
-                        <ProductVariationSetup
-                          masterLayout
-                          control={control}
-                          setValue={setValue}
-                          setVariationStock={setHasVariationStock}
-                          productDetails={productDetails}
-                          id={id}
-                        />
-                      </MasterProductSectionCard>
-                    )}
+                    <MasterProductSectionCard
+                      title="Product Variations"
+                      subtitle="Optional attribute combinations"
+                      icon={<VariationIcon sx={{ fontSize: 20 }} />}
+                    >
+                      <ProductVariationSetup
+                        masterLayout
+                        control={control}
+                        setValue={setValue}
+                        setVariationStock={setHasVariationStock}
+                        productDetails={productDetails}
+                        id={id}
+                      />
+                    </MasterProductSectionCard>
 
                     <MasterProductSectionCard
                       title="Specifications"
@@ -845,7 +824,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
                         control={control}
                         setValue={setValue}
                         hasVariationStock={hasVariationStock}
-                        productType={productType}
+
                         productDetails={productDetails}
                         id={id}
                       />
@@ -1043,7 +1022,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
               <AddNewProducts catalogMode={catalogMode} catalogListing={catalogListing}
                 control={control}
                 handleSubmit={handleSubmit}
-                productType={productType}
+
                 setValue={setValue}
                 productDetails={productDetails}
                 id={id}
@@ -1053,7 +1032,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
               <GeneralSetup catalogMode={catalogMode}
                 control={control}
                 setValue={setValue}
-                productType={productType}
+
                 productDetails={productDetails}
                 id={id}
               />
@@ -1063,22 +1042,20 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
                 control={control}
                 setValue={setValue}
                 hasVariationStock={hasVariationStock}
-                productType={productType}
+
                 productDetails={productDetails}
                 id={id}
               />
             </Grid>
-            {productType != "1" && (
-              <Grid item xs={12} {...locked}>
-                <ProductVariationSetup
-                  control={control}
-                  setValue={setValue}
-                  setVariationStock={setHasVariationStock}
-                  productDetails={productDetails}
-                  id={id}
-                />
-              </Grid>
-            )}
+            <Grid item xs={12} {...locked}>
+              <ProductVariationSetup
+                control={control}
+                setValue={setValue}
+                setVariationStock={setHasVariationStock}
+                productDetails={productDetails}
+                id={id}
+              />
+            </Grid>
             <Grid item xs={12} {...locked}>
               <ProductVideo
                 control={control}

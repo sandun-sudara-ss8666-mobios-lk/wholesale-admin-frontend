@@ -25,7 +25,6 @@ function PricingAndOthers({
   masterLayout = false,
   control,
   setValue,
-  productType,
   productDetails,
   id,
 }) {
@@ -310,28 +309,26 @@ function PricingAndOthers({
       )}
 
       {/* Inventory */}
-      {productType != "1" && (
-        <>
-          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
-            <MTextField
-              control={control}
-              name="CurrentStockQty"
-              label={masterLayout ? "Stock Quantity" : "Current Stock Qty"}
-              placeholder="Enter current stock qty"
-              required
-            />
-          </Grid>
-          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
-            <MTextField
-              control={control}
-              name="MinimumOrderQty"
-              label="Minimum Order Qty"
-              placeholder="Enter minimum order qty"
-              required
-            />
-          </Grid>
-        </>
-      )}
+      <>
+        <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
+          <MTextField
+            control={control}
+            name="CurrentStockQty"
+            label={masterLayout ? "Stock Quantity" : "Current Stock Qty"}
+            placeholder="Enter current stock qty"
+            required
+          />
+        </Grid>
+        <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
+          <MTextField
+            control={control}
+            name="MinimumOrderQty"
+            label="Minimum Order Qty"
+            placeholder="Enter minimum order qty"
+            required
+          />
+        </Grid>
+      </>
 
       {masterLayout && (
         <Grid item xs={12}>
@@ -417,114 +414,112 @@ function PricingAndOthers({
         />
       </Grid>
 
-      {productType != "1" && (
-        <>
-          {masterLayout && (
-            <Grid item xs={12}>
-              <Divider sx={{ my: 0.5 }} />
-              <Typography variant="caption" fontWeight={700} color="#64748B" textTransform="uppercase" sx={{ display: 'block', mt: 1 }}>
-                Shipping
-              </Typography>
-            </Grid>
-          )}
+      <>
+        {masterLayout && (
+          <Grid item xs={12}>
+            <Divider sx={{ my: 0.5 }} />
+            <Typography variant="caption" fontWeight={700} color="#64748B" textTransform="uppercase" sx={{ display: 'block', mt: 1 }}>
+              Shipping
+            </Typography>
+          </Grid>
+        )}
 
-          <Grid inert={catalogListing ? "" : undefined} item xs={12}>
-            <MultipleValuesCheckmarksDropDown
+        <Grid inert={catalogListing ? "" : undefined} item xs={12}>
+          <MultipleValuesCheckmarksDropDown
+            control={control}
+            name="ShippingMethod"
+            options={[
+              { value: "ShippingAvailable", label: "Shipping Available" },
+              { value: "PickupAvailable", label: "Pickup Available" },
+            ]}
+            label="Shipping Method"
+            placeholder="Select Shipping Method"
+            fullWidth={true}
+            required={true}
+          />
+        </Grid>
+
+        <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
+          <MTextField
+            control={control}
+            name="ShippingCost"
+            label="Shipping Cost"
+            placeholder="Enter Shipping Cost"
+            required
+            disabled={freeShipping}
+          />
+        </Grid>
+
+        <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
+          <MTextField
+            control={control}
+            name="ShippingDays"
+            label="Shipping Days"
+            placeholder="Enter Shipping Days"
+            required
+          />
+        </Grid>
+
+        <Grid inert={catalogListing ? "" : undefined} item xs={12}>
+          <Box
+            sx={
+              masterLayout
+                ? {
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 1.5,
+                    px: 1.5,
+                    py: 0.75,
+                    borderRadius: 1.5,
+                    bgcolor: "#F8FAFC",
+                    border: "1px solid #E2E8F0",
+                  }
+                : { display: "flex", flexWrap: "wrap", gap: 2 }
+            }
+          >
+            <Controller
+              name="freeShipping"
               control={control}
-              name="ShippingMethod"
-              options={[
-                { value: "ShippingAvailable", label: "Shipping Available" },
-                { value: "PickupAvailable", label: "Pickup Available" },
-              ]}
-              label="Shipping Method"
-              placeholder="Select Shipping Method"
-              fullWidth={true}
-              required={true}
+              defaultValue={false}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={
+                    <Switch
+                      {...field}
+                      size={masterLayout ? "small" : "medium"}
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                    />
+                  }
+                  label={<Typography variant="body2">Free Shipping</Typography>}
+                  labelPlacement="end"
+                />
+              )}
             />
-          </Grid>
 
-          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
-            <MTextField
+            <Controller
+              name="shippingCostMultiply"
               control={control}
-              name="ShippingCost"
-              label="Shipping Cost"
-              placeholder="Enter Shipping Cost"
-              required
-              disabled={freeShipping}
+              defaultValue={false}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={
+                    <Switch
+                      {...field}
+                      size={masterLayout ? "small" : "medium"}
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                      disabled={freeShipping}
+                    />
+                  }
+                  label={<Typography variant="body2">Shipping cost multiply with quantity</Typography>}
+                  labelPlacement="end"
+                />
+              )}
             />
-          </Grid>
-
-          <Grid inert={catalogListing ? "" : undefined} item xs={12} sm={6}>
-            <MTextField
-              control={control}
-              name="ShippingDays"
-              label="Shipping Days"
-              placeholder="Enter Shipping Days"
-              required
-            />
-          </Grid>
-
-          <Grid inert={catalogListing ? "" : undefined} item xs={12}>
-            <Box
-              sx={
-                masterLayout
-                  ? {
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: 1.5,
-                      px: 1.5,
-                      py: 0.75,
-                      borderRadius: 1.5,
-                      bgcolor: "#F8FAFC",
-                      border: "1px solid #E2E8F0",
-                    }
-                  : { display: "flex", flexWrap: "wrap", gap: 2 }
-              }
-            >
-              <Controller
-                name="freeShipping"
-                control={control}
-                defaultValue={false}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Switch
-                        {...field}
-                        size={masterLayout ? "small" : "medium"}
-                        checked={field.value}
-                        onChange={(e) => field.onChange(e.target.checked)}
-                      />
-                    }
-                    label={<Typography variant="body2">Free Shipping</Typography>}
-                    labelPlacement="end"
-                  />
-                )}
-              />
-
-              <Controller
-                name="shippingCostMultiply"
-                control={control}
-                defaultValue={false}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Switch
-                        {...field}
-                        size={masterLayout ? "small" : "medium"}
-                        checked={field.value}
-                        onChange={(e) => field.onChange(e.target.checked)}
-                        disabled={freeShipping}
-                      />
-                    }
-                    label={<Typography variant="body2">Shipping cost multiply with quantity</Typography>}
-                    labelPlacement="end"
-                  />
-                )}
-              />
-            </Box>
-          </Grid>
-        </>
-      )}
+          </Box>
+        </Grid>
+      </>
 
       {/* Processing Fee */}
       <Grid inert={catalogListing ? "" : undefined} item xs={12}>
@@ -634,7 +629,6 @@ PricingAndOthers.propTypes = {
   control: PropTypes.object.isRequired,
   setValue: PropTypes.func.isRequired,
   hasVariationStock: PropTypes.bool,
-  productType: PropTypes.string,
   productDetails: PropTypes.shape({
     price_currency: PropTypes.string,
     dropship_price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
@@ -654,9 +648,6 @@ PricingAndOthers.propTypes = {
     is_processing_fee: PropTypes.bool,
     processing_fee_name: PropTypes.string,
     processing_fee: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    product_type: PropTypes.shape({
-      version: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    }),
   }),
   id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
 };

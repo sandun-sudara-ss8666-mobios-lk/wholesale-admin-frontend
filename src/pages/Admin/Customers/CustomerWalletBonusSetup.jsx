@@ -47,8 +47,6 @@ function CustomerWalletBonusSetup() {
   //     name: data.productName,
   //     description: data.description,
   //     short_description: data.shortDescription,
-  //     // product_type_id: data.productType,
-  //     product_type_id: "1",
   //     category_id: data.category.value,
   //     sub_category_id: data.subCategory.value,
   //     sub_sub_category_id: data.subSubCategory.value,

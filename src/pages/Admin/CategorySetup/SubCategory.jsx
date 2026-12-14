@@ -34,7 +34,7 @@ function SubCategory() {
           id: item.id,
           subCategoryName: item.name,
           categoryName: item.category.name,
-          priority: item.priority.toString(),
+          priority: item.priority == null ? '' : String(item.priority),
           banners: item.banners,
           categoryid: item.category.id,
         }));

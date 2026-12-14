@@ -29,7 +29,6 @@ export const testFormValidation = async (formData) => {
 // Sample valid form data for testing
 export const sampleValidFormData = {
   productName: "Test Product",
-  productType: "2",
   description: "Test description",
   shortDescription: "Test short description",
   category: { value: "1", label: "Test Category" },
@@ -71,7 +70,6 @@ export const sampleValidFormData = {
 // Test with problematic data
 export const sampleInvalidFormData = {
   productName: "",
-  productType: "",
   description: "",
   shortDescription: "",
   category: null,

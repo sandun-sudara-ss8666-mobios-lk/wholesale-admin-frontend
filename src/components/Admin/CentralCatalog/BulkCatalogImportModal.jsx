@@ -88,7 +88,6 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     categories: [],
     subCategoriesByCatId: {},
     brands: [],
-    productTypeId: "2",
     savedCurrencies: [],
   });
 
@@ -104,7 +103,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
 
-  // Load categories, brands, product types, saved currencies & existing master products when opened
+  // Load categories, brands, saved currencies & existing master products when opened
   useEffect(() => {
     if (!open) return;
 
@@ -136,20 +135,14 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     Promise.all([
       apiPost({ path: "/categories/list", requestBody: {} }).catch(() => ({ data: { data: [] } })),
       apiGet({ path: "/brands/list" }).catch(() => ({ data: { data: [] } })),
-      apiGet({ path: "/product-type/all" }).catch(() => ({ data: { data: [] } })),
       apiGet({ path: "/exchange-rates" }).catch(() => ({ data: { rates: {} } })),
       loadExistingProducts(),
     ])
-      .then(async ([catRes, brandRes, typeRes, rateRes, catalogItems]) => {
+      .then(async ([catRes, brandRes, rateRes, catalogItems]) => {
         if (!active) return;
 
         const categories = catRes?.data?.data || [];
         const brands = brandRes?.data?.data || [];
-        const types = typeRes?.data?.data || [];
-        const physicalType = types.find(
-          (t) => String(t.name || "").trim().toLowerCase() === "physical"
-        );
-        const productTypeId = physicalType ? String(physicalType.id) : "2";
         const savedCurrencies = savedCurrencyOptions(rateRes?.data?.rates || {}).map(
           (c) => c.value
         );
@@ -174,7 +167,6 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
             categories,
             subCategoriesByCatId,
             brands,
-            productTypeId,
             savedCurrencies,
           });
         }

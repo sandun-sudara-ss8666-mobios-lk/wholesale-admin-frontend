@@ -455,7 +455,6 @@ export async function buildAndValidateCatalogRow(raw, rowNumber, metadata) {
     subSubCategoriesBySubId = {},
     subSubSubCategoriesBySubSubId = {},
     brands = [],
-    productTypeId = "2",
     savedCurrencies = [],
   } = metadata;
 
@@ -582,7 +581,6 @@ export async function buildAndValidateCatalogRow(raw, rowNumber, metadata) {
     productName: String(raw.product_name || "").trim(),
     description: String(raw.description || "").trim(),
     shortDescription: String(raw.short_description || "").trim(),
-    productType: String(productTypeId || "2"),
     bundle: null,
     category: categoryOption,
     subCategory: subCategoryOption,

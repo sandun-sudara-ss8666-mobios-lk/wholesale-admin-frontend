@@ -7,7 +7,6 @@ const testDiscountValidation = async () => {
   // Test 1: DiscountType = "NONE", DiscountAmount = ""
   const test1 = {
     productName: "Test Product",
-    productType: "2",
     shortDescription: "Test",
     category: { value: "1", label: "Test" },
     subCategory: { value: "1", label: "Test" },

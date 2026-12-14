@@ -13,7 +13,7 @@ export function catalogProductDetails(item) {
     unit_price: item.sellingPrice ?? item.retail,
     dropship_price: item.wholesale ?? fields.dropshipPrice ?? "",
     price_currency: fields.price_currency ?? "LKR",
-    product_type: { id: Number(fields.productType || 2) }, status: fields.status ?? 1,
+    status: fields.status ?? 1,
     category: relation(fields.category) || { id: item.categoryId, name: String(item.categoryId ?? "") },
     sub_category: relation(fields.subCategory), sub_sub_category: relation(fields.subSubCategory),
     sub_sub_sub_category: relation(fields.subSubSubCategory), brand: relation(fields.brand),
