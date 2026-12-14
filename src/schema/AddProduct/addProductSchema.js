@@ -7,7 +7,6 @@ const unitPriceRegex = /^(?=.*\d)^(\d{1,3}(,\d{3})*|\d+)(\.\d{1,2})?$/;
 export const addNewProductSchema = yup.object().shape({
   productName: yup.string().required("Product Name is required"),
 
-  productType: yup.string().required("Product Type is required"),
 
   description: yup.string().optional(),
 
@@ -58,23 +57,15 @@ export const generalSetupSchema = yup.object().shape({
   brand: yup
     .object()
     .shape({
-      value: yup.string(),
+      value: yup.string().required("Brand is required"),
       label: yup.string(),
     })
     .nullable()
-    .when("productType", {
-      is: "2",
-      then: (schema) => schema.required("Brand is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+    .required("Brand is required"),
 
   productSKU: yup.string().optional(),
 
-  unit: yup.string().when("productType", {
-    is: "2",
-    then: (schema) => schema.required("Unit is required"),
-    otherwise: (schema) => schema.notRequired(),
-  }),
+  unit: yup.string().required("Unit is required"),
 
   //searchtags: yup.string().optional(),
 
@@ -108,35 +99,25 @@ export const pricingAndOthersSchema = yup.object().shape({
     )
     .required("Unit Price is required"),
 
-  MinimumOrderQty: yup.string().when("productType", {
-    is: "2",
-    then: (schema) =>
-      schema
-        .required("Minimum Order Qty is required")
-        .matches(positiveNumberRegex, "Must be a positive number")
-        .test("is-greater-than-zero", "Must be greater than zero", (value) => {
-          if (value) {
-            return parseInt(value, 10) > 0;
-          }
-          return true;
-        }),
-    otherwise: (schema) => schema.notRequired(),
-  }),
+  MinimumOrderQty: yup.string()
+    .required("Minimum Order Qty is required")
+    .matches(positiveNumberRegex, "Must be a positive number")
+    .test("is-greater-than-zero", "Must be greater than zero", (value) => {
+      if (value) {
+        return parseInt(value, 10) > 0;
+      }
+      return true;
+    }),
 
-  CurrentStockQty: yup.string().when("productType", {
-    is: "2",
-    then: (schema) =>
-      schema
-        .required("Current Stock Quantity is required")
-        .matches(positiveNumberRegex, "Must be positive number")
-        .test("is-greater-than-zero", "Must be greater than zero", (value) => {
-          if (value) {
-            return parseInt(value, 10) > 0;
-          }
-          return true;
-        }),
-    otherwise: (schema) => schema.notRequired(),
-  }),
+  CurrentStockQty: yup.string()
+    .required("Current Stock Quantity is required")
+    .matches(positiveNumberRegex, "Must be positive number")
+    .test("is-greater-than-zero", "Must be greater than zero", (value) => {
+      if (value) {
+        return parseInt(value, 10) > 0;
+      }
+      return true;
+    }),
 
   // DiscountAmount: yup
   // .string()
@@ -204,14 +185,8 @@ export const pricingAndOthersSchema = yup.object().shape({
   ShippingMethod: yup
     .array()
     .of(yup.string())
-    .when("productType", {
-      is: "2",
-      then: (schema) =>
-        schema
-          .min(1, "At least one shipping method must be selected")
-          .required("Shipping Method is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+    .min(1, "At least one shipping method must be selected")
+    .required("Shipping Method is required"),
 
   // ShippingCost: yup.string().when("ShippingMethod", {
   //   is: (methods) => methods && methods.includes("ShippingAvailable"),
@@ -289,17 +264,17 @@ export const pricingAndOthersSchema = yup.object().shape({
 export const productVariationSetupSchema = yup.object().shape({
   combinations: yup.array().of(
     yup.object().shape({
-      //  variation: yup.string().required('Attribute Variation is required'),
-      image: yup.string().required("Image is required"),
-      price: yup
-        .string()
-        .required("Price is required")
-        .matches(positiveNumberRegex, "Price must be a positive number"),
-      // sku: yup.string().required('SKU is required'),
-      stock: yup
-        .string()
-        .required("Stock is required")
-        .matches(positiveNumberRegex, "Stock must be a positive number"),
+  //  variation: yup.string().required('Attribute Variation is required'),
+  image: yup.string().required("Image is required"),
+  price: yup
+    .string()
+    .required("Price is required")
+    .matches(positiveNumberRegex, "Price must be a positive number"),
+  // sku: yup.string().required('SKU is required'),
+  stock: yup
+    .string()
+    .required("Stock is required")
+    .matches(positiveNumberRegex, "Stock must be a positive number"),
     })
   ),
 });

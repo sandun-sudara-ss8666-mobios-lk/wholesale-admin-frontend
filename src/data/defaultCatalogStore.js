@@ -19,7 +19,6 @@ function buildDefaultDetails(item) {
     productName: item.title,
     shortDescription: item.shortDescription || "",
     description: item.description || "",
-    productType: "2",
     bundle: null,
     category: { value: String(categoryId), label: categoryName },
     subCategory: { value: "1", label: item.subCategory || categoryName },

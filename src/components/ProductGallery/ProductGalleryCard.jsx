@@ -57,10 +57,6 @@ function ProductGalleryCard({ product }) {
                 <td>{product.category}</td>
               </tr>
               <tr>
-                <td style={{ fontWeight: 'bold', paddingRight: '8px' }}>Product Type:</td>
-                <td>{product.productType}</td>
-              </tr>
-              <tr>
                 <td style={{ fontWeight: 'bold', paddingRight: '8px' }}>Product Unit:</td>
                 <td>{product.productUnit}</td>
               </tr>
@@ -90,7 +86,6 @@ ProductGalleryCard.propTypes = {
     title: PropTypes.string.isRequired,
     brand: PropTypes.string.isRequired,
     category: PropTypes.string.isRequired,
-    productType: PropTypes.string.isRequired,
     productUnit: PropTypes.string.isRequired,
     currentStock: PropTypes.number.isRequired,
     sku: PropTypes.string.isRequired,

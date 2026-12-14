@@ -34,7 +34,7 @@ function Category() {
           id: item.id,
           categoryImage: `${BASE_URL}/media/${item.icon}?type=category`,
           name: item.name,
-          priority: item.priority.toString(),
+          priority: item.priority == null ? '' : String(item.priority),
           homeCategoryStatus: item.homeStatus ? 'Active' : 'Inactive',
           banners: item.banners,
         }));

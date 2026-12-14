@@ -1,24 +1,19 @@
-import { Box, Grid, FormControl, FormControlLabel, Radio, RadioGroup, Checkbox, Typography, CircularProgress } from '@mui/material';
+import { Box, Grid, FormControlLabel, Checkbox, Typography, CircularProgress } from '@mui/material';
 import PropTypes from 'prop-types';
 import { useState, useEffect } from 'react';
 import MTextField from '../../MarketTextField/MTextField';
 import MDescription from '../../MarketDescription/MDescription';
 import MDropDown from '../../MarketDropDown/MDropDown';
-import { Controller, useWatch } from 'react-hook-form';
-import { apiGet, apiPost } from '../../../api/apiManager';
+import { Controller } from 'react-hook-form';
+import { apiPost } from '../../../api/apiManager';
 import { useUserId } from '../../../hooks/useUserData';
 
 function AddNewProducts({ control, handleSubmit, setValue, productDetails, id }) {
-  const [productTypes, setProductTypes] = useState([]);
   const [isQuotationEnabled, setIsQuotationEnabled] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [bundleOptions, setBundleOptions] = useState([]);
   const userId = useUserId();
 
-  // Watch the productType field from the form state
-  const selectedProductType = useWatch({ control, name: 'productType' });
-
-  // When editing (id exists), prepopulate the form fields including productType.
   useEffect(() => {
     if (id && productDetails) {
       setValue('productName', productDetails.name);
@@ -27,7 +22,6 @@ function AddNewProducts({ control, handleSubmit, setValue, productDetails, id })
       setValue('enableQuotation', productDetails.is_quotation_enabled);
       setValue('enableBuyNow', productDetails.is_buy_enabled);
       setValue('showStocks', productDetails.is_show_stock);
-      setValue('productType', String(productDetails.product_type.id));
     }
   }, [id, productDetails, setValue]);
 
@@ -42,25 +36,6 @@ function AddNewProducts({ control, handleSubmit, setValue, productDetails, id })
       setValue('bundle', bundleValue);
     }
   }, [productDetails, setValue]);
-
-  // Fetch product types from API
-  useEffect(() => {
-    const fetchProductTypes = async () => {
-      try {
-        const response = await apiGet({ path: '/product-type/all' });
-        setProductTypes(response.data.data);
-        console.log('Fetched Product Types:', response.data.data);
-        // If not in edit mode, set a default product type.
-        if (!id && response.data.data.length > 0) {
-          setValue('productType', response.data.data[0].id);
-        }
-      } catch (error) {
-        console.error('Error fetching product types:', error);
-      }
-    };
-
-    fetchProductTypes();
-  }, [setValue, id]);
 
   // Fetch bundle options from the API
   useEffect(() => {
@@ -122,11 +97,6 @@ function AddNewProducts({ control, handleSubmit, setValue, productDetails, id })
     console.log('AddNewProduct Form Submitted:', data);
   };
 
-  const handleProductTypeChange = (event) => {
-    setValue('productType', event.target.value);
-    console.log('Selected Product Type:', event.target.value);
-  };
-
   if (isLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
@@ -139,37 +109,6 @@ function AddNewProducts({ control, handleSubmit, setValue, productDetails, id })
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2} sx={{ marginBottom: 0 }}>
-          {/* Product Type */}
-          <Grid item xs={12} sx={{
-            opacity: id ? 0.5 : 1, // Grayed out if id is available
-            pointerEvents: id ? 'none' : 'auto', // Disable interaction if id is available
-          }}>
-            <FormControl component="fieldset">
-              <RadioGroup
-                name="productType"
-                value={selectedProductType || ''}
-                onChange={handleProductTypeChange}
-                row
-              >
-                {productTypes.map((type) => (
-                  <FormControlLabel
-                    key={type.id}
-                    value={String(type.id)}  // Ensure this matches the stringified ID
-                    control={<Radio />}
-                    label={type.name}
-                  />
-                ))}
-              </RadioGroup>
-            </FormControl>
-          </Grid>
-
-          {/* Hidden input for productType */}
-          <input
-            type="hidden"
-            name="productType"
-            {...control.register('productType')}
-          />
-
           {/* Select Bundle Dropdown */}
           <Grid item xs={6}>
             <MDropDown
@@ -183,78 +122,76 @@ function AddNewProducts({ control, handleSubmit, setValue, productDetails, id })
           </Grid>
 
           {/* Product-Specific Options */}
-          {selectedProductType === '2' && (
-            <Grid container item xs={12} spacing={2} sx={{ display: 'flex', alignItems: 'center' }}>
-              {isQuotationEnabled && (
-                <Grid item>
-                  <Controller
-                    name="enableQuotation"
-                    control={control}
-                    defaultValue={false}
-                    render={({ field }) => (
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={field.value}
-                            onChange={(e) => field.onChange(e.target.checked)}
-                          />
-                        }
-                        label={<Typography sx={{ fontSize: '0.875rem' }}>Enable Quotation</Typography>}
+          <Grid container item xs={12} spacing={2} sx={{ display: 'flex', alignItems: 'center' }}>
+            {isQuotationEnabled && (
+              <Grid item>
+                <Controller
+                  name="enableQuotation"
+                  control={control}
+                  defaultValue={false}
+                  render={({ field }) => (
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={field.value}
+                          onChange={(e) => field.onChange(e.target.checked)}
+                        />
+                      }
+                      label={<Typography sx={{ fontSize: '0.875rem' }}>Enable Quotation</Typography>}
+                    />
+                  )}
+                />
+              </Grid>
+            )}
+            <Grid item>
+              <Controller
+                name="enableBuyNow"
+                control={control}
+                defaultValue={false}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
                       />
-                    )}
+                    }
+                    label={<Typography sx={{ fontSize: '0.875rem' }}>Enable Buy Now</Typography>}
                   />
-                </Grid>
-              )}
-              <Grid item>
-                <Controller
-                  name="enableBuyNow"
-                  control={control}
-                  defaultValue={false}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={field.value}
-                          onChange={(e) => field.onChange(e.target.checked)}
-                        />
-                      }
-                      label={<Typography sx={{ fontSize: '0.875rem' }}>Enable Buy Now</Typography>}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item>
-                <Controller
-                  name="showStocks"
-                  control={control}
-                  defaultValue={false}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={field.value}
-                          onChange={(e) => field.onChange(e.target.checked)}
-                        />
-                      }
-                      label={<Typography sx={{ fontSize: '0.875rem' }}>Show Stocks</Typography>}
-                    />
-                  )}
-                />
-              </Grid>
+                )}
+              />
             </Grid>
-          )}
+            <Grid item>
+              <Controller
+                name="showStocks"
+                control={control}
+                defaultValue={false}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      />
+                    }
+                    label={<Typography sx={{ fontSize: '0.875rem' }}>Show Stocks</Typography>}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
 
-          {/* Product/Service Name */}
+          {/* Product Name */}
           <Grid item xs={12}>
             <Controller
               name="productName"
               control={control}
-              rules={{ required: `${selectedProductType === '2' ? 'Product' : 'Service'} Name is required` }}
+              rules={{ required: 'Product Name is required' }}
               render={({ field }) => (
                 <MTextField
                   {...field}
-                  label={selectedProductType === '2' ? 'Product Name' : 'Service Name'}
-                  placeholder={`Enter ${selectedProductType === '2' ? 'Product' : 'Service'} Name`}
+                  label="Product Name"
+                  placeholder="Enter Product Name"
                   required
                 />
               )}

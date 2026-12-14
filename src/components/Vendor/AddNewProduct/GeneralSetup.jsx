@@ -15,16 +15,12 @@ import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { apiGet, apiPost } from "../../../api/apiManager";
 
-function GeneralSetup({ masterLayout = false, control, productType, productDetails, setValue, id }) {
+function GeneralSetup({ masterLayout = false, control, productDetails, setValue, id }) {
   const { handleSubmit } = useForm();
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState([]);
-  const [subSubCategoryOptions, setSubSubCategoryOptions] = useState([]);
-  const [subSubSubCategoryOptions, setSubSubSubCategoryOptions] = useState([]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
-  const [selectedSubSubCategory, setSelectedSubSubCategory] = useState(null);
   const [showBadgeLabel, setShowBadgeLabel] = useState(false);
   const theme = useTheme();
 
@@ -91,56 +87,6 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
     fetchSubCategories();
   }, [selectedCategory]);
 
-  // Fetch sub-sub-categories when a sub-category is selected
-  useEffect(() => {
-    const fetchSubSubCategories = async () => {
-      if (!selectedSubCategory) return;
-      try {
-        const response = await apiPost({
-          path: "/sub-sub-category/list",
-          requestBody: { sub_category_id: selectedSubCategory },
-        });
-        if (response.status === 200 || response.status === 201) {
-          const subSubCategories = response.data.data.map((subSubCategory) => ({
-            value: subSubCategory.id,
-            label: subSubCategory.name,
-          }));
-          setSubSubCategoryOptions(subSubCategories);
-        }
-      } catch (error) {
-        console.error("Error fetching sub-subcategories:", error);
-      }
-    };
-
-    fetchSubSubCategories();
-  }, [selectedSubCategory]);
-
-  // Fetch sub-sub-sub-categories when a sub-sub-category is selected
-  useEffect(() => {
-    const fetchSubSubSubCategories = async () => {
-      if (!selectedSubSubCategory) return;
-      try {
-        const response = await apiPost({
-          path: "/sub-sub-sub-category/list",
-          requestBody: { sub_sub_category_id: selectedSubSubCategory },
-        });
-        if (response.status === 200 || response.status === 201) {
-          const subSubSubCategories = response.data.data.map(
-            (subSubSubCategory) => ({
-              value: subSubSubCategory.id,
-              label: subSubSubCategory.name,
-            })
-          );
-          setSubSubSubCategoryOptions(subSubSubCategories);
-        }
-      } catch (error) {
-        console.error("Error fetching sub-sub-subcategories:", error);
-      }
-    };
-
-    fetchSubSubSubCategories();
-  }, [selectedSubSubCategory]);
-
   // Prepopulate the dropdowns if editing an existing product
   useEffect(() => {
     if (productDetails && id) {
@@ -159,8 +105,6 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
           label: productDetails.sub_category.name,
         };
         setValue("subCategory", subCategoryObj);
-        // Our onChange extracts only the id, so we store that
-        setSelectedSubCategory(productDetails.sub_category.id);
       }
 
       // Sub Sub Category (if available)
@@ -170,7 +114,6 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
           label: productDetails.sub_sub_category.name,
         };
         setValue("subSubCategory", subSubCategoryObj);
-        setSelectedSubSubCategory(productDetails.sub_sub_category.id);
       }
 
       // Sub Sub Sub Category (if available)
@@ -235,7 +178,7 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
   const fieldsGrid = (
     <Grid container spacing={2} sx={{ marginBottom: masterLayout ? 0 : 2 }}>
       {/* Product SKU (side-by-side with Category in master layout) */}
-      {masterLayout && productType == "2" && (
+      {masterLayout && (
         <Grid item xs={12} md={6}>
           <MTextField
             control={control}
@@ -247,7 +190,7 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
       )}
 
       {/* Category Dropdown */}
-      <Grid item xs={12} md={masterLayout ? (productType == "2" ? 6 : 12) : 12}>
+      <Grid item xs={12} md={masterLayout ? 6 : 12}>
         <MSearchableDropdown
           control={control}
           label="Category"
@@ -275,8 +218,7 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
           placeholder="Select Sub Category"
           fullWidth
           required
-          onChange={(value) => {
-            setSelectedSubCategory(value?.value || null);
+          onChange={() => {
             setValue("subSubCategory", null);
             setValue("subSubSubCategory", null);
           }}
@@ -293,31 +235,11 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
           placeholder="Select Brand"
           fullWidth
           required
-          onChange={(value) => {
-            setSelectedSubCategory(value?.value || null);
-          }}
         />
       </Grid>
 
-      {/* Sub Sub Category Dropdown */}
-      {productType == "1" && (
-        <Grid item xs={12} md={6}>
-          <MSearchableDropdown
-            control={control}
-            label="Product type"
-            name="subSubCategory"
-            options={subSubCategoryOptions}
-            placeholder="Physical"
-            fullWidth
-            onChange={(value) =>
-              setSelectedSubSubCategory(value?.value || "")
-            }
-          />
-        </Grid>
-      )}
-
       {/* Product SKU (original position for non-master layout) */}
-      {!masterLayout && productType == "2" && (
+      {!masterLayout && (
         <Grid item xs={12} md={6}>
           <MTextField
             control={control}
@@ -328,67 +250,49 @@ function GeneralSetup({ masterLayout = false, control, productType, productDetai
         </Grid>
       )}
 
-      {/* Sub Sub Sub Category Dropdown */}
-      {productType != "2" && (
-        <Grid item xs={12}>
-          <MSearchableDropdown
-            control={control}
-            label="Search tags"
-            name="subSubSubCategory"
-            options={subSubSubCategoryOptions}
-            placeholder="Enter Tag"
-            fullWidth
-          />
-        </Grid>
-      )}
-
       {/* Unit Dropdown */}
-      {productType != "1" && (
-        <Grid item xs={12} md={6}>
-          <MDropDown
-            control={control}
-            label="Unit"
-            name="unit"
-            options={[
-              { value: "piece", label: "Piece" },
-              { value: "gram", label: "Gram" },
-              { value: "kilogram", label: "Kilogram" },
-              { value: "liter", label: "Liter" },
-              { value: "milliliter", label: "Milliliter" },
-              { value: "box", label: "Box" },
-              { value: "bottle", label: "Bottle" },
-              { value: "packet", label: "Packet" },
-              { value: "can", label: "Can" },
-              { value: "dozen", label: "Dozen" },
-              { value: "each", label: "Each" },
-            ]}
-            placeholder="Select Unit"
-            fullWidth
-            required
-          />
-        </Grid>
-      )}
+      <Grid item xs={12} md={6}>
+        <MDropDown
+          control={control}
+          label="Unit"
+          name="unit"
+          options={[
+            { value: "piece", label: "Piece" },
+            { value: "gram", label: "Gram" },
+            { value: "kilogram", label: "Kilogram" },
+            { value: "liter", label: "Liter" },
+            { value: "milliliter", label: "Milliliter" },
+            { value: "box", label: "Box" },
+            { value: "bottle", label: "Bottle" },
+            { value: "packet", label: "Packet" },
+            { value: "can", label: "Can" },
+            { value: "dozen", label: "Dozen" },
+            { value: "each", label: "Each" },
+          ]}
+          placeholder="Select Unit"
+          fullWidth
+          required
+        />
+      </Grid>
 
       {/* Search Tags */}
-      {productType != "1" && (
-        <Grid item xs={12} md={masterLayout ? 6 : 12}>
-          <Controller
-            control={control}
-            name="searchtags"
-            defaultValue={[]}
-            render={({ field: { value, ...fieldRest } }) => (
-              <ChipTextFieldSTag
-                value={value}
-                onChipChange={() => {}}
-                control={control}
-                name="searchtags"
-                label="Keywords (Characters must be 100 or fewer)"
-                {...fieldRest}
-              />
-            )}
-          />
-        </Grid>
-      )}
+      <Grid item xs={12} md={masterLayout ? 6 : 12}>
+        <Controller
+          control={control}
+          name="searchtags"
+          defaultValue={[]}
+          render={({ field: { value, ...fieldRest } }) => (
+            <ChipTextFieldSTag
+              value={value}
+              onChipChange={() => {}}
+              control={control}
+              name="searchtags"
+              label="Keywords (Characters must be 100 or fewer)"
+              {...fieldRest}
+            />
+          )}
+        />
+      </Grid>
 
       {/* Merchandising Badges */}
       <Grid item xs={12}>
@@ -523,10 +427,10 @@ GeneralSetup.propTypes = {
   catalogMode: PropTypes.bool,
   masterLayout: PropTypes.bool,
   control: PropTypes.object.isRequired,
-  productType: PropTypes.string.isRequired,
   productDetails: PropTypes.object,
   setValue: PropTypes.func.isRequired,
   id: PropTypes.string,
 };
 
 export default GeneralSetup;
+tup;

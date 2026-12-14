@@ -4,7 +4,6 @@
 // Sample test data that should pass validation
 const testFormData = {
   productName: "Test Product",
-  productType: "2", // Product type 2 for physical product
   description: "Test description",
   shortDescription: "Test short description",
   category: { value: "1", label: "Test Category" },

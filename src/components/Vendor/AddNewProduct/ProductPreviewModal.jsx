@@ -377,7 +377,6 @@ ProductPreviewModal.propTypes = {
     ),
     productName: PropTypes.string,
     shortDescription: PropTypes.string,
-    productType: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     unitPrice: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     dropshipPrice: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     DiscountAmount: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),

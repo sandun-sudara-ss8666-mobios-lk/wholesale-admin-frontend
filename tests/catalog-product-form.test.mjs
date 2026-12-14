@@ -25,3 +25,12 @@ test('the full product form restores master defaults and live stock', () => {
   assert.equal(details.thumbnail, 'front.jpg');
   assert.deepEqual(details.image, [{ name: 'back.jpg' }]);
 });
+
+test('physical product fields are validated without a type selection', async () => {
+  const { combinedProductSchema } = await import('../src/schema/AddProduct/combinedProductSchema.js');
+  for (const field of ['brand', 'unit', 'MinimumOrderQty', 'CurrentStockQty', 'ShippingMethod']) {
+    await assert.rejects(combinedProductSchema.validateAt(field, {}), { name: 'ValidationError' });
+  }
+  await combinedProductSchema.validateAt('ShippingCost', { ShippingMethod: ['PickupAvailable'] });
+  await assert.rejects(combinedProductSchema.validateAt('ShippingCost', { ShippingMethod: ['ShippingAvailable'] }));
+});
