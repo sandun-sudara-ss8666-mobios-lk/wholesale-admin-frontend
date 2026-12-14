@@ -5,7 +5,7 @@ import { Alert, Button, CircularProgress, Pagination, Tab, Tabs } from "@mui/mat
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import {
   Ban, CalendarDays, CircleCheck, CirclePause, Clock3, ExternalLink, Eye,
-  Link2, Mail, MapPin, Package, Pencil, Phone, Store,
+  Link2, Mail, MapPin, Package, Phone, Store,
 } from "lucide-react";
 import { getSeller, sellerError } from "../../../service/VendorManagementService";
 import { catalogueStatuses, sellerCount, sellerDate, sellerDetailsPath, sellerName, sellerStatuses, sellerWhatsApp } from "./sellerDirectory";
@@ -80,7 +80,7 @@ function ActivityTab({ detail }) {
   );
 }
 
-export default function SellerDetailsPanel({ seller, catalogueTotal, revision, onEdit, onStatus, updating }) {
+export default function SellerDetailsPanel({ seller, catalogueTotal, revision, onStatus, updating }) {
   const [tab, setTab] = useState(0);
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
@@ -138,7 +138,6 @@ export default function SellerDetailsPanel({ seller, catalogueTotal, revision, o
             )}
           </div>
           <div className="seller-detail-actions">
-            <button type="button" className="seller-button" onClick={() => onEdit(summary)} disabled={updating}><Pencil size={15} /> Edit Seller</button>
             {summary.status !== "SUSPENDED" && <button type="button" className="seller-button seller-warn" onClick={() => onStatus(summary, "SUSPENDED")} disabled={updating}><CirclePause size={15} /> Suspend</button>}
             {summary.status !== "INACTIVE" && <button type="button" className="seller-button seller-danger" onClick={() => onStatus(summary, "INACTIVE")} disabled={updating}><Ban size={15} /> Deactivate</button>}
             {summary.status !== "ACTIVE" && <button type="button" className="seller-button seller-success" onClick={() => onStatus(summary, "ACTIVE")} disabled={updating}><CircleCheck size={15} /> Activate</button>}

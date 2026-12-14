@@ -4,13 +4,12 @@ import { Link } from "react-router-dom";
 import { Alert, Checkbox, CircularProgress, Menu, MenuItem, Pagination } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import {
-  Ban, CircleCheck, CirclePause, Download, Eye, MoreHorizontal, Pencil,
+  Ban, CircleCheck, CirclePause, Download, Eye, MoreHorizontal,
   Plus, RotateCcw, Search, Users,
 } from "lucide-react";
 import { exportSellers, listSellers, sellerError, updateSellerStatus } from "../../../service/VendorManagementService";
 import { confirmDialog } from "../../../utils/swalHelper";
 import SellerDetailsPanel from "./SellerDetailsPanel";
-import { EditSellerDialog } from "./SellerDialogs";
 import { catalogueStatuses, downloadSellerFile, sellerCount, sellerDate, sellerDetailsPath, sellerName, sellerStatuses, sellerWhatsApp } from "./sellerDirectory";
 import "./vendorManagement.css";
 
@@ -40,7 +39,7 @@ function SellerMetrics({ counts }) {
   );
 }
 
-function SellerTable({ sellers, catalogueTotal, activeId, checked, loading, error, onCheck, onCheckAll, onView, onEdit, onMenu }) {
+function SellerTable({ sellers, catalogueTotal, activeId, checked, loading, error, onCheck, onCheckAll, onView, onMenu }) {
   const allChecked = sellers.length > 0 && checked.size === sellers.length;
   return (
     <div className="seller-table-wrap">
@@ -71,7 +70,6 @@ function SellerTable({ sellers, catalogueTotal, activeId, checked, loading, erro
               <td>
                 <div className="seller-table-actions" onClick={(event) => event.stopPropagation()}>
                   <button type="button" className="seller-icon-button" onClick={() => onView(seller.id)} aria-label={`View ${sellerName(seller)}`} title="View seller"><Eye size={14} /></button>
-                  <button type="button" className="seller-icon-button" onClick={() => onEdit(seller)} aria-label={`Edit ${sellerName(seller)}`} title="Edit seller"><Pencil size={14} /></button>
                   <button type="button" className="seller-icon-button" onClick={(event) => onMenu({ anchor: event.currentTarget, seller })}
                     aria-label={`More actions for ${sellerName(seller)}`} aria-haspopup="menu" title="More actions"><MoreHorizontal size={14} /></button>
                 </div>
@@ -93,7 +91,6 @@ export default function VendorManagement() {
   const [selectedId, setSelectedId] = useState(null);
   const [checked, setChecked] = useState(new Set());
   const [menu, setMenu] = useState(null);
-  const [editing, setEditing] = useState(null);
   const [exporting, setExporting] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -224,7 +221,7 @@ export default function VendorManagement() {
             <SellerTable sellers={sellers} catalogueTotal={data?.catalogueTotal ?? 0} activeId={selected?.id} checked={checked} loading={!current} error={current?.error}
               onCheck={(id) => setChecked((previous) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
               onCheckAll={(_, next) => setChecked(new Set(next ? sellers.map(({ id }) => id) : []))}
-              onView={viewSeller} onEdit={setEditing} onMenu={setMenu} />
+              onView={viewSeller} onMenu={setMenu} />
 
             <div className="seller-pagination">
               <span>{total ? `Showing ${sellerCount.format((page - 1) * limit + 1)}–${sellerCount.format(Math.min(page * limit, total))} of ${sellerCount.format(total)} sellers` : current && !current.error ? "0 sellers" : ""}</span>
@@ -240,7 +237,7 @@ export default function VendorManagement() {
         </div>
 
         <SellerDetailsPanel key={selected?.id ?? "empty"} seller={selected} catalogueTotal={data?.catalogueTotal ?? 0}
-          revision={revision} onEdit={setEditing} onStatus={changeStatus} updating={updating} />
+          revision={revision} onStatus={changeStatus} updating={updating} />
       </div>
 
       <Menu anchorEl={menu?.anchor} open={!!menu} onClose={() => setMenu(null)}>
@@ -249,7 +246,6 @@ export default function VendorManagement() {
           <MenuItem key={status} disabled={updating} onClick={() => changeStatus(menu.seller, status)}>{label}</MenuItem>
         ))}
       </Menu>
-      {editing && <EditSellerDialog seller={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh("Seller details saved."); }} />}
     </section>
   );
 }

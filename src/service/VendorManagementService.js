@@ -1,4 +1,4 @@
-import { apiGet, apiPatch, apiPost } from "../api/apiManager";
+import { apiGet, apiPost } from "../api/apiManager";
 
 const directory = "/vendor/admin/directory";
 
@@ -18,10 +18,6 @@ export async function getSeller(id, page, signal) {
   const { data } = await apiGet({ path: `${directory}/${id}?${query({ page, limit: 8 })}`, signal });
   if (Number(data?.id) !== id || !Array.isArray(data.listings)) throw new Error("The seller details response was incomplete.");
   return data;
-}
-
-export async function editSeller(id, contact) {
-  await apiPatch({ path: `${directory}/${id}`, requestBody: contact });
 }
 
 export async function updateSellerStatus(id, status) {
