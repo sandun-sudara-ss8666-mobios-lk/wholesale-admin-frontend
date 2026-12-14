@@ -460,7 +460,7 @@ export default function CatalogExplorer() {
       )}
 
       {/* First-Time Login Onboarding Banner */}
-      {firstLogin && (
+      {/* {firstLogin && (
         <Card
           elevation={0}
           sx={{
@@ -486,7 +486,7 @@ export default function CatalogExplorer() {
             </Typography>
           </Box>
         </Card>
-      )}
+      )} */}
 
       {/* Filter and Search Bar */}
       <Card
