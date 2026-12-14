@@ -72,7 +72,9 @@ export const reportMenuItems = [
   {
     id: "reports-analysis-title",
     title: "REPORTS & ANALYSIS",
+    icon: ChartLine,
     isTitle: true,
+    permission: "is_reports_and_analysis",
     reportMenu: true,
     children: reports.map((report) => ({
       id: report.id,
@@ -86,7 +88,9 @@ export const reportMenuItems = [
   {
     id: "report-resources-title",
     title: "REPORT RESOURCES",
+    icon: FileText,
     isTitle: true,
+    permission: "is_reports_and_analysis",
     reportMenu: true,
     children: [
       {

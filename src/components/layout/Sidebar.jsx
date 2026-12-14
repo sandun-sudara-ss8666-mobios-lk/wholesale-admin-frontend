@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {useMemo, useState} from "react";
 import {
     alpha,
     Box,
@@ -9,9 +9,8 @@ import {
     List,
     ListItem,
     ListItemButton,
-    ListItemIcon,
-    ListItemText,
     Tooltip,
+    Typography,
     useMediaQuery,
     useTheme,
 } from "@mui/material";
@@ -36,7 +35,23 @@ const REPORT_ACTIVE_BACKGROUND = "#142434";
 const REPORT_ACTIVE_COLOR = "#30d5ef";
 const REPORT_TEXT_COLOR = "#f1f5fb";
 
-export const Sidebar = ({ open, items, onClose }) => {
+function filterItems(items, query, expanded) {
+  return items.reduce((matches, item) => {
+    if (item.title.toLowerCase().includes(query)) {
+      matches.push(item);
+      if (item.children) expanded.add(item.id);
+    } else if (item.children) {
+      const children = filterItems(item.children, query, expanded);
+      if (children.length) {
+        matches.push({ ...item, children });
+        expanded.add(item.id);
+      }
+    }
+    return matches;
+  }, []);
+}
+
+export const Sidebar = ({ open, items, onOpen, onClose }) => {
   const theme = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -51,76 +66,48 @@ export const Sidebar = ({ open, items, onClose }) => {
   const isVendorAdmin = useIsVendorAdmin();
   const isSubVendor = useIsSubVendor();
 
-  const [expandedItems, setExpandedItems] = useState([]);
-  const [filteredItems, setFilteredItems] = useState(items);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedItems, setExpandedItems] = useState({});
+  const [search, setSearch] = useState({ query: "", expandedItems: {} });
+  const searchTerm = search.query.trim().toLowerCase();
 
+  const setSearchQuery = (query) => setSearch({ query, expandedItems: {} });
 
-  const handleExpand = (itemId) => {
-    setExpandedItems((prev) =>
-      prev.includes(itemId)
-        ? prev.filter((id) => id !== itemId)
-        : [...prev, itemId]
-    );
+  const handleExpand = (itemId, isExpanded) => {
+    if (searchTerm) {
+      setSearch((previous) => ({
+        ...previous,
+        expandedItems: { ...previous.expandedItems, [itemId]: !isExpanded },
+      }));
+    } else {
+      setExpandedItems((previous) => ({ ...previous, [itemId]: !isExpanded }));
+    }
   };
 
-  const handleItemClick = (item) => {
-    if (item.children && !searchQuery) {
-      const wasExpanded = expandedItems.includes(item.id);
-      handleExpand(item.id);
+  const handleItemClick = (item, isExpanded) => {
+    if (item.children) {
+      if (!open) {
+        handleExpand(item.id, false);
+        onOpen();
+        return;
+      }
+      handleExpand(item.id, isExpanded);
 
-      // Navigate to first child when expanding
-      if (!wasExpanded) {
-        const firstChild = item.children.find((child) => child.path && isItemVisible(child));
+      if (!item.isTitle && !isExpanded && !searchTerm) {
+        const firstChild = item.children.find((child) => child.path);
         if (firstChild) {
           navigate(firstChild.path);
-          if (isMobile && onClose) onClose(); // Close drawer on mobile
+          if (isMobile && onClose) onClose();
         }
       }
     } else if (item.path) {
       navigate(item.path);
       setSearchQuery("");
-      if (isMobile && onClose) onClose(); // Close drawer on mobile
+      if (isMobile && onClose) onClose();
     }
-  };
-
-  const isItemVisible = (item) => {
-    if (item.id === "central-catalog") return isSuperAdmin;
-    if (item.reportMenu) {
-      return Boolean(
-        reportsRole && (!item.reportRole || item.reportRole === reportsRole)
-      );
-    }
-    if (!item.roles) return true;
-
-    // Sub-vendors have no wholesale catalog access per contract Section 2
-    if (isSubVendor && (item.id === "dropship-catalog" || item.id === "central-catalog")) {
-      return false;
-    }
-
-    // Super Admin and MainVendor have the same wholesale management capabilities
-    if (
-      isWholesaleManager &&
-      (item.roles.includes("Admin") ||
-        item.roles.includes("MainVendor") ||
-        item.roles.includes("WholesaleManager"))
-    ) {
-      return true;
-    }
-
-    // Regular Vendor Admin access
-    if (
-      isVendorAdmin &&
-      (item.roles.includes("Vendor") || item.roles.includes("VendorAdmin"))
-    ) {
-      return true;
-    }
-
-    return item.roles.includes(userRole);
   };
 
   const isItemActive = (item) => {
-    if (item.path === location.pathname) return true;
+    if (item.path && (item.path === location.pathname || location.pathname.startsWith(`${item.path}/details/`))) return true;
     if (item.reportMenu && item.path) {
       return [item.path, sampleReportPath(item.path)].includes(currentReportPath);
     }
@@ -130,346 +117,173 @@ export const Sidebar = ({ open, items, onClose }) => {
     return false;
   };
 
-  const filterItems = useCallback((items, query, expanded) => {
-    return items.reduce((acc, item) => {
-      if (item.title.toLowerCase().includes(query.toLowerCase())) {
-        acc.push(item);
-        if (item.children) {
-          expanded.add(item.id);
-        }
-      } else if (item.children) {
-        const filteredChildren = filterItems(item.children, query, expanded);
-        if (filteredChildren.length) {
-          acc.push({ ...item, children: filteredChildren });
-          expanded.add(item.id);
-        }
-      }
-      return acc;
-    }, []);
-  }, []);
-
-  // Step 1: Create filteredMenuItems based on sideProperty and roles
   const filteredMenuItems = useMemo(() => {
-    const availableItems = items.filter(
-      (item) =>
-        !item.reportMenu ||
-        (reportsRole && (!item.reportRole || item.reportRole === reportsRole))
-    );
-    if (Object.keys(sideProperty).length === 0) {
-      return availableItems;
+    const hasSectionPermissions = Object.keys(sideProperty).length > 0;
+
+    function canViewByRole(item) {
+      if (item.id === "central-catalog") return isSuperAdmin;
+      if (item.id === "dropship-catalog" && isSubVendor) return false;
+      if (item.reportMenu) {
+        return Boolean(reportsRole && (!item.reportRole || item.reportRole === reportsRole));
+      }
+      if (!item.roles) return true;
+
+      return item.roles.includes(userRole) ||
+        (isWholesaleManager && item.roles.some((role) => ["Admin", "MainVendor", "WholesaleManager"].includes(role))) ||
+        (isVendorAdmin && item.roles.some((role) => role === "Vendor" || role === "VendorAdmin"));
     }
 
-    let currentSectionVisible = false;
-    const sectionToPropertyMap = {
-      DASHBOARD: "is_dashboard",
-      // 'POS' : 'is_pos',
-      TEMPLATES: "is_templates",
-      "ORDER MANAGEMENT": "is_order_management",
-      "PRODUCT MANAGEMENT": "is_product_management",
-      // 'QUOTATION MANAGEMENT': 'is_quotation_management',
-      "PROMOTION MANAGEMENT": "is_promotion_management",
-      "HELP & SUPPORT": "is_help_and_support",
-      "REPORTS & ANALYSIS": "is_reports_and_analysis",
-      "REPORT RESOURCES": "is_reports_and_analysis",
-      "USER MANAGEMENT": "is_user_management",
-      "SYSTEM SETTINGS": "is_system_settings",
-    };
-
-    return availableItems.reduce((acc, item) => {
-      if (item.id === "dropship-catalog" && userRole === "Vendor" && !isSubVendor) return [...acc, item];
-      // Handle Dashboard
-      if (item.id === "dashboard") {
-        if (sideProperty.is_dashboard === "Y") {
-          acc.push(item);
-        }
-        return acc;
+    function filterItem(item, sectionEnabled) {
+      if (!canViewByRole(item)) return null;
+      const hasCatalogAccess = item.id === "dropship-catalog" && userRole === "Vendor" && !isSubVendor;
+      const enabled = sectionEnabled || hasCatalogAccess;
+      if (item.children) {
+        const children = item.children.map((child) => filterItem(child, enabled)).filter(Boolean);
+        return children.length ? { ...item, children } : null;
       }
-
-      // Handle Pos
-      if (item.id === "pos") {
-        if (sideProperty.is_pos === "Y") {
-          acc.push(item);
-        }
-        return acc;
-      }
-
-      //Handle Templates
-      if (item.id === "templates") {
-        if (sideProperty.is_templates === "Y") {
-          acc.push(item);
-        }
-      }
-
-      // Handle section titles
-      if (item.isTitle) {
-        const propertyKey = sectionToPropertyMap[item.title];
-        const isSectionEnabled = sideProperty[propertyKey] === "Y";
-        const userHasRole =
-          !item.roles ||
-          item.roles.includes(userRole) ||
-          (isWholesaleManager &&
-            (item.roles.includes("Admin") || item.roles.includes("MainVendor"))) ||
-          (isVendorAdmin && item.roles.includes("Vendor"));
-        currentSectionVisible = isSectionEnabled && userHasRole;
-
-        if (currentSectionVisible) {
-          acc.push(item);
-        }
-        return acc;
-      }
-
-      // Handle other items in the current section
-      if (currentSectionVisible) {
-        acc.push(item);
-      }
-
-      return acc;
-    }, []);
-  }, [items, reportsRole, sideProperty, userRole, isWholesaleManager, isVendorAdmin, isSubVendor]);
-
-  // Step 2: Update useEffect to use filteredMenuItems for search
-  useEffect(() => {
-    if (searchQuery) {
-      const expanded = new Set();
-      const result = filterItems(filteredMenuItems, searchQuery, expanded);
-      setExpandedItems([...expanded]);
-      setFilteredItems(result);
-    } else {
-      setFilteredItems(filteredMenuItems);
-      setExpandedItems([]);
+      return enabled ? item : null;
     }
-  }, [searchQuery, filteredMenuItems, filterItems]);
 
-  const renderMenuItem = (item, level = 0, isSearchMode = false) => {
-    if (!isItemVisible(item)) return null;
+    return items.map((item) => {
+      const sectionEnabled = !hasSectionPermissions || sideProperty[item.permission] === "Y";
+      return filterItem(item, sectionEnabled);
+    }).filter(Boolean);
+  }, [items, reportsRole, sideProperty, userRole, isSuperAdmin, isWholesaleManager, isVendorAdmin, isSubVendor]);
 
-    const isExpanded = expandedItems.includes(item.id);
+  const { filteredItems, searchExpanded } = useMemo(() => {
+    const searchExpanded = new Set();
+    const filteredItems = searchTerm
+      ? filterItems(filteredMenuItems, searchTerm, searchExpanded)
+      : filteredMenuItems;
+    return { filteredItems, searchExpanded };
+  }, [searchTerm, filteredMenuItems]);
+
+  const renderMenuItem = (item, level = 0) => {
+    const { children, count, icon: Icon, isTitle, reportMenu } = item;
     const isActive = isItemActive(item);
+    const isExpanded = searchTerm
+      ? search.expandedItems[item.id] ?? searchExpanded.has(item.id)
+      : expandedItems[item.id] ?? (!isTitle && isActive);
+    const childrenId = `${item.id}-children`;
+    const textColor = reportMenu ? REPORT_TEXT_COLOR : theme.palette.custom.sidebar.textColor;
+    const activeColor = reportMenu ? REPORT_ACTIVE_COLOR : theme.palette.primary.main;
+    const activeBackground = reportMenu ? REPORT_ACTIVE_BACKGROUND : alpha(activeColor, 0.14);
+    const hoverBackground = reportMenu ? REPORT_ACTIVE_BACKGROUND : alpha(textColor, 0.08);
 
-    const reportMenu = item.reportMenu;
-    const selectedColor = reportMenu
-      ? REPORT_ACTIVE_COLOR
-      : theme.palette.primary.main;
-    const textColor = reportMenu
-      ? REPORT_TEXT_COLOR
-      : theme.palette.custom.sidebar.textColor;
-
-    // In the renderMenuItem function where you handle titles:
-    if (item.isTitle) {
-      return (
-        <React.Fragment key={item.id}>
-          <ListItem disablePadding sx={{ pl: open ? level * 2 : 0, py: 1 }}>
-            <ListItemButton
-              onClick={item.children ? () => handleExpand(item.id) : undefined}
-              aria-expanded={item.children ? isExpanded : undefined}
-              aria-controls={item.children ? `${item.id}-children` : undefined}
-              sx={{
-                minHeight: 40,
-                px: open ? 2.5 : 2,
-                justifyContent: open ? "initial" : "center",
-                "&:hover": {
-                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
-                },
-              }}
-            >
-              <ListItemText
-                primary={open ? item.title.toUpperCase() : "..."}
-                primaryTypographyProps={{
-                  variant: "body2",
-                  color: textColor,
-                  style: {
-                    fontWeight: theme.typography.h2.fontWeight,
-                    textAlign: open ? "left" : "center",
-                  },
-                }}
-                sx={{ px: open ? 0 : 1 }}
-              />
-              {open && item.children && (
-                <ChevronRight
-                  size={18}
-                  style={{
-                    color: theme.palette.custom.sidebar.textColor,
-                    transform: isExpanded ? "rotate(90deg)" : "none",
-                    transition: "transform 0.3s",
-                  }}
-                />
-              )}
-            </ListItemButton>
-          </ListItem>
-          {item.children && open && (
-            <Collapse
-              id={`${item.id}-children`}
-              in={isExpanded}
-              timeout="auto"
-              unmountOnExit
-            >
-              <List component="div" disablePadding>
-                {item.children.map((child) =>
-                  renderMenuItem(child, level + 1, isSearchMode)
-                )}
-              </List>
-            </Collapse>
-          )}
-        </React.Fragment>
-      );
-    }
-
-    // Render as a regular clickable item
     return (
-      <React.Fragment key={item.id}>
-        <ListItem
-          disablePadding
-          sx={{
-            display: "block",
-            pl: open ? level * 2 : 0,
-            ...(reportMenu && {
-              backgroundColor: REPORT_BACKGROUND,
-              py: "1.5px",
-            }),
-          }}
-        >
-          <Tooltip
-            title={!open ? item.title : ""}
-            placement="right"
-            arrow
-            disableHoverListener={open}
+      <ListItem key={item.id} disablePadding sx={{ display: "block", my: 0.25, mt: isTitle ? 1 : 0.25 }}>
+        <Tooltip title={open ? "" : item.title} placement="right" arrow>
+          <ListItemButton
+            component="button"
+            type="button"
+            aria-label={open ? undefined : item.title}
+            aria-current={item.path && isActive ? "page" : undefined}
+            aria-expanded={children ? open && isExpanded : undefined}
+            aria-controls={children && open && isExpanded ? childrenId : undefined}
+            onClick={() => handleItemClick(item, isExpanded)}
+            sx={{
+              display: "grid",
+              gridTemplateColumns: open
+                ? `${isTitle ? "" : "20px "}minmax(0, 1fr) auto`
+                : "minmax(0, 1fr)",
+              columnGap: 1,
+              alignItems: "center",
+              width: "100%",
+              minWidth: 0,
+              minHeight: isTitle ? 40 : 38,
+              m: 0,
+              pl: open ? `${10 + level * 12}px` : 0,
+              pr: open ? 1.25 : 0,
+              py: 0.75,
+              borderInlineStart: `2px solid ${isActive ? activeColor : "transparent"}`,
+              color: isActive ? activeColor : textColor,
+              backgroundColor: isActive ? activeBackground : reportMenu ? REPORT_BACKGROUND : "transparent",
+              textAlign: open ? "left" : "center",
+              "&:hover, &.Mui-focusVisible": {
+                backgroundColor: isActive ? activeBackground : hoverBackground,
+              },
+              "&.Mui-focusVisible": {
+                outline: `2px solid ${activeColor}`,
+                outlineOffset: "-2px",
+              },
+            }}
           >
-            <ListItemButton
-              // selected={isActive}
-              aria-current={item.path && isActive ? "page" : undefined}
-              onClick={() => handleItemClick(item)}
-              sx={{
-                minHeight: 40,
-                px: open ? 2.5 : 2,
-                justifyContent: open ? "initial" : "center",
-                transition: theme.transitions.create(
-                  ["background-color", "color"],
-                  {
-                    duration: theme.transitions.duration.shorter,
-                  }
-                ),
+            {(!open || !isTitle) && Icon && (
+              <Box component="span" aria-hidden="true" sx={{
+                gridColumn: 1,
+                gridRow: 1,
+                display: "grid",
+                placeItems: "center",
+                "& > img, & > svg": { display: "block", width: 20, height: 20 },
+              }}>
+                {typeof Icon === "string" ? <img src={Icon} alt="" /> : <Icon />}
+              </Box>
+            )}
 
-                "&.Mui-selected": {
-                  backgroundColor: "transparent",
-                },
-                "&:hover": {
-                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
-                },
-                ...(reportMenu && {
-                  minHeight: 44,
-                  my: 0,
-                  ml: open ? "14px" : "6px",
-                  mr: open ? "5px" : "6px",
-                  pl: open ? "11px" : 0,
-                  pr: open ? "8px" : 0,
-                  py: "9px",
-                  borderRadius: "9px",
-                  borderLeft: `2px solid ${isActive ? selectedColor : "transparent"}`,
-                  backgroundColor: isActive ? REPORT_ACTIVE_BACKGROUND : "transparent",
-                  "&:hover, &.Mui-focusVisible": {
-                    backgroundColor: REPORT_ACTIVE_BACKGROUND,
-                  },
-                }),
-              }}
-            >
-              {item.icon && (
-                <ListItemIcon
-                  sx={{
-                    minWidth: reportMenu ? 18 : 0,
-                    mr: open ? (reportMenu ? "10px" : 1) : "auto",
-                    ml: !open && reportMenu ? "auto" : undefined,
-                    justifyContent: "center",
-                    color: isActive
-                      ? selectedColor
-                      : reportMenu ? "#dce5f3" : textColor,
-                  }}
-                >
-                  {typeof item.icon === "string" ? (
-                    <img
-                      src={item.icon}
-                      alt={`${item.title} icon`}
-                      style={{ width: 24, height: 24 }}
-                    />
-                  ) : (
-                    <item.icon
-                      aria-hidden="true"
-                      size={reportMenu ? 17 : undefined}
-                      strokeWidth={reportMenu ? 1.75 : undefined}
-                      style={{ fontSize: 24 }}
-                    />
-                  )}
-                </ListItemIcon>
-              )}
-              {open && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    flex: 1,
-                    minWidth: reportMenu ? 0 : undefined,
-                  }}
-                >
-                  <ListItemText
-                    primary={item.title}
-                    primaryTypographyProps={{
-                      style: {
-                        fontSize: theme.typography.body2.fontSize,
-                        ...(reportMenu && {
-                          fontFamily: "Arial, sans-serif",
-                          fontSize: "14px",
-                          fontWeight: 500,
-                          lineHeight: 1.22,
-                          whiteSpace: "normal",
-                        }),
-                      },
-                    }}
+            {(open || !Icon) && (
+              <Typography component="span" sx={{
+                gridColumn: open && !isTitle ? 2 : 1,
+                gridRow: 1,
+                minWidth: 0,
+                fontSize: isTitle ? "0.8125rem" : "0.875rem",
+                fontWeight: isTitle ? 700 : children || isActive ? 600 : 500,
+                lineHeight: 1.35,
+                whiteSpace: "normal",
+                overflowWrap: "anywhere",
+              }}>
+                {open ? item.title : item.title[0]}
+              </Typography>
+            )}
+
+            {open && (count != null || children) && (
+              <Box component="span" sx={{
+                gridColumn: -2,
+                gridRow: 1,
+                display: "flex",
+                alignItems: "center",
+                justifySelf: "end",
+                gap: 0.75,
+              }}>
+                {count != null && (
+                  <Chip
+                    component="span"
+                    label={count}
+                    title={String(count)}
+                    size="small"
                     sx={{
-                      opacity: open ? 1 : 0,
-                      color: isActive ? selectedColor : textColor,
-                      ...(reportMenu && { my: 0 }),
+                      minWidth: 24,
+                      maxWidth: 80,
+                      height: 22,
+                      fontVariantNumeric: "tabular-nums",
+                      backgroundColor: alpha(textColor, 0.1),
+                      color: textColor,
                     }}
                   />
-                  {item.count !== undefined && (
-                    <Chip
-                      label={item.count}
-                      size="small"
-                      sx={{
-                        ml: 1,
-                        backgroundColor: alpha(
-                          theme.palette.custom.sidebar.textColor,
-                          0.08
-                        ),
-                        color: theme.palette.custom.sidebar.textColor,
-                      }}
-                    />
-                  )}
-                </Box>
-              )}
+                )}
+                {children && (
+                  <Box component="span" aria-hidden="true" sx={{
+                    width: 20,
+                    flexShrink: 0,
+                    display: "grid",
+                    placeItems: "center",
+                  }}>
+                    <ChevronRight size={16} style={{
+                      transform: isExpanded ? "rotate(90deg)" : undefined,
+                      transition: "transform 180ms ease",
+                    }} />
+                  </Box>
+                )}
+              </Box>
+            )}
+          </ListItemButton>
+        </Tooltip>
 
-              {open && item.children && (
-                <ChevronRight
-                  size={18}
-                  style={{
-                    color: theme.palette.custom.sidebar.textColor,
-                    transform: isExpanded ? "rotate(90deg)" : "none",
-                    transition: "transform 0.3s",
-                  }}
-                />
-              )}
-            </ListItemButton>
-          </Tooltip>
-        </ListItem>
-        {item.children && open && (
-          <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
-              {item.children.map((child) =>
-                renderMenuItem(child, level + 1, isSearchMode)
-              )}
-            </List>
+        {children && open && (
+          <Collapse id={childrenId} in={isExpanded} timeout="auto" unmountOnExit>
+            <List disablePadding>{children.map((child) => renderMenuItem(child, level + 1))}</List>
           </Collapse>
         )}
-      </React.Fragment>
+      </ListItem>
     );
   };
 
@@ -477,19 +291,20 @@ export const Sidebar = ({ open, items, onClose }) => {
     <Drawer
       variant={isMobile ? "temporary" : "permanent"}
       open={open}
-      onClose={onClose} // Add close handler for mobile
+      onClose={onClose}
       sx={{
         width: open ? DRAWER_WIDTH : COLLAPSED_WIDTH,
+        maxWidth: "100vw",
         flexShrink: 0,
-        whiteSpace: "nowrap",
         boxSizing: "border-box",
         "& .MuiDrawer-paper": {
           width: open ? DRAWER_WIDTH : COLLAPSED_WIDTH,
+          maxWidth: "100vw",
           transition: theme.transitions.create("width", {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,
           }),
-          overflowX: "hidden",
+          overflow: "hidden",
           borderRight: `1px solid ${theme.palette.divider}`,
           backgroundColor: theme.palette.custom.background,
           display: "flex",
@@ -497,12 +312,13 @@ export const Sidebar = ({ open, items, onClose }) => {
         },
       }}
     >
-      <Box sx={{ height: theme.spacing(8) }} /> {/* Toolbar spacer */}
+      <Box aria-hidden="true" sx={{ ...theme.mixins.toolbar, flexShrink: 0 }} />
       {open && (
         <Box
           sx={{
-            px: 2,
-            py: 3,
+            px: 1.5,
+            py: 1.5,
+            flexShrink: 0,
             borderBottom: `1px solid ${theme.palette.divider}`,
           }}
         >
@@ -515,14 +331,16 @@ export const Sidebar = ({ open, items, onClose }) => {
               p: "4px 8px",
             }}
           >
-            <Search size={20} style={{ marginRight: 8, opacity: 0.5 }} />
+            <Search size={18} aria-hidden="true" style={{ marginRight: 8, opacity: 0.5, flexShrink: 0 }} />
             <InputBase
               placeholder="Search menu..."
-              value={searchQuery}
+              value={search.query}
               onChange={(e) => setSearchQuery(e.target.value)}
               autoComplete="off"
+              inputProps={{ "aria-label": "Search sidebar menu" }}
               sx={{
                 flex: 1,
+                minWidth: 0,
                 fontSize: "0.875rem",
                 "& .MuiInputBase-input": {
                   padding: "4px 0",
@@ -532,10 +350,13 @@ export const Sidebar = ({ open, items, onClose }) => {
           </Box>
         </Box>
       )}
-      {/* Menu List */}
       <Box
+        component="nav"
+        aria-label="Sidebar menu"
         sx={{
           flex: 1,
+          minHeight: 0,
+          overflowX: "hidden",
           overflowY: "auto",
           "&::-webkit-scrollbar": {
             width: 6,
@@ -560,7 +381,9 @@ export const Sidebar = ({ open, items, onClose }) => {
           )} ${alpha(theme.palette.custom.sidebar.textColor, 0.1)}`,
         }}
       >
-        <List>{filteredItems.map((item) => renderMenuItem(item))}</List>
+        <List disablePadding sx={{ px: open ? 1 : 0.75, py: 1 }}>
+          {filteredItems.map((item) => renderMenuItem(item))}
+        </List>
       </Box>
     </Drawer>
   );
@@ -569,6 +392,6 @@ export const Sidebar = ({ open, items, onClose }) => {
 Sidebar.propTypes = {
   open: PropTypes.bool.isRequired,
   items: PropTypes.array.isRequired,
-  userRole: PropTypes.string,
+  onOpen: PropTypes.func.isRequired,
   onClose: PropTypes.func,
 };

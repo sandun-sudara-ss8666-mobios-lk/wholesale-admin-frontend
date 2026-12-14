@@ -9,6 +9,27 @@ import { createAppTheme } from '../../theme';
 import { apiPost } from '../../api/apiManager';
 import { useOrderUserId } from '../../hooks/useSpecialData';
 
+const orderCountFields = {
+  'all-orders': 'totalOrderCount',
+  'pending-orders': 'pendingCount',
+  'packaging-orders': 'packagingCount',
+  'out-of-delivery-orders': 'outOfDeliveryCount',
+  'failed-to-deliver-orders': 'failedToDeliverCount',
+  'returned-orders': 'returnCount',
+  'canceled-orders': 'canceledCount',
+  'delivered-orders': 'deliveredCount',
+  'completed-orders': 'completedCount',
+};
+
+function updateOrderCounts(items, counts) {
+  return items.map((item) => {
+    const field = orderCountFields[item.id];
+    if (field) return { ...item, count: counts[field] };
+    if (item.children) return { ...item, children: updateOrderCounts(item.children, counts) };
+    return item;
+  });
+}
+
 export const Layout = ({ children }) => {
   const [menuItems, setMenuItems] = useState(initialMenuItems);
   const [open, setOpen] = useState(true); // Sidebar open state
@@ -34,38 +55,7 @@ export const Layout = ({ children }) => {
 
           if (response.data.status === 200) {
             const counts = response.data.data.count;
-            setMenuItems((prevMenuItems) =>
-              prevMenuItems.map((item) => {
-                if (item.id === 'orders') {
-                  const updatedChildren = item.children.map((child) => {
-                    switch (child.id) {
-                      case 'all-orders':
-                        return { ...child, count: counts.totalOrderCount };
-                      case 'pending-orders':
-                        return { ...child, count: counts.pendingCount };
-                      case 'packaging-orders':
-                        return { ...child, count: counts.packagingCount };
-                      case 'out-of-delivery-orders':
-                        return { ...child, count: counts.outOfDeliveryCount };
-                      case 'failed-to-deliver-orders':
-                        return { ...child, count: counts.failedToDeliverCount };
-                      case 'returned-orders':
-                        return { ...child, count: counts.returnCount };
-                      case 'canceled-orders':
-                        return { ...child, count: counts.canceledCount };
-                      case 'delivered-orders':
-                        return { ...child, count: counts.deliveredCount };
-                      case 'completed-orders':
-                        return { ...child, count: counts.completedCount };
-                      default:
-                        return child;
-                    }
-                  });
-                  return { ...item, children: updatedChildren };
-                }
-                return item;
-              })
-            );
+            setMenuItems((previous) => updateOrderCounts(previous, counts));
           } else {
             console.error('Failed to fetch order counts:', response.data.message);
           }
@@ -101,7 +91,7 @@ export const Layout = ({ children }) => {
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         <CssBaseline />
         <Header onSidebarToggle={handleSidebarToggle} />
-        <Sidebar open={open} items={menuItems} userRole="admin" />
+        <Sidebar open={open} items={menuItems} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
         <Box
           component="main"
           sx={{
