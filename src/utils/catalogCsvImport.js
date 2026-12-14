@@ -114,7 +114,7 @@ export function normalizeCsvHeader(header) {
  * RFC 4180 compliant CSV parser supporting quoted commas, embedded newlines,
  * escaped double quotes (""), and UTF-8 BOM.
  */
-export function parseCsvText(rawText) {
+export function parseCsvText(rawText, normalizeHeader = normalizeCsvHeader) {
   const text = String(rawText || "").replace(/^\uFEFF/, "");
   const rows = [];
   let currentRow = [];
@@ -165,7 +165,7 @@ export function parseCsvText(rawText) {
     return { headers: [], records: [] };
   }
 
-  const headers = nonEmptyRows[0].map(normalizeCsvHeader);
+  const headers = nonEmptyRows[0].map(normalizeHeader);
   const records = nonEmptyRows.slice(1).map((cells, idx) => {
     const obj = {};
     headers.forEach((h, colIdx) => {

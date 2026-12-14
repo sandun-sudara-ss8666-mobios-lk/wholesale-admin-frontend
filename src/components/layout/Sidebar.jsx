@@ -19,7 +19,7 @@ import {ChevronRight, Search} from "lucide-react";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import {useLocation, useNavigate} from "react-router-dom";
-import { reportRole, reportSelectionParam } from "../../config/reportNavigation";
+import { reportRole, sampleReportPath } from "../../config/reportNavigation";
 import {
   useSideProperty,
   useUserRole,
@@ -44,8 +44,7 @@ export const Sidebar = ({ open, items, onClose }) => {
 
   const userRole = useUserRole();
   const reportsRole = useSelector((state) => reportRole(state.auth.userData));
-  const selectedReport = new URLSearchParams(location.search)
-    .get(reportSelectionParam)?.toUpperCase();
+  const currentReportPath = location.pathname.toLowerCase().replace(/\/$/, "");
   const sideProperty = useSideProperty();
   const isSuperAdmin = useIsSuperAdmin();
   const isWholesaleManager = useIsWholesaleManager();
@@ -121,11 +120,9 @@ export const Sidebar = ({ open, items, onClose }) => {
   };
 
   const isItemActive = (item) => {
-    if (item.path) {
-      const [pathname, query] = item.path.split("?");
-      const itemReport = new URLSearchParams(query)
-        .get(reportSelectionParam)?.toUpperCase();
-      if (pathname === location.pathname && itemReport === selectedReport) return true;
+    if (item.path === location.pathname) return true;
+    if (item.reportMenu && item.path) {
+      return [item.path, sampleReportPath(item.path)].includes(currentReportPath);
     }
     if (item.children) {
       return item.children.some((child) => isItemActive(child));

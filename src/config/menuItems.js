@@ -282,12 +282,6 @@ export const menuItems = [
         icon: "",
         path: "/central-catalog/products/create",
       },
-      {
-        id: "dropship-activity",
-        title: "Sub-Vendor Placements",
-        icon: "",
-        path: "/admin/dropship-activity",
-      },
       // {
       //   id: "dropship-warehouse-fulfillment",
       //   title: "Warehouse Fulfillment",
@@ -515,16 +509,16 @@ export const menuItems = [
     roles: ["Admin"],
     children: [
       {
+        id: "vendors-list",
+        title: "Vendor Management",
+        icon: "",
+        path: "/vendors/vendors-list",
+      },
+      {
         id: "add-new-vendors",
         title: "Add New Vendor",
         icon: "",
         path: "/vendors/add-new-vendors",
-      },
-      {
-        id: "vendors-list",
-        title: "Vendor List",
-        icon: "",
-        path: "/vendors/vendors-list",
       },
     ],
   },

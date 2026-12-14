@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Box,
   Button,
   Card,
-  CardContent,
   CardHeader,
   Chip,
   CircularProgress,
@@ -13,27 +12,16 @@ import {
   IconButton,
   Paper,
   Stack,
-  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
-  TableHead,
   TableRow,
-  Tabs,
   Typography,
-  alpha,
-  useTheme,
 } from "@mui/material";
 import {
   ArrowBack as ArrowBackIcon,
   Edit as EditIcon,
-  Storefront as StorefrontIcon,
-  Inventory2 as InventoryIcon,
-  TrendingUp as TrendingUpIcon,
-  AttachMoney as MoneyIcon,
-  CheckCircle as ActiveIcon,
-  OpenInNew as OpenInNewIcon,
 } from "@mui/icons-material";
 import CentralCatalogService from "../../../service/CentralCatalogService";
 import { showAlterToast } from "../../../utils/swalHelper";
@@ -46,11 +34,9 @@ function formatLKR(amount) {
 export default function CatalogProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const theme = useTheme();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentTab, setCurrentTab] = useState(0);
 
   useEffect(() => {
     const fetchDetails = async () => {
@@ -88,7 +74,6 @@ export default function CatalogProductDetails() {
   const profit = msrp - wholesale;
   const marginPct = msrp > 0 ? ((profit / msrp) * 100).toFixed(1) : 0;
   const stock = product.centralStockQty;
-  const adoptions = product.subVendorAdoptions || [];
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "#F8FAFC", minHeight: "100vh" }}>
@@ -131,7 +116,7 @@ export default function CatalogProductDetails() {
 
       {/* KPI Stats Summary */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <Card elevation={0} sx={{ p: 2, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
             <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
               Wholesale Supply Cost
@@ -145,7 +130,7 @@ export default function CatalogProductDetails() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <Card elevation={0} sx={{ p: 2, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
             <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
               Suggested Retail (MSRP)
@@ -159,7 +144,7 @@ export default function CatalogProductDetails() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <Card elevation={0} sx={{ p: 2, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
             <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
               Central Warehouse Stock
@@ -178,39 +163,11 @@ export default function CatalogProductDetails() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card elevation={0} sx={{ p: 2, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
-            <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-              Sub-Vendor Store Placements
-            </Typography>
-            <Typography variant="h4" fontWeight={800} color="#6366F1" sx={{ mt: 0.5 }}>
-              {adoptions.length} Shops
-            </Typography>
-            <Typography variant="caption" color="#64748B">
-              Shops with this product
-            </Typography>
-          </Card>
-        </Grid>
       </Grid>
 
-      {/* Tabs */}
       <Card elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: 2.5, bgcolor: "#FFFFFF", mb: 3 }}>
-        <Tabs
-          value={currentTab}
-          onChange={(_, val) => setCurrentTab(val)}
-          sx={{
-            px: 2,
-            borderBottom: "1px solid #E2E8F0",
-            "& .MuiTab-root": { textTransform: "none", fontWeight: 600, fontSize: "0.95rem" },
-          }}
-        >
-          <Tab label="Product Overview & Specifications" />
-          <Tab label={`Sub-Vendor Placements (${adoptions.length})`} />
-        </Tabs>
-
-        {/* Tab 0: Overview & Specs */}
-        {currentTab === 0 && (
-          <Box sx={{ p: 3 }}>
+        <CardHeader title="Product Overview & Specifications" />
+        <Box sx={{ px: 3, pb: 3 }}>
             <Grid container spacing={4}>
               {/* Media Preview */}
               <Grid item xs={12} md={5}>
@@ -308,90 +265,6 @@ export default function CatalogProductDetails() {
               </Grid>
             </Grid>
           </Box>
-        )}
-
-        {/* Tab 1: Sub-Vendor Placements (BR-06) */}
-        {currentTab === 1 && (
-          <Box sx={{ p: 3 }}>
-            <Box sx={{ mb: 2.5 }}>
-              <Typography variant="subtitle1" fontWeight={700} color="#0F172A">
-                Active Sub-Vendor Store Placements
-              </Typography>
-              <Typography variant="body2" color="#64748B">
-                Shops that have added this product, including unpublished listings.
-              </Typography>
-            </Box>
-
-            {adoptions.length === 0 ? (
-              <Box sx={{ p: 6, textAlign: "center" }}>
-                <StorefrontIcon sx={{ fontSize: 48, color: "#CBD5E1", mb: 1.5 }} />
-                <Typography variant="subtitle1" fontWeight={600} color="#475569">
-                  No Sub-Vendor Placements Yet
-                </Typography>
-                <Typography variant="body2" color="#94A3B8">
-                  When sub-vendors add this item to their shops, their shop details and custom selling prices will show up here.
-                </Typography>
-              </Box>
-            ) : (
-              <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: 2 }}>
-                <Table>
-                  <TableHead sx={{ bgcolor: "#F8FAFC" }}>
-                    <TableRow>
-                      <TableCell sx={{ fontWeight: 700 }}>Sub-Vendor Shop</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Custom Listing Title in Store</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Wholesale Cost</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Sub-Vendor Retail Price</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Sub-Vendor Margin</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Units Sold</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Date added</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {adoptions.map((adv, idx) => {
-                      const selling = Number(adv.subVendorSellingPrice) || 0;
-                      const vendorProfit = selling - wholesale;
-                      const vendorMargin = selling > 0 ? ((vendorProfit / selling) * 100).toFixed(1) : 0;
-                      return (
-                        <TableRow key={idx} hover>
-                          <TableCell sx={{ fontWeight: 600, color: "#0F172A" }}>
-                            {adv.shopName}
-                            <Typography variant="caption" color="#94A3B8" display="block">
-                              Shop ID #{adv.shopId}
-                            </Typography>
-                          </TableCell>
-                          <TableCell sx={{ color: "#334155" }}>
-                            <strong>{adv.subVendorCustomTitle}</strong>
-                          </TableCell>
-                          <TableCell sx={{ color: "#0284C7", fontWeight: 600 }}>
-                            {formatLKR(wholesale)}
-                          </TableCell>
-                          <TableCell sx={{ color: "#059669", fontWeight: 700 }}>
-                            {formatLKR(selling)}
-                          </TableCell>
-                          <TableCell>
-                            <Chip
-                              label={`+${vendorMargin}% (+${formatLKR(vendorProfit)})`}
-                              size="small"
-                              sx={{
-                                fontWeight: 700,
-                                bgcolor: alpha("#059669", 0.12),
-                                color: "#059669",
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>{adv.salesCount || 0} units</TableCell>
-                          <TableCell sx={{ color: "#64748B", fontSize: "0.85rem" }}>
-                            {new Date(adv.addedAt).toLocaleDateString()}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
-          </Box>
-        )}
       </Card>
     </Box>
   );

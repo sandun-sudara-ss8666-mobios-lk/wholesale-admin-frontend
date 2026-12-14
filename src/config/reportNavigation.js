@@ -12,17 +12,6 @@ import {
 } from "lucide-react";
 import { reports } from "../pages/Reports/reportDefinitions.json";
 
-const paths = {
-  inventory: "/stock-reports",
-  profit: "/sales-reports",
-  sales: "/sales-reports",
-  courier: "/transactions-reports",
-  audit: "/transactions-reports",
-  financial: "/transactions-reports",
-  settlement: "/transactions-reports",
-  payout: "/transactions-reports",
-};
-
 const icons = {
   overview: ChartLine,
   performance: Users,
@@ -41,14 +30,31 @@ const icons = {
   returns: RefreshCw,
 };
 
-export const reportSelectionParam = "report";
-export const sampleReportSelection = "samples";
-export const sampleReportsPath = "/order-reports?report=samples";
+export const sampleReportsPath = "/all-sample-reports";
 
-export function reportPath({ id, type }, sample = false) {
-  const search = new URLSearchParams({ [reportSelectionParam]: id });
-  if (sample) search.set("sample", "1");
-  return `${paths[type] ?? "/order-reports"}?${search}`;
+export function sampleReportPath(path) {
+  return `${path}/sample`;
+}
+
+export function reportPath({ title }, sample = false) {
+  const slug = title
+    .toLowerCase()
+    .replaceAll("&", " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const path = `/${slug}`;
+  return sample ? sampleReportPath(path) : path;
+}
+
+export const reportPagePaths = [
+  ...new Set(reports.map((report) => reportPath(report))),
+];
+
+export function getLegacyReportPath(params) {
+  const reportId = params.get("report")?.toUpperCase();
+  if (reportId === "SAMPLES") return sampleReportsPath;
+  const report = reports.find((item) => item.id === reportId);
+  return report ? reportPath(report, params.get("sample") === "1") : null;
 }
 
 export function reportRole(user) {

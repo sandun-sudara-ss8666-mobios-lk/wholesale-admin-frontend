@@ -1,7 +1,12 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, useRoutes, useSearchParams } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
-import { reportSelectionParam } from '../config/reportNavigation';
+import {
+  getLegacyReportPath,
+  reportPagePaths,
+  sampleReportPath,
+  sampleReportsPath,
+} from '../config/reportNavigation';
 import { ProtectedRoute } from '../routes/components/ProtectedRoute';
 import MySubscription from '../components/Settings/MySubscription';
 import MyBundle from '../components/Settings/MyBundle';
@@ -79,7 +84,6 @@ const ProductDetails = lazy(() => import('../pages/Admin/InHouseProducts/Product
 // Central Master Catalog (Dropshipping Platform - A-Z Shop)
 const CentralCatalogList = lazy(() => import('../pages/Admin/CentralCatalog/CentralCatalogList'));
 const CatalogProductDetails = lazy(() => import('../pages/Admin/CentralCatalog/CatalogProductDetails'));
-const SubVendorPublishLog = lazy(() => import('../pages/Admin/DropshipActivity/SubVendorPublishLog'));
 
 // Sub-Vendor Dropshipping Store Management
 const CatalogExplorer = lazy(() => import('../pages/Vendor/Catalog/CatalogExplorer'));
@@ -236,9 +240,10 @@ function SuspenseWrapper({ children }) {
 
 
 // eslint-disable-next-line react/prop-types
-function ReportPage({ children }) {
+function LegacyReportPage({ children }) {
   const [params] = useSearchParams();
-  return params.has(reportSelectionParam) ? <Reports /> : children;
+  const reportUrl = getLegacyReportPath(params);
+  return reportUrl ? <Navigate to={reportUrl} replace /> : children;
 }
 
 export default function Sections() {
@@ -496,10 +501,9 @@ export default function Sections() {
           path: 'central-catalog/products/:id/details',
           element: <ProtectedRoute roles={['Admin']}><CatalogProductDetails /></ProtectedRoute>,
         },
-        // A-Z Shop Dropship Sub-Vendor Publishing Feed (Admin Only)
         {
           path: 'admin/dropship-activity',
-          element: <ProtectedRoute roles={['Admin']}><SubVendorPublishLog /></ProtectedRoute>,
+          element: <ProtectedRoute roles={['Admin']}><Navigate to="/vendors/vendors-list" replace /></ProtectedRoute>,
         },
         // Central Warehouse Dropship Fulfillment Hub (Admin Only)
         {
@@ -728,13 +732,24 @@ export default function Sections() {
           path: 'sales-transaction/transactions-reports',
           element: <ProtectedRoute><TransactionReport /></ProtectedRoute>,
         },
+        ...reportPagePaths.flatMap((path) => [
+          { path, element: <Reports reportUrl={path} /> },
+          {
+            path: sampleReportPath(path),
+            element: <Reports reportUrl={path} sampleRequested />,
+          },
+        ]),
+        {
+          path: sampleReportsPath,
+          element: <Reports reportUrl={sampleReportsPath} />,
+        },
         {
           path: 'transactions-reports',
-          element: <ProtectedRoute><ReportPage><VendorTransactionReports /></ReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><LegacyReportPage><VendorTransactionReports /></LegacyReportPage></ProtectedRoute>,
         },
         {
           path: 'stock-reports',
-          element: <ProtectedRoute><ReportPage><VendorTransactionReports /></ReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><LegacyReportPage><VendorTransactionReports /></LegacyReportPage></ProtectedRoute>,
         },
         {
           path: 'product-reports',
@@ -742,11 +757,11 @@ export default function Sections() {
         },
         {
           path: 'order-reports',
-          element: <ProtectedRoute><ReportPage><OrderReport /></ReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><LegacyReportPage><OrderReport /></LegacyReportPage></ProtectedRoute>,
         },
         {
           path: 'sales-reports',
-          element: <ProtectedRoute><ReportPage><SalesReport /></ReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><LegacyReportPage><SalesReport /></LegacyReportPage></ProtectedRoute>,
         },
         {
           path: 'employees/employes',

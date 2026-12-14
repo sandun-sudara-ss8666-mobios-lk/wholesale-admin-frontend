@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import {
   Box,
   CheckCircle,
@@ -24,20 +24,18 @@ import {
 import {
   reportPath,
   reportRole,
-  reportSelectionParam,
-  sampleReportSelection,
   sampleReportsPath,
 } from "../../config/reportNavigation";
 import definitions from "./reportDefinitions.json";
 import sources from "./sampleData.json";
 import { bal, buildRows, filterOrders, kpis, rules } from "./sampleModel";
 import {
+  currentMonthInColombo,
   emptyFilters,
   format,
   reportBody,
   reportFields,
   statuses,
-  todayInColombo,
   useReportQuery,
 } from "./reportUtils";
 import { OrderDetails, PayoutDetails, ReportAction } from "./ReportDetails";
@@ -404,15 +402,16 @@ function Overview({
   );
 }
 
+function defaultReportFilters(sample) {
+  const dates = sample
+    ? { start: "2026-11-01", end: "2026-11-30" }
+    : currentMonthInColombo();
+  return { ...emptyFilters, ...dates };
+}
+
 function ReportView({ report, reports, sample, user, canViewLive }) {
-  const initial = useMemo(() => {
-    if (sample)
-      return { ...emptyFilters, start: "2026-11-01", end: "2026-11-30" };
-    const today = todayInColombo();
-    return { ...emptyFilters, start: today, end: today };
-  }, [sample]);
-  const [draft, setDraft] = useState(initial);
-  const [applied, setApplied] = useState(initial);
+  const [applied, setApplied] = useState(() => defaultReportFilters(sample));
+  const [draft, setDraft] = useState(applied);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -561,7 +560,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
   return (
     <>
       <div className="breadcrumb">
-        <Link to={sample ? sampleReportsPath : "/order-reports"}>
+        <Link to={sample ? sampleReportsPath : reportPath(reports[0])}>
           Reports &amp; Analysis
         </Link>
         <span>/</span>
@@ -677,10 +676,11 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
         }
         onApply={() => apply(draft, search)}
         onReset={() => {
-          setDraft(initial);
+          const defaults = defaultReportFilters(sample);
+          setDraft(defaults);
           setSearch("");
           setSort(null);
-          apply(initial, "");
+          apply(defaults, "");
         }}
       />
       {overview && (
@@ -1009,13 +1009,11 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
   );
 }
 
-function ReportRoute({ user, role }) {
-  const [params] = useSearchParams();
-  const reportId = params.get(reportSelectionParam);
+function ReportRoute({ user, role, reportUrl, sampleRequested }) {
   const [revision, setRevision] = useState(0);
   const staff = user.roleType === "sub-vendor";
-  const sampleCatalogue = reportId?.toLowerCase() === sampleReportSelection;
-  const wantsSample = params.get("sample") === "1" || sampleCatalogue || staff;
+  const sampleCatalogue = reportUrl === sampleReportsPath;
+  const wantsSample = sampleRequested || sampleCatalogue || staff;
   const result = useReportQuery(
     wantsSample ? null : `catalogue:${revision}`,
     listReports,
@@ -1026,9 +1024,9 @@ function ReportRoute({ user, role }) {
     (item) =>
       item.role === role && (sample || granted.get(item.id) === item.type),
   );
-  const report = reports.find(({ id }) => id === reportId?.toUpperCase());
+  const report = reports.find((item) => reportPath(item) === reportUrl);
   if (!result.loading && !sampleCatalogue && !report && reports.length)
-    return <Navigate to={reportPath(reports[0], wantsSample)} replace />;
+    return <Navigate to={reportPath(reports[0], sampleRequested)} replace />;
   return (
     <section className="report-content" aria-label="Reporting">
       {staff && (
@@ -1085,12 +1083,18 @@ function ReportRoute({ user, role }) {
   );
 }
 
-export default function Reports() {
+export default function Reports({ reportUrl, sampleRequested = false }) {
   const user = useSelector((state) => state.auth.userData);
   if (!user) return null;
   const role = reportRole(user);
   if (!role) return <Navigate to="/403" replace />;
   return (
-    <ReportRoute key={`${user.roleType}:${user.id}`} user={user} role={role} />
+    <ReportRoute
+      key={`${user.roleType}:${user.id}`}
+      user={user}
+      role={role}
+      reportUrl={reportUrl}
+      sampleRequested={sampleRequested}
+    />
   );
 }

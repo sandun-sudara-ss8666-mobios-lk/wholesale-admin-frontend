@@ -1,17 +1,11 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
   Button,
   Card,
-  CardContent,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Divider,
   FormControl,
   Grid,
   IconButton,
@@ -19,7 +13,6 @@ import {
   InputLabel,
   MenuItem,
   Pagination,
-  Paper,
   Select,
   Stack,
   Table,
@@ -32,7 +25,6 @@ import {
   Tooltip,
   Typography,
   alpha,
-  useTheme,
 } from "@mui/material";
 import {
   Add as AddIcon,
@@ -41,7 +33,6 @@ import {
   Delete as DeleteIcon,
   Visibility as ViewIcon,
   Inventory2 as InventoryIcon,
-  Storefront as StorefrontIcon,
   CheckCircle as ActiveIcon,
   WarningAmber as WarningIcon,
   Clear as ClearIcon,
@@ -143,7 +134,6 @@ const BODY_CELL_SX = {
 };
 
 export default function CentralCatalogList() {
-  const theme = useTheme();
   const navigate = useNavigate();
 
   // State
@@ -163,8 +153,6 @@ export default function CentralCatalogList() {
   const [totalCount, setTotalCount] = useState(0);
 
   // Adoption Details Modal
-  const [selectedProductAdoptions, setSelectedProductAdoptions] = useState(null);
-  const [isAdoptionsModalOpen, setIsAdoptionsModalOpen] = useState(false);
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
 
   // Load KPI Stats
@@ -174,7 +162,7 @@ export default function CentralCatalogList() {
       if (res.status === 200) {
         setStats(res.data);
       }
-    } catch (err) {
+    } catch {
       setStats(null);
       showAlterToast({ icon: "error", title: "Could not load catalog statistics." });
     }
@@ -265,30 +253,6 @@ export default function CentralCatalogList() {
       }
     }
   };
-
-  // View Sub-Vendor Adoptions Modal
-  const handleOpenAdoptions = (product) => {
-    setPlacements(null);
-    setPlacementError(false);
-    setSelectedProductAdoptions(product);
-    setIsAdoptionsModalOpen(true);
-  };
-
-  const [placements, setPlacements] = useState(null);
-  const [placementError, setPlacementError] = useState(false);
-
-  useEffect(() => {
-    if (!isAdoptionsModalOpen || !selectedProductAdoptions) return;
-    let current = true;
-    CentralCatalogService.getProductAdoptions(selectedProductAdoptions.id)
-      .then((shops) => {
-        if (current) setPlacements(shops);
-      })
-      .catch(() => {
-        if (current) setPlacementError(true);
-      });
-    return () => { current = false; };
-  }, [isAdoptionsModalOpen, selectedProductAdoptions]);
 
   // Reset Filters
   const handleResetFilters = () => {
@@ -398,7 +362,7 @@ export default function CentralCatalogList() {
 
       {/* KPI Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <Card
             elevation={0}
             sx={{
@@ -432,7 +396,7 @@ export default function CentralCatalogList() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <Card
             elevation={0}
             sx={{
@@ -446,7 +410,7 @@ export default function CentralCatalogList() {
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
                 <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                  Active in Sub-Vendor Catalog
+                  Active Master Products
                 </Typography>
                 <Typography variant="h4" fontWeight={800} color="#059669" sx={{ mt: 0.5 }}>
                   {stats?.activeProducts ?? "—"}
@@ -466,41 +430,7 @@ export default function CentralCatalogList() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card
-            elevation={0}
-            sx={{
-              p: 2.2,
-              borderRadius: 2.5,
-              border: "1px solid #E2E8F0",
-              bgcolor: "#FFFFFF",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Box>
-                <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                  Sub-Vendor Store Placements
-                </Typography>
-                <Typography variant="h4" fontWeight={800} color="#6366F1" sx={{ mt: 0.5 }}>
-                  {stats?.totalStoreAdoptions ?? "—"}
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  p: 1.2,
-                  borderRadius: 2,
-                  bgcolor: alpha("#6366F1", 0.1),
-                  color: "#6366F1",
-                }}
-              >
-                <StorefrontIcon fontSize="medium" />
-              </Box>
-            </Stack>
-          </Card>
-        </Grid>
-
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <Card
             elevation={0}
             sx={{
@@ -722,11 +652,6 @@ export default function CentralCatalogList() {
                     </Tooltip>
                   </Stack>
                 </TableCell>
-                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "6%" }}>
-                  <Tooltip title="Sub-vendor shops using this product">
-                    <span>Shops</span>
-                  </Tooltip>
-                </TableCell>
                 <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "9.5%" }}>
                   Status
                 </TableCell>
@@ -739,7 +664,7 @@ export default function CentralCatalogList() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={36} sx={{ color: "#0284C7" }} />
                     <Typography variant="body2" color="#64748B" sx={{ mt: 1.5 }}>
                       Loading Central Master Catalog...
@@ -748,7 +673,7 @@ export default function CentralCatalogList() {
                 </TableRow>
               ) : products.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
                     <InventoryIcon sx={{ fontSize: 48, color: "#CBD5E1", mb: 1 }} />
                     <Typography variant="subtitle1" fontWeight={600} color="#475569">
                       No products found
@@ -766,7 +691,6 @@ export default function CentralCatalogList() {
                   const marginPct = msrp > 0 ? ((profit / msrp) * 100).toFixed(1) : "0.0";
                   const stock = Number(item.centralStockQty ?? 0);
                   const threshold = item.lowStockThreshold || 20;
-                  const shopCount = item.shopCount ?? item.subVendorAdoptions?.length ?? 0;
                   const { imageCount, videoCount } = getMediaCounts(item);
                   const statusConfig = getStatusConfig(item.status);
                   const skuText = item.sku || `AZ-CAT-${item.id}`;
@@ -992,30 +916,6 @@ export default function CentralCatalogList() {
                         </Tooltip>
                       </TableCell>
 
-                      {/* Sub-Vendor Adoptions */}
-                      <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
-                        <Tooltip title={`${shopCount} ${shopCount === 1 ? "shop" : "shops"} using this product — click to view`}>
-                          <Chip
-                            clickable
-                            icon={<StorefrontIcon style={{ fontSize: 13 }} />}
-                            label={shopCount}
-                            size="small"
-                            onClick={() => handleOpenAdoptions(item)}
-                            sx={{
-                              height: 22,
-                              fontWeight: 600,
-                              fontSize: "0.72rem",
-                              bgcolor:
-                                shopCount > 0 ? alpha("#6366F1", 0.1) : "#F1F5F9",
-                              color: shopCount > 0 ? "#4F46E5" : "#64748B",
-                              "&:hover": {
-                                bgcolor: alpha("#6366F1", 0.18),
-                              },
-                            }}
-                          />
-                        </Tooltip>
-                      </TableCell>
-
                       {/* Status (click to toggle) */}
                       <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
                         <Tooltip
@@ -1049,7 +949,7 @@ export default function CentralCatalogList() {
                       {/* Actions */}
                       <TableCell align="center" sx={{ ...BODY_CELL_SX, pr: 2, whiteSpace: "nowrap" }}>
                         <Stack direction="row" spacing={0} justifyContent="center" alignItems="center">
-                          <Tooltip title="View Details & Adoption Analytics">
+                          <Tooltip title="View product details">
                             <IconButton
                               size="small"
                               onClick={() => navigate(`/central-catalog/products/${item.id}/details`)}
@@ -1126,92 +1026,6 @@ export default function CentralCatalogList() {
           />
         </Box>
       </Card>
-
-      {/* Sub-Vendor Adoptions Modal (BR-06 Insight) */}
-      <Dialog
-        open={isAdoptionsModalOpen}
-        onClose={() => setIsAdoptionsModalOpen(false)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
-      >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A", pb: 1 }}>
-          Sub-Vendor Shop Placements
-        </DialogTitle>
-        <DialogContent dividers>
-          <Typography variant="body2" color="#64748B" sx={{ mb: 2 }}>
-            Product Name : <strong>{selectedProductAdoptions?.title}</strong>
-          </Typography>
-
-          {placementError ? (
-            <Typography role="alert">Could not load the shops for this product.</Typography>
-          ) : placements === null ? (
-            <CircularProgress aria-label="Loading shops" size={24} />
-          ) : placements.length > 0 ? (
-            <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0" }}>
-              <Table size="small">
-                <TableHead sx={{ bgcolor: "#F8FAFC" }}>
-                  <TableRow>
-                    <TableCell align="left" sx={{ ...HEAD_CELL_SX }}>Shop</TableCell>
-                    <TableCell align="left" sx={{ ...HEAD_CELL_SX }}>Shop Title</TableCell>
-                    <TableCell align="right" sx={{ ...HEAD_CELL_SX }}>Wholesale</TableCell>
-                    <TableCell align="right" sx={{ ...HEAD_CELL_SX }}>Selling Price</TableCell>
-                    <TableCell align="right" sx={{ ...HEAD_CELL_SX }}>Profit</TableCell>
-                    <TableCell align="right" sx={{ ...HEAD_CELL_SX }}>Added</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {placements.map((adv) => {
-                    const wholesale = selectedProductAdoptions.wholesalePrice || 0;
-                    const selling = adv.subVendorSellingPrice || 0;
-                    const profit = selling - wholesale;
-                    return (
-                      <TableRow key={adv.shopId}>
-                        <TableCell align="left" sx={{ fontWeight: 600, color: "#0F172A" }}>
-                          {adv.shopName}
-                          <Typography variant="caption" color="#64748B" display="block">
-                            {adv.published ? "Published" : "Unpublished"}
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="left" sx={{ color: "#334155" }}>{adv.subVendorCustomTitle}</TableCell>
-                        <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>{formatLKR(wholesale)}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 600, color: "#059669", whiteSpace: "nowrap" }}>
-                          {formatLKR(selling)}
-                        </TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 700, color: "#0284C7", whiteSpace: "nowrap" }}>
-                          +{formatLKR(profit)}
-                        </TableCell>
-                        <TableCell align="right" sx={{ color: "#64748B", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
-                          {new Date(adv.addedAt).toLocaleDateString()}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          ) : (
-            <Box sx={{ p: 4, textAlign: "center" }}>
-              <StorefrontIcon sx={{ fontSize: 40, color: "#CBD5E1", mb: 1 }} />
-              <Typography variant="body1" fontWeight={600} color="#475569">
-                No shops have added this product yet
-              </Typography>
-              <Typography variant="body2" color="#94A3B8">
-                When sub-vendors add this item to their shops, their shop details and custom selling prices will appear here.
-              </Typography>
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button
-            onClick={() => setIsAdoptionsModalOpen(false)}
-            variant="contained"
-            sx={{ textTransform: "none", bgcolor: "#0284C7" }}
-          >
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
 
       {/* Bulk CSV Import Modal */}
       <BulkCatalogImportModal

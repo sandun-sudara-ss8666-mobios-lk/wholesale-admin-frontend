@@ -195,7 +195,7 @@ export default function FulfillmentQueue({ central = false }) {
                       {item.productAttributeCombination?.variation}
                     </div>
                   ))}
-                  {o.status_history.map((event) => (
+                  {o.status_history?.map((event) => (
                     <div key={event.at + event.status}>
                       {event.status} · {new Date(event.at).toLocaleString()}
                       {event.note && " · " + event.note}

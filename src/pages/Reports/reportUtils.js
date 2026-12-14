@@ -34,19 +34,19 @@ export const emptyFilters = {
   flag: "",
 };
 
-export function todayInColombo() {
-  const dateParts = Object.fromEntries(
+export function currentMonthInColombo(now = new Date()) {
+  const { year, month } = Object.fromEntries(
     new Intl.DateTimeFormat("en", {
       timeZone: "Asia/Colombo",
       year: "numeric",
       month: "2-digit",
-      day: "2-digit",
     })
-      .formatToParts(new Date())
+      .formatToParts(now)
       .filter(({ type }) => type !== "literal")
       .map(({ type, value }) => [type, value]),
   );
-  return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+  const lastDay = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
+  return { start: `${year}-${month}-01`, end: `${year}-${month}-${lastDay}` };
 }
 
 export function reportFields({ type, role }) {

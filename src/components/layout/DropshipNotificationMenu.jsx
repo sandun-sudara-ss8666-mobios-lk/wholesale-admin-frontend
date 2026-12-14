@@ -381,12 +381,12 @@ export default function DropshipNotificationMenu({ userRole }) {
               if (isSubVendor) {
                 navigate("/catalog/browse");
               } else {
-                navigate("/admin/dropship-activity");
+                navigate("/vendors/vendors-list");
               }
             }}
             sx={{ textTransform: "none", fontWeight: 600, fontSize: "0.8rem" }}
           >
-            {isSubVendor ? "Explore All Central Catalog Products" : "View All Sub-Vendor Publishing Logs"}
+            {isSubVendor ? "Explore All Central Catalog Products" : "Manage Vendors"}
           </Button>
         </Box>
       </Menu>

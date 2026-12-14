@@ -147,7 +147,6 @@ export default class CentralCatalogService {
         videoCount: media.videoCount,
         specifications: raw.specifications || [],
         tags: raw.tags || [],
-        subVendorAdoptions: raw.subVendorAdoptions || raw.adoptions || [],
       };
 
       return { status: 200, data: product };
@@ -269,14 +268,6 @@ export default class CentralCatalogService {
    */
   static async getCatalogStats() {
     return apiGet({ path: "/wholesale/central/stats" });
-  }
-
-  static async getProductAdoptions(productId) {
-    const { data: product } = await WholesaleCatalogService.getMasterProductById(productId);
-    if (!product || !Array.isArray(product.subVendorAdoptions)) {
-      throw new Error("Shop listings unavailable");
-    }
-    return product.subVendorAdoptions;
   }
 
   static async getBrands() {
