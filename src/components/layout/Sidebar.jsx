@@ -161,6 +161,7 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
   const renderMenuItem = (item, level = 0) => {
     const { children, count, icon: Icon, isTitle, reportMenu } = item;
     const isActive = isItemActive(item);
+    const highlightInset = open ? level * 8 : 0;
     const isExpanded = searchTerm
       ? search.expandedItems[item.id] ?? searchExpanded.has(item.id)
       : expandedItems[item.id] ?? (!isTitle && isActive);
@@ -188,11 +189,11 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
                 : "minmax(0, 1fr)",
               columnGap: 1,
               alignItems: "center",
-              width: "100%",
+              width: `calc(100% - ${highlightInset}px)`,
               minWidth: 0,
               minHeight: isTitle ? 40 : 38,
-              m: 0,
-              pl: open ? `${10 + level * 12}px` : 0,
+              margin: `0 0 0 ${highlightInset}px`,
+              pl: open ? `${10 + level * 12 - highlightInset}px` : 0,
               pr: open ? 1.25 : 0,
               py: 0.75,
               borderInlineStart: `2px solid ${isActive ? activeColor : "transparent"}`,
@@ -201,6 +202,11 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
               textAlign: open ? "left" : "center",
               "&:hover, &.Mui-focusVisible": {
                 backgroundColor: isActive ? activeBackground : hoverBackground,
+                borderColor: "transparent",
+                borderInlineStartColor: isActive ? activeColor : "transparent",
+              },
+              "&:focus:not(:focus-visible):not(.Mui-focusVisible)": {
+                outline: "none",
               },
               "&.Mui-focusVisible": {
                 outline: `2px solid ${activeColor}`,
