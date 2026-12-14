@@ -5,12 +5,12 @@ import { Alert, Checkbox, CircularProgress, Menu, MenuItem, Pagination } from "@
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import {
   Ban, CircleCheck, CirclePause, Download, Eye, MoreHorizontal, Pencil,
-  Plus, RotateCcw, Search, Upload, Users,
+  Plus, RotateCcw, Search, Users,
 } from "lucide-react";
 import { exportSellers, listSellers, sellerError, updateSellerStatus } from "../../../service/VendorManagementService";
 import { confirmDialog } from "../../../utils/swalHelper";
 import SellerDetailsPanel from "./SellerDetailsPanel";
-import { EditSellerDialog, ImportSellersDialog } from "./SellerDialogs";
+import { EditSellerDialog } from "./SellerDialogs";
 import { catalogueStatuses, downloadSellerFile, sellerCount, sellerDate, sellerDetailsPath, sellerName, sellerStatuses, sellerWhatsApp } from "./sellerDirectory";
 import "./vendorManagement.css";
 
@@ -94,7 +94,6 @@ export default function VendorManagement() {
   const [checked, setChecked] = useState(new Set());
   const [menu, setMenu] = useState(null);
   const [editing, setEditing] = useState(null);
-  const [importOpen, setImportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -191,7 +190,6 @@ export default function VendorManagement() {
         <div className="seller-heading"><Users size={32} strokeWidth={1.7} /><div><h1 id="seller-page-heading">Seller Management</h1><p>Manage registered sellers, account status and catalogue information.</p></div></div>
         <div className="seller-header-actions">
           <button type="button" className="seller-button" onClick={download} disabled={exporting || !total}><Download size={16} /> {exporting ? "Exporting…" : checked.size ? `Export (${checked.size})` : "Export"}</button>
-          <button type="button" className="seller-button" onClick={() => setImportOpen(true)}><Upload size={16} /> Import Sellers (CSV)</button>
           <Link className="seller-button seller-primary" to="/vendors/add-new-vendors"><Plus size={17} /> Add Seller</Link>
         </div>
       </header>
@@ -252,7 +250,6 @@ export default function VendorManagement() {
         ))}
       </Menu>
       {editing && <EditSellerDialog seller={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh("Seller details saved."); }} />}
-      {importOpen && <ImportSellersDialog onClose={() => setImportOpen(false)} onImported={() => refresh()} />}
     </section>
   );
 }

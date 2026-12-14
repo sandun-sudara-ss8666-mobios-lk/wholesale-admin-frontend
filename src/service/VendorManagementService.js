@@ -32,11 +32,6 @@ export async function updateSellerStatus(id, status) {
   if (data.status !== 200) throw new Error(data.message || "Could not update seller status.");
 }
 
-export async function importSellers(rows) {
-  const { data } = await apiPost({ path: `${directory}/import`, requestBody: { rows } });
-  return data.results;
-}
-
 export async function exportSellers(filters, ids) {
   const { data } = await apiGet({
     path: `${directory}/export?${query({ ...filters, ids: ids.join(",") })}`,
