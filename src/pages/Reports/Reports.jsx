@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Clock,
   Download,
-  FileText,
   Printer,
   Search,
   ShoppingBag,
@@ -21,14 +20,8 @@ import {
   previewReport,
   reportError,
 } from "../../service/ReportCatalogueService";
-import {
-  reportPath,
-  reportRole,
-  sampleReportsPath,
-} from "../../config/reportNavigation";
+import { reportPath, reportRole } from "../../config/reportNavigation";
 import definitions from "./reportDefinitions.json";
-import sources from "./sampleData.json";
-import { bal, buildRows, filterOrders, kpis, rules } from "./sampleModel";
 import {
   currentMonthInColombo,
   emptyFilters,
@@ -45,20 +38,9 @@ import "./reports.css";
 const icons = [ClipboardList, Box, CheckCircle, Wallet];
 const numeric = ["money", "number", "percent"];
 
-function Filters({
-  report,
-  sample,
-  draft,
-  shops,
-  onChange,
-  onApply,
-  onReset,
-  error,
-}) {
+function Filters({ report, draft, shops, onChange, onApply, onReset, error }) {
   const fields = reportFields(report);
   const inventory = report.type === "inventory";
-  const list = sample ? sources[report.role] : null;
-  const shop = fields.shop && (!sample || report.type !== "audit");
   const input = (key) => ({
     value: draft[key],
     onChange: (event) => onChange(key, event.target.value),
@@ -74,34 +56,21 @@ function Filters({
         <div className="filter-grid">
           <div className="field">
             <label htmlFor="report-start">Start Date</label>
-            <input
-              id="report-start"
-              type="date"
-              disabled={sample && inventory}
-              {...input("start")}
-            />
+            <input id="report-start" type="date" {...input("start")} />
           </div>
           <div className="field">
             <label htmlFor="report-end">End Date</label>
-            <input
-              id="report-end"
-              type="date"
-              disabled={sample && inventory}
-              {...input("end")}
-            />
+            <input id="report-end" type="date" {...input("end")} />
           </div>
           <div className="field">
             <label htmlFor="report-group">
-              {shop ? "Dropshipper Shop" : "Product"}
+              {fields.shop ? "Dropshipper Shop" : "Product"}
             </label>
-            {shop ? (
-              sample || shops ? (
+            {fields.shop ? (
+              shops ? (
                 <select id="report-group" {...input("shop")}>
                   <option value="">All Shops</option>
-                  {(list
-                    ? list.shops.map((name) => ({ id: name, name }))
-                    : shops
-                  ).map(({ id, name }) => (
+                  {shops.map(({ id, name }) => (
                     <option value={id} key={id}>
                       {name}
                     </option>
@@ -116,19 +85,6 @@ function Filters({
                   {...input("shop")}
                 />
               )
-            ) : sample ? (
-              <select
-                id="report-group"
-                disabled={!fields.sku}
-                {...input("product")}
-              >
-                <option value="">All Products</option>
-                {list.products.map(({ sku, product }) => (
-                  <option value={sku} key={sku}>
-                    {product}
-                  </option>
-                ))}
-              </select>
             ) : (
               <input
                 id="report-group"
@@ -145,10 +101,8 @@ function Filters({
               {inventory ? "Stock Status" : "Order Status"}
             </label>
             {inventory ? (
-              <select id="report-status" disabled={!sample} {...input("flag")}>
+              <select id="report-status" disabled>
                 <option value="">All Stock</option>
-                <option>LOW</option>
-                <option>OK</option>
               </select>
             ) : (
               <select
@@ -158,7 +112,7 @@ function Filters({
               >
                 <option value="">All Statuses</option>
                 {fields.options.map((key) => (
-                  <option value={sample ? statuses[key] : key} key={key}>
+                  <option value={key} key={key}>
                     {statuses[key]}
                   </option>
                 ))}
@@ -175,13 +129,11 @@ function Filters({
           </div>
         </div>
         <p className="filter-caption">
-          {sample
-            ? "November 2026 sample snapshot."
-            : ["inventory", "audit", "payout"].includes(report.type)
-              ? "Dates select recorded events in Asia/Colombo."
-              : "Dates select the order cohort and reporting cut-off in Asia/Colombo."}
+          {["inventory", "audit", "payout"].includes(report.type)
+            ? "Dates select recorded events in Asia/Colombo."
+            : "Dates select the order cohort and reporting cut-off in Asia/Colombo."}
         </p>
-        {!sample && (fields.currency || (fields.shop && fields.sku)) && (
+        {(fields.currency || (fields.shop && fields.sku)) && (
           <details className="advanced">
             <summary>More filters</summary>
             {fields.shop && fields.sku && (
@@ -212,19 +164,9 @@ function Filters({
   );
 }
 
-function Overview({
-  rows,
-  currency,
-  sample,
-  report,
-  filters,
-  request,
-  reports,
-  revision,
-}) {
+function Overview({ rows, currency, request, reports, revision }) {
   const settled = reports.find(({ type }) => type === "settlement");
-  const lookup =
-    !sample && settled && !request.status && !request.sku && !request.search;
+  const lookup = settled && !request.status && !request.sku && !request.search;
   const balanceBody = useMemo(
     () =>
       lookup
@@ -249,32 +191,11 @@ function Overview({
     balanceBody && JSON.stringify([balanceBody, revision]),
     load,
   );
-  const orders = sample
-    ? filterOrders(sources[report.role], filters).filter((order) =>
-        rows.some((row) => row.status === order.status),
-      )
-    : [];
-  const points = sample
-    ? Array.from({ length: 13 }, (_, index) => {
-        const day = index + 18,
-          date = `2026-11-${day}`;
-        return {
-          label: `Nov ${day}`,
-          cash: orders.reduce(
-            (n, row) => n + (row.delivery === date ? row.collected : 0),
-            0,
-          ),
-          refund: orders.reduce(
-            (n, row) => n + (row.refund_date === date ? row.refunded : 0),
-            0,
-          ),
-        };
-      })
-    : rows.map((row) => ({
-        label: statuses[row.status] ?? row.status,
-        cash: row.collected,
-        refund: row.refund,
-      }));
+  const points = rows.map((row) => ({
+    label: statuses[row.status] ?? row.status,
+    cash: row.collected,
+    refund: row.refund,
+  }));
   const max = Math.max(
     100,
     ...points.flatMap(({ cash, refund }) => [cash, refund]),
@@ -285,17 +206,15 @@ function Overview({
     points.map((point, i) => `${x(i)},${y(point[key])}`).join(" ");
   const total = (key) =>
     rows.reduce((value, row) => value + Number(row[key] ?? 0), 0);
-  const available = sample
-    ? bal(orders).available
-    : balance.data?.summary.find(
-        ({ label }) => label === "Available for Payout",
-      )?.value;
+  const available = balance.data?.summary.find(
+    ({ label }) => label === "Available for Payout",
+  )?.value;
   return (
     <div className="dashboard-grid">
       <section className="panel">
         <div className="chart-tabs">
           <span className="selected">Collections &amp; Refunds</span>
-          <span>{sample ? "November 2026" : "By order status"}</span>
+          <span>By order status</span>
         </div>
         <div className="chart">
           <svg
@@ -355,19 +274,17 @@ function Overview({
                     />
                   </>
                 )}
-                {(!sample || i % 3 === 0) && (
-                  <text
-                    x={x(i)}
-                    y="188"
-                    fill="#8190a0"
-                    textAnchor="middle"
-                    fontSize="9"
-                  >
-                    {point.label === "Awaiting confirmation"
-                      ? "Pending"
-                      : point.label}
-                  </text>
-                )}
+                <text
+                  x={x(i)}
+                  y="188"
+                  fill="#8190a0"
+                  textAnchor="middle"
+                  fontSize="9"
+                >
+                  {point.label === "Awaiting confirmation"
+                    ? "Pending"
+                    : point.label}
+                </text>
               </g>
             ))}
           </svg>
@@ -402,15 +319,12 @@ function Overview({
   );
 }
 
-function defaultReportFilters(sample) {
-  const dates = sample
-    ? { start: "2026-11-01", end: "2026-11-30" }
-    : currentMonthInColombo();
-  return { ...emptyFilters, ...dates };
+function defaultReportFilters() {
+  return { ...emptyFilters, ...currentMonthInColombo() };
 }
 
-function ReportView({ report, reports, sample, user, canViewLive }) {
-  const [applied, setApplied] = useState(() => defaultReportFilters(sample));
+function ReportView({ report, reports, user }) {
+  const [applied, setApplied] = useState(defaultReportFilters);
   const [draft, setDraft] = useState(applied);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -425,59 +339,40 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
   const [notice, setNotice] = useState("");
   const exportController = useRef(null);
   const request = useMemo(
-    () => (sample ? null : reportBody(report, applied, page, limit)),
-    [report, sample, applied, page, limit],
+    () => reportBody(report, applied, page, limit),
+    [report, applied, page, limit],
   );
   const load = useCallback(
     (signal) => previewReport(request, signal),
     [request],
   );
-  const result = useReportQuery(
-    request && JSON.stringify([request, revision]),
-    load,
-  );
+  const result = useReportQuery(JSON.stringify([request, revision]), load);
   const shops = useReportQuery(
-    !sample && reportFields(report).shop ? "shops" : null,
+    reportFields(report).shop ? "shops" : null,
     listReportShops,
   );
-  const sampleRows = sample
-    ? buildRows(report.type, sources[report.role], applied)
-    : null;
-  const data = sample
-    ? {
-        rows: sampleRows,
-        summary: kpis(report.type, sampleRows),
-        total: sampleRows.length,
-        currency: "LKR",
-      }
-    : result.data;
+  const data = result.data;
   const columns = definitions.schemas[report.type];
   const currency = data?.currency;
   const pages = Math.max(1, Math.ceil((data?.total ?? 0) / limit));
   const returnReport = reports.find(({ type }) => type === "returns");
-  const displayRows = [...(data?.rows ?? [])];
+  const rows = [...(data?.rows ?? [])];
   const scope =
     report.role === "main"
-      ? (sample
-          ? applied.shop
-          : shops.data?.find(({ id }) => id === request.shop_id)?.name ||
-            (request.shop_id && `Shop ${request.shop_id}`)) ||
-        "Main Store · All Shops"
-      : `${sample ? "Urban Deals" : user.shop?.name || "Dropshipper"} · Your Shop Only`;
+      ? shops.data?.find(({ id }) => id === request.shop_id)?.name ||
+        (request.shop_id ? `Shop ${request.shop_id}` : "Main Store · All Shops")
+      : `${user.shop?.name || "Dropshipper"} · Your Shop Only`;
 
   useEffect(() => () => exportController.current?.abort(), []);
   useEffect(() => {
     if (search.trim() === applied.search) return;
-    const timer = setTimeout(
-      () => {
-        setApplied((previous) => ({ ...previous, search: search.trim() }));
-        setPage(1);
-        setExpanded(null);
-      },
-      sample ? 0 : 300,
-    );
+    const timer = setTimeout(() => {
+      setApplied((previous) => ({ ...previous, search: search.trim() }));
+      setPage(1);
+      setExpanded(null);
+    }, 300);
     return () => clearTimeout(timer);
-  }, [search, applied.search, sample]);
+  }, [search, applied.search]);
   useEffect(() => {
     if (result.data && page > pages) setPage(pages);
   }, [result.data, page, pages]);
@@ -490,9 +385,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
   function apply(values, term) {
     const filters = { ...values, search: term.trim() };
     try {
-      if (filters.start && filters.end && filters.start > filters.end)
-        throw new Error("End date must be on or after the start date.");
-      if (!sample) reportBody(report, filters, 1, limit);
+      reportBody(report, filters, 1, limit);
       setFilterError("");
       setExportError("");
       setApplied(filters);
@@ -529,7 +422,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
     }
   }
   if (sort)
-    displayRows.sort((a, b) => {
+    rows.sort((a, b) => {
       const l = a[sort.key],
         r = b[sort.key];
       if (l == null || r == null) return Number(l == null) - Number(r == null);
@@ -540,14 +433,9 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
           : String(l).localeCompare(String(r), undefined, { numeric: true }))
       );
     });
-  const rows = sample
-    ? displayRows.slice((page - 1) * limit, page * limit)
-    : displayRows;
   const canExpand = (row) =>
     report.type === "payout" ||
-    (sample
-      ? ["orders", "financial", "returns"].includes(report.type)
-      : Number.isSafeInteger(Number(row.order_pk)) && Number(row.order_pk) > 0);
+    (Number.isSafeInteger(Number(row.order_pk)) && Number(row.order_pk) > 0);
   const expandable = rows.some(canExpand);
   const overview = report.type === "overview" && data;
   const orderCount = (outcomes) =>
@@ -560,9 +448,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
   return (
     <>
       <div className="breadcrumb">
-        <Link to={sample ? sampleReportsPath : reportPath(reports[0])}>
-          Reports &amp; Analysis
-        </Link>
+        <Link to={reportPath(reports[0])}>Reports &amp; Analysis</Link>
         <span>/</span>
         {report.title}
       </div>
@@ -577,11 +463,6 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
           </div>
         </div>
         <div className="buttons">
-          {canViewLive && (
-            <Link className="btn" to={reportPath(report)}>
-              Live report
-            </Link>
-          )}
           <button
             className="btn print-btn"
             type="button"
@@ -591,35 +472,22 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
             <Printer />
             Print
           </button>
-          {sample ? (
-            <a
-              className="btn"
-              href={`/report-samples/${report.id}.xlsx`}
-              download
-            >
-              <Download />
-              Download Excel
-            </a>
-          ) : (
-            <button
-              className="btn"
-              type="button"
-              disabled={!data || exporting || search.trim() !== applied.search}
-              onClick={download}
-            >
-              <Download />
-              {exporting ? "Downloading…" : "Download Excel"}
-            </button>
-          )}
+          <button
+            className="btn"
+            type="button"
+            disabled={!data || exporting || search.trim() !== applied.search}
+            onClick={download}
+          >
+            <Download />
+            {exporting ? "Downloading…" : "Download Excel"}
+          </button>
         </div>
       </div>
       <div className="scope-strip">
         <div className="scope-tag">
           Viewing <strong>{scope}</strong>
         </div>
-        <span className={`badge ${sample ? "amber" : "green"}`}>
-          {sample ? "Fictional sample figures" : "Live report"}
-        </span>
+        {data && <span className="badge green">Live report</span>}
       </div>
       {exportError && (
         <p className="alert" role="alert">
@@ -659,7 +527,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
           </strong>{" "}
           · {orderCount(["Returned", "Failed delivery"])} delivery exceptions
           {returnReport && (
-            <Link to={reportPath(returnReport, sample)}>
+            <Link to={reportPath(returnReport)}>
               Inspect exceptions →
             </Link>
           )}
@@ -667,7 +535,6 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
       )}
       <Filters
         report={report}
-        sample={sample}
         draft={draft}
         shops={shops.data}
         error={filterError}
@@ -676,7 +543,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
         }
         onApply={() => apply(draft, search)}
         onReset={() => {
-          const defaults = defaultReportFilters(sample);
+          const defaults = defaultReportFilters();
           setDraft(defaults);
           setSearch("");
           setSort(null);
@@ -687,16 +554,12 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
         <Overview
           rows={data.rows}
           currency={currency}
-          sample={sample}
-          filters={applied}
-          report={report}
           request={request}
           reports={reports}
           revision={revision}
         />
       )}
-      {!sample &&
-        report.role === "main" &&
+      {report.role === "main" &&
         data &&
         ["inventory", "settlement", "payout"].includes(report.type) && (
           <div className="buttons operational">
@@ -784,9 +647,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
                     <button
                       type="button"
                       className="sort-btn"
-                      title={
-                        sample ? "Sort report rows" : "Sort rows on this page"
-                      }
+                      title="Sort rows on this page"
                       onClick={() =>
                         setSort({
                           ...column,
@@ -859,14 +720,7 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
                             {type === "status" && row[field] != null ? (
                               <span className={`badge ${tone}`}>{value}</span>
                             ) : field === "product" ? (
-                              <>
-                                <span className="product-name">{value}</span>
-                                {sample && row.sku && (
-                                  <span className="product-sub">
-                                    Default variant · {row.sku}
-                                  </span>
-                                )}
-                              </>
+                              <span className="product-name">{value}</span>
                             ) : type === "money" ? (
                               <strong>{value}</strong>
                             ) : (
@@ -880,15 +734,10 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
                       <tr className="row-detail" key={key + ":details"}>
                         <td colSpan={columns.length + 2}>
                           {report.type === "payout" ? (
-                            <PayoutDetails
-                              row={row}
-                              currency={currency}
-                              sample={sample}
-                            />
+                            <PayoutDetails row={row} currency={currency} />
                           ) : (
                             <OrderDetails
                               row={row}
-                              source={sample && sources[report.role]}
                               main={report.role === "main"}
                               revision={revision}
                               onAction={begin}
@@ -936,18 +785,18 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
                   setExpanded(null);
                 }}
               >
-                {(sample ? [10, 25, 50] : [10, 25, 50, 100, 200]).map(
-                  (size) => (
-                    <option key={size}>{size}</option>
-                  ),
-                )}
+                {[10, 25, 50, 100, 200].map((size) => (
+                  <option key={size}>{size}</option>
+                ))}
               </select>
             </label>
-            <span>
-              {data?.total
-                ? `Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, data.total)} of ${data.total} records`
-                : "Showing 0 records"}
-            </span>
+            {data && (
+              <span>
+                {data.total
+                  ? `Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, data.total)} of ${data.total} records`
+                  : "Showing 0 records"}
+              </span>
+            )}
           </div>
           <div className="page-right">
             <button
@@ -980,18 +829,9 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
           </div>
         </div>
       </section>
-      {sample && (
-        <>
-          <p className="rules">{rules[report.type]}</p>
-          <p className="export-note">
-            Excel contains the complete, unfiltered sample for this report and
-            role.
-          </p>
-        </>
-      )}
       <footer className="page-footer">
         <span>Shops Reports · {report.prototype}</span>
-        <span>{sample ? "Fictional business data · LKR" : currency}</span>
+        <span>{currency}</span>
       </footer>
       {action && (
         <ReportAction
@@ -1009,33 +849,21 @@ function ReportView({ report, reports, sample, user, canViewLive }) {
   );
 }
 
-function ReportRoute({ user, role, reportUrl, sampleRequested }) {
+function ReportRoute({ user, role, reportUrl }) {
   const [revision, setRevision] = useState(0);
-  const staff = user.roleType === "sub-vendor";
-  const sampleCatalogue = reportUrl === sampleReportsPath;
-  const wantsSample = sampleRequested || sampleCatalogue || staff;
-  const result = useReportQuery(
-    wantsSample ? null : `catalogue:${revision}`,
-    listReports,
-  );
-  const sample = wantsSample || Boolean(result.error);
+  const result = useReportQuery(`catalogue:${revision}`, listReports);
   const granted = new Map(result.data?.map(({ id, type }) => [id, type]));
   const reports = definitions.reports.filter(
-    (item) =>
-      item.role === role && (sample || granted.get(item.id) === item.type),
+    (item) => item.role === role && granted.get(item.id) === item.type,
   );
   const report = reports.find((item) => reportPath(item) === reportUrl);
-  if (!result.loading && !sampleCatalogue && !report && reports.length)
-    return <Navigate to={reportPath(reports[0], sampleRequested)} replace />;
+  if (!report && reports.length)
+    return <Navigate to={reportPath(reports[0])} replace />;
   return (
     <section className="report-content" aria-label="Reporting">
-      {staff && (
-        <p className="alert">
-          Live reports require the shop owner’s account. You’re viewing the
-          sample reports.
-        </p>
-      )}
-      {result.error && (
+      {result.loading ? (
+        <p role="status">Loading reports…</p>
+      ) : result.error ? (
         <p className="alert" role="alert">
           {result.error}{" "}
           <button
@@ -1046,35 +874,12 @@ function ReportRoute({ user, role, reportUrl, sampleRequested }) {
             Retry live catalogue
           </button>
         </p>
-      )}
-      {result.loading ? (
-        <p role="status">Loading reports…</p>
-      ) : sampleCatalogue ? (
-        <section className="catalog">
-          <h1>All Sample Reports</h1>
-          <p className="intro">Explore the November 2026 report samples.</p>
-          <div className="catalog-grid">
-            {reports.map((item) => (
-              <Link
-                className="catalog-item"
-                key={item.id}
-                to={reportPath(item, true)}
-              >
-                <FileText size={21} />
-                <h2>{item.title}</h2>
-                <p>{item.subtitle}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
       ) : report ? (
         <ReportView
-          key={`${report.id}:${sample}`}
+          key={report.id}
           report={report}
           reports={reports}
-          sample={sample}
           user={user}
-          canViewLive={!staff && wantsSample && sample}
         />
       ) : (
         <p>This account has no live reports available.</p>
@@ -1083,7 +888,7 @@ function ReportRoute({ user, role, reportUrl, sampleRequested }) {
   );
 }
 
-export default function Reports({ reportUrl, sampleRequested = false }) {
+export default function Reports({ reportUrl }) {
   const user = useSelector((state) => state.auth.userData);
   if (!user) return null;
   const role = reportRole(user);
@@ -1094,7 +899,6 @@ export default function Reports({ reportUrl, sampleRequested = false }) {
       user={user}
       role={role}
       reportUrl={reportUrl}
-      sampleRequested={sampleRequested}
     />
   );
 }

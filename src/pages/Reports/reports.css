@@ -5,14 +5,6 @@
   container-type: inline-size;
 }
 
-.report-content .catalog {
-  padding: 0;
-}
-
-.report-content .catalog-grid {
-  margin-top: 16px;
-}
-
 .report-content .report-heading,
 .report-content .report-heading .buttons {
   flex-wrap: wrap;

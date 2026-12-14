@@ -31,7 +31,6 @@ export const emptyFilters = {
   product: "",
   currency: "",
   search: "",
-  flag: "",
 };
 
 export function currentMonthInColombo(now = new Date()) {

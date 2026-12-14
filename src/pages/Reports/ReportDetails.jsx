@@ -16,45 +16,11 @@ const amountFields = [
   ["fee_offset", "Courier fee offset"],
 ];
 
-export function OrderDetails({ row, source, main, revision, onAction }) {
+export function OrderDetails({ row, main, revision, onAction }) {
   const pk = Number(row.order_pk);
   const [retry, setRetry] = useState(0);
   const load = useCallback((signal) => getReportOrder(pk, signal), [pk]);
-  const order = useReportQuery(
-    source ? null : `${pk}:${revision}:${retry}`,
-    load,
-  );
-  if (source) {
-    const item = source.orders.find(({ id }) => id === row.id);
-    if (!item) return null;
-    return (
-      <div className="detail-grid">
-        <p>
-          <small>Product &amp; Quantity</small>
-          {item.product}
-          <br />
-          {item.qty} × {format(item.unit_sell, "money")}
-        </p>
-        <p>
-          <small>Price Snapshot</small>Store product charge per unit
-          <br />
-          {format(item.unit_base, "money")}
-        </p>
-        <p>
-          <small>Collection &amp; Earnings</small>
-          {item.bucket}
-          <br />
-          Final earnings: {format(item.earning, "money")}
-        </p>
-        <p>
-          <small>Fulfillment</small>
-          {item.courier}
-          <br />
-          {item.reason === "-" ? "No exception recorded" : item.reason}
-        </p>
-      </div>
-    );
-  }
+  const order = useReportQuery(`${pk}:${revision}:${retry}`, load);
   if (order.loading) return <p role="status">Loading order details…</p>;
   if (order.error)
     return (
@@ -212,15 +178,11 @@ export function OrderDetails({ row, source, main, revision, onAction }) {
   );
 }
 
-export function PayoutDetails({ row, currency, sample }) {
+export function PayoutDetails({ row, currency }) {
   return (
     <div className="detail-grid">
       {[
-        [
-          "Credits",
-          row.credits ??
-            (sample ? [{ order_id: row.id, amount: row.released }] : []),
-        ],
+        ["Credits", row.credits ?? []],
         ["Deductions", row.debits ?? []],
       ].map(([label, entries]) => (
         <section key={label}>

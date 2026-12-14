@@ -1,12 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, useRoutes, useSearchParams } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
-import {
-  getLegacyReportPath,
-  reportPagePaths,
-  sampleReportPath,
-  sampleReportsPath,
-} from '../config/reportNavigation';
+import { getLegacyReportPath, reportPagePaths } from '../config/reportNavigation';
 import { ProtectedRoute } from '../routes/components/ProtectedRoute';
 import MySubscription from '../components/Settings/MySubscription';
 import MyBundle from '../components/Settings/MyBundle';
@@ -732,17 +727,10 @@ export default function Sections() {
           path: 'sales-transaction/transactions-reports',
           element: <ProtectedRoute><TransactionReport /></ProtectedRoute>,
         },
-        ...reportPagePaths.flatMap((path) => [
-          { path, element: <Reports reportUrl={path} /> },
-          {
-            path: sampleReportPath(path),
-            element: <Reports reportUrl={path} sampleRequested />,
-          },
-        ]),
-        {
-          path: sampleReportsPath,
-          element: <Reports reportUrl={sampleReportsPath} />,
-        },
+        ...reportPagePaths.map((path) => ({
+          path,
+          element: <Reports reportUrl={path} />,
+        })),
         {
           path: 'transactions-reports',
           element: <ProtectedRoute><LegacyReportPage><VendorTransactionReports /></LegacyReportPage></ProtectedRoute>,

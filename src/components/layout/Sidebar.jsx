@@ -18,7 +18,7 @@ import {ChevronRight, Search} from "lucide-react";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import {useLocation, useNavigate} from "react-router-dom";
-import { reportRole, sampleReportPath } from "../../config/reportNavigation";
+import { reportRole } from "../../config/reportNavigation";
 import {
   useSideProperty,
   useUserRole,
@@ -109,7 +109,7 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
   const isItemActive = (item) => {
     if (item.path && (item.path === location.pathname || location.pathname.startsWith(`${item.path}/details/`))) return true;
     if (item.reportMenu && item.path) {
-      return [item.path, sampleReportPath(item.path)].includes(currentReportPath);
+      return item.path === currentReportPath;
     }
     if (item.children) {
       return item.children.some((child) => isItemActive(child));
