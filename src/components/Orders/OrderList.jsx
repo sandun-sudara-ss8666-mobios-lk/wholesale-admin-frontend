@@ -104,6 +104,9 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
       case 'PENDING':
         color = theme.palette.warning.light;
         break;
+      case 'CONFIRMED':
+        color = theme.palette.info.dark;
+        break;
       case 'PROCESSING':
         color = theme.palette.secondary.main;
         break;
