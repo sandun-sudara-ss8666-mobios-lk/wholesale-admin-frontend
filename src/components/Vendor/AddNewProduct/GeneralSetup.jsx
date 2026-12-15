@@ -433,4 +433,3 @@ GeneralSetup.propTypes = {
 };
 
 export default GeneralSetup;
-tup;
