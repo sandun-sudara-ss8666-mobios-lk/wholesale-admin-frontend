@@ -72,6 +72,7 @@ const ProductDetails = lazy(() => import('../pages/Admin/InHouseProducts/Product
 // Central Master Catalog (Dropshipping Platform - A-Z Shop)
 const CentralCatalogList = lazy(() => import('../pages/Admin/CentralCatalog/CentralCatalogList'));
 const CatalogProductDetails = lazy(() => import('../pages/Admin/CentralCatalog/CatalogProductDetails'));
+const ResellerCatalog = lazy(() => import('../pages/Admin/CentralCatalog/ResellerCatalog'));
 
 // Sub-Vendor Dropshipping Store Management
 const CatalogExplorer = lazy(() => import('../pages/Vendor/Catalog/CatalogExplorer'));
@@ -422,6 +423,10 @@ export default function Sections() {
         {
           path: 'central-catalog/products',
           element: <ProtectedRoute roles={['Admin']}><CentralCatalogList /></ProtectedRoute>,
+        },
+        {
+          path: 'central-catalog/reseller-catalog',
+          element: <ProtectedRoute roles={['Admin']}><ResellerCatalog /></ProtectedRoute>,
         },
         {
           path: 'central-catalog/products/create',

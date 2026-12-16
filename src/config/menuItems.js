@@ -230,6 +230,12 @@ export const menuItems = [
             path: "/central-catalog/products",
           },
           {
+            id: "reseller-catalog",
+            title: "Reseller Catalog",
+            icon: "",
+            path: "/central-catalog/reseller-catalog",
+          },
+          {
             id: "add-catalog-product",
             title: "Add Master Product",
             icon: "",
