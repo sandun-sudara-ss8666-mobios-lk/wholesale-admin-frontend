@@ -987,9 +987,6 @@ function EditLogin() {
                 sx={{
                     pt: 2,
                     pb: 0,
-                    position: "sticky",
-                    top: 45,
-                    zIndex: 1200,
                     backgroundColor: "white",
                 }}
             >
@@ -997,8 +994,6 @@ function EditLogin() {
                     item
                     xs={12}
                     sx={{
-                        position: "sticky",
-                        zIndex: 1200,
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",

@@ -32,6 +32,12 @@ function ImageCropper({ src, originalFileType, onImageCropped, onError, onClose,
     const image = imgRef.current;
     const scaleX = image.naturalWidth / image.width;
     const scaleY = image.naturalHeight / image.height;
+    const toImagePixels = (value, renderedSize) =>
+      completedCrop.unit === '%' ? (value / 100) * renderedSize : value;
+    const cropX = toImagePixels(completedCrop.x || 0, image.width) * scaleX;
+    const cropY = toImagePixels(completedCrop.y || 0, image.height) * scaleY;
+    const cropWidth = toImagePixels(completedCrop.width, image.width) * scaleX;
+    const cropHeight = toImagePixels(completedCrop.height, image.height) * scaleY;
 
     // Set canvas to exact target dimensions
     canvas.width = 400;
@@ -40,10 +46,10 @@ function ImageCropper({ src, originalFileType, onImageCropped, onError, onClose,
     const ctx = canvas.getContext('2d');
     ctx.drawImage(
       image,
-      completedCrop.x * scaleX,
-      completedCrop.y * scaleY,
-      completedCrop.width * scaleX,
-      completedCrop.height * scaleY,
+      cropX,
+      cropY,
+      cropWidth,
+      cropHeight,
       0,
       0,
       400,  // Ensure output width is exactly 400px
