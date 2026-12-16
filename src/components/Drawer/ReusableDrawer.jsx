@@ -53,6 +53,7 @@ export default function ReusableDrawer({
   footer,
   hideFooter = false,
   keepMounted = false,
+  ModalProps,
   paperSx,
   headerSx,
   bodySx,
@@ -164,6 +165,7 @@ export default function ReusableDrawer({
       open={open}
       onClose={handleClose}
       keepMounted={keepMounted}
+      ModalProps={ModalProps}
       sx={{ zIndex: (theme) => theme.zIndex.modal }}
       PaperProps={{
         sx: {
@@ -347,6 +349,7 @@ ReusableDrawer.propTypes = {
   footer: PropTypes.node,
   hideFooter: PropTypes.bool,
   keepMounted: PropTypes.bool,
+  ModalProps: PropTypes.object,
   paperSx: PropTypes.object,
   headerSx: PropTypes.object,
   bodySx: PropTypes.object,
