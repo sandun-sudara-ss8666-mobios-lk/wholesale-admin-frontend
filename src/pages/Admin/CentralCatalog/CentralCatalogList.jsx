@@ -638,7 +638,7 @@ export default function CentralCatalogList() {
                 </TableCell>
                 <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Recommended Selling Price (market price)</span>
+                    <span>Recommended Price</span>
                     <Tooltip title="Recommended Selling Price (market price)">
                       <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
                     </Tooltip>

@@ -128,37 +128,6 @@ function Filters({ report, draft, shops, onChange, onApply, onReset, error }) {
             </button>
           </div>
         </div>
-        <p className="filter-caption">
-          {["inventory", "audit", "payout"].includes(report.type)
-            ? "Dates select recorded events in Asia/Colombo."
-            : "Dates select the order cohort and reporting cut-off in Asia/Colombo."}
-        </p>
-        {(fields.currency || (fields.shop && fields.sku)) && (
-          <details className="advanced">
-            <summary>More filters</summary>
-            {fields.shop && fields.sku && (
-              <label>
-                Product SKU{" "}
-                <input type="search" maxLength={150} {...input("product")} />
-              </label>
-            )}
-            {fields.currency && (
-              <label>
-                Currency code{" "}
-                <input
-                  maxLength={3}
-                  placeholder="Default currency"
-                  {...input("currency")}
-                />
-              </label>
-            )}
-          </details>
-        )}
-        {error && (
-          <p className="report-error" role="alert">
-            {error}
-          </p>
-        )}
       </form>
     </section>
   );
@@ -361,7 +330,7 @@ function ReportView({ report, reports, user }) {
     report.role === "main"
       ? shops.data?.find(({ id }) => id === request.shop_id)?.name ||
         (request.shop_id ? `Shop ${request.shop_id}` : "Main Store · All Shops")
-      : `${user.shop?.name || "Dropshipper"} · Your Shop Only`;
+      : `${user.shop?.name || "Dropshipper"}`;
 
   useEffect(() => () => exportController.current?.abort(), []);
   useEffect(() => {
