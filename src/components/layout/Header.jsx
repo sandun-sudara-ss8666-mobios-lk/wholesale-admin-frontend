@@ -315,7 +315,7 @@ export const Header = ({ onSidebarToggle }) => {
             </IconButton>
           </Tooltip>
 
-          <Tooltip title="Pending Orders" placement="bottom">
+          {userRole !== "Vendor" && <Tooltip title="Pending Orders" placement="bottom">
             <IconButton
               color="inherit"
               onClick={handleCartClick}
@@ -330,6 +330,7 @@ export const Header = ({ onSidebarToggle }) => {
               </Badge>
             </IconButton>
           </Tooltip>
+          }
 
           <IconButton
             edge="end"
