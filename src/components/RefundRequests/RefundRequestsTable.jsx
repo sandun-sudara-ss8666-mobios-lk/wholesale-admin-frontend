@@ -1,9 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Button, Chip, CircularProgress, Grid, Typography, useTheme } from '@mui/material';
 import { Download as DownloadIcon } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useUserId } from '../../hooks/useUserData.js';
 import MSearchField from '../MarketSearchField/MSearchField';
@@ -12,6 +11,7 @@ import NoData from '../../assets/images/nodata.png';
 import { apiPost } from '../../api/apiManager.js';
 import { showAlterToast } from '../../utils/swalHelper.js';
 import { useOrderUserId } from '../../hooks/useSpecialData.js';
+import RefundDetailsDrawer from './RefundDetailsDrawer';
 
 function RefundRequestsTable({
   refunds = [],
@@ -23,8 +23,6 @@ function RefundRequestsTable({
   status: propStatus = '',
 }) {
   const theme = useTheme();
-  const navigate = useNavigate();
-  const location = useLocation();
   const userId = useOrderUserId();
   const currentUserId = useUserId();
   const userData = useSelector((state) => state.auth?.userData);
@@ -51,6 +49,7 @@ function RefundRequestsTable({
   const [isExporting, setIsExporting] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('');
   const [localSearchTerm, setLocalSearchTerm] = useState('');
+  const [selectedRefund, setSelectedRefund] = useState(null);
 
   const activeSearchTerm = setSearchTerm ? (searchTerm ?? '') : localSearchTerm;
 
@@ -62,9 +61,8 @@ function RefundRequestsTable({
     }
   };
 
-  const handleViewClick = (refundId) => {
-    const currentPath = location.pathname;
-    navigate(`${currentPath}/details/${refundId}`);
+  const handleViewClick = (refund) => {
+    setSelectedRefund(refund);
   };
 
   const dropdownOptions = [
@@ -348,7 +346,7 @@ function RefundRequestsTable({
                       <Button
                         variant="contained"
                         size="small"
-                        onClick={() => handleViewClick(refund.refundId)}
+                        onClick={() => handleViewClick(refund)}
                       >
                         View
                       </Button>
@@ -360,6 +358,12 @@ function RefundRequestsTable({
           </table>
         </Box>
       </Box>
+
+      <RefundDetailsDrawer
+        open={Boolean(selectedRefund)}
+        refund={selectedRefund}
+        onClose={() => setSelectedRefund(null)}
+      />
     </Box>
   );
 }
@@ -381,6 +385,9 @@ RefundRequestsTable.propTypes = {
   searchTerm: PropTypes.string,
   setSearchTerm: PropTypes.func,
   loading: PropTypes.bool,
+  vendorId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  vendor_id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  status: PropTypes.string,
 };
 
 export default RefundRequestsTable;

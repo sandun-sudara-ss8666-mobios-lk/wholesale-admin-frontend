@@ -303,7 +303,6 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
       onClose={onClose}
       mode="view"
       size="lg"
-      showModeBadge
       title={activeProduct?.title || "Product Details"}
       subtitle={
         activeProduct ? (
