@@ -49,6 +49,7 @@ import {
 import CentralCatalogService from "../../../service/CentralCatalogService";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
+import CatalogProductViewDrawer from "../../../components/Admin/CentralCatalog/CatalogProductViewDrawer";
 import { showAlterToast, confirmDialog } from "../../../utils/swalHelper";
 
 function formatLKR(amount) {
@@ -154,6 +155,7 @@ export default function CentralCatalogList() {
 
   // Adoption Details Modal
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
+  const [viewProduct, setViewProduct] = useState(null);
 
   // Load KPI Stats
   const loadStats = useCallback(async () => {
@@ -952,7 +954,8 @@ export default function CentralCatalogList() {
                           <Tooltip title="View product details">
                             <IconButton
                               size="small"
-                              onClick={() => navigate(`/central-catalog/products/${item.id}/details`)}
+                              aria-label={`View ${item.title || "product"}`}
+                              onClick={() => setViewProduct(item)}
                               sx={{
                                 p: 0.4,
                                 color: "#64748B",
@@ -1035,6 +1038,13 @@ export default function CentralCatalogList() {
           fetchProducts();
           loadStats();
         }}
+      />
+
+      {/* Product Details View Drawer */}
+      <CatalogProductViewDrawer
+        open={Boolean(viewProduct)}
+        product={viewProduct}
+        onClose={() => setViewProduct(null)}
       />
     </Box>
   );
