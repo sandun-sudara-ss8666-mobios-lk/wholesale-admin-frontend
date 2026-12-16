@@ -246,7 +246,7 @@ export default function CatalogProductCard({
         <Stack spacing={0.8} sx={{ mb: 1.5 }}>
           <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              Wholesale Cost (Read-Only):
+              Drop Shipping Price (Read-Only):
             </Typography>
             <Typography variant="caption" fontWeight={700} color="#0284C7" sx={{ whiteSpace: "nowrap" }}>
               {formatLKR(wholesaleCost)}
@@ -254,7 +254,7 @@ export default function CatalogProductCard({
           </Box>
           <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              Suggested Retail (MSRP):
+              Recommended Selling Price (market price):
             </Typography>
             <Typography variant="caption" fontWeight={600} color="#64748B" sx={{ whiteSpace: "nowrap" }}>
               {formatLKR(suggestedRetail)}

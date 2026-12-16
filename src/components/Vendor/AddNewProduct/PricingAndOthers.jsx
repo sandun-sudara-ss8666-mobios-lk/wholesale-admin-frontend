@@ -173,13 +173,13 @@ function PricingAndOthers({
 
       {masterLayout ? (
         <>
-          {/* Drop Ship Price */}
+          {/* Drop Shipping Price */}
           <Grid item xs={12} sm={6}>
             <MTextField
               control={control}
               name="dropshipPrice"
-              label="Drop Ship Price"
-              placeholder="Enter Drop Ship Price"
+              label="Drop Shipping Price"
+              placeholder="Enter Drop Shipping Price"
               required
               InputProps={
                 currencyPrefix
@@ -200,13 +200,13 @@ function PricingAndOthers({
             </Typography>
           </Grid>
 
-          {/* Market Price */}
+          {/* Recommended Selling Price */}
           <Grid item xs={12} sm={6}>
             <MTextField
               control={control}
               name="unitPrice"
-              label="Market Price"
-              placeholder="Enter Market Price"
+              label="Recommended Selling Price (market price)"
+              placeholder="Enter Recommended Selling Price (market price)"
               required
               onChange={() => {
                 if (trigger && String(watchedDropshipPrice || "").trim() !== "") {
@@ -228,7 +228,7 @@ function PricingAndOthers({
               }
             />
             <Typography variant="caption" color="#64748B" sx={{ display: "block", mt: 0.4 }}>
-              Recommended selling price for sub-dropshippers.
+              Recommended selling price (market price) for sub-dropshippers.
             </Typography>
           </Grid>
 
@@ -262,7 +262,7 @@ function PricingAndOthers({
                 >
                   {marginAmount >= 0
                     ? "Estimated Sub-Dropshipper Margin"
-                    : "Drop Ship Price exceeds Market Price"}
+                    : "Drop Shipping Price exceeds Recommended Selling Price (market price)"}
                 </Typography>
                 <Typography
                   variant="caption"

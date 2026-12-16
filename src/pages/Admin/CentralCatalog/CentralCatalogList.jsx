@@ -630,16 +630,16 @@ export default function CentralCatalogList() {
                 </TableCell>
                 <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Wholesale</span>
-                    <Tooltip title="Wholesale cost price for sub-vendors">
+                    <span>Drop Shipping Price</span>
+                    <Tooltip title="Price charged to resellers for dropshipping">
                       <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
                     </Tooltip>
                   </Stack>
                 </TableCell>
                 <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Retail Price</span>
-                    <Tooltip title="Suggested / Recommended Retail Price (MSRP)">
+                    <span>Recommended Selling Price (market price)</span>
+                    <Tooltip title="Recommended Selling Price (market price)">
                       <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
                     </Tooltip>
                   </Stack>
@@ -647,7 +647,7 @@ export default function CentralCatalogList() {
                 <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "9.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
                     <span>Margin</span>
-                    <Tooltip title="Estimated profit margin (Retail Price − Wholesale)">
+                    <Tooltip title="Estimated profit margin (Recommended Selling Price − Drop Shipping Price)">
                       <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
                     </Tooltip>
                   </Stack>
@@ -847,7 +847,7 @@ export default function CentralCatalogList() {
                         </Tooltip>
                       </TableCell>
 
-                      {/* Wholesale Price */}
+                      {/* Drop Shipping Price */}
                       <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
                         <Tooltip title={formatLKR(wholesale)}>
                           <Typography
@@ -862,7 +862,7 @@ export default function CentralCatalogList() {
                         </Tooltip>
                       </TableCell>
 
-                      {/* Retail Price (MSRP) */}
+                      {/* Recommended Selling Price (market price) */}
                       <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
                         <Tooltip title={formatLKR(msrp)}>
                           <Typography

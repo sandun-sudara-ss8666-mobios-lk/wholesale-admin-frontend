@@ -260,16 +260,16 @@ export default function MyStoreProducts() {
                 </TableCell>
                 <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Wholesale Cost</span>
-                    <Tooltip title="Wholesale cost floor">
+                    <span>Drop Shipping Price</span>
+                    <Tooltip title="Drop shipping price floor">
                       <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
                     </Tooltip>
                   </Stack>
                 </TableCell>
                 <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Retail (MSRP)</span>
-                    <Tooltip title="Suggested / Recommended Retail Price (MSRP)">
+                    <span>Recommended Selling Price (market price)</span>
+                    <Tooltip title="Recommended Selling Price (market price)">
                       <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
                     </Tooltip>
                   </Stack>
@@ -372,7 +372,7 @@ export default function MyStoreProducts() {
                         </Stack>
                       </TableCell>
 
-                      {/* Wholesale Cost */}
+                      {/* Drop Shipping Price */}
                       <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
                         <Typography
                           variant="body2"
@@ -388,7 +388,7 @@ export default function MyStoreProducts() {
                         </Typography>
                       </TableCell>
 
-                      {/* Suggested Retail */}
+                      {/* Recommended Selling Price */}
                       <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
                         <Typography
                           variant="body2"

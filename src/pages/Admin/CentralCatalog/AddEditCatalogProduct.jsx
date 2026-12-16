@@ -438,7 +438,7 @@ export default function AddEditCatalogProduct() {
     if (!formData.sku.trim()) newErrors.sku = "SKU is required.";
 
     if (formData.wholesalePrice === "" || isNaN(formData.wholesalePrice) || Number(formData.wholesalePrice) < 0) {
-      newErrors.wholesalePrice = "Valid wholesale price is required.";
+      newErrors.wholesalePrice = "Valid Drop Shipping Price is required.";
     }
 
     if (
@@ -446,7 +446,7 @@ export default function AddEditCatalogProduct() {
       isNaN(formData.suggestedRetailPrice) ||
       Number(formData.suggestedRetailPrice) <= 0
     ) {
-      newErrors.suggestedRetailPrice = "Valid MSRP (suggested retail price) is required.";
+      newErrors.suggestedRetailPrice = "Valid Recommended Selling Price (market price) is required.";
     }
 
     if (
@@ -461,7 +461,7 @@ export default function AddEditCatalogProduct() {
       formData.minAllowedPrice !== "" &&
       Number(formData.minAllowedPrice) < Number(formData.wholesalePrice)
     ) {
-      newErrors.minAllowedPrice = "Minimum allowed price cannot be less than wholesale cost.";
+      newErrors.minAllowedPrice = "Minimum allowed price cannot be less than the Drop Shipping Price.";
     }
 
     setErrors(newErrors);
@@ -706,12 +706,12 @@ export default function AddEditCatalogProduct() {
               </CardContent>
             </Card>
 
-            {/* Card 2: Wholesale & Retail Pricing Matrix */}
+            {/* Card 2: Drop Shipping & Recommended Selling Prices */}
             <Card elevation={1} sx={{ borderRadius: 2 }}>
               <CardHeader
                 avatar={<MoneyIcon color="primary" />}
-                title="2. Wholesale Economics & Suggested Retail Price (MSRP)"
-                subheader="Define baseline supplier cost and set recommended pricing boundaries for sub-vendors"
+                title="2. Drop Shipping Price & Recommended Selling Price (market price)"
+                subheader="Set the price charged to resellers and the recommended selling price for customers"
                 titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
               />
               <Divider />
@@ -719,7 +719,7 @@ export default function AddEditCatalogProduct() {
                 <Grid container spacing={2.5}>
                   <Grid item xs={12} sm={6}>
                     <TextField
-                      label="Wholesale Cost"
+                      label="Drop Shipping Price"
                       fullWidth
                       required
                       type="number"
@@ -729,13 +729,13 @@ export default function AddEditCatalogProduct() {
                         startAdornment: <InputAdornment position="start">LKR</InputAdornment>,
                       }}
                       error={Boolean(errors.wholesalePrice)}
-                      helperText={errors.wholesalePrice || "Base cost charged to sub-vendors per fulfillment."}
+                      helperText={errors.wholesalePrice || "Price charged to resellers per fulfillment."}
                     />
                   </Grid>
 
                   <Grid item xs={12} sm={6}>
                     <TextField
-                      label="Suggested Retail Price (MSRP)"
+                      label="Recommended Selling Price (market price)"
                       fullWidth
                       required
                       type="number"
@@ -745,7 +745,7 @@ export default function AddEditCatalogProduct() {
                         startAdornment: <InputAdornment position="start">LKR</InputAdornment>,
                       }}
                       error={Boolean(errors.suggestedRetailPrice)}
-                      helperText={errors.suggestedRetailPrice || "Default consumer selling price prefilled for sub-vendors."}
+                      helperText={errors.suggestedRetailPrice || "Default consumer selling price prefilled for resellers."}
                     />
                   </Grid>
 

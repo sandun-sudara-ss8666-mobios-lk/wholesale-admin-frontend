@@ -119,7 +119,7 @@ export default function CatalogProductDetails() {
         <Grid item xs={12} sm={6} md={4}>
           <Card elevation={0} sx={{ p: 2, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
             <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-              Wholesale Supply Cost
+              Drop Shipping Price
             </Typography>
             <Typography variant="h4" fontWeight={800} color="#0284C7" sx={{ mt: 0.5 }}>
               {formatLKR(wholesale)}
@@ -133,7 +133,7 @@ export default function CatalogProductDetails() {
         <Grid item xs={12} sm={6} md={4}>
           <Card elevation={0} sx={{ p: 2, borderRadius: 2.5, border: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
             <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-              Suggested Retail (MSRP)
+              Recommended Selling Price (market price)
             </Typography>
             <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ mt: 0.5 }}>
               {formatLKR(msrp)}

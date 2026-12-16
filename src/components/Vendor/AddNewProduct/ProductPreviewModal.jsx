@@ -216,7 +216,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
               <Box>
                 {hasDropshipPrice && (
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                    Market Price
+                    Recommended Selling Price (market price)
                   </Typography>
                 )}
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -237,7 +237,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
               {hasDropshipPrice && (
                 <Box sx={{ pl: 1.5, borderLeft: "1px solid #e0e0e0" }}>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                    Drop Ship Price
+                    Drop Shipping Price
                   </Typography>
                   <Typography variant="h6" color="text.primary">
                     Rs. {dropshipPrice.toFixed(2)}
