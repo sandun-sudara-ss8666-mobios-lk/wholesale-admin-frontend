@@ -7,8 +7,9 @@ import { apiPost } from '../../../api/apiManager';
 import { availableStatuses, formatStatus } from '../../../config/orderStatuses';
 import { confirmDialog, showAlterToast } from '../../../utils/swalHelper';
 
-function OrderShipping({ order, total, onUpdated }) {
-  const { orderId } = useParams();
+function OrderShipping({ order, total, onUpdated, orderId: propOrderId, elevation = 1, sx }) {
+  const { orderId: paramOrderId } = useParams();
+  const resolvedOrderId = propOrderId ?? paramOrderId;
   const user = useSelector(state => state.auth.userData);
   const [busy, setBusy] = useState(false);
   const available = availableStatuses(order.status, user);
@@ -38,7 +39,7 @@ function OrderShipping({ order, total, onUpdated }) {
       if (!result.isConfirmed) return;
       await apiPost({
         path: payment ? '/order/payment/status/update' : '/order/status/update',
-        requestBody: { order_id: Number(orderId), status, note: cancel ? result.value.trim() : undefined },
+        requestBody: { order_id: Number(resolvedOrderId), status, note: cancel ? result.value.trim() : undefined },
       });
       window.dispatchEvent(new Event('order-status-changed'));
       onUpdated();
@@ -52,7 +53,7 @@ function OrderShipping({ order, total, onUpdated }) {
   }
 
   return (
-    <Paper sx={{ p: 2, borderRadius: 2 }}>
+    <Paper elevation={elevation} sx={{ p: 2, borderRadius: 2, ...sx }}>
       <Stack spacing={2}>
         <Typography variant="h6">Order Status</Typography>
         <TextField select size="small" label="Order status" value={order.status}
@@ -78,6 +79,9 @@ OrderShipping.propTypes = {
   order: PropTypes.object.isRequired,
   total: PropTypes.number.isRequired,
   onUpdated: PropTypes.func.isRequired,
+  orderId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  elevation: PropTypes.number,
+  sx: PropTypes.object,
 };
 
 export default OrderShipping;

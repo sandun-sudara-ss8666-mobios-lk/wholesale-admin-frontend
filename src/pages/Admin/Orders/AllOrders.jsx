@@ -20,6 +20,7 @@ function AllOrders({ status = '' }) {
   const [isLoadingShopId, setIsLoadingShopId] = useState(true);
   const activeStatus = status || filterData.status || '';
   const [limit, setLimit] = useState(10);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   const userRole = useUserRole();
   const shopId = useOrderShopId();
@@ -124,7 +125,7 @@ function AllOrders({ status = '' }) {
       fetchAllOrders(page, controller.signal);
       return () => controller.abort();
     }
-  }, [page, filterData, fetchAllOrders, isLoadingShopId, shopId]);
+  }, [page, filterData, fetchAllOrders, isLoadingShopId, shopId, refreshTick]);
 
   if (isLoadingUserRole || isLoadingShopId) {
     return (
@@ -180,6 +181,7 @@ function AllOrders({ status = '' }) {
               setPage(1);
               setFilterData(prev => ({ ...prev, name: value }));
             }}
+            onOrderUpdated={() => setRefreshTick((n) => n + 1)}
           />
         </Grid>
       </Grid>

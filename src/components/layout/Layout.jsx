@@ -78,7 +78,7 @@ export const Layout = ({ children }) => {
 
   return (
     <ThemeProvider theme={customTheme}>
-      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <Box sx={{ display: 'flex', height: '100dvh', overflow: 'hidden', bgcolor: customTheme.palette.custom.sidebar.background }}>
         <CssBaseline />
         <Header onSidebarToggle={handleSidebarToggle} />
         <Sidebar open={open} items={menuItems} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
@@ -87,6 +87,10 @@ export const Layout = ({ children }) => {
           sx={{
             flexGrow: 1,
             mt: 8,
+            borderTopLeftRadius: '20px',
+            minWidth: 0,
+            minHeight: 0,
+            overflow: 'auto',
             width: { sm: `calc(100% - ${open ? '270px' : '64px'})` },
             backgroundColor: customTheme.palette.background.default,
             transition: customTheme.transitions.create(['margin', 'width'], {
