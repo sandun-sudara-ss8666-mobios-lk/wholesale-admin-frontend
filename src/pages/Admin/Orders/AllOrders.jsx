@@ -1,3 +1,5 @@
+import PropTypes from 'prop-types';
+import { formatStatus } from '../../../config/orderStatuses';
 import { useEffect, useState, useCallback } from 'react';
 import { Container, Box, Typography, Grid, CircularProgress } from '@mui/material';
 import { ShoppingBagOutlined } from '@mui/icons-material';
@@ -7,7 +9,7 @@ import { apiPost } from '../../../api/apiManager';
 import { useUserRole, useVendorId } from '../../../hooks/useUserData';
 import { useOrderShopId } from '../../../hooks/useSpecialData';
 
-function AllOrders() {
+function AllOrders({ status = '' }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -16,6 +18,7 @@ function AllOrders() {
   const [filterData, setFilterData] = useState({});
   const [isLoadingUserRole, setIsLoadingUserRole] = useState(true);
   const [isLoadingShopId, setIsLoadingShopId] = useState(true);
+  const activeStatus = status || filterData.status || '';
   const [limit, setLimit] = useState(10);
 
   const userRole = useUserRole();
@@ -48,14 +51,14 @@ function AllOrders() {
   };
 
   // Fetch all orders from API
-  const fetchAllOrders = useCallback(async (pageNumber = 1) => {
+  const fetchAllOrders = useCallback(async (pageNumber, signal) => {
     setLoading(true);
     setError(null);
 
     const requestBody = {
       limit: limit,
       page: pageNumber,
-      status: '',
+      status: activeStatus,
       user_id: filterData.user_id || '',
       order_type: filterData.order_type || (userId ? 'VENDOR' : ''),
       vendor_id: filterData.vendor_id || userId,
@@ -72,9 +75,11 @@ function AllOrders() {
     try {
       const response = await apiPost({
         path: '/order/list',
-        requestBody: requestBody,
+        requestBody,
+        signal,
       });
 
+      if (signal.aborted) return;
       if (response.data.status === 201 && Array.isArray(response.data.data.data)) {
         const formattedOrders = response.data.data.data.map((item) => ({
           id: item.id,
@@ -94,6 +99,7 @@ function AllOrders() {
           },
           totalAmount: item.total ? formatPrice(item.total) : formatPrice(0),
           orderStatus: item.status || '',
+          paymentStatus: item.payment_status,
           waybill_number: item.waybill_number,
           checkout_type: item.checkout_type || item.user?.checkout_type || '',
         }));
@@ -103,17 +109,20 @@ function AllOrders() {
         setError(response.message || 'Failed to fetch all orders.');
       }
     } catch (err) {
+      if (signal.aborted) return;
       console.error('API Fetch Error:', err);
       setError(err.message || 'An error occurred while fetching all orders.');
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  }, [filterData, shopId, userId, limit]);
+  }, [filterData, shopId, userId, limit, activeStatus]);
 
   // Fetch data on component mount and when page or filterData changes
   useEffect(() => {
     if (!isLoadingShopId && shopId !== null) {
-      fetchAllOrders(page);
+      const controller = new AbortController();
+      fetchAllOrders(page, controller.signal);
+      return () => controller.abort();
     }
   }, [page, filterData, fetchAllOrders, isLoadingShopId, shopId]);
 
@@ -139,14 +148,20 @@ function AllOrders() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 2 }}>
         <ShoppingBagOutlined sx={{ fontSize: 30 }} /> {/* Icon for All Orders */}
         <Typography variant="h5" color="textPrimary">
-          All Orders
+          {status ? formatStatus(status) + ' Orders' : 'All Orders'}
         </Typography>
       </Box>
 
       {/* Grid layout for Filter and Order List */}
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <FilterOrder onFilterSubmit={setFilterData} />
+          <FilterOrder
+            showStatus={!status}
+            onFilterSubmit={(filters, reset) => {
+              setPage(1);
+              setFilterData(previous => ({ ...filters, name: reset ? '' : previous.name }));
+            }}
+          />
         </Grid>
         <Grid item xs={12}>
           {/* Pass loading to OrderList to handle its own spinner */}
@@ -158,15 +173,20 @@ function AllOrders() {
             loading={loading}
             limit={limit}
             setLimit={setLimit}
-            status=""
+            status={activeStatus}
             filterData={filterData}
             searchTerm={filterData.name || ''}
-            onSearchChange={(value) => setFilterData(prev => ({ ...prev, name: value }))}
+            onSearchChange={(value) => {
+              setPage(1);
+              setFilterData(prev => ({ ...prev, name: value }));
+            }}
           />
         </Grid>
       </Grid>
     </Container>
   );
 }
+
+AllOrders.propTypes = { status: PropTypes.string };
 
 export default AllOrders;

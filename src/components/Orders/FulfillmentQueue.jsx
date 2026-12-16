@@ -1,9 +1,11 @@
+import { useSelector } from 'react-redux';
+import OrderStatusChip from './OrderStatusChip';
+import { availableStatuses, formatStatus, orderStatuses } from '../../config/orderStatuses';
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
   Button,
-  Chip,
   Divider,
   Drawer,
   IconButton,
@@ -18,16 +20,6 @@ import PropTypes from "prop-types";
 import { apiGet, apiPost } from "../../api/apiManager";
 import ReusableDataTable from "../Tables/ReusableDataTable";
 
-const transitions = {
-  PENDING: ["CONFIRMED", "CANCELED"],
-  CONFIRMED: ["PROCESSING", "CANCELED"],
-  PROCESSING: ["DISPATCHED"],
-  DISPATCHED: ["DELIVERED", "FAILED_TO_DELIVER"],
-  FAILED_TO_DELIVER: ["RETURNED"],
-  DELIVERED: ["RETURNED"],
-  RETURNED: [],
-  CANCELED: [],
-};
 const labels = {
   CONFIRMED: "Confirm",
   PROCESSING: "Accept for processing",
@@ -35,12 +27,10 @@ const labels = {
   DISPATCHED: "Dispatch",
   DELIVERED: "Mark delivered",
   FAILED_TO_DELIVER: "Mark failed",
+  DELIVERY_NOT_COMPLETE: "Delivery Not Complete",
+  HAND_OVER: "Hand Over",
   RETURNED: "Record return",
 };
-
-function formatStatus(status) {
-  return status?.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()) || "Unknown";
-}
 
 function Detail({ label, children }) {
   return (
@@ -55,40 +45,24 @@ Detail.propTypes = {
   children: PropTypes.node,
 };
 
-const orderStages = ["PENDING", "CONFIRMED", "PROCESSING", "DISPATCHED", "DELIVERED"];
-
 function OrderProgress({ order }) {
   const history = order.status_history || [];
-  const stageIndex = orderStages.indexOf(order.status);
-  const currentStage = order.status === "FAILED_TO_DELIVER" || order.status === "RETURNED"
-    ? orderStages.indexOf("DISPATCHED")
-    : stageIndex;
-  const terminal = ["CANCELED", "FAILED_TO_DELIVER", "RETURNED"].includes(order.status);
-  const fill = currentStage < 0 ? 0 : (currentStage / (orderStages.length - 1)) * 80;
-
   return (
-    <Box sx={{ p: 2.5, borderRadius: 3, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} mb={2.5}>
+    <DrawerCard>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
         <Typography variant="subtitle1" fontWeight={700}>Order progress</Typography>
-        <Chip size="small" color={order.status === "CANCELED" || order.status === "FAILED_TO_DELIVER" ? "error" : order.status === "DELIVERED" ? "success" : "primary"} label={formatStatus(order.status)} />
+        <OrderStatusChip status={order.status} />
       </Stack>
-      <Box sx={{ display: "grid", gridTemplateColumns: `repeat(${orderStages.length}, minmax(0, 1fr))`, position: "relative" }}>
-        <Box sx={{ position: "absolute", top: 5, left: "10%", right: "10%", height: 4, bgcolor: "divider", borderRadius: 2 }} />
-        <Box sx={{ position: "absolute", top: 5, left: "10%", width: `${fill}%`, height: 4, bgcolor: terminal ? "error.main" : "primary.main", borderRadius: 2 }} />
-        {orderStages.map((stage, index) => {
-          const event = history.find((item) => item.status === stage);
-          const completed = index <= currentStage && currentStage >= 0;
-          return (
-            <Stack key={stage} alignItems="center" spacing={0.7} sx={{ position: "relative", textAlign: "center" }}>
-              <Box sx={{ width: 14, height: 14, borderRadius: "50%", bgcolor: terminal && index === currentStage ? "error.main" : completed ? "primary.main" : "background.paper", border: 2, borderColor: terminal && index === currentStage ? "error.main" : completed ? "primary.main" : "divider", zIndex: 1 }} />
-              <Typography variant="caption" fontWeight={completed ? 700 : 400} color={completed ? "text.primary" : "text.secondary"}>{formatStatus(stage)}</Typography>
-              <Typography variant="caption" color="text.secondary">{event?.at ? new Date(event.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—"}</Typography>
-            </Stack>
-          );
-        })}
-      </Box>
-      {terminal && <Typography variant="caption" color="error.main" sx={{ display: "block", mt: 2 }}>{formatStatus(order.status)}{history.find((event) => event.status === order.status)?.note ? ` · ${history.find((event) => event.status === order.status).note}` : ""}</Typography>}
-    </Box>
+      <Stack component="ol" spacing={1} sx={{ pl: 2.5, mb: 0 }}>
+        {history.map(({ status, at, note }, index) => (
+          <li key={index}>
+            <Typography variant="body2" fontWeight={600}>{formatStatus(status)}</Typography>
+            <Typography variant="caption" color="text.secondary">{new Date(at).toLocaleString()}</Typography>
+            {note && <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{note}</Typography>}
+          </li>
+        ))}
+      </Stack>
+    </DrawerCard>
   );
 }
 OrderProgress.propTypes = { order: PropTypes.object.isRequired };
@@ -167,6 +141,7 @@ export default function FulfillmentQueue({ central = false }) {
     setBusy(true);
     try {
       await apiPost({ path: "/order/status/update", requestBody: { order_id: order.id, status: nextStatus, note } });
+      window.dispatchEvent(new Event('order-status-changed'));
       setSelectedOrder(null);
       refresh((n) => n + 1);
     } catch (e) {
@@ -192,14 +167,13 @@ export default function FulfillmentQueue({ central = false }) {
       render: (_, order) => <Stack spacing={0.35}><Typography variant="body2">{order.shippingAddress?.contact_name || "—"}</Typography><Typography variant="caption" color="text.secondary">{order.shippingAddress?.contact_phone || "—"}</Typography></Stack>,
     },
     { id: "amount", label: "COD amount", align: "right", render: (_, order) => <Typography variant="body2" fontWeight={600}>{order.currency} {Number(order.total || 0).toLocaleString()}</Typography> },
-    { id: "status", label: "Status", render: (_, order) => <Chip size="small" variant="outlined" color={order.status === "CANCELED" || order.status === "FAILED_TO_DELIVER" ? "error" : order.status === "DELIVERED" ? "success" : "primary"} label={formatStatus(order.status)} /> },
+    { id: "status", label: "Status", render: (_, order) => <OrderStatusChip status={order.status} /> },
     { id: "tracking", label: "Waybill / Tracking", render: (_, order) => <Stack spacing={0.35}><Typography variant="body2">{order.waybill_number || "—"}</Typography><Typography variant="caption" color="text.secondary">{order.tracking_id || "No tracking yet"}</Typography></Stack> },
     { id: "actions", label: "Actions", align: "center", render: (_, order) => <Tooltip title="View order"><IconButton aria-label={`View order ${order.order_id}`} color="primary" onClick={() => setSelectedOrder(order)}><VisibilityOutlined /></IconButton></Tooltip> },
   ], []);
 
-  const availableActions = selectedOrder
-    ? (transitions[selectedOrder.status] || []).filter((nextStatus) => central ? nextStatus !== "CONFIRMED" : ["CONFIRMED", "CANCELED"].includes(nextStatus))
-    : [];
+  const user = useSelector(state => state.auth.userData);
+  const availableActions = availableStatuses(selectedOrder?.status, user);
   const selectedAddress = selectedOrder?.shippingAddress;
   const selectedAddressText = [selectedAddress?.address, selectedAddress?.city, selectedAddress?.zip_code].filter(Boolean).join(", ");
 
@@ -214,7 +188,7 @@ export default function FulfillmentQueue({ central = false }) {
         </TextField>}
         <TextField select label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} sx={{ minWidth: 180 }}>
           <MenuItem value="">All statuses</MenuItem>
-          {Object.keys(transitions).map((s) => <MenuItem key={s} value={s}>{formatStatus(s)}</MenuItem>)}
+          {Object.keys(orderStatuses).map((s) => <MenuItem key={s} value={s}>{formatStatus(s)}</MenuItem>)}
         </TextField>
       </Stack>
 

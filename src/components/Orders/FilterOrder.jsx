@@ -1,3 +1,4 @@
+import { statusOptions } from '../../config/orderStatuses';
 import { Box, Typography, Grid, Button, useTheme, CircularProgress } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -53,7 +54,7 @@ const getDateRange = (dateType) => {
   return { date_from, date_to };
 };
 
-function FilterOrder({ onFilterSubmit }) {
+function FilterOrder({ onFilterSubmit, showStatus = false }) {
   const userRole = useUserRole();
   const shopId = useShopId();
   const loggedInVendorId = useVendorId();
@@ -70,6 +71,7 @@ function FilterOrder({ onFilterSubmit }) {
     ? {
         store: shopId,
         customer: '',
+        status: '',
         dateType: '',
         startDate: '',
         endDate: '',
@@ -77,6 +79,7 @@ function FilterOrder({ onFilterSubmit }) {
     : {
         store: '',
         customer: '',
+        status: '',
         dateType: '',
         startDate: '',
         endDate: '',
@@ -180,13 +183,14 @@ function FilterOrder({ onFilterSubmit }) {
     };
   }, [userRole, fetchOptions, debouncedFetchCustomers, debouncedFetchStores]);
 
-  const onSubmit = (data) => {
+  const onSubmit = (data, resetFilters = false) => {
     const { customer, store, dateType, startDate, endDate } = data;
     const { date_from, date_to } = getDateRange(dateType);
     const finalDateFrom = dateType === 'custom' ? startDate : date_from;
     const finalDateTo = dateType === 'custom' ? endDate : date_to;
 
     const formattedData = {
+      status: data.status || '',
       user_id: customer,
       order_type: userRole === 'Vendor' || selectedStoreVendorIdRef.current ? 'VENDOR' : '',
       vendor_id: userRole === 'Admin' ? selectedStoreVendorIdRef.current : '',
@@ -196,7 +200,7 @@ function FilterOrder({ onFilterSubmit }) {
     };
 
     if (onFilterSubmit) {
-      onFilterSubmit(formattedData);
+      onFilterSubmit(formattedData, resetFilters);
     }
   };
 
@@ -205,7 +209,7 @@ function FilterOrder({ onFilterSubmit }) {
     selectedStoreVendorIdRef.current = '';
     fetchOptions('', 1, 'customer');
     // Manually call onSubmit with reset values
-    onSubmit(defaultValues);
+    onSubmit(defaultValues, true);
   };
 
   const dateTypeOptions = [
@@ -229,7 +233,7 @@ function FilterOrder({ onFilterSubmit }) {
         Filter order
       </Typography>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(data => onSubmit(data))}>
         <Grid container spacing={2} sx={{ marginBottom: dateType === 'custom' ? 1 : 2 }}>
           {/* Order Type is fixed to VENDOR in the API request, so this selector is no longer needed. */}
           {/* {userRole !== 'Vendor' && (
@@ -291,6 +295,13 @@ function FilterOrder({ onFilterSubmit }) {
               fullWidth
             />
           </Grid>
+
+          {showStatus && (
+            <Grid item xs={12} sm={6} md={3}>
+              <MDropDown control={control} label="Order Status" name="status"
+                options={statusOptions} placeholder="All statuses" fullWidth />
+            </Grid>
+          )}
 
           {dateType === 'custom' && (
             <>
@@ -360,6 +371,7 @@ function FilterOrder({ onFilterSubmit }) {
 }
 
 FilterOrder.propTypes = {
+  showStatus: PropTypes.bool,
   onFilterSubmit: PropTypes.func.isRequired,
 };
 

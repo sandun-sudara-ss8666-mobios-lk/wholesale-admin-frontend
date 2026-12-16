@@ -198,6 +198,8 @@ export const Header = ({ onSidebarToggle }) => {
       fetchInboxCounts();
       setObfuscatedEmail(obfuscateEmail(userEmail)); // Obfuscate the email
     }
+    window.addEventListener('order-status-changed', fetchOrderCounts);
+    return () => window.removeEventListener('order-status-changed', fetchOrderCounts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userRole, userName, userEmail, userId]);
 

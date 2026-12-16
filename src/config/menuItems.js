@@ -1,3 +1,4 @@
+import { orderPages } from './orderStatuses';
 import dashboardIcon from "@mui/icons-material/DashboardOutlined";
 import ordersIcon from "@mui/icons-material/ShoppingCartOutlined";
 import refundRequestsIcon from "@mui/icons-material/AutorenewOutlined";
@@ -83,71 +84,14 @@ export const menuItems = [
         title: "ORDERS",
         icon: ordersIcon,
         roles: ["Admin"],
-        children: [
-          {
-            id: "all-orders",
-            title: "All",
-            icon: "",
-            path: "/orders/all",
-            count: 0,
-          },
-          {
-            id: "pending-orders",
-            title: "Pending",
-            icon: "",
-            path: "/orders/pending",
-            count: 0,
-          },
-          {
-            id: "packaging-orders",
-            title: "Packaging",
-            icon: "",
-            path: "/orders/packaging",
-            count: 0,
-          },
-          {
-            id: "out-of-delivery-orders",
-            title: "Out of Delivery",
-            icon: "",
-            path: "/orders/out-of-delivery",
-            count: 0,
-          },
-          {
-            id: "delivered-orders",
-            title: "Delivered",
-            icon: "",
-            path: "/orders/delivered",
-            count: 0,
-          },
-          {
-            id: "completed-orders",
-            title: "Completed",
-            icon: "",
-            path: "/orders/completed",
-            count: 0,
-          },
-          {
-            id: "returned-orders",
-            title: "Returned",
-            icon: "",
-            path: "/orders/returned",
-            count: 0,
-          },
-          {
-            id: "failed-to-deliver-orders",
-            title: "Failed to Deliver",
-            icon: "",
-            path: "/orders/failed-to-deliver",
-            count: 0,
-          },
-          {
-            id: "canceled-orders",
-            title: "Canceled",
-            icon: "",
-            path: "/orders/canceled",
-            count: 0,
-          },
-        ],
+        children: orderPages.map(({ slug, label, count }) => ({
+          id: `${slug}-orders`,
+          title: label,
+          icon: "",
+          path: `/orders/${slug}`,
+          countField: count,
+          count: 0,
+        })),
       },
       {
         id: "vendor-dropship-orders",

@@ -1,6 +1,7 @@
+import OrderStatusChip from '../Orders/OrderStatusChip';
 import { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import {Box, Typography, Grid, Button, useTheme, Chip, CircularProgress, Pagination} from '@mui/material';
+import {Box, Typography, Grid, Button, useTheme,  CircularProgress, Pagination} from '@mui/material';
 import {Download as DownloadIcon} from '@mui/icons-material';
 import {useParams} from 'react-router-dom';
 import axios from 'axios';
@@ -192,56 +193,6 @@ function CustomerOrdersTable({
     const displayTotalPages = effectiveUserId ? totalPages : (propTotalPages || 1);
     const isTableLoading = effectiveUserId ? loading : (propLoading || false);
 
-    const getStatusChip = (status) => {
-        if (!status) return <Chip label="N/A" size="small"/>;
-
-        const formatStatus = (statusStr) =>
-            String(statusStr)
-                .replace(/_/g, ' ')
-                .toLowerCase()
-                .replace(/\b\w/g, (char) => char.toUpperCase());
-
-        const normalizedStatus = String(status).toUpperCase();
-        let color;
-        switch (normalizedStatus) {
-            case 'PENDING':
-                color = theme.palette.warning.light;
-                break;
-            case 'PROCESSING':
-                color = theme.palette.secondary.main;
-                break;
-            case 'DISPATCHED':
-                color = theme.palette.error.dark;
-                break;
-            case 'DELIVERED':
-                color = theme.palette.success.dark;
-                break;
-            case 'COMPLETED':
-                color = theme.palette.success.light;
-                break;
-            case 'RETURNED':
-                color = theme.palette.warning.main;
-                break;
-            case 'FAILED_TO_DELIVER':
-                color = theme.palette.error.main;
-                break;
-            case 'CANCELED':
-                color = theme.palette.warning.dark;
-                break;
-            default:
-                color = theme.palette.grey?.[500] || 'grey';
-                break;
-        }
-
-        return (
-            <Chip
-                label={formatStatus(status)}
-                size="small"
-                sx={{textTransform: 'none', color: 'white', bgcolor: `${color}`}}
-            />
-        );
-    };
-
     const formatPrice = (price) => {
         const numPrice = Number(price);
         if (isNaN(numPrice)) return 'N/A';
@@ -415,7 +366,7 @@ function CustomerOrdersTable({
                                             textAlign: 'left',
                                         }}
                                     >
-                                        {getStatusChip(order.status)}
+                                        <OrderStatusChip status={order.status} />
                                     </td>
                                 </tr>
                             ))

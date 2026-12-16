@@ -1,3 +1,5 @@
+import { formatStatus } from '../../../config/orderStatuses';
+import OrderStatusChip from '../OrderStatusChip';
 import { useState } from 'react';
 import {
   Box,
@@ -336,23 +338,6 @@ function OrderOverview({ orderData ,invoice_data}) {
     printWindow.focus();
   };
 
-  const statusConfig = {
-    PENDING: { label: 'Pending', color: 'warning' },
-    CONFIRMED: { label: 'Confirmed', color: 'success' },
-    DELIVERED: { label: 'Delivered', color: 'success' },
-    CANCELED: { label: 'Canceled', color: 'warning' },
-    CONFIRMED: {label:'Confirmed', color:'info'},
-    PROCESSING: { label: 'Processing', color: 'secondary' },
-    DISPATCHED: { label: 'Dispatched', color: 'error' },
-    COMPLETED: { label: 'Completed', color: 'success' },
-    RETURNED: { label: 'Returned', color: 'warning' },
-    FAILED_TO_DELIVER: { label: 'Failed To Deliver', color: 'error' },
-  };
-  
-  const getStatusConfig = (status) => {
-    return statusConfig[status] || { label: status, color: 'default' }; // Default for unknown statuses
-  };
-
   return (
     <Box
       sx={{
@@ -405,11 +390,7 @@ function OrderOverview({ orderData ,invoice_data}) {
             >
               :
             </Typography>
-            <Chip
-              label={getStatusConfig(orderData.status).label} // Get the human-readable label
-              color={getStatusConfig(orderData.status).color} // Get the color
-              sx={{ fontWeight: 'bold', marginLeft: 1 }}
-            />
+            <OrderStatusChip status={orderData.status} />
           </Box>
 
           {/* Shipping Method Row */}
@@ -564,16 +545,8 @@ function OrderOverview({ orderData ,invoice_data}) {
               :
             </Typography>
             <Chip
-              label={
-                orderData.paymentStatus === 'PENDING'
-                  ? 'Unpaid'
-                  : orderData.paymentStatus === 'UNPAID'
-                  ? 'Unpaid'
-                  : orderData.paymentStatus === 'PAID'
-                  ? 'Paid'
-                  : orderData.paymentStatus
-              }
-              color={orderData.paymentStatus === 'PAID' ? 'success' : 'error'}
+              label={formatStatus(orderData.paymentStatus)}
+              color={orderData.paymentStatus === 'PAID' ? 'success' : 'default'}
               sx={{ fontWeight: 'bold', marginLeft: 1 }}
             />
           </Box>

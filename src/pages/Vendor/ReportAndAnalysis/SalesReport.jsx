@@ -1,3 +1,4 @@
+import { statusOptions } from '../../../config/orderStatuses';
 import {
     alpha,
     Autocomplete,
@@ -43,15 +44,7 @@ import { showAlterToast } from "../../../utils/swalHelper.js";
 
 const ORDER_STATUS_OPTIONS = [
     { id: "ALL", label: "All Statuses", value: "ALL" },
-    { id: "COMPLETED", label: "Completed", value: "COMPLETED" },
-    { id: "CONFIRMED", label: "Confirmed", value: "CONFIRMED" },
-    { id: "PACKAGING", label: "Packaging", value: "PACKAGING" },
-    { id: "OUT_OF_DELIVERY", label: "Out of Delivery", value: "OUT_OF_DELIVERY" },
-    { id: "DELIVERED", label: "Delivered", value: "DELIVERED" },
-    { id: "RETURNED", label: "Returned", value: "RETURNED" },
-    { id: "FAILED_TO_DELIVER", label: "Failed to Deliver", value: "FAILED_TO_DELIVER" },
-    { id: "CANCELED", label: "Cancelled", value: "CANCELED" },
-    { id: "PENDING", label: "Pending", value: "PENDING" },
+    ...statusOptions.map(option => ({ ...option, id: option.value })),
 ];
 
 /**

@@ -47,7 +47,7 @@ function OrderDetails() {
 
         // Transforming API data to match component requirements
         const overviewData = {
-          currency: data.orderProducts?.[0]?.product?.shop?.display_currency || 'LKR',
+          currency: data.currency || data.orderProducts?.[0]?.product?.shop?.display_currency || 'LKR',
           id: data.order_id,
           date: new Date(data.created_datetime).toLocaleDateString(),
           time: new Date(data.created_datetime).toLocaleTimeString(),
@@ -263,10 +263,9 @@ function OrderDetails() {
         <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Box sx={{ flex: 1, marginBottom: 2 }}>
             <OrderShipping
-              initialValues={{
-                orderStatus: orderData.overviewData.status,
-                paymentStatus: orderData.overviewData.paymentStatus,
-              }}
+              order={orderData.overviewData}
+              total={orderData.invoiceData.total}
+              onUpdated={fetchOrderDetails}
             />
           </Box>
 

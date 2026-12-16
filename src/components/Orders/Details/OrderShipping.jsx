@@ -1,196 +1,83 @@
-import {Box, CircularProgress, Container, Grid, Switch, Typography, useTheme} from '@mui/material';
-import {useForm} from 'react-hook-form';
-import MDropDown from "../../MarketDropDown/MDropDown";
-import {useEffect, useState} from 'react';
-import {useParams} from 'react-router-dom';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
-import {useUserRole} from '../../../hooks/useUserData';
-import {useOrderUserId} from '../../../hooks/useSpecialData';
-import {apiPost} from '../../../api/apiManager';
-import {confirmDialog, showAlterToast} from "../../../utils/swalHelper.js";
+import { apiPost } from '../../../api/apiManager';
+import { availableStatuses, formatStatus } from '../../../config/orderStatuses';
+import { confirmDialog, showAlterToast } from '../../../utils/swalHelper';
 
-
-function OrderShipping({ initialValues }) {
-
+function OrderShipping({ order, total, onUpdated }) {
   const { orderId } = useParams();
-  const role = useUserRole();
-  const userId = useOrderUserId();
+  const user = useSelector(state => state.auth.userData);
+  const [busy, setBusy] = useState(false);
+  const available = availableStatuses(order.status, user);
+  const canConfirmCash = user?.role === 'admin' && user.roleType === 'admin'
+    && order.status === 'HAND_OVER' && order.paymentStatus !== 'PAID'
+    && order.paymentMethod === 'CASH';
 
-  const [isLoadinguserId, setIsLoadinguserId] = useState(true);
-
-  useEffect(() => {
-    if (userId !== null) {
-      setIsLoadinguserId(false);
+  async function update(status) {
+    const payment = status === 'PAID';
+    const cancel = status === 'CANCELED';
+    setBusy(true);
+    try {
+      const result = await confirmDialog({
+        title: payment ? 'Confirm cash received?' : `Change status to ${formatStatus(status)}?`,
+        text: payment
+          ? `Confirm you received the full ${order.currency} ${total.toLocaleString()} for order ${order.id}. This records the COD amount and marks the order paid.`
+          : `Order ${order.id}`,
+        showCancelButton: true,
+        confirmButtonText: payment ? 'Confirm and mark paid' : 'Update status',
+        ...(cancel && {
+          input: 'textarea',
+          inputLabel: 'Cancellation reason',
+          inputAttributes: { maxlength: 2000 },
+          inputValidator: value => value.trim() ? undefined : 'Enter a reason',
+        }),
+      });
+      if (!result.isConfirmed) return;
+      await apiPost({
+        path: payment ? '/order/payment/status/update' : '/order/status/update',
+        requestBody: { order_id: Number(orderId), status, note: cancel ? result.value.trim() : undefined },
+      });
+      window.dispatchEvent(new Event('order-status-changed'));
+      onUpdated();
+      showAlterToast({ icon: 'success', title: payment ? 'Payment confirmed' : 'Order status updated' });
+    } catch (error) {
+      showAlterToast({ icon: 'error', title: error.response?.data?.message || 'Order update failed' });
+      if (error.response?.status === 409) onUpdated();
+    } finally {
+      setBusy(false);
     }
-  }, [userId]);
-
-  const theme = useTheme();
-  const { control, handleSubmit, setValue } = useForm({
-    defaultValues: {
-      orderStatus: initialValues.orderStatus,
-    },
-  });
-
-  const [paymentStatus, setPaymentStatus] = useState(initialValues.paymentStatus === 'PAID');
-  const [selectedOrderStatus, setSelectedOrderStatus] = useState(initialValues.orderStatus);
-
-  const next = {
-    PENDING: ['CONFIRMED','CANCELED'], CONFIRMED: ['PROCESSING','CANCELED'],
-    PROCESSING: ['DISPATCHED'], DISPATCHED: ['DELIVERED','FAILED_TO_DELIVER'],
-    DELIVERED: ['RETURNED'], FAILED_TO_DELIVER: ['RETURNED'],
-  };
-  const available = (next[selectedOrderStatus] || []).filter(s => role === 'Vendor'
-    ? ['CONFIRMED','CANCELED'].includes(s) : role === 'Admin' && s !== 'CONFIRMED');
-  const orderStatusOptions = [selectedOrderStatus,...available].filter(Boolean).map(value=>({
-    value,label:value === 'CANCELED' ? 'Cancelled' : value.charAt(0) + value.slice(1).toLowerCase().replaceAll('_',' '),
-  }));
-
-  useEffect(() => {
-    setValue('orderStatus', initialValues.orderStatus);
-    setPaymentStatus(initialValues.paymentStatus === 'PAID');
-    setSelectedOrderStatus(initialValues.orderStatus);
-  }, [initialValues, setValue]);
-
-  const onSubmit = (data) => {
-    console.log(data);
-  };
-
-  const handleChange = async (field, value) => {
-    const result = await confirmDialog({
-      title: 'Are you sure?',
-      text: `Do you want to change the ${field}?`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, change it!',
-    })
-
-    if (result.isConfirmed) {
-      try {
-        let path;
-        if (field === 'Order Status') {
-          path = '/order/status/update';
-        } else if (field === 'Payment Status') {
-          path = '/order/payment/status/update';
-          value = value ? 'PAID' : 'UNPAID';
-        }
-
-        // Sample API call to update the field
-        const note = value === 'CANCELED' ? window.prompt('Cancellation reason')?.trim() : undefined;
-        if (value === 'CANCELED' && !note) return;
-        await apiPost({
-          path: path,
-          requestBody: {
-            order_id: orderId, // Replace with actual order ID
-            vendor_id: userId, // Replace with actual vendor ID
-            status: value, note,
-          },
-        });
-
-        // Update the state only if the API call is successful
-        if (field === 'Order Status') {
-          setSelectedOrderStatus(value);
-          setValue('orderStatus', value);
-        } else if (field === 'Payment Status') {
-          setPaymentStatus(value);
-        }
-
-        showAlterToast({
-          icon: 'success',
-          title: `The ${field} has been changed.`,
-        }).then(() => {
-          window.location.reload();
-        });
-
-      } catch (error) {
-        showAlterToast({
-          icon: 'error',
-          title: `Failed to change the ${field}.`,
-        })
-        if (field === 'Order Status') {
-          setSelectedOrderStatus(initialValues.orderStatus);
-          setValue('orderStatus', initialValues.orderStatus);
-        }
-        console.log(error);
-      }
-    }
-  };
-
-  if (isLoadinguserId) {
-    return (
-      <Container sx={{ minWidth: '100%', minHeight: '100%', paddingY: 2, paddingX: { xs: 2 } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
-          <CircularProgress />
-        </Box>
-      </Container>
-    );
   }
 
   return (
-    <Box
-      sx={{
-        backgroundColor: theme.palette.background.paper,
-        boxShadow: 1,
-        borderRadius: 2,
-        padding: 2,
-        width: '100%',
-      }}
-    >
-      <Typography
-        variant="h6"
-        color={theme.palette.text.primary}
-        sx={{ marginBottom: 2 }}
-      >
-        Order Status
-      </Typography>
-
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Grid container spacing={2}>
-          {/* Order Status Dropdown */}
-          <Grid item xs={12}>
-            <MDropDown
-              control={control}
-              label="Change order status"
-              name="orderStatus"
-              options={orderStatusOptions}
-              placeholder="Change order status"
-              fullWidth
-              value={selectedOrderStatus}
-              onChange={(value) => handleChange('Order Status', value)}
-            />
-          </Grid>
-
-          {/* Payment Status Toggle */}
-          <Grid item xs={12}>
-            <Box display="flex" alignItems="center" justifyContent="space-between">
-              <Typography variant="body1" sx={{ color: theme.palette.text.primary }}>
-                Payment status
-              </Typography>
-              <Box display="flex" alignItems="center">
-                <Typography
-                  variant="caption"
-                  sx={{ color: theme.palette.primary.main, marginRight: 1 }}
-                >
-                  {paymentStatus ? 'Paid' : 'Unpaid'}
-                </Typography>
-                <Switch
-                  color="primary"
-                  checked={paymentStatus}
-                  onChange={(e) => handleChange('Payment Status', e.target.checked)}
-                />
-              </Box>
-            </Box>
-          </Grid>
-        </Grid>
-      </form>
-    </Box>
+    <Paper sx={{ p: 2, borderRadius: 2 }}>
+      <Stack spacing={2}>
+        <Typography variant="h6">Order Status</Typography>
+        <TextField select size="small" label="Order status" value={order.status}
+          disabled={busy || !available.length} onChange={event => update(event.target.value)}>
+          <MenuItem value={order.status} disabled>{formatStatus(order.status)}</MenuItem>
+          {available.map(status => <MenuItem key={status} value={status}>{formatStatus(status)}</MenuItem>)}
+        </TextField>
+        <Stack direction="row" justifyContent="space-between">
+          <Typography>Payment status</Typography>
+          <Typography fontWeight={600}>{formatStatus(order.paymentStatus)}</Typography>
+        </Stack>
+        {canConfirmCash && (
+          <Button variant="contained" disabled={busy} onClick={() => update('PAID')}>
+            Confirm cash received
+          </Button>
+        )}
+      </Stack>
+    </Paper>
   );
 }
 
 OrderShipping.propTypes = {
-  initialValues: PropTypes.shape({
-    orderStatus: PropTypes.string.isRequired,
-    paymentStatus: PropTypes.string.isRequired,
-  }).isRequired,
+  order: PropTypes.object.isRequired,
+  total: PropTypes.number.isRequired,
+  onUpdated: PropTypes.func.isRequired,
 };
 
 export default OrderShipping;

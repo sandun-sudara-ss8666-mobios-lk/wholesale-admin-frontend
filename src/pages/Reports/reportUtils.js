@@ -1,23 +1,15 @@
+import { statusOptions } from '../../config/orderStatuses';
 import { useEffect, useState } from "react";
 import { reportError } from "../../service/ReportCatalogueService";
 
-export const statuses = {
-  PENDING: "Awaiting confirmation",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Processing",
-  DISPATCHED: "Dispatched",
-  DELIVERED: "Delivered",
-  RETURNED: "Returned",
-  FAILED_TO_DELIVER: "Failed delivery",
-  CANCELED: "Cancelled",
-};
+export const statuses = Object.fromEntries(statusOptions.map(({ value, label }) => [value, label]));
 const allowed = {
-  dispatch: ["CONFIRMED", "PROCESSING", "DISPATCHED", "FAILED_TO_DELIVER"],
+  dispatch: ["CONFIRMED", "PROCESSING", "DISPATCHED", "DELIVERY_NOT_COMPLETE", "FAILED_TO_DELIVER"],
   confirmation: ["PENDING", "CONFIRMED", "CANCELED"],
   returns: ["CANCELED", "FAILED_TO_DELIVER", "RETURNED"],
-  financial: ["DELIVERED", "RETURNED", "FAILED_TO_DELIVER"],
-  sales: ["DELIVERED", "RETURNED"],
-  profit: ["DELIVERED", "RETURNED"],
+  financial: ["DELIVERED", "HAND_OVER", "RETURNED", "FAILED_TO_DELIVER"],
+  sales: ["DELIVERED", "HAND_OVER", "RETURNED"],
+  profit: ["DELIVERED", "HAND_OVER", "RETURNED"],
   inventory: [],
   audit: [],
   settlement: [],

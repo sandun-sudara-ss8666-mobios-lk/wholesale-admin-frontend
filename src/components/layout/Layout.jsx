@@ -9,22 +9,10 @@ import { createAppTheme } from '../../theme';
 import { apiPost } from '../../api/apiManager';
 import { useOrderUserId } from '../../hooks/useSpecialData';
 
-const orderCountFields = {
-  'all-orders': 'totalOrderCount',
-  'pending-orders': 'pendingCount',
-  'packaging-orders': 'packagingCount',
-  'out-of-delivery-orders': 'outOfDeliveryCount',
-  'failed-to-deliver-orders': 'failedToDeliverCount',
-  'returned-orders': 'returnCount',
-  'canceled-orders': 'canceledCount',
-  'delivered-orders': 'deliveredCount',
-  'completed-orders': 'completedCount',
-};
-
 function updateOrderCounts(items, counts) {
   return items.map((item) => {
-    const field = orderCountFields[item.id];
-    if (field) return { ...item, count: counts[field] };
+    const field = item.countField;
+    if (field) return { ...item, count: counts[field] ?? 0 };
     if (item.children) return { ...item, children: updateOrderCounts(item.children, counts) };
     return item;
   });
@@ -69,7 +57,9 @@ export const Layout = ({ children }) => {
       setLoading(false);
       fetchOrderCounts();
     }
-    setOpen(!isMobile); // Adjust open state based on screen size
+    window.addEventListener('order-status-changed', fetchOrderCounts);
+    setOpen(!isMobile);
+    return () => window.removeEventListener('order-status-changed', fetchOrderCounts); // Adjust open state based on screen size
   }, [isMobile, userId]);
 
   // Function to toggle the sidebar

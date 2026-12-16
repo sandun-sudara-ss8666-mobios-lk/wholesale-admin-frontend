@@ -1,3 +1,4 @@
+import { orderPages } from '../config/orderStatuses';
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, useRoutes, useSearchParams } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
@@ -35,14 +36,6 @@ const EditLogin = lazy(() => import('../pages/Admin/Template/EditLogin'));
 const PromotionPopupPage = lazy(() => import('../pages/Admin/Template/PromotionPopupPage'));
 
 const AllOrders = lazy(() => import('../pages/Admin/Orders/AllOrders'));
-const PendingOrders = lazy(() => import('../pages/Admin/Orders/PendingOrders'));
-const CompletedOrders = lazy(() => import('../pages/Admin/Orders/CompletedOrders'));
-const DeliveredOrders = lazy(() => import('../pages/Admin/Orders/DeliveredOrders'));
-const CanceledOrders = lazy(() => import('../pages/Admin/Orders/CanceledOrders'));
-const PackagingOrders = lazy(() => import('../pages/Admin/Orders/PackagingOrders'));
-const OutOfDeliveryOrders = lazy(() => import('../pages/Admin/Orders/OutOfDeliveryOrders'));
-const ReturnedOrders = lazy(() => import('../pages/Admin/Orders/ReturnedOrders'));
-const FailedToDeliverOrders = lazy(() => import('../pages/Admin/Orders/FailedToDeliverOrders'));
 const OrderDetails = lazy(() => import('../pages/Admin/Orders/OrderDetails'));
 
 // Refund Requests
@@ -325,78 +318,24 @@ export default function Sections() {
           path: 'promotions',
           element: <ProtectedRoute><PromotionPopupPage /></ProtectedRoute>,
         },
-        {
-          path: 'orders/all',
-          element: <ProtectedRoute><AllOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/pending',
-          element: <ProtectedRoute><PendingOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/completed',
-          element: <ProtectedRoute><CompletedOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/delivered',
-          element: <ProtectedRoute><DeliveredOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/canceled',
-          element: <ProtectedRoute><CanceledOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/packaging',
-          element: <ProtectedRoute><PackagingOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/out-of-delivery',
-          element: <ProtectedRoute><OutOfDeliveryOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/returned',
-          element: <ProtectedRoute><ReturnedOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/failed-to-deliver',
-          element: <ProtectedRoute><FailedToDeliverOrders /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/all/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/pending/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/completed/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/delivered/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/canceled/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/packaging/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/out-of-delivery/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/returned/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'orders/failed-to-deliver/details/:orderId',
-          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-        },
+        ...orderPages.flatMap(({ slug, status }) => [
+          {
+            path: `orders/${slug}`,
+            element: <ProtectedRoute><AllOrders key={slug} status={status} /></ProtectedRoute>,
+          },
+          {
+            path: `orders/${slug}/details/:orderId`,
+            element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+          },
+        ]),
+        ...Object.entries({
+          packaging: 'processing',
+          'out-of-delivery': 'dispatched',
+          completed: 'all',
+        }).flatMap(([oldSlug, slug]) => [
+          { path: `orders/${oldSlug}`, element: <Navigate replace to={`/orders/${slug}`} /> },
+          { path: `orders/${oldSlug}/details/:orderId`, element: <ProtectedRoute><OrderDetails /></ProtectedRoute> },
+        ]),
         {
           path: 'refunds/pending',
           element: <ProtectedRoute><PendingRefunds /></ProtectedRoute>,

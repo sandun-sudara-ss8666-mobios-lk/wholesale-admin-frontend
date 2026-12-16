@@ -245,28 +245,34 @@ export default function Dashboard() {
 
         <Grid container spacing={3} justifyContent="center" sx={{ mt: 0 }}>
           <Grid item xs={12} sm={6} md={3}>
+            <OrderStatusCard title="Confirmed" count={orders.confirmedCount} icon={CheckCircle} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <OrderStatusCard title="Delivery Not Complete" count={orders.deliveryNotCompleteCount} icon={Truck} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
             <OrderStatusCard title="Pending" count={orders.pendingCount} icon={Clock} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <OrderStatusCard title="Complete" count={orders.completedCount} icon={CheckCircle} />
+            <OrderStatusCard title="Hand Over" count={orders.handOverCount} icon={CheckCircle} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <OrderStatusCard title="Packaging" count={orders.packagingCount} icon={PackageOpen} />
+            <OrderStatusCard title="Processing" count={orders.packagingCount} icon={PackageOpen} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <OrderStatusCard title="Out for delivery" count={orders.outOfDeliveryCount} icon={Truck} />
+            <OrderStatusCard title="Dispatched" count={orders.outOfDeliveryCount} icon={Truck} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <OrderStatusCard title="Delivered" count={orders.deliveredCount} icon={PackageCheck} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <OrderStatusCard title="Canceled" count={orders.canceledCount} icon={XCircle} />
+            <OrderStatusCard title="Cancelled" count={orders.canceledCount} icon={XCircle} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <OrderStatusCard title="Returned" count={orders.returnCount} icon={PackageX} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <OrderStatusCard title="Failed to delivery" count={orders.failedToDeliverCount} icon={XCircle} />
+            <OrderStatusCard title="Failed to Deliver" count={orders.failedToDeliverCount} icon={XCircle} />
           </Grid>
         </Grid>
       </Card>

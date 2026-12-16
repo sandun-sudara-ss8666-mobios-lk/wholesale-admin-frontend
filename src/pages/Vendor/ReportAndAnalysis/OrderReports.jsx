@@ -1,3 +1,5 @@
+import { statusOptions } from '../../../config/orderStatuses';
+import OrderStatusChip from '../../../components/Orders/OrderStatusChip';
 import {
     alpha,
     Autocomplete,
@@ -49,15 +51,7 @@ import dayjs from 'dayjs';
 
 const STATUS_OPTIONS = [
     { id: "0", label: "All Statuses", type: "ALL" },
-    { id: "1", label: "Pending", type: "PENDING" },
-    { id: "2", label: "Confirmed", type: "CONFIRMED" },
-    { id: "3", label: "Packaging", type: "PACKAGING" },
-    { id: "4", label: "Out Of Delivery", type: "OUT_OF_DELIVERY" },
-    { id: "5", label: "Delivered", type: "DELIVERED" },
-    { id: "6", label: "Completed", type: "COMPLETED" },
-    { id: "7", label: "Cancelled", type: "CANCELED" },
-    { id: "8", label: "Failed To Deliver", type: "FAILED_TO_DELIVER" },
-    { id: "9", label: "Returned", type: "RETURNED" },
+    ...statusOptions.map(({ value, label }) => ({ id: value, type: value, label })),
 ];
 
 /**
@@ -76,103 +70,6 @@ const getNormalizedProducts = (order) => {
         }];
     }
     return [];
-};
-
-/**
- * Returns formatted status chip with cohesive design system colors.
- */
-const getStatusChip = (status) => {
-    const norm = (status || "").toUpperCase();
-    switch (norm) {
-        case 'DELIVERED':
-        case 'COMPLETED':
-            return (
-                <Chip
-                    label={norm.replace(/_/g, ' ')}
-                    size="small"
-                    sx={{
-                        bgcolor: '#ecfdf5',
-                        color: '#059669',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #a7f3d0',
-                    }}
-                />
-            );
-        case 'CONFIRMED':
-        case 'PACKAGING':
-        case 'OUT_OF_DELIVERY':
-            return (
-                <Chip
-                    label={norm.replace(/_/g, ' ')}
-                    size="small"
-                    sx={{
-                        bgcolor: '#eff6ff',
-                        color: '#2563eb',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #bfdbfe',
-                    }}
-                />
-            );
-        case 'PENDING':
-            return (
-                <Chip
-                    label="Pending"
-                    size="small"
-                    sx={{
-                        bgcolor: '#fff7ed',
-                        color: '#ea580c',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #fed7aa',
-                    }}
-                />
-            );
-        case 'CANCELED':
-        case 'FAILED_TO_DELIVER':
-            return (
-                <Chip
-                    label={norm.replace(/_/g, ' ')}
-                    size="small"
-                    sx={{
-                        bgcolor: '#fef2f2',
-                        color: '#dc2626',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #fecaca',
-                    }}
-                />
-            );
-        case 'RETURNED':
-            return (
-                <Chip
-                    label="Returned"
-                    size="small"
-                    sx={{
-                        bgcolor: '#faf5ff',
-                        color: '#7c3aed',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #e9d5ff',
-                    }}
-                />
-            );
-        default:
-            return (
-                <Chip
-                    label={status ? status.replace(/_/g, ' ') : 'N/A'}
-                    size="small"
-                    sx={{
-                        bgcolor: '#f1f5f9',
-                        color: '#475569',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #cbd5e1',
-                    }}
-                />
-            );
-    }
 };
 
 /**
@@ -468,7 +365,7 @@ const OrderRow = ({ row, idx, page, rowsPerPage }) => {
 
                 {/* Status */}
                 <TableCell align="center">
-                    {getStatusChip(row.status)}
+                    <OrderStatusChip status={row.status} />
                 </TableCell>
 
                 {/* Create Date */}

@@ -1,3 +1,5 @@
+import { formatStatus } from '../../config/orderStatuses';
+import OrderStatusChip from './OrderStatusChip';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Box, Typography, Grid, Button, useTheme, Chip, CircularProgress, Pagination, Select, MenuItem } from '@mui/material';
@@ -49,7 +51,7 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
   };
 
   const handleSearchChange = (event) => {
-    onSearchChange(event.target.value.trim());
+    onSearchChange(event.target.value);
   };
 
   const handleViewButtonClick = (orderId) => {
@@ -90,56 +92,6 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
      } finally {
       setIsExporting(false);
     }
-  };
-
-  const getStatusChip = (status) => {
-    const formatStatus = (status) =>
-      status
-        .replace(/_/g, ' ') // Replace underscores with spaces
-        .toLowerCase() // Convert to lowercase
-        .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize the first letter of each word
-  
-    let color;
-    switch (status) {
-      case 'PENDING':
-        color = theme.palette.warning.light;
-        break;
-      case 'CONFIRMED':
-        color = theme.palette.info.dark;
-        break;
-      case 'PROCESSING':
-        color = theme.palette.secondary.main;
-        break;
-      case 'DISPATCHED':
-        color = theme.palette.error.dark;
-        break;
-      case 'DELIVERED':
-        color = theme.palette.success.dark;
-        break;
-      case 'COMPLETED':
-        color = theme.palette.success.light;
-        break;
-      case 'RETURNED':
-        color = theme.palette.warning.main;
-        break;
-      case 'FAILED_TO_DELIVER':
-        color = theme.palette.error.main;
-        break;
-      case 'CANCELED':
-        color = theme.palette.warning.dark;
-        break;
-      default:
-        color = 'default';
-        break;
-    }
-  
-    return (
-      <Chip
-        label={formatStatus(status)} // Apply formatting to the status text
-        size="small"
-        sx={{ textTransform: 'none', color: 'white', bgcolor: `${color}` }}
-      />
-    );
   };
 
   const getUserTypeChip = (userType) => {
@@ -248,6 +200,7 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
                 <th style={headerCellStyle}>Shipping Details</th>
                 <th style={headerCellStyle}>Total Amount</th>
                 <th style={headerCellStyle}>Order Status</th>
+                <th style={headerCellStyle}>Payment Status</th>
                 <th style={headerCellStyle}>Action</th>
               </tr>
             </thead>
@@ -256,14 +209,14 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>
+                  <td colSpan="11" style={{ textAlign: 'center', padding: '20px' }}>
                     <CircularProgress />
                   </td>
                 </tr>
               ) : (
                 orders.length > 0 ? orders.map((order, index) => (
                   <tr key={order.id}>
-                    <td style={leftCellStyle}>{index + 1}</td>
+                    <td style={leftCellStyle}>{(page - 1) * limit + index + 1}</td>
                     <td style={leftCellStyle}>{order.orderId}</td>
                     <td style={baseCellStyle}>{order?.waybill_number || '-'}</td>
                     <td style={baseCellStyle}>{order?.delivery_provider || '-'}</td>
@@ -289,7 +242,12 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
                         : order.shippingInfo.phone}
                     </td>
                     <td style={baseCellStyle}>{order.totalAmount}</td>
-                    <td style={baseCellStyle}>{getStatusChip(order.orderStatus)}</td>
+                    <td style={baseCellStyle}><OrderStatusChip status={order.orderStatus} /></td>
+                    <td style={baseCellStyle}>
+                      <Chip size="small" variant="outlined"
+                        color={order.paymentStatus === 'PAID' ? 'success' : 'default'}
+                        label={formatStatus(order.paymentStatus)} />
+                    </td>
                     <td style={centerCellStyle}>
                       <Button
                         sx={{
@@ -308,7 +266,7 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
                   </tr>
                 )) : (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>
+                    <td colSpan="11" style={{ textAlign: 'center', padding: '20px' }}>
                       <img src={NoData} alt="No data" style={{ width: '150px' }} />
                       <Typography>No Orders Found</Typography>
                     </td>
