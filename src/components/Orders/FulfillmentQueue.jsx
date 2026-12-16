@@ -192,7 +192,7 @@ export default function FulfillmentQueue({ central = false }) {
         </TextField>
       </Stack>
 
-      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} emptyMessage="No fulfillment orders found" />
+      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} emptyMessage="No orders found" />
 
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="body2" color="text.secondary">{result.total} orders</Typography>
