@@ -1,13 +1,35 @@
 import { statusOptions } from '../../config/orderStatuses';
-import { Box, Typography, Grid, Button, useTheme, CircularProgress } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  Button,
+  CircularProgress,
+  Divider,
+  FormControl,
+  Grid,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Paper,
+  Select,
+  Skeleton,
+  Stack,
+  TextField,
+  Typography,
+  alpha,
+  useTheme,
+} from '@mui/material';
+import {
+  Close as CloseIcon,
+  ExpandMore as ExpandMoreIcon,
+  FilterAltOutlined,
+  RestartAltOutlined,
+} from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { debounce } from 'lodash';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
-import MDropDown from '../MarketDropDown/MDropDown';
-import MDSearchableDropdown from '../MarketDropDown/MDSearchableDropdown';
-import MDateField from '../MarketDateField/MDateField';
 import { apiPost } from '../../api/apiManager';
 import { useUserRole, useShopId, useVendorId } from '../../hooks/useUserData';
 
@@ -52,6 +74,235 @@ const getDateRange = (dateType) => {
   date_to = formatLocalDate(date_to);
 
   return { date_from, date_to };
+};
+
+const fieldLabelSx = {
+  fontSize: '0.78rem',
+  fontWeight: 600,
+  color: '#334155',
+  mb: 0.75,
+  lineHeight: 1.25,
+};
+
+const getFieldOutlineSx = (theme) => ({
+  borderRadius: '8px',
+  bgcolor: '#FFFFFF',
+  fontSize: '0.84rem',
+  color: '#0F172A',
+  height: 40,
+  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+  '& .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#CBD5E1',
+  },
+  '&:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#94A3B8',
+  },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: theme.palette.primary.main,
+    borderWidth: '1.5px',
+  },
+  '&.Mui-focused': {
+    boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`,
+  },
+});
+
+function SearchableFilterSelect({
+  control,
+  name,
+  label,
+  placeholder,
+  options,
+  loading = false,
+  onChange,
+  onInputChange,
+}) {
+  const theme = useTheme();
+  const safeOptions = Array.isArray(options) ? options : [];
+
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field: { onChange: fieldOnChange, value: fieldValue } }) => (
+        <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+          <Typography sx={fieldLabelSx}>{label}</Typography>
+          <Autocomplete
+            fullWidth
+            size="small"
+            loading={loading}
+            options={safeOptions}
+            value={safeOptions.find((option) => option.value === fieldValue) || null}
+            getOptionLabel={(option) => option.label || ''}
+            isOptionEqualToValue={(option, value) => option?.value === value?.value}
+            onChange={(_, selectedValue) => {
+              fieldOnChange(selectedValue ? selectedValue.value : null);
+              onChange?.(selectedValue);
+            }}
+            onInputChange={(_, value, reason) => {
+              // Search only for text entered by the user. Selecting or clearing
+              // an option must not trigger another API request.
+              if (reason === 'input' && onInputChange) {
+                onInputChange(value);
+              }
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder={placeholder}
+                variant="outlined"
+                fullWidth
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {loading ? <CircularProgress size={15} sx={{ color: 'primary.main', mr: 0.5 }} /> : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  ),
+                }}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    ...getFieldOutlineSx(theme),
+                    py: 0,
+                    pl: 1.25,
+                  },
+                  '& .MuiAutocomplete-input': {
+                    py: '0 !important',
+                    fontSize: '0.84rem',
+                    color: '#0F172A',
+                    '&::placeholder': {
+                      color: '#94A3B8',
+                      opacity: 1,
+                    },
+                  },
+                }}
+              />
+            )}
+            renderOption={(props, option) => {
+              const optionProps = { ...props };
+              delete optionProps.key;
+              return (
+                <MenuItem
+                  {...optionProps}
+                  key={option.value === '' ? 'all-option' : option.value}
+                  sx={{ fontSize: '0.84rem', color: '#0F172A', py: 0.9 }}
+                >
+                  {option.label}
+                </MenuItem>
+              );
+            }}
+          />
+        </Box>
+      )}
+    />
+  );
+}
+
+SearchableFilterSelect.propTypes = {
+  control: PropTypes.object.isRequired,
+  name: PropTypes.string.isRequired,
+  label: PropTypes.string.isRequired,
+  placeholder: PropTypes.string,
+  options: PropTypes.array,
+  loading: PropTypes.bool,
+  onChange: PropTypes.func,
+  onInputChange: PropTypes.func,
+};
+
+function FilterSelect({ control, name, label, placeholder, options }) {
+  const theme = useTheme();
+  const safeOptions = Array.isArray(options) ? options : [];
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => {
+        const hasValue = field.value !== '' && field.value !== null && field.value !== undefined;
+
+        return (
+          <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            <Typography sx={fieldLabelSx}>{label}</Typography>
+            <FormControl fullWidth size="small">
+              <Select
+                {...field}
+                value={field.value ?? ''}
+                IconComponent={ExpandMoreIcon}
+                displayEmpty
+                onChange={(event) => {
+                  const rawValue = event.target.value;
+                  const finalValue = rawValue === 0 ? 0 : rawValue ?? '';
+                  field.onChange(finalValue);
+                }}
+                sx={{
+                  ...getFieldOutlineSx(theme),
+                  '& .MuiSelect-select': {
+                    py: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    height: '40px',
+                    boxSizing: 'border-box',
+                  },
+                  '& .MuiSelect-icon': {
+                    color: '#64748B',
+                    right: '10px',
+                    ...(hasValue && { display: 'none' }),
+                  },
+                }}
+                renderValue={(selected) => {
+                  if (selected === '' || selected === null || selected === undefined) {
+                    return <Box component="span" sx={{ color: '#94A3B8' }}>{placeholder}</Box>;
+                  }
+                  const option = safeOptions.find(
+                    (opt) => opt.value === selected || opt.title === selected
+                  );
+                  return option?.label ?? option?.title ?? '';
+                }}
+                endAdornment={
+                  hasValue ? (
+                    <InputAdornment position="end" sx={{ position: 'absolute', right: 6 }}>
+                      <IconButton
+                        size="small"
+                        aria-label={`Clear ${label}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          field.onChange('');
+                        }}
+                        sx={{ p: 0.4, color: '#64748B', '&:hover': { color: '#0F172A' } }}
+                      >
+                        <CloseIcon sx={{ fontSize: 16 }} />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null
+                }
+              >
+                {safeOptions.map((option) => {
+                  const optionValue = option.value === 0 ? 0 : option.value ?? option.title;
+                  return (
+                    <MenuItem
+                      key={optionValue}
+                      value={optionValue}
+                      sx={{ fontSize: '0.84rem', color: '#0F172A', py: 0.9 }}
+                    >
+                      {option.label ?? option.title}
+                    </MenuItem>
+                  );
+                })}
+              </Select>
+            </FormControl>
+          </Box>
+        );
+      }}
+    />
+  );
+}
+
+FilterSelect.propTypes = {
+  control: PropTypes.object.isRequired,
+  name: PropTypes.string.isRequired,
+  label: PropTypes.string.isRequired,
+  placeholder: PropTypes.string,
+  options: PropTypes.array,
 };
 
 function FilterOrder({ onFilterSubmit, showStatus = false }) {
@@ -221,43 +472,60 @@ function FilterOrder({ onFilterSubmit, showStatus = false }) {
 
   if (isLoadingUserRole) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <CircularProgress />
-      </Box>
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2, sm: 2.5 },
+          borderRadius: 2.5,
+          border: '1px solid #E2E8F0',
+          bgcolor: '#FFFFFF',
+        }}
+      >
+        <Grid container spacing={2}>
+          {[1, 2, 3, 4].map((item) => (
+            <Grid item xs={12} sm={6} md={3} key={item}>
+              <Skeleton variant="text" width={80} height={18} sx={{ mb: 0.75 }} />
+              <Skeleton variant="rounded" height={40} sx={{ borderRadius: '8px' }} />
+            </Grid>
+          ))}
+        </Grid>
+      </Paper>
     );
   }
 
+  const maxDateToday = new Date().toISOString().split('T')[0];
+
   return (
-    <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Typography variant="h6" color="textPrimary" sx={{ marginBottom: 2 }}>
-        Filter order
+    <Paper
+      elevation={0}
+      sx={{
+        p: { xs: 2, sm: 2.5 },
+        borderRadius: 2.5,
+        border: '1px solid #E2E8F0',
+        bgcolor: '#FFFFFF',
+        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+      }}
+    >
+      {/* Header */}
+      <Typography
+        variant="subtitle1"
+        sx={{ fontWeight: 700, color: '#0F172A', lineHeight: 1.2, mb: 1.75 }}
+      >
+        Filter Orders
       </Typography>
 
-      <form onSubmit={handleSubmit(data => onSubmit(data))}>
-        <Grid container spacing={2} sx={{ marginBottom: dateType === 'custom' ? 1 : 2 }}>
-          {/* Order Type is fixed to VENDOR in the API request, so this selector is no longer needed. */}
-          {/* {userRole !== 'Vendor' && (
-            <Grid item xs={12} sm={6} md={3}>
-              <MDropDown
-                control={control}
-                label="Order Type"
-                name="orderType"
-                options={orderTypeOptions}
-                placeholder="Select Order Type"
-                fullWidth
-              />
-            </Grid>
-          )} */}
+      <Divider sx={{ borderColor: '#F1F5F9', mb: 2.25 }} />
 
+      <form onSubmit={handleSubmit((data) => onSubmit(data))}>
+        <Grid container spacing={2}>
           {userRole !== 'Vendor' && (
             <Grid item xs={12} sm={6} md={3}>
-              <MDSearchableDropdown
+              <SearchableFilterSelect
                 control={control}
                 label="Store"
                 name="store"
                 options={storeOptions}
-                placeholder="Search Stores"
-                fullWidth
+                placeholder="Search stores..."
                 loading={isLoadingStores}
                 onInputChange={(value) => debouncedFetchStores(value)}
                 onChange={(selectedStore) => {
@@ -273,33 +541,36 @@ function FilterOrder({ onFilterSubmit, showStatus = false }) {
           )}
 
           <Grid item xs={12} sm={6} md={3}>
-            <MDSearchableDropdown
+            <SearchableFilterSelect
               control={control}
               label="Customer"
               name="customer"
               options={customerOptions}
-              placeholder="Search Customers"
-              fullWidth
+              placeholder="Search customers..."
               loading={isLoadingCustomers}
               onInputChange={(value) => debouncedFetchCustomers(value)}
             />
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>
-            <MDropDown
+            <FilterSelect
               control={control}
-              label="Date Type"
+              label="Date Range"
               name="dateType"
               options={dateTypeOptions}
-              placeholder="Select Date Type"
-              fullWidth
+              placeholder="Select date range"
             />
           </Grid>
 
           {showStatus && (
             <Grid item xs={12} sm={6} md={3}>
-              <MDropDown control={control} label="Order Status" name="status"
-                options={statusOptions} placeholder="All statuses" fullWidth />
+              <FilterSelect
+                control={control}
+                label="Order Status"
+                name="status"
+                options={statusOptions}
+                placeholder="All statuses"
+              />
             </Grid>
           )}
 
@@ -310,11 +581,25 @@ function FilterOrder({ onFilterSubmit, showStatus = false }) {
                   name="startDate"
                   control={control}
                   render={({ field }) => (
-                    <MDateField
-                      label="Start Date"
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
+                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                      <Typography sx={fieldLabelSx}>Start Date</Typography>
+                      <TextField
+                        name="startDate"
+                        type="date"
+                        size="small"
+                        value={field.value}
+                        onChange={field.onChange}
+                        fullWidth
+                        inputProps={{ max: maxDateToday }}
+                        sx={{
+                          '& .MuiOutlinedInput-root': getFieldOutlineSx(theme),
+                          '& .MuiInputBase-input': {
+                            fontSize: '0.84rem',
+                            color: '#0F172A',
+                          },
+                        }}
+                      />
+                    </Box>
                   )}
                 />
               </Grid>
@@ -324,11 +609,25 @@ function FilterOrder({ onFilterSubmit, showStatus = false }) {
                   name="endDate"
                   control={control}
                   render={({ field }) => (
-                    <MDateField
-                      label="End Date"
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
+                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                      <Typography sx={fieldLabelSx}>End Date</Typography>
+                      <TextField
+                        name="endDate"
+                        type="date"
+                        size="small"
+                        value={field.value}
+                        onChange={field.onChange}
+                        fullWidth
+                        inputProps={{ max: maxDateToday }}
+                        sx={{
+                          '& .MuiOutlinedInput-root': getFieldOutlineSx(theme),
+                          '& .MuiInputBase-input': {
+                            fontSize: '0.84rem',
+                            color: '#0F172A',
+                          },
+                        }}
+                      />
+                    </Box>
                   )}
                 />
               </Grid>
@@ -336,37 +635,67 @@ function FilterOrder({ onFilterSubmit, showStatus = false }) {
           )}
         </Grid>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Stack
+          direction={{ xs: 'column-reverse', sm: 'row' }}
+          spacing={1.25}
+          justifyContent="flex-end"
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          sx={{
+            mt: 2.5,
+            pt: 2,
+            borderTop: '1px solid #F1F5F9',
+          }}
+        >
           <Button
             variant="outlined"
-            sx={{
-              marginRight: 2,
-              width: 'fit-content',
-              minWidth: '100px',
-              '&:focus': { outline: 'none' },
-              fontWeight: theme.typography.button.fontWeight,
-              fontSize: theme.typography.button.fontSize,
-            }}
+            startIcon={<RestartAltOutlined sx={{ fontSize: 17 }} />}
             onClick={handleReset}
+            sx={{
+              height: 38,
+              px: 2,
+              borderRadius: '8px',
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.84rem',
+              borderColor: '#CBD5E1',
+              color: '#475569',
+              bgcolor: '#FFFFFF',
+              '&:hover': {
+                borderColor: '#94A3B8',
+                bgcolor: '#F8FAFC',
+                color: '#0F172A',
+              },
+              '&:focus': { outline: 'none' },
+            }}
           >
             Reset
           </Button>
           <Button
             variant="contained"
-            sx={{
-              width: 'fit-content',
-              minWidth: '100px',
-              '&:focus': { outline: 'none' },
-              fontWeight: theme.typography.button.fontWeight,
-              fontSize: theme.typography.button.fontSize,
-            }}
             type="submit"
+            startIcon={<FilterAltOutlined sx={{ fontSize: 17 }} />}
+            sx={{
+              height: 38,
+              px: 2.5,
+              borderRadius: '8px',
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.84rem',
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              boxShadow: `0 2px 6px ${alpha(theme.palette.primary.main, 0.25)}`,
+              '&:hover': {
+                bgcolor: 'primary.dark',
+                boxShadow: `0 4px 10px ${alpha(theme.palette.primary.main, 0.3)}`,
+              },
+              '&:focus': { outline: 'none' },
+            }}
           >
-            Show Data
+            Apply Filters
           </Button>
-        </Box>
+        </Stack>
       </form>
-    </Box>
+    </Paper>
   );
 }
 
