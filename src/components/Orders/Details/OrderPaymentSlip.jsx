@@ -36,6 +36,7 @@ function OrderPaymentSlip({
   paymentStatus,
   transactionReference,
   paymentNotes,
+  sx,
 }) {
   const theme = useTheme();
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -96,6 +97,7 @@ function OrderPaymentSlip({
         padding: 2.5,
         display: 'flex',
         flexDirection: 'column',
+        ...sx,
       }}
     >
       {/* Header */}
@@ -496,6 +498,7 @@ OrderPaymentSlip.propTypes = {
   paymentStatus: PropTypes.string,
   transactionReference: PropTypes.string,
   paymentNotes: PropTypes.string,
+  sx: PropTypes.object,
 };
 
 OrderPaymentSlip.defaultProps = {

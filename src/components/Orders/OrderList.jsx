@@ -4,20 +4,20 @@ import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Box, Typography, Grid, Button, useTheme, Chip, CircularProgress, Pagination, Select, MenuItem } from '@mui/material';
 import { Download as DownloadIcon } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
 import MSearchField from '../MarketSearchField/MSearchField';
 import NoData from '../../assets/images/nodata.png';
 import OrderService from "../../service/OrderService.js";
 import {useUserId, useUserRole, useUserType, useVendorId} from "../../hooks/useUserData.js";
+import OrderDetailsDrawer from './OrderDetailsDrawer';
 
-function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit, searchTerm, onSearchChange, status = '', filterData = {} }) {
+function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit, searchTerm, onSearchChange, status = '', filterData = {}, onOrderUpdated }) {
   const theme = useTheme();
-  const navigate = useNavigate();
   const userRole = useUserRole();
   const userId = useUserId();
   const userType = useUserType();
   const vendorId = useVendorId();
   const [isExporting, setIsExporting] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   // Reusable styles for table cells
   const baseCellStyle = {
@@ -54,8 +54,8 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
     onSearchChange(event.target.value);
   };
 
-  const handleViewButtonClick = (orderId) => {
-    navigate(`details/${orderId}`);
+  const handleViewButtonClick = (order) => {
+    setSelectedOrder(order);
   };
 
   const handleExport = async () => {
@@ -258,7 +258,7 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
                         variant="contained"
                         color="primary"
                         size="small"
-                        onClick={() => handleViewButtonClick(order.id)}
+                        onClick={() => handleViewButtonClick(order)}
                       >
                         View
                       </Button>
@@ -290,6 +290,13 @@ function OrderList({ orders, loading, page, setPage, totalPages, limit, setLimit
           }}
         />
       </Box>
+
+      <OrderDetailsDrawer
+        open={Boolean(selectedOrder)}
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+        onOrderUpdated={onOrderUpdated}
+      />
     </Box>
   );
 }
@@ -306,6 +313,7 @@ OrderList.propTypes = {
   setLimit: PropTypes.func.isRequired,
   searchTerm: PropTypes.string,
   onSearchChange: PropTypes.func,
+  onOrderUpdated: PropTypes.func,
 };
 
 export default OrderList;
