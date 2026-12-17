@@ -40,7 +40,7 @@ import { useUserId, useUserRole, useUserType, useVendorId } from "../../hooks/us
 import OrderDetailsDrawer from './OrderDetailsDrawer';
 
 const TABLE_COLUMNS = [
-  { id: 'sl', label: 'SL', align: 'left', sx: { pl: 2.5, width: 56 } },
+  { id: 'sl', label: 'SL', align: 'left', sx: { width: 56 } },
   { id: 'orderId', label: 'Order ID', align: 'left' },
   { id: 'waybill', label: 'Waybill', align: 'left' },
   { id: 'provider', label: 'Delivery Provider', align: 'left' },
@@ -50,7 +50,7 @@ const TABLE_COLUMNS = [
   { id: 'amount', label: 'Total Amount', align: 'right' },
   { id: 'orderStatus', label: 'Order Status', align: 'center' },
   { id: 'paymentStatus', label: 'Payment Status', align: 'center' },
-  { id: 'action', label: 'Action', align: 'center', sx: { pr: 2.5 } },
+  { id: 'action', label: 'Action', align: 'center' },
 ];
 
 function getInitials(name) {
@@ -172,101 +172,202 @@ function OrderList({
         size="small"
         label={formatStatus(paymentStatus)}
         sx={{
-          height: 24,
-          fontSize: '0.72rem',
+          height: 'auto',
+          minHeight: 22,
+          fontSize: '11px',
+          lineHeight: '14px',
           fontWeight: 600,
-          borderRadius: '999px',
-          bgcolor: isPaid ? '#DCFCE7' : isPending ? '#FEF3C7' : '#F1F5F9',
-          color: isPaid ? '#166534' : isPending ? '#92400E' : '#475569',
-          border: '1px solid',
-          borderColor: isPaid ? '#BBF7D0' : isPending ? '#FDE68A' : '#E2E8F0',
-          '& .MuiChip-label': { px: 1.25 },
+          borderRadius: '20px',
+          bgcolor: isPaid ? '#e9faf3' : isPending ? '#fff7e9' : '#f0f2f5',
+          color: isPaid ? '#078d6d' : isPending ? '#b7720d' : '#6b7580',
+          '& .MuiChip-label': { px: '9px', py: '2px' },
         }}
       />
     );
   };
 
   const bodyCellSx = {
-    py: 1.6,
-    px: 1.5,
-    fontSize: '0.8125rem',
-    color: '#334155',
-    borderBottom: '1px solid #F1F5F9',
+    py: '7px',
+    px: '14px',
+    fontSize: '11px',
+    lineHeight: '15px',
+    color: '#526171',
+    borderBottom: '1px solid #e8ecf0',
     verticalAlign: 'middle',
+    whiteSpace: 'nowrap',
+    '@container (min-width: 961px)': {
+      fontSize: '12.5px',
+    },
   };
 
   return (
     <Paper
       elevation={0}
       sx={{
-        borderRadius: 2.5,
-        border: '1px solid #E2E8F0',
+        containerType: 'inline-size',
+        borderRadius: '21px',
+        border: '1px solid #e4e8ed',
         bgcolor: '#FFFFFF',
-        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+        boxShadow: 'none',
         overflow: 'hidden',
       }}
     >
       {/* Toolbar */}
-      <Box sx={{ containerType: 'inline-size' }}>
+      <Box
+        sx={{
+          px: '20px',
+          py: '14px',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+          '@container (max-width: 680px)': {
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            gap: '12px',
+          },
+        }}
+      >
         <Box
           sx={{
-            px: { xs: 2, sm: 2.5 },
-            py: 2,
             display: 'flex',
-            flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1.5,
-            '@container (max-width: 650px)': {
-              flexDirection: 'column',
-              alignItems: 'stretch',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <Typography
+            component="h2"
+            sx={{
+              fontSize: '19px',
+              fontWeight: 700,
+              color: '#17212e',
+              m: 0,
+              lineHeight: 1.3,
+            }}
+          >
+            Order Details
+          </Typography>
+          {!loading && (
+            <Box
+              component="span"
+              sx={{
+                display: 'inline-block',
+                borderRadius: '20px',
+                fontSize: '10px',
+                px: '8px',
+                py: '4px',
+                lineHeight: '15px',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                bgcolor: '#fff7e9',
+                color: '#b7720d',
+              }}
+            >
+              {orders.length} {orders.length === 1 ? 'order' : 'orders'}
+            </Box>
+          )}
+        </Box>
+
+        <Stack
+          direction="row"
+          spacing={1.25}
+          useFlexGap
+          alignItems="center"
+          justifyContent="flex-end"
+          sx={{
+            flexShrink: 0,
+            '@container (max-width: 680px)': {
+              width: '100%',
+              flexWrap: 'wrap',
+              justifyContent: 'stretch',
             },
           }}
         >
+          <Button
+            variant="outlined"
+            onClick={handleExport}
+            disabled={isExporting}
+            startIcon={
+              isExporting ? (
+                <CircularProgress size={15} color="inherit" />
+              ) : (
+                <DownloadOutlined sx={{ fontSize: 17 }} />
+              )
+            }
+            sx={{
+              height: 38,
+              px: '14px',
+              borderRadius: '11px',
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '12px',
+              whiteSpace: 'nowrap',
+              borderColor: '#d9dfe5',
+              color: '#43505d',
+              bgcolor: '#FFFFFF',
+              '&:hover': {
+                borderColor: '#cbd5e1',
+                bgcolor: '#f8fafc',
+                color: '#17212e',
+              },
+              '&:focus': { outline: 'none' },
+              '@container (max-width: 680px)': {
+                order: 2,
+                width: '100%',
+              },
+            }}
+          >
+            {isExporting ? 'Exporting...' : 'Export'}
+          </Button>
+
           <TextField
             size="small"
             value={searchTerm}
             onChange={handleSearchChange}
             placeholder="Search orders..."
+            inputProps={{ 'aria-label': 'Search orders' }}
             sx={{
-              width: '100%',
-              flex: '0 1 320px',
-              minWidth: 220,
-              '@container (max-width: 650px)': {
-                flex: '1 1 auto',
-                minWidth: 0,
+              width: 305,
+              '@container (max-width: 680px)': {
+                order: 1,
+                width: '100%',
               },
               '& .MuiOutlinedInput-root': {
                 height: 38,
-                borderRadius: '8px',
-                bgcolor: '#F8FAFC',
-                fontSize: '0.84rem',
-                color: '#0F172A',
-                transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
+                borderRadius: '24px',
+                bgcolor: '#FFFFFF',
+                fontSize: '12px',
+                color: '#17212e',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
                 '& .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#CBD5E1',
+                  borderColor: '#dce1e6',
                 },
                 '&:hover .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#94A3B8',
+                  borderColor: '#9ba6b2',
                 },
                 '&.Mui-focused': {
                   bgcolor: '#FFFFFF',
-                  boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`,
+                  boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}`,
                 },
                 '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
                   borderColor: 'primary.main',
                   borderWidth: '1.5px',
                 },
               },
+              '& .MuiInputBase-input': {
+                py: 0,
+              },
               '& .MuiInputBase-input::placeholder': {
-                color: '#94A3B8',
+                color: '#9ba6b2',
                 opacity: 1,
               },
             }}
             InputProps={{
               startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
+                <InputAdornment position="start" sx={{ mr: 0.75 }}>
+                  <SearchIcon sx={{ fontSize: 17, color: '#9ba6b2' }} />
                 </InputAdornment>
               ),
               endAdornment: searchTerm ? (
@@ -275,134 +376,47 @@ function OrderList({
                     size="small"
                     aria-label="Clear search"
                     onClick={() => onSearchChange('')}
-                    sx={{ p: 0.35, color: '#64748B', '&:hover': { color: '#0F172A' } }}
+                    sx={{ p: 0.35, color: '#76818c', '&:hover': { color: '#17212e' } }}
                   >
-                    <CloseIcon sx={{ fontSize: 16 }} />
+                    <CloseIcon sx={{ fontSize: 15 }} />
                   </IconButton>
                 </InputAdornment>
               ) : null,
             }}
           />
-
-          <Stack
-            direction="row"
-            spacing={1.5}
-            alignItems="center"
-            justifyContent="flex-end"
-            sx={{
-              flexShrink: 0,
-              '@container (max-width: 650px)': {
-                width: '100%',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-              },
-              '@container (max-width: 340px)': {
-                gap: 1.25,
-                '& > *': { marginLeft: '0 !important' },
-              },
-            }}
-          >
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Typography
-                variant="body2"
-                sx={{ color: '#64748B', fontSize: '0.8125rem', fontWeight: 500, whiteSpace: 'nowrap' }}
-              >
-                Rows per page:
-              </Typography>
-              <Select
-                value={limit}
-                onChange={(e) => {
-                  setLimit(Number(e.target.value));
-                  setPage(1);
-                }}
-                size="small"
-                sx={{
-                  height: 38,
-                  minWidth: 74,
-                  borderRadius: '8px',
-                  bgcolor: '#FFFFFF',
-                  fontSize: '0.84rem',
-                  fontWeight: 600,
-                  color: '#0F172A',
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#CBD5E1',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#94A3B8',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: 'primary.main',
-                    borderWidth: '1.5px',
-                  },
-                }}
-              >
-                <MenuItem value={10} sx={{ fontSize: '0.84rem' }}>10</MenuItem>
-                <MenuItem value={25} sx={{ fontSize: '0.84rem' }}>25</MenuItem>
-                <MenuItem value={50} sx={{ fontSize: '0.84rem' }}>50</MenuItem>
-                <MenuItem value={100} sx={{ fontSize: '0.84rem' }}>100</MenuItem>
-              </Select>
-            </Stack>
-
-            <Button
-              variant="outlined"
-              onClick={handleExport}
-              disabled={isExporting}
-              startIcon={
-                isExporting ? (
-                  <CircularProgress size={15} color="inherit" />
-                ) : (
-                  <DownloadOutlined sx={{ fontSize: 17 }} />
-                )
-              }
-              sx={{
-                height: 38,
-                px: 2,
-                minWidth: 112,
-                borderRadius: '8px',
-                textTransform: 'none',
-                fontWeight: 600,
-                fontSize: '0.84rem',
-                whiteSpace: 'nowrap',
-                borderColor: '#CBD5E1',
-                color: '#334155',
-                bgcolor: '#FFFFFF',
-                '&:hover': {
-                  borderColor: '#94A3B8',
-                  bgcolor: '#F8FAFC',
-                  color: '#0F172A',
-                },
-                '&:focus': { outline: 'none' },
-                '@container (max-width: 340px)': {
-                  width: '100%',
-                },
-              }}
-            >
-              {isExporting ? 'Exporting...' : 'Export'}
-            </Button>
-          </Stack>
-        </Box>
+        </Stack>
       </Box>
 
       {/* Table Section */}
-      <TableContainer sx={{ overflowX: 'auto' }}>
-        <Table sx={{ minWidth: 1040 }}>
+      <TableContainer
+        sx={{
+          overflowX: 'auto',
+          scrollbarColor: '#bfc6cd #f4f5f7',
+          scrollbarWidth: 'thin',
+        }}
+      >
+        <Table sx={{ minWidth: 850, tableLayout: 'auto' }}>
           <TableHead>
-            <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+            <TableRow sx={{ bgcolor: '#f8fafc' }}>
               {TABLE_COLUMNS.map((col) => (
                 <TableCell
                   key={col.id}
                   align={col.align}
                   sx={{
-                    py: 1.5,
-                    px: 1.5,
-                    fontWeight: 700,
-                    fontSize: '0.72rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                    color: '#475569',
+                    py: '10px',
+                    px: '14px',
+                    fontWeight: 600,
+                    fontSize: '11px',
+                    letterSpacing: '0.15px',
+                    lineHeight: '16px',
+                    color: '#596575',
+                    bgcolor: '#f8fafc',
                     whiteSpace: 'nowrap',
-                    borderTop: '1px solid #F1F5F9',
-                    borderBottom: '1px solid #E2E8F0',
+                    borderTop: '1px solid #f0f2f5',
+                    borderBottom: '1px solid #e1e6ec',
+                    '@container (min-width: 961px)': {
+                      fontSize: '12px',
+                    },
                     ...col.sx,
                   }}
                 >
@@ -416,28 +430,28 @@ function OrderList({
             {loading ? (
               Array.from({ length: 5 }).map((_, rowIdx) => (
                 <TableRow key={rowIdx}>
-                  <TableCell sx={{ ...bodyCellSx, pl: 2.5 }}><Skeleton width={20} /></TableCell>
+                  <TableCell sx={bodyCellSx}><Skeleton width={20} /></TableCell>
                   <TableCell sx={bodyCellSx}><Skeleton width={130} /></TableCell>
                   <TableCell sx={bodyCellSx}><Skeleton width={120} /></TableCell>
                   <TableCell sx={bodyCellSx}><Skeleton width={70} /></TableCell>
                   <TableCell sx={bodyCellSx}><Skeleton width={80} /></TableCell>
                   <TableCell sx={bodyCellSx}>
-                    <Stack direction="row" spacing={1.25} alignItems="center">
-                      <Skeleton variant="circular" width={30} height={30} />
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Skeleton variant="circular" width={28} height={28} />
                       <Box>
-                        <Skeleton width={95} height={16} />
-                        <Skeleton width={75} height={14} />
+                        <Skeleton width={95} height={14} />
+                        <Skeleton width={75} height={12} />
                       </Box>
                     </Stack>
                   </TableCell>
                   <TableCell sx={bodyCellSx}>
-                    <Skeleton width={95} height={16} />
-                    <Skeleton width={75} height={14} />
+                    <Skeleton width={95} height={14} />
+                    <Skeleton width={75} height={12} />
                   </TableCell>
                   <TableCell align="right" sx={bodyCellSx}><Skeleton width={85} sx={{ ml: 'auto' }} /></TableCell>
-                  <TableCell align="center" sx={bodyCellSx}><Skeleton width={80} height={24} sx={{ mx: 'auto', borderRadius: 4 }} /></TableCell>
-                  <TableCell align="center" sx={bodyCellSx}><Skeleton width={60} height={24} sx={{ mx: 'auto', borderRadius: 4 }} /></TableCell>
-                  <TableCell align="center" sx={{ ...bodyCellSx, pr: 2.5 }}><Skeleton width={70} height={30} sx={{ mx: 'auto', borderRadius: 2 }} /></TableCell>
+                  <TableCell align="center" sx={bodyCellSx}><Skeleton width={80} height={22} sx={{ mx: 'auto', borderRadius: 4 }} /></TableCell>
+                  <TableCell align="center" sx={bodyCellSx}><Skeleton width={60} height={22} sx={{ mx: 'auto', borderRadius: 4 }} /></TableCell>
+                  <TableCell align="center" sx={bodyCellSx}><Skeleton width={68} height={26} sx={{ mx: 'auto', borderRadius: 2 }} /></TableCell>
                 </TableRow>
               ))
             ) : orders.length > 0 ? (
@@ -457,17 +471,14 @@ function OrderList({
                     hover
                     sx={{
                       transition: 'background-color 0.15s ease',
-                      '&:hover': { bgcolor: '#F8FAFC' },
-                      '&:last-child td': { borderBottom: 0 },
+                      '&:hover': { bgcolor: '#f7fbfc' },
                     }}
                   >
                     <TableCell
                       align="left"
                       sx={{
                         ...bodyCellSx,
-                        pl: 2.5,
-                        color: '#64748B',
-                        fontWeight: 600,
+                        color: '#526171',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -478,9 +489,10 @@ function OrderList({
                       align="left"
                       sx={{
                         ...bodyCellSx,
+                        fontFamily: 'Consolas, monospace',
                         fontWeight: 700,
-                        color: '#0F172A',
-                        whiteSpace: 'nowrap',
+                        letterSpacing: '0.3px',
+                        color: '#28528e',
                       }}
                     >
                       {order.orderId}
@@ -490,8 +502,7 @@ function OrderList({
                       align="left"
                       sx={{
                         ...bodyCellSx,
-                        whiteSpace: 'nowrap',
-                        color: order?.waybill_number ? '#334155' : '#94A3B8',
+                        color: order?.waybill_number ? '#526171' : '#9ba6b2',
                         fontWeight: order?.waybill_number ? 500 : 400,
                       }}
                     >
@@ -502,8 +513,7 @@ function OrderList({
                       align="left"
                       sx={{
                         ...bodyCellSx,
-                        whiteSpace: 'nowrap',
-                        color: order?.delivery_provider ? '#334155' : '#94A3B8',
+                        color: order?.delivery_provider ? '#526171' : '#9ba6b2',
                       }}
                     >
                       {order?.delivery_provider || '—'}
@@ -513,8 +523,7 @@ function OrderList({
                       align="left"
                       sx={{
                         ...bodyCellSx,
-                        whiteSpace: 'nowrap',
-                        color: '#475569',
+                        color: '#526171',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -522,12 +531,12 @@ function OrderList({
                     </TableCell>
 
                     <TableCell align="left" sx={bodyCellSx}>
-                      <Stack direction="row" spacing={1.25} alignItems="center">
+                      <Stack direction="row" spacing={1} alignItems="center">
                         <Avatar
                           sx={{
-                            width: 30,
-                            height: 30,
-                            fontSize: '0.72rem',
+                            width: 28,
+                            height: 28,
+                            fontSize: '0.7rem',
                             fontWeight: 700,
                             bgcolor: alpha(theme.palette.primary.main, 0.12),
                             color: 'primary.dark',
@@ -541,11 +550,11 @@ function OrderList({
                             <Typography
                               variant="body2"
                               sx={{
-                                fontSize: '0.8125rem',
+                                fontSize: 'inherit',
                                 fontWeight: 600,
-                                color: '#0F172A',
+                                color: '#253444',
                                 whiteSpace: 'nowrap',
-                                lineHeight: 1.3,
+                                lineHeight: '15px',
                               }}
                             >
                               {customerName}
@@ -556,11 +565,11 @@ function OrderList({
                             variant="caption"
                             sx={{
                               display: 'block',
-                              fontSize: '0.75rem',
-                              color: '#64748B',
+                              fontSize: '11px',
+                              lineHeight: '14px',
+                              color: '#76818c',
                               fontVariantNumeric: 'tabular-nums',
                               whiteSpace: 'nowrap',
-                              mt: 0.15,
                             }}
                           >
                             {maskedCustomerPhone}
@@ -573,16 +582,16 @@ function OrderList({
                       {isPickup ? (
                         <Chip
                           size="small"
-                          icon={<StorefrontOutlined sx={{ fontSize: '14px !important' }} />}
+                          icon={<StorefrontOutlined sx={{ fontSize: '13px !important' }} />}
                           label="Pick Up"
                           sx={{
-                            height: 24,
-                            fontSize: '0.72rem',
+                            height: 22,
+                            fontSize: '10px',
                             fontWeight: 600,
-                            borderRadius: '6px',
-                            bgcolor: '#FEF3C7',
-                            color: '#B45309',
-                            '& .MuiChip-icon': { color: '#B45309' },
+                            borderRadius: '20px',
+                            bgcolor: '#fff7e9',
+                            color: '#b7720d',
+                            '& .MuiChip-icon': { color: '#b7720d' },
                           }}
                         />
                       ) : (
@@ -590,11 +599,11 @@ function OrderList({
                           <Typography
                             variant="body2"
                             sx={{
-                              fontSize: '0.8125rem',
-                              fontWeight: 500,
-                              color: '#0F172A',
+                              fontSize: 'inherit',
+                              fontWeight: 600,
+                              color: '#253444',
                               whiteSpace: 'nowrap',
-                              lineHeight: 1.3,
+                              lineHeight: '15px',
                             }}
                           >
                             {order.shippingInfo?.name}
@@ -604,11 +613,11 @@ function OrderList({
                               variant="caption"
                               sx={{
                                 display: 'block',
-                                fontSize: '0.75rem',
-                                color: '#64748B',
+                                fontSize: '11px',
+                                lineHeight: '14px',
+                                color: '#76818c',
                                 fontVariantNumeric: 'tabular-nums',
                                 whiteSpace: 'nowrap',
-                                mt: 0.15,
                               }}
                             >
                               {maskedShippingPhone}
@@ -623,8 +632,7 @@ function OrderList({
                       sx={{
                         ...bodyCellSx,
                         fontWeight: 700,
-                        color: '#0F172A',
-                        whiteSpace: 'nowrap',
+                        color: '#17212e',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -639,19 +647,21 @@ function OrderList({
                       {getPaymentStatusChip(order.paymentStatus)}
                     </TableCell>
 
-                    <TableCell align="center" sx={{ ...bodyCellSx, pr: 2.5 }}>
+                    <TableCell align="center" sx={bodyCellSx}>
                       <Button
                         variant="outlined"
                         size="small"
-                        startIcon={<VisibilityOutlined sx={{ fontSize: 15 }} />}
+                        startIcon={<VisibilityOutlined sx={{ fontSize: 14 }} />}
                         onClick={() => handleViewButtonClick(order)}
                         sx={{
                           borderRadius: '8px',
                           textTransform: 'none',
                           fontWeight: 600,
-                          fontSize: '0.78rem',
-                          px: 1.5,
-                          py: 0.45,
+                          fontSize: '11.5px',
+                          lineHeight: 1.3,
+                          minHeight: 26,
+                          px: 1.25,
+                          py: '3px',
                           whiteSpace: 'nowrap',
                           borderColor: alpha(theme.palette.primary.main, 0.4),
                           color: 'primary.dark',
@@ -672,7 +682,11 @@ function OrderList({
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={11} align="center" sx={{ py: 6, px: 2, borderBottom: 0 }}>
+                <TableCell
+                  colSpan={11}
+                  align="center"
+                  sx={{ py: '50px', px: 2, borderBottom: '1px solid #e8ecf0', color: '#85919d' }}
+                >
                   <Stack spacing={1} alignItems="center">
                     <Box
                       component="img"
@@ -680,10 +694,10 @@ function OrderList({
                       alt="No orders found"
                       sx={{ width: 120, opacity: 0.85, mb: 0.5 }}
                     />
-                    <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#334155' }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: '14px', color: '#17212e' }}>
                       No orders found
                     </Typography>
-                    <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.84rem' }}>
+                    <Typography variant="body2" sx={{ color: '#85919d', fontSize: '12px' }}>
                       Try adjusting your filters or search criteria to find matching orders.
                     </Typography>
                   </Stack>
@@ -697,20 +711,83 @@ function OrderList({
       {/* Pagination Footer */}
       <Box
         sx={{
-          px: { xs: 2, sm: 2.5 },
-          py: 1.75,
-          borderTop: '1px solid #E2E8F0',
-          bgcolor: '#FFFFFF',
+          px: '20px',
+          py: '11px',
+          bgcolor: '#fbfcfe',
+          color: '#8993a0',
+          fontSize: '11px',
           display: 'flex',
+          flexWrap: 'wrap',
           flexDirection: { xs: 'column', sm: 'row' },
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 1.5,
+          gap: '12px',
         }}
       >
-        <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.8125rem', textAlign: { xs: 'center', sm: 'left' } }}>
-          Showing {orders.length} {orders.length === 1 ? 'order' : 'orders'} · Page {page} of {totalPages}
-        </Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            flexWrap: 'wrap',
+            justifyContent: { xs: 'center', sm: 'flex-start' },
+          }}
+        >
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Typography
+              component="label"
+              htmlFor="orders-rows-per-page"
+              sx={{ color: '#8993a0', fontSize: '11px', fontWeight: 500, whiteSpace: 'nowrap' }}
+            >
+              Rows per page:
+            </Typography>
+            <Select
+              id="orders-rows-per-page"
+              value={limit}
+              onChange={(e) => {
+                setLimit(Number(e.target.value));
+                setPage(1);
+              }}
+              size="small"
+              sx={{
+                height: 30,
+                minWidth: 64,
+                borderRadius: '14px',
+                bgcolor: '#FFFFFF',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: '#536172',
+                '& .MuiSelect-select': {
+                  py: '5px',
+                  pl: '12px',
+                  pr: '28px !important',
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#dce1e6',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#9ba6b2',
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'primary.main',
+                  borderWidth: '1.5px',
+                },
+              }}
+            >
+              <MenuItem value={10} sx={{ fontSize: '12px' }}>10</MenuItem>
+              <MenuItem value={25} sx={{ fontSize: '12px' }}>25</MenuItem>
+              <MenuItem value={50} sx={{ fontSize: '12px' }}>50</MenuItem>
+              <MenuItem value={100} sx={{ fontSize: '12px' }}>100</MenuItem>
+            </Select>
+          </Stack>
+
+          <Typography
+            component="span"
+            sx={{ color: '#8993a0', fontSize: '11px', textAlign: { xs: 'center', sm: 'left' } }}
+          >
+            Showing {orders.length} {orders.length === 1 ? 'order' : 'orders'} · Page {page} of {totalPages}
+          </Typography>
+        </Box>
 
         <Pagination
           count={totalPages}
@@ -719,7 +796,39 @@ function OrderList({
           shape="rounded"
           size="small"
           onChange={(_, newPage) => setPage(newPage)}
-          sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
+          sx={{
+            '& .MuiPagination-ul': {
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '4px',
+            },
+            '& .MuiPaginationItem-root': {
+              fontSize: '11px',
+              fontWeight: 600,
+              minWidth: 28,
+              height: 28,
+              borderRadius: '8px',
+              color: '#536172',
+              '&:hover': {
+                bgcolor: '#eff8fa',
+                color: '#17212e',
+              },
+              '&.Mui-selected': {
+                color: 'primary.contrastText',
+              },
+            },
+            '& .MuiPaginationItem-previousNext': {
+              bgcolor: '#eff8fa',
+              color: '#2592a3',
+              '&:hover': {
+                bgcolor: '#e1f2f5',
+              },
+              '&.Mui-disabled': {
+                opacity: 0.45,
+                bgcolor: '#eff8fa',
+              },
+            },
+          }}
         />
       </Box>
 

@@ -294,11 +294,11 @@
   overflow: hidden;
 }
 .report-content .table-top {
-  padding: 20px 22px;
+  padding: 14px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 .report-content .table-title {
   display: flex;
@@ -312,14 +312,14 @@
 .report-content .search svg {
   position: absolute;
   left: 13px;
-  top: 12px;
+  top: 10px;
   width: 17px;
   height: 17px;
   color: #9ba6b2;
 }
 .report-content .search input {
   width: 100%;
-  height: 41px;
+  height: 38px;
   border: 1px solid #dce1e6;
   border-radius: 24px;
   padding: 0 15px 0 38px;
@@ -339,19 +339,19 @@
 .report-content th {
   font-size: 11px;
   letter-spacing: 0.15px;
-  line-height: 17px;
+  line-height: 16px;
   color: #596575;
   background: #f8fafc;
   text-align: left;
-  padding: 17px 18px;
+  padding: 10px 16px;
   border-top: 1px solid #f0f2f5;
   border-bottom: 1px solid #e1e6ec;
   white-space: nowrap;
 }
 .report-content td {
-  padding: 17px 18px;
+  padding: 9px 16px;
   font-size: 11px;
-  line-height: 17px;
+  line-height: 16px;
   border-bottom: 1px solid #e8ecf0;
   white-space: nowrap;
   color: #526171;
@@ -408,7 +408,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 16px 21px;
+  padding: 11px 20px;
   background: #fbfcfe;
   color: #8993a0;
   font-size: 11px;
@@ -537,7 +537,7 @@
     font-size: 22px;
   }
   .report-content td {
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .report-content th {
     font-size: 12px;
