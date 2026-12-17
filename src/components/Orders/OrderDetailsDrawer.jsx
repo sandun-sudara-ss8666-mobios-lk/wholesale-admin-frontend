@@ -48,7 +48,7 @@ import {
   printOrderReceipt,
 } from "./Details/orderDetailsUtils";
 
-function SectionCard({ title, icon, badge, children }) {
+function SectionCard({ title, icon, badge, children, sx }) {
   return (
     <Card
       elevation={0}
@@ -58,6 +58,7 @@ function SectionCard({ title, icon, badge, children }) {
         borderRadius: 2.5,
         border: "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
+        ...sx,
       }}
     >
       {(title || badge) && (
@@ -89,6 +90,7 @@ SectionCard.propTypes = {
   icon: PropTypes.node,
   badge: PropTypes.node,
   children: PropTypes.node.isRequired,
+  sx: PropTypes.object,
 };
 
 function InfoRow({ label, value }) {
@@ -241,6 +243,9 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
   );
   const customerName = customer?.name?.trim() || (isGuest ? "Guest Customer" : "Customer");
   const showShop = Boolean(userId !== "" && orderData?.shopData);
+  const hasDeliveryDetails = Boolean(
+    overview?.deliveryProvider || overview?.waybill || overview?.trackingId
+  );
   const primaryAddress =
     isPickup && orderData?.pickupAddress ? orderData.pickupAddress : orderData?.addressDataShipping;
   const hasTwoAddresses = Boolean(primaryAddress && orderData?.addressDataBilling);
@@ -413,55 +418,69 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
             </Card>
           </Box>
 
-          {/* Order Status Management */}
-          <OrderShipping
-            orderId={numericOrderId}
-            order={overview}
-            total={invoice.total}
-            onUpdated={handleOrderUpdated}
-            elevation={0}
+          <Box
             sx={{
+              display: "grid",
+              gridTemplateColumns: hasDeliveryDetails
+                ? { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }
+                : "minmax(0, 1fr)",
+              gap: 2,
               width: "100%",
-              p: { xs: 2, sm: 2.25 },
-              borderRadius: 2.5,
-              border: "1px solid #E2E8F0",
-              bgcolor: "#FFFFFF",
+              alignItems: "stretch",
             }}
-          />
+          >
+            {/* Order Status Management */}
+            <OrderShipping
+              orderId={numericOrderId}
+              order={overview}
+              total={invoice.total}
+              onUpdated={handleOrderUpdated}
+              elevation={0}
+              sx={{
+                width: "100%",
+                height: "100%",
+                p: { xs: 2, sm: 2.25 },
+                borderRadius: 2.5,
+                border: "1px solid #E2E8F0",
+                bgcolor: "#FFFFFF",
+              }}
+            />
 
-          {/* Delivery / Tracking Details (when extra delivery info is present) */}
-          {(overview.deliveryProvider || overview.waybill || overview.trackingId) && (
-            <SectionCard
-              title="Delivery & Tracking"
-              icon={<LocalShippingOutlined fontSize="small" />}
-            >
-              <Stack spacing={0.5}>
-                {overview.deliveryProvider && (
-                  <InfoRow label="Delivery Provider" value={overview.deliveryProvider} />
-                )}
-                {overview.waybill && (
-                  <InfoRow
-                    label="Waybill Number"
-                    value={
-                      <Box component="span" sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>
-                        {overview.waybill}
-                      </Box>
-                    }
-                  />
-                )}
-                {overview.trackingId && (
-                  <InfoRow
-                    label="Tracking ID"
-                    value={
-                      <Box component="span" sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>
-                        {overview.trackingId}
-                      </Box>
-                    }
-                  />
-                )}
-              </Stack>
-            </SectionCard>
-          )}
+            {/* Delivery / Tracking Details (when extra delivery info is present) */}
+            {hasDeliveryDetails && (
+              <SectionCard
+                title="Delivery & Tracking"
+                icon={<LocalShippingOutlined fontSize="small" />}
+                sx={{ height: "100%" }}
+              >
+                <Stack spacing={0.5}>
+                  {overview.deliveryProvider && (
+                    <InfoRow label="Delivery Provider" value={overview.deliveryProvider} />
+                  )}
+                  {overview.waybill && (
+                    <InfoRow
+                      label="Waybill Number"
+                      value={
+                        <Box component="span" sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>
+                          {overview.waybill}
+                        </Box>
+                      }
+                    />
+                  )}
+                  {overview.trackingId && (
+                    <InfoRow
+                      label="Tracking ID"
+                      value={
+                        <Box component="span" sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>
+                          {overview.trackingId}
+                        </Box>
+                      }
+                    />
+                  )}
+                </Stack>
+              </SectionCard>
+            )}
+          </Box>
 
           {/* Order Items */}
           <SectionCard

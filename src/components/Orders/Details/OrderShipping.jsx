@@ -1,21 +1,60 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Divider,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
+import {
+  CheckCircleOutline,
+  CloseOutlined,
+  Inventory2Outlined,
+  LocalShippingOutlined,
+  ReplayOutlined,
+  StorefrontOutlined,
+} from '@mui/icons-material';
 import PropTypes from 'prop-types';
 import { apiPost } from '../../../api/apiManager';
 import { availableStatuses, formatStatus } from '../../../config/orderStatuses';
 import { confirmDialog, showAlterToast } from '../../../utils/swalHelper';
 
-function OrderShipping({ order, total, onUpdated, orderId: propOrderId, elevation = 1, sx }) {
+const STATUS_ACTIONS = {
+  CONFIRMED: { label: 'Confirm order', icon: <CheckCircleOutline /> },
+  PROCESSING: { label: 'Start processing', icon: <Inventory2Outlined /> },
+  DISPATCHED: { label: 'Mark as dispatched', icon: <LocalShippingOutlined /> },
+  DELIVERED: { label: 'Mark as delivered', icon: <CheckCircleOutline /> },
+  DELIVERY_NOT_COMPLETE: { label: 'Delivery not completed', icon: <ReplayOutlined /> },
+  FAILED_TO_DELIVER: { label: 'Mark delivery failed', icon: <CloseOutlined /> },
+  RETURNED: { label: 'Mark as returned', icon: <ReplayOutlined /> },
+  HAND_OVER: { label: 'Hand over to customer', icon: <StorefrontOutlined /> },
+  CANCELED: { label: 'Cancel order', icon: <CloseOutlined /> },
+};
+
+function OrderShipping({
+  order,
+  total,
+  onUpdated,
+  orderId: propOrderId,
+  elevation = 1,
+  sx,
+}) {
   const { orderId: paramOrderId } = useParams();
   const resolvedOrderId = propOrderId ?? paramOrderId;
-  const user = useSelector(state => state.auth.userData);
+  const user = useSelector((state) => state.auth.userData);
   const [busy, setBusy] = useState(false);
   const available = availableStatuses(order.status, user);
-  const canConfirmCash = user?.role === 'admin' && user.roleType === 'admin'
-    && order.status === 'HAND_OVER' && order.paymentStatus !== 'PAID'
-    && order.paymentMethod === 'CASH';
+  const canConfirmCash =
+    user?.role === 'admin' &&
+    user.roleType === 'admin' &&
+    order.status === 'HAND_OVER' &&
+    order.paymentStatus !== 'PAID' &&
+    order.paymentMethod === 'CASH';
 
   async function update(status) {
     const payment = status === 'PAID';
@@ -33,42 +72,143 @@ function OrderShipping({ order, total, onUpdated, orderId: propOrderId, elevatio
           input: 'textarea',
           inputLabel: 'Cancellation reason',
           inputAttributes: { maxlength: 2000 },
-          inputValidator: value => value.trim() ? undefined : 'Enter a reason',
+          inputValidator: (value) => (value.trim() ? undefined : 'Enter a reason'),
         }),
       });
       if (!result.isConfirmed) return;
       await apiPost({
         path: payment ? '/order/payment/status/update' : '/order/status/update',
-        requestBody: { order_id: Number(resolvedOrderId), status, note: cancel ? result.value.trim() : undefined },
+        requestBody: {
+          order_id: Number(resolvedOrderId),
+          status,
+          note: cancel ? result.value.trim() : undefined,
+        },
       });
       window.dispatchEvent(new Event('order-status-changed'));
       onUpdated();
-      showAlterToast({ icon: 'success', title: payment ? 'Payment confirmed' : 'Order status updated' });
+      showAlterToast({
+        icon: 'success',
+        title: payment ? 'Payment confirmed' : 'Order status updated',
+      });
     } catch (error) {
-      showAlterToast({ icon: 'error', title: error.response?.data?.message || 'Order update failed' });
+      showAlterToast({
+        icon: 'error',
+        title: error.response?.data?.message || 'Order update failed',
+      });
       if (error.response?.status === 409) onUpdated();
     } finally {
       setBusy(false);
     }
   }
 
+  const paymentIsPaid = order.paymentStatus === 'PAID';
+
   return (
-    <Paper elevation={elevation} sx={{ p: 2, borderRadius: 2, ...sx }}>
-      <Stack spacing={2}>
-        <Typography variant="h6">Order Status</Typography>
-        <TextField select size="small" label="Order status" value={order.status}
-          disabled={busy || !available.length} onChange={event => update(event.target.value)}>
-          <MenuItem value={order.status} disabled>{formatStatus(order.status)}</MenuItem>
-          {available.map(status => <MenuItem key={status} value={status}>{formatStatus(status)}</MenuItem>)}
-        </TextField>
-        <Stack direction="row" justifyContent="space-between">
-          <Typography>Payment status</Typography>
-          <Typography fontWeight={600}>{formatStatus(order.paymentStatus)}</Typography>
+    <Paper
+      elevation={elevation}
+      sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: 2, ...sx }}
+    >
+      <Stack spacing={1.5}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', sm: 'center' }}
+          spacing={1}
+        >
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Typography variant="subtitle1" fontWeight={700}>
+              Order status
+            </Typography>
+            <Chip
+              size="small"
+              label={formatStatus(order.status)}
+              sx={{
+                fontWeight: 700,
+                bgcolor: '#EFF6FF',
+                color: '#1D4ED8',
+              }}
+            />
+          </Stack>
+
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Typography variant="body2" color="text.secondary">
+              Payment
+            </Typography>
+            <Chip
+              size="small"
+              label={formatStatus(order.paymentStatus)}
+              color={paymentIsPaid ? 'success' : 'warning'}
+              variant={paymentIsPaid ? 'filled' : 'outlined'}
+              sx={{ fontWeight: 600 }}
+            />
+          </Stack>
         </Stack>
-        {canConfirmCash && (
-          <Button variant="contained" disabled={busy} onClick={() => update('PAID')}>
-            Confirm cash received
-          </Button>
+
+        {(available.length > 0 || canConfirmCash) && (
+          <>
+            <Divider />
+            <Box>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={600}
+                display="block"
+                sx={{ mb: 0.75 }}
+              >
+                Next action
+              </Typography>
+              <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                {available.map((status, index) => {
+                  const action = STATUS_ACTIONS[status] || {
+                    label: `Mark as ${formatStatus(status).toLowerCase()}`,
+                    icon: <CheckCircleOutline />,
+                  };
+                  const isCancel = status === 'CANCELED';
+                  return (
+                    <Button
+                      key={status}
+                      size="small"
+                      variant={isCancel ? 'outlined' : index === 0 ? 'contained' : 'outlined'}
+                      color={isCancel ? 'error' : 'primary'}
+                      startIcon={
+                        busy ? <CircularProgress size={16} color="inherit" /> : action.icon
+                      }
+                      disabled={busy}
+                      onClick={() => update(status)}
+                      sx={{ textTransform: 'none', fontWeight: 600 }}
+                    >
+                      {action.label}
+                    </Button>
+                  );
+                })}
+                {canConfirmCash && (
+                  <Button
+                    size="small"
+                    variant={available.length ? 'outlined' : 'contained'}
+                    color="success"
+                    startIcon={
+                      busy ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : (
+                        <CheckCircleOutline />
+                      )
+                    }
+                    disabled={busy}
+                    onClick={() => update('PAID')}
+                    sx={{ textTransform: 'none', fontWeight: 600 }}
+                  >
+                    Confirm cash received
+                  </Button>
+                )}
+              </Stack>
+            </Box>
+          </>
+        )}
+
+        {available.length === 0 && !canConfirmCash && (
+          <Typography variant="body2" color="text.secondary">
+            No further actions are available for this order.
+          </Typography>
         )}
       </Stack>
     </Paper>
