@@ -92,7 +92,7 @@ class TemplateService {
     }
 
     // Template CRUD Operations (Admin protected)
-    static async createTemplate({ template_code, template_id, name, description, image }) {
+    static async createTemplate({ template_code, template_id, name, description, demo_template_url, image }) {
         const formData = new FormData();
         const code = template_code || template_id;
         if (code) {
@@ -101,6 +101,9 @@ class TemplateService {
         formData.append("name", name);
         if (description) {
             formData.append("description", description);
+        }
+        if (demo_template_url) {
+            formData.append("demo_template_url", demo_template_url);
         }
         if (image) {
             formData.append("image", image);
@@ -149,7 +152,7 @@ class TemplateService {
         return response;
     }
 
-    static async updateTemplate({ id, template_code, template_id, name, description, isActive, image }) {
+    static async updateTemplate({ id, template_code, template_id, name, description, demo_template_url, isActive, image }) {
         const code = template_code !== undefined && template_code !== null ? template_code : template_id;
         if (image instanceof File) {
             const formData = new FormData();
@@ -162,6 +165,9 @@ class TemplateService {
             }
             if (description !== undefined && description !== null) {
                 formData.append("description", description);
+            }
+            if (demo_template_url !== undefined && demo_template_url !== null) {
+                formData.append("demo_template_url", demo_template_url);
             }
             if (typeof isActive === "boolean") {
                 formData.append("isActive", isActive);
@@ -186,6 +192,9 @@ class TemplateService {
             }
             if (description !== undefined && description !== null) {
                 requestBody.description = description;
+            }
+            if (demo_template_url !== undefined && demo_template_url !== null) {
+                requestBody.demo_template_url = demo_template_url;
             }
             if (typeof isActive === "boolean") {
                 requestBody.isActive = isActive;
