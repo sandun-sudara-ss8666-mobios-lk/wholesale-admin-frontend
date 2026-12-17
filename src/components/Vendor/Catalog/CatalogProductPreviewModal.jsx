@@ -806,7 +806,7 @@ export default function CatalogProductPreviewModal({
                           display="block"
                           sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
                         >
-                          Suggested Price
+                          Recommended Selling Price (market price)
                         </Typography>
                         <Typography
                           sx={{

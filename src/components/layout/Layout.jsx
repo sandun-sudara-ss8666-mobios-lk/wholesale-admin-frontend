@@ -78,7 +78,7 @@ export const Layout = ({ children }) => {
 
   return (
     <ThemeProvider theme={customTheme}>
-      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <Box sx={{ display: 'flex', height: '100dvh', overflow: 'hidden', bgcolor: customTheme.palette.custom.sidebar.background }}>
         <CssBaseline />
         <Header onSidebarToggle={handleSidebarToggle} />
         <Sidebar open={open} items={menuItems} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />

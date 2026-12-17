@@ -7,7 +7,6 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
   IconButton,
   MenuItem,
   Stack,
@@ -15,9 +14,10 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Close, VisibilityOutlined } from "@mui/icons-material";
+import { VisibilityOutlined } from "@mui/icons-material";
 import PropTypes from "prop-types";
 import { apiGet, apiPost } from "../../api/apiManager";
+import ReusableDrawer from "../Drawer/ReusableDrawer";
 import ReusableDataTable from "../Tables/ReusableDataTable";
 
 const labels = {
@@ -179,20 +179,22 @@ export default function FulfillmentQueue({ central = false }) {
 
   return (
     <Stack spacing={2.5} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
-      <Typography variant="h4">Dropship orders</Typography>
-      {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-        {central && <TextField select label="Shop" value={vendor} onChange={(e) => { setVendor(e.target.value); setPage(1); }} sx={{ minWidth: 180 }}>
-          <MenuItem value="">All vendors</MenuItem>
-          {vendors.map((v) => <MenuItem value={v.id} key={v.id}>{v.name}</MenuItem>)}
-        </TextField>}
-        <TextField select label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} sx={{ minWidth: 180 }}>
-          <MenuItem value="">All statuses</MenuItem>
-          {Object.keys(orderStatuses).map((s) => <MenuItem key={s} value={s}>{formatStatus(s)}</MenuItem>)}
-        </TextField>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+        <Typography variant="h4">Dropship orders</Typography>
+        <Stack direction={{ xs: "column", sm: "row" }} gap={{ xs: 1, sm: 2 }}>
+          {central && <TextField select label="Shop" value={vendor} onChange={(e) => { setVendor(e.target.value); setPage(1); }} sx={{ width: { xs: 120, sm: 180 } }}>
+            <MenuItem value="">All vendors</MenuItem>
+            {vendors.map((v) => <MenuItem value={v.id} key={v.id}>{v.name}</MenuItem>)}
+          </TextField>}
+          <TextField select label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} sx={{ width: { xs: 120, sm: 180 } }}>
+            <MenuItem value="">All statuses</MenuItem>
+            {Object.keys(orderStatuses).map((s) => <MenuItem key={s} value={s}>{formatStatus(s)}</MenuItem>)}
+          </TextField>
+        </Stack>
       </Stack>
+      {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
 
-      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} emptyMessage="No fulfillment orders found" />
+      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} emptyMessage="No orders found" />
 
       <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}>
         <Typography variant="body2" color="text.secondary">{result.total} orders</Typography>
@@ -202,7 +204,23 @@ export default function FulfillmentQueue({ central = false }) {
         </Stack>
       </Stack>
 
-      <Drawer anchor="right" open={Boolean(selectedOrder)} onClose={() => !busy && setSelectedOrder(null)} PaperProps={{ sx: { width: { xs: "100%", sm: 520 }, maxWidth: "100vw", bgcolor: "background.paper", color: "text.primary", display: "flex", flexDirection: "column" } }}>
+        <ReusableDrawer
+            open={Boolean(selectedOrder)}
+            onClose={() => setSelectedOrder(null)}
+            busy={busy}
+            title="Order details"
+            subtitle={selectedOrder?.order_id}
+            width={{ xs: "100%", sm: 520 }}
+            ModalProps={{ BackdropProps: { sx: { bgcolor: "rgba(0, 0, 0, 0.65)" } } }}
+            footer={selectedOrder && (
+                <Stack direction={{ xs: "column-reverse", sm: "row" }} justifyContent="flex-end" spacing={1.25}>
+                    {central && selectedOrder.waybill_number && <Button variant="outlined" onClick={() => printWaybill(selectedOrder)}>Print waybill</Button>}
+                    {availableActions.includes("CANCELED") && <Button color="error" variant="outlined" disabled={busy} onClick={() => update(selectedOrder, "CANCELED")}>Cancel</Button>}
+                    {availableActions.includes("CONFIRMED") && <Button variant="contained" disabled={busy} onClick={() => update(selectedOrder, "CONFIRMED")}>Confirm</Button>}
+                    {availableActions.filter((action) => !["CANCELED", "CONFIRMED"].includes(action)).map((action) => <Button key={action} variant="contained" disabled={busy} onClick={() => update(selectedOrder, action)}>{labels[action]}</Button>)}
+                </Stack>
+            )}
+        >
         {selectedOrder && <>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ p: { xs: 2, sm: 2.5 } }}>
             <Box sx={{ minWidth: 0 }}><Typography variant="h6" fontWeight={700}>Order details</Typography><Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{selectedOrder.order_id}</Typography></Box>
@@ -257,7 +275,7 @@ export default function FulfillmentQueue({ central = false }) {
             {availableActions.filter((action) => !["CANCELED", "CONFIRMED"].includes(action)).map((action) => <Button key={action} variant="contained" disabled={busy} onClick={() => update(selectedOrder, action)}>{labels[action]}</Button>)}
           </Stack>
         </>}
-      </Drawer>
+      </ReusableDrawer>
     </Stack>
   );
 }

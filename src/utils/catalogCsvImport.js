@@ -38,8 +38,8 @@ export const CSV_TEMPLATE_COLUMNS = [
   { key: "feature_product", required: false, note: "Y or N (default: N)" },
   { key: "clearance_sale", required: false, note: "Y or N (default: N)" },
   { key: "price_currency", required: false, note: "Currency code (e.g. LKR) or blank for shop currency" },
-  { key: "wholesale_price", required: false, note: "Wholesale cost (defaults to unit_price if blank)" },
-  { key: "unit_price", required: true, note: "Retail / unit price (positive number)" },
+  { key: "wholesale_price", required: false, note: "Drop Shipping Price (defaults to unit_price if blank)" },
+  { key: "unit_price", required: true, note: "Recommended Selling Price (market price; positive number)" },
   { key: "compare_price", required: false, note: "Optional compare-at price" },
   { key: "discount_type", required: false, note: "NONE, FLAT, or PERCENT (default: NONE)" },
   { key: "discount_amount", required: false, note: "Required when discount_type is FLAT or PERCENT" },
@@ -634,9 +634,9 @@ export async function buildAndValidateCatalogRow(raw, rowNumber, metadata) {
     wholesaleNum = Number(wholesaleRaw.replaceAll(",", ""));
     const retailNum = Number(String(formData.unitPrice).replaceAll(",", ""));
     if (Number.isNaN(wholesaleNum) || wholesaleNum < 0) {
-      extraErrors.push("Wholesale Price must be a valid non-negative number.");
+      extraErrors.push("Drop Shipping Price must be a valid non-negative number.");
     } else if (!Number.isNaN(retailNum) && retailNum > 0 && wholesaleNum > retailNum) {
-      extraErrors.push("Wholesale Price cannot exceed Unit / Retail Price.");
+      extraErrors.push("Drop Shipping Price cannot exceed Recommended Selling Price (market price).");
     }
   }
 

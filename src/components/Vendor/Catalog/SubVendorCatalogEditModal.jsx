@@ -753,7 +753,7 @@ export default function SubVendorCatalogEditModal({
               }}
             >
               <Stack spacing={2}>
-                {/* Read-only Drop Shipping Price & Suggested Price (equal size) */}
+                {/* Read-only Drop Shipping Price & Recommended Selling Price */}
                 <Grid container spacing={1.5}>
                   <Grid item xs={12} sm={6}>
                     <Box
@@ -825,7 +825,7 @@ export default function SubVendorCatalogEditModal({
                             letterSpacing: 0.3,
                           }}
                         >
-                          Suggested Price
+                          Recommended Selling Price (market price)
                         </Typography>
                       </Stack>
                       <Typography
@@ -840,7 +840,7 @@ export default function SubVendorCatalogEditModal({
                         {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
                       </Typography>
                       <Typography variant="caption" sx={{ color: "#64748B" }}>
-                        Recommended selling price (read-only)
+                        Recommended Selling Price (market price) (read-only)
                       </Typography>
                     </Box>
                   </Grid>
@@ -1279,7 +1279,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Suggested Price"
+                              label="Recommended Selling Price (market price)"
                               value={
                                 suggestedRetail > 0
                                   ? formatMoney(suggestedRetail, currency)

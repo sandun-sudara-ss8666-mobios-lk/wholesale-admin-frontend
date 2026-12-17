@@ -253,6 +253,7 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
       onClose={onClose}
       mode="view"
       size="lg"
+      showModeBadge
       ModalProps={{ disableEnforceFocus: true }}
       title={displayOrderCode ? `Order #${displayOrderCode}` : "Order Details"}
       subtitle={

@@ -285,14 +285,14 @@ export const combinedProductSchema = yup.object().shape({
 export const masterProductSchema = combinedProductSchema.shape({
   dropshipPrice: yup
     .string()
-    .required("Drop Ship Price is required")
+    .required("Drop Shipping Price is required")
     .matches(
       unitPriceRegex,
-      "Drop Ship Price must be a positive number and can include commas"
+      "Drop Shipping Price must be a positive number and can include commas"
     )
     .test(
       "is-greater-than-zero",
-      "Drop Ship Price must be greater than zero",
+      "Drop Shipping Price must be greater than zero",
       (value) => {
         if (!value) return true;
         return parseFloat(String(value).replace(/,/g, "")) > 0;
@@ -300,7 +300,7 @@ export const masterProductSchema = combinedProductSchema.shape({
     )
     .test(
       "not-exceed-market-price",
-      "Drop Ship Price cannot exceed Market Price",
+      "Drop Shipping Price cannot exceed Recommended Selling Price (market price)",
       function (value) {
         if (!value) return true;
         const dropshipNum = parseFloat(String(value).replace(/,/g, ""));
@@ -315,14 +315,14 @@ export const masterProductSchema = combinedProductSchema.shape({
     ),
   unitPrice: yup
     .string()
-    .required("Market Price is required")
+    .required("Recommended Selling Price (market price) is required")
     .matches(
       unitPriceRegex,
-      "Market Price must be a positive number and can include commas"
+      "Recommended Selling Price (market price) must be a positive number and can include commas"
     )
     .test(
       "is-greater-than-zero",
-      "Market Price must be greater than zero",
+      "Recommended Selling Price (market price) must be greater than zero",
       (value) => {
         if (!value) return true;
         return parseFloat(String(value).replace(/,/g, "")) > 0;

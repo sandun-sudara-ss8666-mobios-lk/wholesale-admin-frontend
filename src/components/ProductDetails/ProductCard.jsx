@@ -273,7 +273,7 @@ const ProductCard = ({ productDetails, isLoading = false }) => {
                   ) : (
                     <>
                       <Typography variant="body2">
-                        <strong>Unit Price:</strong> {formatProductMoney(unit_price, productCurrency)}
+                        <strong>Reseller&apos;s Selling Price:</strong> {formatProductMoney(unit_price, productCurrency)}
                       </Typography>
                       <Typography variant="body2">
                         <strong>Tax:</strong> {productDetails?.tax_type === "FLAT" ? formatProductMoney(tax, productCurrency) : `${tax}%`}
