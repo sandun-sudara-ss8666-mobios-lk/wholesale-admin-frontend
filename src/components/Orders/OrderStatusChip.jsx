@@ -14,7 +14,7 @@ export default function OrderStatusChip({ status }) {
         fontWeight: 600,
         height: 'auto',
         minHeight: 26,
-        '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center', py: 0.5 },
+        '& .MuiChip-label': { whiteSpace: 'nowrap', textAlign: 'center', py: 0.5, px: 1.25 },
       }}
     />
   );
