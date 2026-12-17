@@ -109,13 +109,13 @@ function OrderShipping({
       sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: 2, ...sx }}
     >
       <Stack spacing={1.5}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', sm: 'center' }}
-          spacing={1}
-        >
-          <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack spacing={1}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            spacing={1}
+          >
             <Typography variant="subtitle1" fontWeight={700}>
               Order status
             </Typography>
@@ -129,8 +129,13 @@ function OrderShipping({
               }}
             />
           </Stack>
-
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Divider />
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            spacing={1}
+          >
             <Typography variant="body2" color="text.secondary">
               Payment
             </Typography>
@@ -157,7 +162,13 @@ function OrderShipping({
               >
                 Next action
               </Typography>
-              <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: 1,
+                }}
+              >
                 {available.map((status, index) => {
                   const action = STATUS_ACTIONS[status] || {
                     label: `Mark as ${formatStatus(status).toLowerCase()}`,
@@ -175,7 +186,19 @@ function OrderShipping({
                       }
                       disabled={busy}
                       onClick={() => update(status)}
-                      sx={{ textTransform: 'none', fontWeight: 600 }}
+                      sx={{
+                        width: '100%',
+                        minWidth: 0,
+                        minHeight: 44,
+                        px: 1,
+                        justifyContent: 'flex-start',
+                        textAlign: 'left',
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        lineHeight: 1.2,
+                        whiteSpace: 'normal',
+                        '& .MuiButton-startIcon': { mr: 0.75, ml: 0 },
+                      }}
                     >
                       {action.label}
                     </Button>
@@ -195,12 +218,24 @@ function OrderShipping({
                     }
                     disabled={busy}
                     onClick={() => update('PAID')}
-                    sx={{ textTransform: 'none', fontWeight: 600 }}
+                    sx={{
+                      width: '100%',
+                      minWidth: 0,
+                      minHeight: 44,
+                      px: 1,
+                      justifyContent: 'flex-start',
+                      textAlign: 'left',
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      lineHeight: 1.2,
+                      whiteSpace: 'normal',
+                      '& .MuiButton-startIcon': { mr: 0.75, ml: 0 },
+                    }}
                   >
                     Confirm cash received
                   </Button>
                 )}
-              </Stack>
+              </Box>
             </Box>
           </>
         )}
