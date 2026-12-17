@@ -3,7 +3,6 @@ import OrderStatusChip from './OrderStatusChip';
 import { availableStatuses, formatStatus, orderStatuses } from '../../config/orderStatuses';
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Box,
   Button,
   Divider,
@@ -78,6 +77,7 @@ export default function FulfillmentQueue({ central = false }) {
   const [vendors, setVendors] = useState([]);
   const [status, setStatus] = useState("");
   const [result, setResult] = useState({ orders: [], total: 0 });
+  const [loading, setLoading] = useState(true);
   const [revision, refresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -85,6 +85,9 @@ export default function FulfillmentQueue({ central = false }) {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError("");
+    setResult({ orders: [], total: 0 });
     apiGet({ path: "/order/fulfillment?" + new URLSearchParams({ page, vendor, status }) })
       .then(({ data }) => {
         if (active) {
@@ -92,7 +95,8 @@ export default function FulfillmentQueue({ central = false }) {
           setError("");
         }
       })
-      .catch((e) => { if (active) setError(e.message); });
+      .catch((e) => { if (active) { setError(e.response?.data?.message || e.message || "Unable to load orders."); setResult({ orders: [], total: 0 }); } })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [page, vendor, status, revision]);
 
@@ -192,9 +196,7 @@ export default function FulfillmentQueue({ central = false }) {
           </TextField>
         </Stack>
       </Stack>
-      {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
-
-      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} emptyMessage="No orders found" />
+      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} loading={loading} error={error} emptyMessage="No data found" />
 
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="body2" color="text.secondary">{result.total} orders</Typography>
