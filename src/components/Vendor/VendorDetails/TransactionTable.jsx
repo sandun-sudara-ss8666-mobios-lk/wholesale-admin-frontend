@@ -25,8 +25,10 @@ function TransactionTable({transaction}) {
       <Box
          sx={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: { xs: 'stretch', md: 'center' },
           justifyContent: 'center',
+          gap: { xs: 1.5, md: 0 },
         }}
       >
         <Typography
@@ -37,8 +39,8 @@ function TransactionTable({transaction}) {
         >
             Transaction table
         </Typography>
-        <Box sx={{ flex: 1 }}/>
-        <Box sx={{ width: '70%', display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }}/>
+        <Box sx={{ width: { xs: '100%', md: '70%' }, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: { xs: 1.5, md: 2 } }}>
           <MSearchField
             value=""
             onChange={(e) => console.log(e.target.value)}
@@ -59,7 +61,7 @@ function TransactionTable({transaction}) {
               />
             )}
           />
-          <Button variant="contained" color="primary" onClick={handleSubmit(onSubmit)}>
+          <Button variant="contained" color="primary" onClick={handleSubmit(onSubmit)} sx={{ width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}>
             FILTER
           </Button>
         </Box>

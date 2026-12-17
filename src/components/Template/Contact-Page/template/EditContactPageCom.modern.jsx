@@ -102,7 +102,7 @@ const EditContactPageComModern = ({
           <Paper
             elevation={0}
             sx={{
-              p: 3.5,
+              p: { xs: 2, sm: 3.5 },
               borderRadius: "22px",
               height: "100%",
               background: "#F8FAFC",

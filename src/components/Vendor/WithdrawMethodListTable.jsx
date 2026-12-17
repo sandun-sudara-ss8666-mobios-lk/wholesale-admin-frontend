@@ -183,18 +183,20 @@ function WithdrawMethodListTable({ WithdrawMethods }) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: { xs: 1.5, sm: 0 } }}>
         <Typography sx={{ fontSize: theme.typography.h6.fontSize, fontWeight: 600 }}>
           Method
         </Typography>
-        <Box sx={{ flex: 1 }} />
+        <Box sx={{ flex: 1, display: { xs: 'none', sm: 'block' } }} />
         {/* Search Field */}
-        <MSearchField placeholder="Search" value={searchQuery} onChange={handleSearchChange} />
+        <Box sx={{ width: { xs: '100%', sm: 'auto' } }}>
+          <MSearchField fullWidth placeholder="Search" value={searchQuery} onChange={handleSearchChange} />
+        </Box>
       </Box>
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '750px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>

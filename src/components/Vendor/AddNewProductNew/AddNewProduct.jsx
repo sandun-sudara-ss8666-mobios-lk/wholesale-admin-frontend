@@ -152,7 +152,7 @@ function AddNewProducts({
                   bgcolor: "#F8FAFC",
                   border: "1px solid #E2E8F0",
                 }
-              : { display: "flex", gap: 1 }
+              : { display: "flex", flexWrap: "wrap", gap: 1 }
           }
         >
           <Controller

@@ -46,7 +46,7 @@ function AdditionalInformation({control, errors}) {
     return (
     <Container sx={{ display: "flex", flexDirection: "column", gap: 2, columnGap: 3, backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2, minWidth: "100%" }}>
       <Box sx={{ display: "flex", flexDirection: "column", width: "100%", gap: 2 }}>
-        <Box sx={{ display: "flex", flexDirection: "row", gap: 2, width: "100%" }}>
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2, width: "100%" }}>
 
             <MDropDown
                 name={"accountManager"}

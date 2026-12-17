@@ -68,13 +68,13 @@ function VendorSubscriptionsTable({
     };
 
     return (<Box sx={{backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2}}>
-        <Grid container alignItems="center" justifyContent="space-between" sx={{marginBottom: 2}}>
-            <Grid item>
+        <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{marginBottom: 2}}>
+            <Grid item xs={12} sm="auto">
                 <Typography variant="h6" color="textPrimary">
                     Vendor Subscriptions List
                 </Typography>
             </Grid>
-            <Grid item>
+            <Grid item xs={12} sm="auto" sx={{minWidth: {sm: 170}}}>
                 <MDropDown
                     control={control}
                     name="subscriptionFilter"
@@ -83,19 +83,19 @@ function VendorSubscriptionsTable({
                         label: 'Pending'
                     }, {value: 'FAILED', label: 'Rejected'},]}
                     placeholder="Filter by status"
-                    fullWidth={false}
+                    fullWidth
                     onChange={onPaymentStatusChange}
                     value={paymentStatus}
                 />
             </Grid>
         </Grid>
         {(loading || !Array.isArray(packages)) ? (
-            <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh'}}>
+            <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: {xs: 280, md: '100vh'}}}>
                 <CircularProgress/>
             </Box>) : (<>
                 <Box sx={{marginTop: 2}}>
                     <Box sx={{overflowX: 'auto', borderRadius: 1}}>
-                        <table style={{width: '100%', borderCollapse: 'collapse'}}>
+                        <table style={{width: '100%', minWidth: '820px', borderCollapse: 'collapse'}}>
                             <thead style={{backgroundColor: '#f4f4f4'}}>
                             <tr>
                                 <th style={{
@@ -237,7 +237,11 @@ function VendorSubscriptionsTable({
                     color="primary"
                     size="large"
                     sx={{
-                        marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': {outline: 'none'},
+                        marginTop: 2,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        '& .MuiPagination-ul': {flexWrap: 'wrap', justifyContent: 'center'},
+                        '&:focus': {outline: 'none'},
                     }}
                 />)}</>
 

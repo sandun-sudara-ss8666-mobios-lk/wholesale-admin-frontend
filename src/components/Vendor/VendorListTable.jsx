@@ -144,13 +144,14 @@ function VendorListTable({
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: { xs: 'stretch', md: 'center' },
           justifyContent: 'center',
           gap: 1,
         }}
       >
         {/* Search Field and Criteria Dropdown */}
-        <Box sx={{ width: '200px' }}>
+        <Box sx={{ width: { xs: '100%', md: '200px' } }}>
           <MDropDown
             control={control}
             name="searchCriteria"
@@ -165,7 +166,7 @@ function VendorListTable({
           />
         </Box>
         {searchCriteria === 'status' ? (
-          <Box sx={{ width: '200px' }}>
+          <Box sx={{ width: { xs: '100%', md: '200px' } }}>
             <MDropDown
               control={control}
               name="selectedStatus"
@@ -180,7 +181,7 @@ function VendorListTable({
             />
           </Box>
         ) : searchCriteria === 'subAdminName' ? (
-          <Box sx={{ width: '200px' }}>
+          <Box sx={{ width: { xs: '100%', md: '200px' } }}>
             <MDropDown
               control={control}
               name="selectedSubAdmin"
@@ -191,7 +192,7 @@ function VendorListTable({
             />
           </Box>
         ) : (
-          <Box sx={{ width: '500px' }}>
+          <Box sx={{ width: { xs: '100%', md: '500px' } }}>
             <MSearchField
               placeholder={`Search by ${searchCriteria}`}
               fullWidth
@@ -200,7 +201,7 @@ function VendorListTable({
             />
           </Box>
         )}
-        <Box sx={{ flex: 1 }} />
+        <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }} />
         {/* Export and Add New Vendor Button */}
         <Button
           variant="outlined"
@@ -210,7 +211,7 @@ function VendorListTable({
             height: '36px',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '150px',
+            width: { xs: '100%', md: '150px' },
             fontWeight: theme.typography.button.fontWeight,
             fontSize: theme.typography.button.fontSize,
           }}
@@ -228,7 +229,7 @@ function VendorListTable({
             height: '36px',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '300px',
+            width: { xs: '100%', md: '300px' },
             fontWeight: theme.typography.button.fontWeight,
             fontSize: theme.typography.button.fontSize,
           }}
@@ -240,7 +241,7 @@ function VendorListTable({
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <Table sx={{ width: '100%', borderCollapse: 'collapse' }}>
+          <Table sx={{ width: '100%', minWidth: 900, borderCollapse: 'collapse' }}>
             <TableHead sx={{ backgroundColor: '#f4f4f4' }}>
               <TableRow>
                 <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</TableCell>
@@ -409,7 +410,7 @@ function VendorListTable({
         </Box>
       </Box>
       {/* Pagination Controls */}
-      <Box sx={{ display: 'flex', justifyContent: 'right', alignItems: 'center', marginTop: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'right' }, alignItems: 'center', marginTop: 2 }}>
         <Button onClick={handlePrevPage} disabled={currentPage === 1} sx={{ marginRight: 1 }}>
           <ArrowBackIcon />
         </Button>

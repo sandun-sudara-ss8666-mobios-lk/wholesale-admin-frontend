@@ -78,26 +78,39 @@ function MessagesTable({ messages }) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
-        <Grid item xs={3} sx={{ display: 'flex' }}>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} md={3} sx={{ display: 'flex' }}>
             <Typography variant="h6" color="textPrimary">
             Customer Message Table
             </Typography>
         </Grid>
         {/* Search Field and Export Button */}
-        <Grid container item xs={9}  gap={2} sx={{ display: 'flex',flexDirection:'row', justifyContent:"end"}}>
-          <MSearchField
-            value={searchTerm}
-            onChange={handleSearchChange}
-            placeholder="Search"
-            
-          />
+        <Grid
+          item
+          xs={12}
+          md={9}
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            justifyContent: 'flex-end',
+            gap: { xs: 1.5, sm: 2 },
+          }}
+        >
+          <Box sx={{ width: { xs: '100%', sm: 'auto' } }}>
+            <MSearchField
+              value={searchTerm}
+              onChange={handleSearchChange}
+              placeholder="Search"
+              fullWidth
+            />
+          </Box>
 
 <Button
             variant="contained"
             color="primary"
             sx={{
-              width: 'fit-content',
+              width: { xs: '100%', sm: 'fit-content' },
               minWidth: '100px',
               '&:focus': { outline: 'none' },
               height:'36px',
@@ -127,7 +140,7 @@ function MessagesTable({ messages }) {
                   
                   
                   <Grid item xs={12} container flex={'display'} flexDirection={'column'} sx={{ backgroundColor:'whitesmoke',p:2 }}>
-                    <Grid item xs={12} container flex={'display'} flexDirection={'row'} alignItems={'center'} gap={9} justifyContent={'space-between'}>
+                    <Grid item xs={12} container flex={'display'} flexDirection={'row'} alignItems={'center'} gap={{ xs: 3, sm: 9 }} justifyContent={'space-between'}>
                     <Typography variant="body2" color='primary' >Reply Sent</Typography>
                       <Switch
                         checked={messages.status}
@@ -152,7 +165,7 @@ function MessagesTable({ messages }) {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
   <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <table style={{ width: '100%', minWidth: '700px', borderCollapse: 'collapse' }}>
       <thead style={{ backgroundColor: '#f4f4f4' }}>
         <tr>
           <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -205,6 +218,7 @@ function MessagesTable({ messages }) {
     page={page}
     onPageChange={handleChangePage}
     onRowsPerPageChange={handleChangeRowsPerPage}
+    sx={{ '& .MuiTablePagination-toolbar': { flexWrap: 'wrap', px: { xs: 0, sm: 2 } } }}
   />
 </Box>
 

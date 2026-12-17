@@ -5,7 +5,7 @@ import { createIcon } from "../../utils/IconHelper";
 const FooterSection = ({ footerData, onFooterChange }) => {
   const theme = useTheme();
   return (
-    <Box sx={{ border: 1, borderColor: theme.palette.primary.main, borderRadius: "10px", p: 3 }}>
+    <Box sx={{ border: 1, borderColor: theme.palette.primary.main, borderRadius: "10px", p: { xs: 2, sm: 3 } }}>
       <Typography variant="subtitle1" sx={{ mb: 3, fontWeight: 600 }}>
         Footer
       </Typography>

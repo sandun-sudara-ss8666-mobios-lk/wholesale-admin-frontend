@@ -136,7 +136,7 @@ const EditLoginComClassic = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          p: { xs: 2, sm: 3, md: 5 },
+          p: { xs: 1.5, sm: 3, md: 5 },
           bgcolor: "#241915", // Rich chocolate background framing the white container
         }}
       >
@@ -145,11 +145,11 @@ const EditLoginComClassic = ({
           sx={{
             width: "100%",
             maxWidth: 960,
-            borderRadius: "28px",
+            borderRadius: { xs: "16px", sm: "28px" },
             overflow: "hidden",
             bgcolor: "#FFFFFF",
             boxShadow: "0 25px 60px -15px rgba(0,0,0,0.35)",
-            p: { xs: 2.5, sm: 3.5, md: 4 },
+            p: { xs: 2, sm: 3.5, md: 4 },
           }}
         >
           {/* Admin Layout & Move Image Position Bar (in edit mode) */}
@@ -166,7 +166,7 @@ const EditLoginComClassic = ({
                 borderBottom: "1px dashed #E2E8F0",
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                 <Typography
                   variant="caption"
                   sx={{ fontWeight: 800, color: "#475569", textTransform: "uppercase" }}
@@ -220,7 +220,7 @@ const EditLoginComClassic = ({
               </Box>
 
               {/* Upload Poster controls */}
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                 <input
                   id="hero-image-upload-login"
                   type="file"
@@ -513,6 +513,8 @@ const EditLoginComClassic = ({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: 1,
                     mb: 2,
                     mt: 1,
                   }}

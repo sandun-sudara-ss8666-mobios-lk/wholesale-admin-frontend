@@ -97,7 +97,11 @@ const handleUpdate = async () => {
           boxShadow: 1,
           borderRadius: 2,
           padding: 2,
-          minWidth: "60%",
+          width: { xs: "calc(100vw - 24px)", md: "auto" },
+          minWidth: { xs: "auto", md: "60%" },
+          maxWidth: "calc(100vw - 24px)",
+          maxHeight: "calc(100vh - 24px)",
+          overflowY: "auto",
           position: "absolute",
           top: "50%",
           left: "50%",
@@ -115,7 +119,7 @@ const handleUpdate = async () => {
           }}
         >
           <Grid container spacing={2}>
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="Email"
@@ -129,7 +133,7 @@ const handleUpdate = async () => {
               />
             </Grid>
 
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 name="password"
                 control={control}
@@ -141,7 +145,7 @@ const handleUpdate = async () => {
                 }}
               />
             </Grid>
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="Host"
@@ -154,7 +158,7 @@ const handleUpdate = async () => {
               />
             </Grid>
 
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="Port"
@@ -186,15 +190,15 @@ const handleUpdate = async () => {
         <Box
           sx={{
             display: "flex",
-            flexDirection: "row",
+            flexDirection: { xs: "column-reverse", sm: "row" },
             justifyContent: "flex-end",
             gap: 1,
             marginTop: 1,
-            marginRight: 1,
+            marginRight: { xs: 0, sm: 1 },
           }}
         >
           <Button
-            sx={{ width: "100px", textTransform: "none" }}
+            sx={{ width: { xs: "100%", sm: "100px" }, textTransform: "none" }}
             variant="outlined"
             onClick={onClose}
             disabled={isSubmitting}
@@ -202,7 +206,7 @@ const handleUpdate = async () => {
             Cancel
           </Button>
           <Button
-            sx={{ width: "100px", textTransform: "none" }}
+            sx={{ width: { xs: "100%", sm: "100px" }, textTransform: "none" }}
             variant="contained"
             onClick={handleUpdate}
             disabled={isSubmitting}

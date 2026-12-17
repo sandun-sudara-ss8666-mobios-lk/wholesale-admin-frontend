@@ -56,7 +56,7 @@ const ButtonSettingSection = ({
         border: 1,
         borderColor: theme.palette.primary.main,
         borderRadius: "10px",
-        p: 3,
+        p: { xs: 2, sm: 3 },
         height: "100%",
         minHeight: "300px",
         display: "flex",

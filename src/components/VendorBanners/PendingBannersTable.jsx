@@ -68,8 +68,8 @@ function PendingBannersTable({
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item xs={6}>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} sm={6}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -77,7 +77,7 @@ function PendingBannersTable({
             fullWidth
           />
         </Grid>
-        <Grid item xs={6} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button
             variant="outlined"
             sx={{
@@ -86,7 +86,7 @@ function PendingBannersTable({
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -99,7 +99,7 @@ function PendingBannersTable({
 
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -191,7 +191,7 @@ function PendingBannersTable({
           onChange={(_, newPage) => setPage(newPage)}
           color="primary"
           size="large"
-          sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'} }}
+          sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'}, '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
         />
       )}
 
@@ -201,7 +201,7 @@ function PendingBannersTable({
         aria-labelledby="image-modal"
         aria-describedby="image-modal-description"
       >
-        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', bgcolor: 'background.paper', boxShadow: 24, p: 4 }}>
+        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: { xs: 'calc(100vw - 24px)', sm: 'auto' }, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', bgcolor: 'background.paper', boxShadow: 24, p: { xs: 2, sm: 4 }, borderRadius: 2 }}>
           <img src={selectedImage} alt="Banner" style={{ maxWidth: '100%', maxHeight: '100%' }} />
         </Box>
       </Modal>

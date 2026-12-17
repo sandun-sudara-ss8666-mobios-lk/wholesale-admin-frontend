@@ -148,32 +148,36 @@ function EditCategory() {
 
     if (isLoadingUserId) {
       return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
           <CircularProgress />
         </Box>
       );
     }
 
     return (
-      <Container sx={{ display: "flex", flexDirection: "column", gap: 3, backgroundColor: "white", boxShadow: 1, borderRadius: 2, marginY: 2, padding: 2, minWidth: "98%" }}>
+      <Container sx={{ display: "flex", flexDirection: "column", gap: 3, backgroundColor: "white", boxShadow: 1, borderRadius: 2, marginY: 2, padding: 2, minWidth: { xs: "auto", md: "98%" } }}>
         <Typography variant="h5">Edit Category</Typography>
         
         <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-        <Box sx={{ display: "flex", gap: 4 }}>
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: { xs: 2, md: 4 }, mb: 2 }}>
           <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
             <MTextField name="CategoryName" control={control} label="Category Name" required placeholder="Enter category name" error={!!errors.CategoryName} helperText={errors.CategoryName?.message} />
             <MDropDown fullWidth label="Priority" name="priority" control={control} options={priorityOptions} placeholder="Select Priority" error={!!errors.priority} helperText={errors.priority?.message} />
             <UploadButtonWithTextField label="Category Logo" required fileName={uploadedFileName} onFileChange={handleFileUpload} name="CategoryLogo" control={control} error={!!errors.CategoryLogo} helperText={errors.CategoryLogo?.message} />
           </Box>
-          <img
+          <Box
+            component="img"
             src={imagePreview || "https://via.placeholder.com/200"}
             alt="Category Preview"
-            style={{
-              width: 250,
-              height: 250,
-              borderRadius: 8,
+            sx={{
+              width: { xs: "100%", sm: 250 },
+              maxWidth: 250,
+              height: { xs: "auto", sm: 250 },
+              aspectRatio: "1 / 1",
+              borderRadius: 1,
               objectFit: "cover",
-              marginBottom: 16
+              mb: 2,
+              alignSelf: { xs: "center", md: "flex-start" },
             }}
           />
         </Box>

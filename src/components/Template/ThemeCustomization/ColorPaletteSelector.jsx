@@ -455,6 +455,7 @@ const CustomPaletteSection = memo(
                         onClick={onSelect}
                         sx={{
                             display: "flex",
+                            flexWrap: { xs: "wrap", sm: "nowrap" },
                             borderRadius: "8px",
                             overflow: "hidden",
                             border: "1px solid",
@@ -475,7 +476,8 @@ const CustomPaletteSection = memo(
                                 <Box
                                     key={field.key}
                                     sx={{
-                                        flex: 1,
+                                        flex: { xs: "1 1 50%", sm: 1 },
+                                        minWidth: 0,
                                         minHeight: 42,
                                         backgroundColor: color,
                                         display: "flex",
@@ -586,7 +588,7 @@ function ColorPaletteSelector({
             border: 1,
             borderColor: theme.palette.primary.main,
             borderRadius: "10px",
-            p: 3,
+            p: { xs: 2, sm: 3 },
         }),
         [theme.palette.primary.main]
     );

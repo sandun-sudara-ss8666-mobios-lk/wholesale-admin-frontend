@@ -75,7 +75,7 @@ function DeliveryEmergencyTable({ deliveryEmergencyCon }) {
       {/* Table */}
       <Box>
       <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table style={{ width: "100%", minWidth: "560px", borderCollapse: "collapse" }}>
           <thead style={{ backgroundColor: "#f4f4f4" }}>
             <tr>
               <th
@@ -195,14 +195,16 @@ function DeliveryEmergencyTable({ deliveryEmergencyCon }) {
                       borderBottom: "1px solid #f0f0f0",
                     }}
                   >
-                      <IconButton color="primary" onClick={() => handleEditEmergencyDetails(deliveryEmergencyCon)} sx={{ marginRight: 1, '&:focus': { outline: 'none'} }}>
-                        <EditIcon />
-                        {/*This is the edit button */}
-                      </IconButton>
-                      <IconButton  color="error" sx={{ marginRight: 1, '&:focus': { outline: 'none'}}}>
-                        {/*This is the delete button */}
-                        <DeleteIcon />
-                      </IconButton>
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, whiteSpace: 'nowrap' }}>
+                        <IconButton color="primary" onClick={() => handleEditEmergencyDetails(deliveryEmergencyCon)} sx={{ '&:focus': { outline: 'none'} }}>
+                          <EditIcon />
+                          {/*This is the edit button */}
+                        </IconButton>
+                        <IconButton  color="error" sx={{ '&:focus': { outline: 'none'}}}>
+                          {/*This is the delete button */}
+                          <DeleteIcon />
+                        </IconButton>
+                      </Box>
                   </td>
                 </tr>
               ))

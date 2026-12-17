@@ -123,7 +123,7 @@ const EditProductComMinimalist = ({
           </Box>
 
           {/* Thumbnails Row */}
-          <Stack direction="row" spacing={2} sx={{ mt: 2.5, justifyContent: "center" }}>
+          <Stack direction="row" spacing={{ xs: 1, sm: 2 }} sx={{ mt: 2.5, justifyContent: { xs: "flex-start", sm: "center" }, overflowX: "auto", pb: 0.5 }}>
             {thumbnailImages.map((img, idx) => (
               <Box
                 key={idx}
@@ -131,6 +131,7 @@ const EditProductComMinimalist = ({
                 sx={{
                   width: 68,
                   height: 68,
+                  flexShrink: 0,
                   borderRadius: "16px",
                   bgcolor: "#FFFFFF",
                   border: `2px solid ${selectedImageIndex === idx ? primaryColor : "rgba(226, 218, 208, 0.7)"}`,
@@ -282,6 +283,10 @@ const EditProductComMinimalist = ({
                     border: "1px solid rgba(226, 218, 208, 0.8)",
                     bgcolor: "#FFFFFF",
                     p: 1.5,
+                    width: 48,
+                    height: 48,
+                    flexShrink: 0,
+                    alignSelf: { xs: "center", sm: "auto" },
                   }}
                 >
                   <FavoriteBorderIcon sx={{ color: "#3A2E27" }} />
@@ -289,7 +294,7 @@ const EditProductComMinimalist = ({
               </Stack>
 
               {/* Quality Badges */}
-              <Stack direction="row" spacing={3} sx={{ mt: 4, pt: 2, borderTop: "1px solid rgba(226, 218, 208, 0.4)" }}>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.5, sm: 3 }} sx={{ mt: 4, pt: 2, borderTop: "1px solid rgba(226, 218, 208, 0.4)" }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                   <LocalShippingIcon sx={{ fontSize: 18, color: primaryColor }} />
                   <Typography variant="caption" sx={{ color: "#7A6C62" }}>

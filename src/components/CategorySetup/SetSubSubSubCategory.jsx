@@ -281,7 +281,7 @@ function SetSubSubSubCategory({ onSubSubSubCategoryAdded }) {
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -314,7 +314,7 @@ function SetSubSubSubCategory({ onSubSubSubCategoryAdded }) {
               helperText={errors.mainCategory ? errors.mainCategory.message : ''}
             />
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid item xs={12} sm={6} md={4}>
             <MDropDown
               control={control}
               label={<><span>Sub Category</span><span style={{ color: 'red' }}> *</span></>}
@@ -327,7 +327,7 @@ function SetSubSubSubCategory({ onSubSubSubCategoryAdded }) {
               disabled={!selectedMainCategory}
             />
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid item xs={12} sm={6} md={4}>
             <MDropDown
               control={control}
               label={<><span>Sub Sub Category</span><span style={{ color: 'red' }}> *</span></>}
@@ -340,7 +340,7 @@ function SetSubSubSubCategory({ onSubSubSubCategoryAdded }) {
               disabled={!selectedSubCategory}
             />
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid item xs={12} sm={6} md={4}>
             <MDropDown
               control={control}
               label="Priority"
@@ -354,13 +354,15 @@ function SetSubSubSubCategory({ onSubSubSubCategoryAdded }) {
           <Grid item xs={12}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingY: 0.5, position: 'relative' }}>
-                <img
+                <Box
+                  component="img"
                   src={bannerPreview || "https://placehold.co/2560x865/ebe1f5/a0a0a0?text=Sub-Sub-Sub-Category+Banner+Image"}
                   alt="Sub-Sub-Sub-Category Banner"
-                  style={{
+                  sx={{
                     width: '100%',
-                    height: 300,
-                    borderRadius: 8,
+                    height: { xs: 140, sm: 220, md: 300 },
+                    objectFit: 'cover',
+                    borderRadius: 1,
                   }}
                 />
               </Box>
@@ -376,7 +378,7 @@ function SetSubSubSubCategory({ onSubSubSubCategoryAdded }) {
             </Box>
           </Grid>
         </Grid>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1 }}>
           <Button
             variant="outlined"
             sx={{

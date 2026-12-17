@@ -262,7 +262,7 @@ const EditPrivacyPolicyPageComMinimalist = ({
                                                     >
                                                         {idx + 1}.
                                                     </Typography>
-                                                    <Typography variant="body2" noWrap sx={{ fontSize: "inherit", fontWeight: "inherit", color: "inherit" }}>
+                                                    <Typography variant="body2" noWrap sx={{ fontSize: "inherit", fontWeight: "inherit", color: "inherit", minWidth: 0, flex: 1 }}>
                                                         {topic.title}
                                                     </Typography>
                                                 </Box>
@@ -327,8 +327,8 @@ const EditPrivacyPolicyPageComMinimalist = ({
                             </Typography>
                             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                                 {(tempComponentContent?.contactEmail || isEditMode) && (
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                        <MailOutline sx={{ fontSize: 16, color: primaryColor }} />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                                        <MailOutline sx={{ fontSize: 16, color: primaryColor, flexShrink: 0 }} />
                                         <EditableText
                                             field="contactEmail"
                                             value={tempComponentContent?.contactEmail || "privacy@example.com"}
@@ -337,13 +337,13 @@ const EditPrivacyPolicyPageComMinimalist = ({
                                             handleTextChange={handelValueChange}
                                             handleRestoreDefault={handleRestoreDefault}
                                             variant="caption"
-                                            sx={{ fontWeight: 600, color: "#2C231E" }}
+                                            sx={{ fontWeight: 600, color: "#2C231E", minWidth: 0, overflowWrap: "anywhere" }}
                                         />
                                     </Box>
                                 )}
                                 {(tempComponentContent?.contactPhone || isEditMode) && (
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                        <PhoneOutlined sx={{ fontSize: 16, color: primaryColor }} />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                                        <PhoneOutlined sx={{ fontSize: 16, color: primaryColor, flexShrink: 0 }} />
                                         <EditableText
                                             field="contactPhone"
                                             value={tempComponentContent?.contactPhone || "+1 (555) 000-0000"}
@@ -352,13 +352,13 @@ const EditPrivacyPolicyPageComMinimalist = ({
                                             handleTextChange={handelValueChange}
                                             handleRestoreDefault={handleRestoreDefault}
                                             variant="caption"
-                                            sx={{ fontWeight: 600, color: "#2C231E" }}
+                                            sx={{ fontWeight: 600, color: "#2C231E", minWidth: 0, overflowWrap: "anywhere" }}
                                         />
                                     </Box>
                                 )}
                                 {(tempComponentContent?.contactAddress || isEditMode) && (
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                        <LocationOnOutlined sx={{ fontSize: 16, color: primaryColor }} />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                                        <LocationOnOutlined sx={{ fontSize: 16, color: primaryColor, flexShrink: 0 }} />
                                         <EditableText
                                             field="contactAddress"
                                             value={tempComponentContent?.contactAddress || "Data Protection Officer"}
@@ -367,7 +367,7 @@ const EditPrivacyPolicyPageComMinimalist = ({
                                             handleTextChange={handelValueChange}
                                             handleRestoreDefault={handleRestoreDefault}
                                             variant="caption"
-                                            sx={{ fontWeight: 600, color: "#2C231E" }}
+                                            sx={{ fontWeight: 600, color: "#2C231E", minWidth: 0, overflowWrap: "anywhere" }}
                                         />
                                     </Box>
                                 )}
@@ -382,7 +382,7 @@ const EditPrivacyPolicyPageComMinimalist = ({
                         <Card
                             elevation={0}
                             sx={{
-                                p: 5,
+                                p: { xs: 3, sm: 5 },
                                 textAlign: "center",
                                 borderRadius: "24px",
                                 border: "1px dashed rgba(226, 218, 208, 0.9)",
@@ -413,7 +413,7 @@ const EditPrivacyPolicyPageComMinimalist = ({
                                         border: "1px solid rgba(226, 218, 208, 0.7)",
                                     }}
                                 >
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2, minWidth: 0 }}>
                                         <Typography
                                             variant="h6"
                                             fontWeight={700}
@@ -421,6 +421,8 @@ const EditPrivacyPolicyPageComMinimalist = ({
                                                 fontSize: { xs: "1.1rem", md: "1.25rem" },
                                                 fontFamily: "serif",
                                                 color: "#2C231E",
+                                                minWidth: 0,
+                                                overflowWrap: "anywhere",
                                             }}
                                         >
                                             {topicIdx + 1}. {topic.title}

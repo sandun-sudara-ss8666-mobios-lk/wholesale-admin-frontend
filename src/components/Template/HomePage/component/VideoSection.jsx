@@ -614,7 +614,7 @@ function VideoSection({
         fullWidth
       >
         <DialogTitle sx={{ m: 0, p: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Typography variant="subtitle1" fontWeight={600} noWrap>
+          <Typography variant="subtitle1" fontWeight={600} noWrap sx={{ minWidth: 0, mr: 1 }}>
             {activeVideoToPlay?.title || "Video Player"}
           </Typography>
           <IconButton onClick={() => setActiveVideoToPlay(null)} size="small">

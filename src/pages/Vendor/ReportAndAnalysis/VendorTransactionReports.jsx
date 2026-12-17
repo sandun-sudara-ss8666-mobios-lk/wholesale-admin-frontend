@@ -437,7 +437,7 @@ const VendorTransactionReports = () => {
                     </Box>
                 </Box>
 
-                <Stack direction="row" spacing={1.5}>
+                <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
                     <Tooltip title="Refresh real-time stock data">
                         <Button
                             variant="outlined"
@@ -714,7 +714,7 @@ const VendorTransactionReports = () => {
 
                     {/* Action Buttons */}
                     <Grid item xs={12} sm={6} md={3}>
-                        <Stack direction="row" spacing={1.5}>
+                        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
                             <Button
                                 fullWidth
                                 variant="outlined"
@@ -750,8 +750,8 @@ const VendorTransactionReports = () => {
                     overflow: "hidden",
                 }}
             >
-                <TableContainer>
-                    <Table>
+                <TableContainer sx={{ overflowX: "auto" }}>
+                    <Table sx={{ minWidth: 820 }}>
                         <TableHead>
                             <TableRow sx={{ bgcolor: "#f8fafc" }}>
                                 <TableCell sx={{ fontWeight: 700, color: "#475569", width: 60 }}>SL</TableCell>
@@ -986,6 +986,10 @@ const VendorTransactionReports = () => {
                             showFirstButton
                             showLastButton
                             sx={{
+                                "& .MuiPagination-ul": {
+                                    flexWrap: "wrap",
+                                    justifyContent: "center",
+                                },
                                 "& .MuiPaginationItem-root": {
                                     fontWeight: 600,
                                     borderRadius: 1.5,

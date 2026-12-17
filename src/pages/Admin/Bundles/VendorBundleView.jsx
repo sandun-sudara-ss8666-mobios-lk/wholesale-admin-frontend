@@ -162,7 +162,7 @@ function VendorBundleView() {
         </Box>
 
         <Grid container spacing={2} style={{height: '100%'}}>
-          <Grid item xs={4} style={{display: 'flex', flexDirection: 'column'}}>
+          <Grid item xs={12} md={4} style={{display: 'flex', flexDirection: 'column'}}>
             <BundleDetails
                 id={String(bundle?.id)}
                 name={bundle?.bundle_package_name}
@@ -180,7 +180,7 @@ function VendorBundleView() {
             />
           </Grid>
 
-          <Grid item xs={4} style={{display: 'flex', flexDirection: 'column'}}>
+          <Grid item xs={12} md={4} style={{display: 'flex', flexDirection: 'column'}}>
             <VendorDetails
                 id={vendor?.id}
                 name={`${vendor?.f_name} ${vendor?.l_name}`}
@@ -190,7 +190,7 @@ function VendorBundleView() {
             />
           </Grid>
 
-          <Grid item xs={4} style={{display: 'flex', flexDirection: 'column'}}>
+          <Grid item xs={12} md={4} style={{display: 'flex', flexDirection: 'column'}}>
             <ShopDetails
                 id={shop?.id}
                 name={shop?.name}

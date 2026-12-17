@@ -139,13 +139,23 @@ function AttributeListTable() {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item>
+      <Grid container alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between" spacing={{ xs: 1.5, sm: 0 }} sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} sm="auto">
           <Typography variant="h6" color="textPrimary">
             Attribute List
           </Typography>
         </Grid>
-        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
+        <Grid
+          item
+          xs={12}
+          sm="auto"
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: { xs: 1.5, sm: 0 },
+          }}
+        >
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -159,12 +169,16 @@ function AttributeListTable() {
               text={"Export"}
               prefixIcon={DownloadIcon}
               onClick={handleExport}
+              sx={{
+                marginLeft: { xs: 0, sm: 2 },
+                width: { xs: '100%', sm: '130px' },
+              }}
           />
         </Grid>
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '480px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center' }}>SL</th>
@@ -187,9 +201,9 @@ function AttributeListTable() {
               ) : (
                 attributes.map((attribute, index) => (
                   <tr key={attribute.id}>
-                    <td style={{ padding: '12px 16px', textAlign: 'center' }}>{index + 1}</td>
+                    <td style={{ padding: '12px 16px', textAlign: 'center', whiteSpace: 'nowrap' }}>{index + 1}</td>
                     <td style={{ padding: '12px 16px' }}>{attribute.name}</td>
-                    <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                    <td style={{ padding: '12px 16px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                       <IconButton color="primary" sx={{ marginRight: 1, '&:focus': { outline: 'none'}}} onClick={() => handleEditClick(attribute)}>
                         <EditIcon />
                       </IconButton>

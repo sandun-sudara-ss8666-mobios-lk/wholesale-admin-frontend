@@ -4,26 +4,31 @@ export const typography = {
     fontSize: "2.5rem",
     fontWeight: 900,
     lineHeight: 1.2,
+    "@media (max-width:600px)": { fontSize: "1.875rem" },
   },
   h2: {
     fontSize: "2rem",
     fontWeight: 700,
     lineHeight: 1.2,
+    "@media (max-width:600px)": { fontSize: "1.625rem" },
   },
   h3: {
     fontSize: "1.75rem",
     fontWeight: 600,
     lineHeight: 1.2,
+    "@media (max-width:600px)": { fontSize: "1.45rem" },
   },
   h4: {
     fontSize: "1.5rem",
     fontWeight: 600,
     lineHeight: 1.2,
+    "@media (max-width:600px)": { fontSize: "1.3rem" },
   },
   h5: {
     fontSize: "1.25rem",
     fontWeight: 600,
     lineHeight: 1.2,
+    "@media (max-width:600px)": { fontSize: "1.125rem" },
   },
   h6: {
     fontSize: "1rem",
@@ -34,6 +39,7 @@ export const typography = {
     fontSize: "20px",
     fontWeight: 500,
     lineHeight: "100%",
+    "@media (max-width:600px)": { fontSize: "16px" },
   },
   subtitle2: {
     fontSize: "16px",

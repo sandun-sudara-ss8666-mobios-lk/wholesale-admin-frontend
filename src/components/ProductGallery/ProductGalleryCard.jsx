@@ -30,7 +30,7 @@ function ProductGalleryCard({ product }) {
 
         {/* Product Information */}
         <Grid item xs={12} sm={8}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, marginBottom: 2 }}>
             {/* Product Title */}
             <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
               {product.title}

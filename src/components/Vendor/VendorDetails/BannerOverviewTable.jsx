@@ -120,6 +120,8 @@ function BannerOverviewTable({ banner = [], vendorInfo, currentPage = 1, totalPa
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    gap: 1,
                 }}
             >
                 <Typography
@@ -140,7 +142,7 @@ function BannerOverviewTable({ banner = [], vendorInfo, currentPage = 1, totalPa
                         height: '36px',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: '200px',
+                        width: { xs: '100%', sm: '200px' },
                         fontWeight: theme.typography.button.fontWeight,
                         fontSize: theme.typography.button.fontSize,
                     }}
@@ -157,14 +159,14 @@ function BannerOverviewTable({ banner = [], vendorInfo, currentPage = 1, totalPa
                         borderRadius: 1,
                     }}
                 >
-                    <Table sx={{ width: '100%', borderCollapse: 'collapse', minWidth: 1200 }}>
+                    <Table sx={{ width: '100%', borderCollapse: 'collapse', minWidth: { xs: 650, md: 1200 } }}>
                         <TableHead sx={{ backgroundColor: '#f4f4f4' }}>
                             <TableRow>
-                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</TableCell>
-                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Banner</TableCell>
-                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Banner Type</TableCell>
-                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Published</TableCell>
-                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Actions</TableCell>
+                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap', fontSize: theme.typography.body2.fontSize }}>SL</TableCell>
+                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap', fontSize: theme.typography.body2.fontSize }}>Banner</TableCell>
+                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap', fontSize: theme.typography.body2.fontSize }}>Banner Type</TableCell>
+                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap', fontSize: theme.typography.body2.fontSize }}>Published</TableCell>
+                                <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap', fontSize: theme.typography.body2.fontSize }}>Actions</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -222,8 +224,9 @@ function BannerOverviewTable({ banner = [], vendorInfo, currentPage = 1, totalPa
                             )}
                         </TableBody>
                     </Table>
-                    {bannerList.length > 0 && (
-                        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+                </Box>
+                {bannerList.length > 0 && (
+                    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
                         <Pagination
                             count={totalPages}
                             page={currentPage}
@@ -231,10 +234,10 @@ function BannerOverviewTable({ banner = [], vendorInfo, currentPage = 1, totalPa
                             color="primary"
                             showFirstButton
                             showLastButton
+                            sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
                         />
-                        </Box>
-                    )}
-                </Box>
+                    </Box>
+                )}
             </Box>
         </Box>
     );

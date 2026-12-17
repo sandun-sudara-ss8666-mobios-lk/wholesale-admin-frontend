@@ -60,6 +60,70 @@ export const components = (theme) => ({
       },
     },
   },
+  MuiTabs: {
+    defaultProps: {
+      // Scrollable tabs only show scroll buttons when the tabs overflow (i.e. on small screens).
+      variant: 'scrollable',
+      scrollButtons: 'auto',
+      allowScrollButtonsMobile: true,
+    },
+  },
+  MuiTableContainer: {
+    styleOverrides: {
+      root: {
+        maxWidth: '100%',
+        overflowX: 'auto',
+        WebkitOverflowScrolling: 'touch',
+      },
+    },
+  },
+  MuiDialog: {
+    styleOverrides: {
+      paper: {
+        [theme.breakpoints.down('sm')]: {
+          margin: 12,
+          width: 'calc(100% - 24px)',
+          maxWidth: 'calc(100% - 24px)',
+          maxHeight: 'calc(100% - 24px)',
+        },
+      },
+      paperFullScreen: {
+        [theme.breakpoints.down('sm')]: {
+          margin: 0,
+          width: '100%',
+          maxWidth: '100%',
+          maxHeight: '100%',
+        },
+      },
+    },
+  },
+  MuiDialogActions: {
+    styleOverrides: {
+      root: {
+        [theme.breakpoints.down('sm')]: {
+          flexWrap: 'wrap',
+          gap: 8,
+        },
+      },
+    },
+  },
+  MuiDialogContent: {
+    styleOverrides: {
+      root: {
+        [theme.breakpoints.down('sm')]: {
+          paddingLeft: 16,
+          paddingRight: 16,
+        },
+      },
+    },
+  },
+  MuiPopover: {
+    styleOverrides: {
+      paper: {
+        maxWidth: 'calc(100% - 16px)',
+      },
+    },
+  },
   MuiCard: {
     styleOverrides: {
       root: {

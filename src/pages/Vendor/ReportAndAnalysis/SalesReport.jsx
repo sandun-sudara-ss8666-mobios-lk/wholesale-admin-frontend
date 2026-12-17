@@ -826,13 +826,14 @@ const SalesReport = () => {
                             setSearchTerm(e.target.value);
                             setPage(1);
                         }}
+                        sx={{ width: { xs: "100%", sm: 300 } }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
                                     <SearchOutlinedIcon sx={{ color: "#94a3b8", fontSize: 20 }} />
                                 </InputAdornment>
                             ),
-                            sx: { height: 38, borderRadius: 2, width: { xs: "100%", sm: 300 } },
+                            sx: { height: 38, borderRadius: 2 },
                         }}
                     />
                 </Box>
@@ -1025,7 +1026,7 @@ const SalesReport = () => {
                         bgcolor: "#fafbfc",
                     }}
                 >
-                    <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
                         <Typography variant="body2" sx={{ color: "#64748b" }}>
                             Rows per page:
                         </Typography>

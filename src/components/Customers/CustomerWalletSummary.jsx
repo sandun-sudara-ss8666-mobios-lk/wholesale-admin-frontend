@@ -25,7 +25,7 @@ function CustomerWalletSummary() {
             <Typography
               variant="subtitle1"
               color={theme.palette.primary.dark}
-              sx={{ display: 'flex', justifyContent: 'space-between', fontWeight: theme.typography.h6.fontWeight, fontSize: theme.typography.subtitle1.fontSize, }}
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, fontWeight: theme.typography.h6.fontWeight, fontSize: theme.typography.subtitle1.fontSize, }}
             >
               Debit <span style={{ color: theme.palette.primary.dark }}>Rs. 00.00</span>
             </Typography>
@@ -48,7 +48,7 @@ function CustomerWalletSummary() {
             <Typography
               variant="subtitle1"
               color={theme.palette.primary.dark}
-              sx={{ display: 'flex', justifyContent: 'space-between', fontWeight: theme.typography.h6.fontWeight, fontSize: theme.typography.subtitle1.fontSize, }}
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, fontWeight: theme.typography.h6.fontWeight, fontSize: theme.typography.subtitle1.fontSize, }}
             >
               Credit <span style={{ color: theme.palette.primary.dark }}>Rs. 00.00</span>
             </Typography>
@@ -71,7 +71,7 @@ function CustomerWalletSummary() {
             <Typography
               variant="subtitle1"
               color={theme.palette.primary.dark}
-              sx={{ display: 'flex', justifyContent: 'space-between', fontWeight: theme.typography.h6.fontWeight, fontSize: theme.typography.subtitle1.fontSize, }}
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, fontWeight: theme.typography.h6.fontWeight, fontSize: theme.typography.subtitle1.fontSize, }}
             >
               Balance <span style={{ color: theme.palette.primary.dark }}>Rs. 00.00</span>
             </Typography>

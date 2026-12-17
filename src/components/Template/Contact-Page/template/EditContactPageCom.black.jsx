@@ -94,11 +94,11 @@ const ContactInfoCard = ({type, value, accent}) => {
             >
                 <Icon size={20}/>
             </Box>
-            <Box>
+            <Box sx={{minWidth: 0, flex: 1}}>
                 <Typography sx={{fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(255,255,255,0.50)"}}>
                     {getContactLabel(type)}
                 </Typography>
-                <Typography sx={{fontFamily: "Georgia, serif", fontSize: 19, color: "rgba(255,255,255,0.90)", mt: 0.5}}>
+                <Typography sx={{fontFamily: "Georgia, serif", fontSize: 19, color: "rgba(255,255,255,0.90)", mt: 0.5, overflowWrap: "anywhere"}}>
                     {value || "Not provided"}
                 </Typography>
             </Box>
@@ -219,7 +219,7 @@ const ContactUsBlack = ({
         return (
             <Paper
                 sx={{
-                    px: 4, py: 3, overflow: "hidden",
+                    px: {xs: 1.5, sm: 4}, py: {xs: 2, sm: 3}, overflow: "hidden",
                     border: `2px solid ${accent}`,
                     backgroundColor: '#1a1a1a',
                     color: 'rgba(255,255,255,0.88)',
@@ -251,11 +251,11 @@ const ContactUsBlack = ({
                 />
 
                 <Grid container spacing={4} mt={4}>
-                    <Grid item xs={6}>
+                    <Grid item xs={12} md={6}>
                         <Paper
                             elevation={3}
                             sx={{
-                                p: 4,
+                                p: {xs: 2, sm: 4},
                                 borderRadius: "24px",
                                 height: "100%",
                                 backgroundColor: "#2a2a2a",
@@ -296,11 +296,11 @@ const ContactUsBlack = ({
                             </Stack>
                         </Paper>
                     </Grid>
-                    <Grid item xs={6}>
+                    <Grid item xs={12} md={6}>
                         <Paper
                             elevation={3}
                             sx={{
-                                p: 4,
+                                p: {xs: 2, sm: 4},
                                 borderRadius: "24px",
                                 backgroundColor: "#2a2a2a",
                                 border: `1px solid ${accent}55`,
@@ -481,7 +481,7 @@ const ContactUsBlack = ({
                                             fontWeight: 700,
                                             textTransform: "none",
                                             backgroundColor: accent,
-                                            width: "50%",
+                                            width: {xs: "100%", sm: "50%"},
                                         }}
                                     />
                                 </Grid>

@@ -417,7 +417,12 @@ export default function CatalogProductPreviewModal({
             </Stack>
           </Box>
 
-          <IconButton aria-label="Close preview" onClick={onClose} size="small" sx={{ color: "#64748B" }}>
+          <IconButton
+            aria-label="Close preview"
+            onClick={onClose}
+            size="small"
+            sx={{ color: "#64748B", flexShrink: 0, minWidth: { xs: 36, sm: 0 }, minHeight: { xs: 36, sm: 0 } }}
+          >
             <CloseIcon fontSize="small" />
           </IconButton>
         </Stack>
@@ -538,6 +543,8 @@ export default function CatalogProductPreviewModal({
                           left: 8,
                           top: "50%",
                           transform: "translateY(-50%)",
+                          minWidth: { xs: 36, sm: 0 },
+                          minHeight: { xs: 36, sm: 0 },
                           bgcolor: "rgba(255,255,255,0.92)",
                           border: "1px solid #E2E8F0",
                           "&:hover": { bgcolor: "#FFFFFF" },
@@ -554,6 +561,8 @@ export default function CatalogProductPreviewModal({
                           right: 8,
                           top: "50%",
                           transform: "translateY(-50%)",
+                          minWidth: { xs: 36, sm: 0 },
+                          minHeight: { xs: 36, sm: 0 },
                           bgcolor: "rgba(255,255,255,0.92)",
                           border: "1px solid #E2E8F0",
                           "&:hover": { bgcolor: "#FFFFFF" },
@@ -709,7 +718,7 @@ export default function CatalogProductPreviewModal({
               <Stack spacing={2}>
                 {/* Title & Short Description */}
                 <Box>
-                  <Typography variant="h5" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.3 }}>
+                  <Typography variant="h5" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.3, overflowWrap: "anywhere" }}>
                     {activeData.title || "Untitled Product"}
                   </Typography>
                   <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 0.75, flexWrap: "wrap" }}>
@@ -854,6 +863,7 @@ export default function CatalogProductPreviewModal({
                       label={`Estimated Profit: ${formatMoney(profit, currency)} (${marginPct.toFixed(1)}%)`}
                       size="small"
                       sx={{
+                        maxWidth: "100%",
                         fontWeight: 700,
                         fontSize: "0.75rem",
                         bgcolor: profit >= 0 ? alpha("#059669", 0.14) : alpha("#DC2626", 0.12),
@@ -912,6 +922,9 @@ export default function CatalogProductPreviewModal({
                   fontSize: "0.875rem",
                   color: "#334155",
                   lineHeight: 1.65,
+                  overflowX: "auto",
+                  overflowWrap: "anywhere",
+                  "& img": { maxWidth: "100%", height: "auto" },
                   "& p": { mt: 0, mb: 1 },
                   "& ul, & ol": { pl: 2.5, my: 0.75 },
                 }}
@@ -921,8 +934,8 @@ export default function CatalogProductPreviewModal({
           )}
 
           <Grid container spacing={2.5} alignItems="stretch">
-            <Grid item xs={12} md={6} sx={{ display: "flex" }}>
-              <Box sx={{ width: "100%", "& > .MuiPaper-root": { height: "100%" } }}>
+            <Grid item xs={12} md={6} sx={{ display: "flex", minWidth: 0 }}>
+              <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
                 <SectionBox title="Category, Brand & Identification">
                   <Grid container spacing={2}>
                     <Grid item xs={6} sm={4}>
@@ -1008,8 +1021,8 @@ export default function CatalogProductPreviewModal({
               </Box>
             </Grid>
 
-            <Grid item xs={12} md={6} sx={{ display: "flex" }}>
-              <Box sx={{ width: "100%", "& > .MuiPaper-root": { height: "100%" } }}>
+            <Grid item xs={12} md={6} sx={{ display: "flex", minWidth: 0 }}>
+              <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
                 <SectionBox title="Discounts, Tax, Inventory & Shipping">
                   <Grid container spacing={2}>
                     <Grid item xs={6} sm={4}>
@@ -1091,11 +1104,11 @@ export default function CatalogProductPreviewModal({
           {(variations.length > 0 || specifications.length > 0) && (
             <Grid container spacing={2.5} alignItems="stretch">
               {variations.length > 0 && (
-                <Grid item xs={12} md={specifications.length > 0 ? 6 : 12} sx={{ display: "flex" }}>
-                  <Box sx={{ width: "100%", "& > .MuiPaper-root": { height: "100%" } }}>
+                <Grid item xs={12} md={specifications.length > 0 ? 6 : 12} sx={{ display: "flex", minWidth: 0 }}>
+                  <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
                     <SectionBox title={`Product Variations (${variations.length})`}>
                       <TableContainer component={Paper} variant="outlined" sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}>
-                        <Table size="small">
+                        <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
                           <TableHead sx={{ bgcolor: "#F1F5F9" }}>
                             <TableRow>
                               <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>Variation</TableCell>
@@ -1124,8 +1137,8 @@ export default function CatalogProductPreviewModal({
               )}
 
               {specifications.length > 0 && (
-                <Grid item xs={12} md={variations.length > 0 ? 6 : 12} sx={{ display: "flex" }}>
-                  <Box sx={{ width: "100%", "& > .MuiPaper-root": { height: "100%" } }}>
+                <Grid item xs={12} md={variations.length > 0 ? 6 : 12} sx={{ display: "flex", minWidth: 0 }}>
+                  <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
                     <SectionBox title="Product Specifications">
                       <TableContainer component={Paper} variant="outlined" sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}>
                         <Table size="small">
@@ -1162,6 +1175,10 @@ export default function CatalogProductPreviewModal({
           bgcolor: "#F8FAFC",
           borderTop: "1px solid #E2E8F0",
           gap: 1,
+          flexWrap: "wrap",
+          flexDirection: { xs: "column-reverse", sm: "row" },
+          "& > :not(style) ~ :not(style)": { ml: { xs: 0, sm: 1 } },
+          "& > button": { width: { xs: "100%", sm: "auto" } },
         }}
       >
         <Button

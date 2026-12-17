@@ -84,7 +84,7 @@ export default function CatalogDateSection({
           </Box>
 
           <Box sx={{ minWidth: 0 }}>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <Typography variant="subtitle1" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.25 }}>
                 {section.title}
               </Typography>
@@ -108,7 +108,7 @@ export default function CatalogDateSection({
           </Box>
         </Stack>
 
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           <Chip
             label={`${section.totalCount} ${section.totalCount === 1 ? "Product" : "Products"}`}
             size="small"

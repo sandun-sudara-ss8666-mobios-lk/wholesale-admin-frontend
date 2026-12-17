@@ -80,7 +80,7 @@ const HeaderPreviewSection = ({ headerData = {}, onHeaderChange }) => {
         border: 1,
         borderColor: theme.palette.primary.main,
         borderRadius: "10px",
-          p: 3,
+          p: { xs: 2, sm: 3 },
           height: "100%",
       }}
     >
@@ -163,6 +163,8 @@ const HeaderPreviewSection = ({ headerData = {}, onHeaderChange }) => {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                flexWrap: "wrap",
+                gap: 1,
                 mb: 2,
               }}
             >

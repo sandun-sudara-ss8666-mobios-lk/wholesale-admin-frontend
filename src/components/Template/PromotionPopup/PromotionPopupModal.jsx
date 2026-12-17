@@ -151,6 +151,7 @@ export const PromotionPopupModal = ({
                 minHeight: isMobile ? 220 : { xs: 220, md: 440 },
                 height: isMobile ? { xs: 240, sm: 280 } : "auto",
                 alignSelf: "stretch",
+                flexShrink: 0,
                 display: layout === "form_only" ? "none" : "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -190,6 +191,8 @@ export const PromotionPopupModal = ({
                 justifyContent: "center",
                 position: "relative",
                 backgroundColor: "#FFFFFF",
+                flex: 1,
+                minHeight: 0,
                 overflowY: "auto",
             }}
         >
@@ -403,6 +406,8 @@ export const PromotionPopupModal = ({
                         elevation={0}
                         sx={{
                             display: "flex",
+                            flexWrap: "wrap",
+                            gap: 1.5,
                             alignItems: "center",
                             justifyContent: "space-between",
                             p: 2,

@@ -85,15 +85,16 @@ function DeliverymanInfo({data}) {
       >
         
         <GroupsOutlinedIcon
-          sx={{ fontSize: 40, color:"text.secondary", mr: 2 }}
+          sx={{ fontSize: 40, color:"text.secondary", mr: 2, flexShrink: 0 }}
         />
-        <Grid container item xs={12} sx={{ display:"flex",flexDirection:"column" }}>
+        <Grid container item xs={12} sx={{ display:"flex",flexDirection:"column", minWidth: 0 }}>
           <Grid container item xs={12}>
           <Typography
           variant="body1"
           color="text.secondary"
           fontSize={theme.typography.caption}
           mb={1}
+          sx={{ overflowWrap: 'anywhere' }}
         >
         <strong>Delivery assigned to</strong> {data.name}
         </Typography>
@@ -103,6 +104,7 @@ function DeliverymanInfo({data}) {
           variant="body1"
           color="text.secondary"
           fontSize={theme.typography.caption}
+          sx={{ overflowWrap: 'anywhere' }}
         >
         <strong>Contact Info</strong> {data.phone}
         </Typography>

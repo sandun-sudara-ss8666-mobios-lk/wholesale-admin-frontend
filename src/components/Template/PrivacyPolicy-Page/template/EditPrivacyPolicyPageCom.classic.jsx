@@ -260,7 +260,7 @@ const EditPrivacyPolicyPageComClassic = ({
                                                     >
                                                         {idx + 1}.
                                                     </Typography>
-                                                    <Typography variant="body2" noWrap sx={{ fontSize: "inherit", fontWeight: "inherit", color: "inherit" }}>
+                                                    <Typography variant="body2" noWrap sx={{ fontSize: "inherit", fontWeight: "inherit", color: "inherit", minWidth: 0, flex: 1 }}>
                                                         {topic.title}
                                                     </Typography>
                                                 </Box>
@@ -325,8 +325,8 @@ const EditPrivacyPolicyPageComClassic = ({
                             </Typography>
                             <Box sx={{ display: "flex", flexDirection: "column", gap: 0.8 }}>
                                 {(tempComponentContent?.contactEmail || isEditMode) && (
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                        <MailOutline sx={{ fontSize: 16, color: primaryColor }} />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                                        <MailOutline sx={{ fontSize: 16, color: primaryColor, flexShrink: 0 }} />
                                         <EditableText
                                             field="contactEmail"
                                             value={tempComponentContent?.contactEmail || "privacy@example.com"}
@@ -335,13 +335,13 @@ const EditPrivacyPolicyPageComClassic = ({
                                             handleTextChange={handelValueChange}
                                             handleRestoreDefault={handleRestoreDefault}
                                             variant="caption"
-                                            sx={{ fontWeight: 600, color: "#1E293B" }}
+                                            sx={{ fontWeight: 600, color: "#1E293B", minWidth: 0, overflowWrap: "anywhere" }}
                                         />
                                     </Box>
                                 )}
                                 {(tempComponentContent?.contactPhone || isEditMode) && (
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                        <PhoneOutlined sx={{ fontSize: 16, color: primaryColor }} />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                                        <PhoneOutlined sx={{ fontSize: 16, color: primaryColor, flexShrink: 0 }} />
                                         <EditableText
                                             field="contactPhone"
                                             value={tempComponentContent?.contactPhone || "+1 (555) 000-0000"}
@@ -350,13 +350,13 @@ const EditPrivacyPolicyPageComClassic = ({
                                             handleTextChange={handelValueChange}
                                             handleRestoreDefault={handleRestoreDefault}
                                             variant="caption"
-                                            sx={{ fontWeight: 600, color: "#1E293B" }}
+                                            sx={{ fontWeight: 600, color: "#1E293B", minWidth: 0, overflowWrap: "anywhere" }}
                                         />
                                     </Box>
                                 )}
                                 {(tempComponentContent?.contactAddress || isEditMode) && (
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                        <LocationOnOutlined sx={{ fontSize: 16, color: primaryColor }} />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                                        <LocationOnOutlined sx={{ fontSize: 16, color: primaryColor, flexShrink: 0 }} />
                                         <EditableText
                                             field="contactAddress"
                                             value={tempComponentContent?.contactAddress || "Data Protection Officer"}
@@ -365,7 +365,7 @@ const EditPrivacyPolicyPageComClassic = ({
                                             handleTextChange={handelValueChange}
                                             handleRestoreDefault={handleRestoreDefault}
                                             variant="caption"
-                                            sx={{ fontWeight: 600, color: "#1E293B" }}
+                                            sx={{ fontWeight: 600, color: "#1E293B", minWidth: 0, overflowWrap: "anywhere" }}
                                         />
                                     </Box>
                                 )}
@@ -380,7 +380,7 @@ const EditPrivacyPolicyPageComClassic = ({
                         <Card
                             elevation={0}
                             sx={{
-                                p: 5,
+                                p: { xs: 3, sm: 5 },
                                 textAlign: "center",
                                 borderRadius: "10px",
                                 border: "1px dashed #CBD5E1",
@@ -412,13 +412,15 @@ const EditPrivacyPolicyPageComClassic = ({
                                     }}
                                 >
                                     {/* Topic Header */}
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5, minWidth: 0 }}>
                                         <Typography
                                             variant="h6"
                                             fontWeight={700}
                                             sx={{
                                                 fontSize: { xs: "1.05rem", md: "1.15rem" },
                                                 color: "#1E293B",
+                                                minWidth: 0,
+                                                overflowWrap: "anywhere",
                                             }}
                                         >
                                             {topicIdx + 1}. {topic.title}

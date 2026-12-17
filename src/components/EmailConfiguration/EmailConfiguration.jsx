@@ -59,7 +59,7 @@ function EmailConfiguraton() {
           }}
         >
           <Grid container spacing={2}>
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="Email"
@@ -72,7 +72,7 @@ function EmailConfiguraton() {
               />
             </Grid>
 
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 name="password"
                 control={control}
@@ -84,7 +84,7 @@ function EmailConfiguraton() {
                 }}
               />
             </Grid>
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="Host"
@@ -97,7 +97,7 @@ function EmailConfiguraton() {
               />
             </Grid>
 
-            <Grid item md={6}>
+            <Grid item xs={12} md={6}>
               <MTextField
                 control={control}
                 name="Port"
@@ -124,13 +124,13 @@ function EmailConfiguraton() {
               />
             </Grid>
           </Grid>
-          <Grid item xs={12} container justifyContent="flex-end" spacing={2}>
-            <Grid item>
+          <Grid item xs={12} container justifyContent="flex-end" spacing={2} sx={{ mt: 0.5 }}>
+            <Grid item xs={12} sm="auto">
               <Button
                 variant="contained"
                 color="primary"
                 sx={{
-                  width: "100px",
+                  width: { xs: "100%", sm: "100px" },
                   fontWeight: theme.typography.button.fontWeight,
                   fontSize: theme.typography.button.fontSize,
                 }}

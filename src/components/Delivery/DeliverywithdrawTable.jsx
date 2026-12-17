@@ -80,14 +80,14 @@ function DeliveryWithdrawTable({ withdrawList }) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
-        <Grid item xs={6} sx={{ display: 'flex' }}>
+      <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
             <Typography variant="h6" color="textPrimary">
             Withdraw Request Table
             </Typography>
         </Grid>
         {/* Search Field and Export Button */}
-        <Grid container item xs={3} sx={{ display: 'flex', justifyContent:"end" }}>
+        <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', justifyContent: { xs: 'stretch', md: 'end' } }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -96,15 +96,20 @@ function DeliveryWithdrawTable({ withdrawList }) {
           />
         </Grid>
         <Grid
-        
-          container
-          display="flex"
-          justifyContent="end"
-          item xs={3}
-
-          > 
-            <Box sx={{ minWidth: 120 }}>
-            <FormControl sx={{ m: 1, minWidth: 120 }}>
+          item
+          xs={12}
+          sm={6}
+          md={3}
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            flexWrap: { md: 'wrap', lg: 'nowrap' },
+            justifyContent: { xs: 'stretch', sm: 'end' },
+            alignItems: 'center',
+            gap: 1.5,
+          }}
+        > 
+            <FormControl sx={{ minWidth: { xs: '100%', sm: 120 }, width: { xs: '100%', sm: 'auto' } }}>
                 <Select
                 value={age}
                 onChange={handleChange}
@@ -124,19 +129,16 @@ function DeliveryWithdrawTable({ withdrawList }) {
                 <MenuItem value={30}>Pending</MenuItem>
                 </Select>
             </FormControl>
-            </Box>   
               
             <Button
             variant="outlined"
             sx={{
-              marginLeft: 2,
-              marginTop: 1,
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -157,7 +159,7 @@ function DeliveryWithdrawTable({ withdrawList }) {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
   <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <table style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
       <thead style={{ backgroundColor: '#f4f4f4' }}>
         <tr>
           <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>

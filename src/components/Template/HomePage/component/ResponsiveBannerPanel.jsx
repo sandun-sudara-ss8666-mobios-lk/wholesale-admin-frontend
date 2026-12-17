@@ -235,6 +235,8 @@ const ResponsiveBannerPanel = ({
             bgcolor: cardBg,
             border: `1px solid ${borderColor}`,
             borderRadius: 1.5,
+            maxWidth: "100%",
+            flexWrap: "wrap",
             "& .MuiToggleButton-root": {
               textTransform: "none",
               fontWeight: 600,
@@ -587,7 +589,7 @@ const ResponsiveBannerPanel = ({
             mb: 1.5,
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", width: { xs: "100%", sm: "auto" } }}>
             <TextField
               size="small"
               type="number"
@@ -597,14 +599,14 @@ const ResponsiveBannerPanel = ({
               onBlur={() => commitHeightValue(activeDevice, heightInput)}
               inputProps={{ min: MIN_BANNER_HEIGHT, max: MAX_BANNER_HEIGHT, step: 10 }}
               sx={{
-                width: 190,
+                width: { xs: "100%", sm: 190 },
                 "& .MuiInputBase-input": { color: textPrimary },
                 "& .MuiInputLabel-root": { color: textMuted },
                 "& .MuiOutlinedInput-notchedOutline": { borderColor },
               }}
             />
 
-            <Stack direction="row" spacing={0.75}>
+            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
               {[200, 280, 340, 480].map((preset) => (
                 <Button
                   key={preset}
@@ -632,7 +634,7 @@ const ResponsiveBannerPanel = ({
             </Stack>
           </Box>
 
-          <Stack direction="row" spacing={1}>
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             {activeDeviceOverride && (
               <Button
                 size="small"

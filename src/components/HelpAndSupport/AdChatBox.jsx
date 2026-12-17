@@ -129,7 +129,7 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -137,7 +137,7 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
 
   if (error) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <Typography color="error">{error}</Typography>
       </Box>
     );
@@ -151,7 +151,8 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
         borderRadius: 2,
         display: 'flex',
         flexDirection: 'column',
-        height: '79vh',
+        height: { xs: '65vh', md: '79vh' },
+        minHeight: { xs: 380, md: 0 },
         overflow: 'hidden',
       }}
     >
@@ -165,12 +166,14 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
             alignItems: 'center',
             color: 'text.secondary',
             opacity: 0.5,
+            px: 2,
+            textAlign: 'center',
           }}
         >
           <img
             src="https://cdn3d.iconscout.com/3d/premium/thumb/no-chat-3d-icon-download-in-png-blend-fbx-gltf-file-formats--messaging-message-communication-alert-empty-states-pack-seo-web-icons-8102460.png?f=webp"
             alt="No chat selected"
-            style={{ width: '185px', height: '180px', marginBottom: '16px' }}
+            style={{ width: '185px', maxWidth: '100%', height: 'auto', marginBottom: '16px' }}
           />
           <Typography variant="h6">Select a chat to view the conversation</Typography>
         </Box>
@@ -198,11 +201,11 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
                 boxShadow: theme.shadows[2],
               }}
             />
-            <Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
               variant="h6"
               color="primary.contrastText"
-              sx={{ fontWeight: 'bold' }}
+              sx={{ fontWeight: 'bold', overflowWrap: 'anywhere' }}
             >
               {selectedCustomer.chat_type === 'PRODUCT'
                 ? `${selectedCustomer.user.f_name} ${selectedCustomer.user.l_name} (${selectedCustomer.orderProduct.product.name}${selectedCustomer.orderProduct.productAttributeCombination ? ` - ${selectedCustomer.orderProduct.productAttributeCombination.variation}` : ''})`
@@ -214,7 +217,7 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
               <Typography
                 variant="caption"
                 color="background.default"
-                sx={{ display: 'block', marginTop: -0.5 }}
+                sx={{ display: 'block', marginTop: -0.5, overflowWrap: 'anywhere' }}
               >
                 {selectedCustomer.user.email}
               </Typography>
@@ -305,7 +308,8 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
                             flexDirection: 'column',
                             alignItems:
                               message.sender_type === 'USER' ? 'flex-start' : 'flex-end',
-                            maxWidth: '75%',
+                            maxWidth: { xs: '85%', sm: '75%' },
+                            minWidth: 0,
                           }}
                         >
                           <ListItemText
@@ -320,6 +324,7 @@ function AdChatBox({ selectedCustomer, messages, loading, error, onMessageSent, 
                               borderRadius: 2,
                               padding: 1.5,
                               boxShadow: theme.shadows[1],
+                              overflowWrap: 'anywhere',
                               '& .MuiTypography-body2': {
                                 fontSize: '0.7rem',
                               },

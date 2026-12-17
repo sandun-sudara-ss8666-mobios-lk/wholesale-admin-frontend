@@ -214,6 +214,8 @@ function ProductThumbnail({ setValue, productDetails, id, masterLayout = false }
                       top: 6,
                       right: 6,
                       zIndex: 2,
+                      minWidth: { xs: 36, sm: "auto" },
+                      minHeight: { xs: 36, sm: "auto" },
                       bgcolor: "rgba(255,255,255,0.92)",
                       color: "#DC2626",
                       border: "1px solid #E2E8F0",
@@ -309,7 +311,7 @@ function ProductThumbnail({ setValue, productDetails, id, masterLayout = false }
           boxShadow: 1,
           borderRadius: 2,
           padding: 2,
-          width: "100",
+          width: "100%",
         }}
       >
         <Typography variant="h6" color="textPrimary" sx={{ marginBottom: 2 }}>
@@ -364,7 +366,7 @@ function ProductThumbnail({ setValue, productDetails, id, masterLayout = false }
                   variant="outlined"
                   sx={{
                     width: "100%",
-                    p: 3,
+                    p: { xs: 2, sm: 3 },
                     borderStyle: "dashed",
                     borderRadius: 2,
                     cursor: "pointer",
@@ -416,7 +418,7 @@ function ProductThumbnail({ setValue, productDetails, id, masterLayout = false }
                           <img
                             src={Image}
                             alt="Description"
-                            style={{ width: "120px", height: "120px" }}
+                            style={{ width: "120px", height: "120px", maxWidth: "100%" }}
                           />
                           <Typography
                             variant="body2"

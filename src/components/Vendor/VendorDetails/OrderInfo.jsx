@@ -73,7 +73,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'row',
+          flexDirection: { xs: 'column', sm: 'row' },
           marginTop: 2,
           width: '100%',
           gap: 2,
@@ -111,7 +111,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
           </Box>
         ) : (
           <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-            <Table sx={{ width: '100%', borderCollapse: 'collapse' }}>
+            <Table sx={{ width: '100%', minWidth: 750, borderCollapse: 'collapse' }}>
               <TableHead sx={{ backgroundColor: '#f4f4f4' }}>
                 <TableRow>
                   <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</TableCell>
@@ -217,7 +217,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
       </Box>
 
       {/* Pagination Controls */}
-      <Box sx={{ display: 'flex', justifyContent: 'right', alignItems: 'center', marginTop: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'right' }, alignItems: 'center', marginTop: 2 }}>
         <Button onClick={handlePrevPage} disabled={currentPage === 1} sx={{ marginRight: 1 }}>
           <ArrowBackIcon />
         </Button>

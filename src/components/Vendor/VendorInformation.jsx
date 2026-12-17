@@ -26,10 +26,10 @@ function VendorInformation({control, errors}) {
 
   return (
     <Container sx={{ display: "flex", flexDirection: "column", gap: 2, columnGap: 3, backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2, minWidth: "100%" }}>
-      <Box sx={{ display: "flex", flexDirection: "row", width: "100%", gap: 2 }}>
-        <Box sx={{ display: "flex", flexDirection: "column", width: "100%", gap: 2 }}>
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, width: "100%", gap: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", width: "100%", minWidth: 0, gap: 2 }}>
           <Typography sx={{ fontWeight: 600 }}>Vendor Information</Typography>
-          <Box sx={{ display: "flex", flexDirection: "row", gap: 2, width: "100%" }}>
+          <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2, width: "100%" }}>
 
               <MTextField
                   name={"f_name"}
@@ -49,7 +49,7 @@ function VendorInformation({control, errors}) {
                   error={errors.l_name}
               />
           </Box>
-          <Box sx={{ display: "flex", flexDirection: "row", gap: 2, width: "100%" }}>
+          <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2, width: "100%" }}>
               <Controller
                   name="phone"
                   control={control}
@@ -106,7 +106,9 @@ function VendorInformation({control, errors}) {
             alt="Vendor Image"
             style={{
               width: 200,
+              maxWidth: "100%",
               height: 200,
+              objectFit: "cover",
               borderRadius: 8,
             }}
           />

@@ -188,6 +188,7 @@ function Templates() {
                             borderRadius: "14px",
                             background: `linear-gradient(135deg, ${theme.palette.primary.main}15 0%, ${theme.palette.primary.main}30 100%)`,
                             color: theme.palette.primary.main,
+                            flexShrink: 0,
                         }}
                     >
                         <SelectIcon/>
@@ -202,7 +203,7 @@ function Templates() {
                     </Box>
                 </Box>
 
-                <Stack direction="row" spacing={1.5} alignItems="center">
+                <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
                     <Chip
                         icon={<Palette sx={{fontSize: 16}}/>}
                         label={`${templates.length} ${templates.length === 1 ? "Template" : "Templates"} Available`}

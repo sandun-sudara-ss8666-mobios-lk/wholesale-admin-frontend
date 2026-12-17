@@ -349,6 +349,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
             py: 2,
             display: "flex",
             justifyContent: "flex-end",
+            flexWrap: "wrap",
             gap: 1.5,
             bgcolor: "background.paper",
           }}

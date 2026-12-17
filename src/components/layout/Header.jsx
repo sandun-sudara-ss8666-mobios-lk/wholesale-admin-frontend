@@ -266,14 +266,14 @@ export const Header = ({ onSidebarToggle }) => {
         }),
       }}
     >
-      <Toolbar>
+      <Toolbar sx={{ px: { xs: 1, sm: 3 }, minHeight: { xs: 56, sm: 64 } }}>
         <IconButton
           color="inherit"
           aria-label="open drawer"
           edge="start"
           onClick={onSidebarToggle} // Trigger the toggle
           sx={{
-            mr: 2,
+            mr: { xs: 0.5, sm: 2 },
             "&:focus": {
               outline: "none",
             },
@@ -281,11 +281,16 @@ export const Header = ({ onSidebarToggle }) => {
         >
           <MenuIcon />
         </IconButton>
-        <img src={Logo} alt="Logo" style={{ width: "auto", height: 50 }} />{" "}
+        <Box
+          component="img"
+          src={Logo}
+          alt="Logo"
+          sx={{ width: "auto", height: { xs: 40, sm: 50 }, flexShrink: 0 }}
+        />{" "}
         {/* Display the logo */}
         <Box sx={{ flexGrow: 1 }} />
         <Box
-          sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}
+          sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 2 }, minWidth: 0 }}
         >
           {/* Removed empty Tooltip (was causing children undefined warning). Re-enable by uncommenting IconButton */}
           <Tooltip
@@ -340,23 +345,30 @@ export const Header = ({ onSidebarToggle }) => {
                 outline: "none",
               },
               borderRadius: 10,
+              minWidth: 0,
+              px: { xs: 0.5, sm: 1 },
             }}
           >
-            <img
+            <Box
+              component="img"
               src={DownArrowIcon}
               alt="Down Arrow"
-              style={{ width: 18, height: 18, marginRight: 5 }}
+              sx={{ width: 18, height: 18, mr: "5px", display: { xs: "none", sm: "block" } }}
             />
             <Box
               sx={{
-                display: "flex",
+                display: { xs: "none", sm: "flex" },
+                minWidth: 0,
+                maxWidth: { sm: 160, md: 260 },
                 flexDirection: "column",
                 alignItems: "flex-end",
                 mr: { xs: 0, sm: 1 },
               }}
             >
               <Typography
+                noWrap
                 sx={{
+                  maxWidth: "100%",
                   fontWeight: theme.typography.h2.fontWeight,
                   fontSize: theme.typography.subtitle1.fontSize,
                 }}

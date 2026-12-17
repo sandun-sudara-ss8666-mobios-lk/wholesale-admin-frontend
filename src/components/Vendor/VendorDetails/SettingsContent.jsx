@@ -11,7 +11,7 @@ function SettingsContent({ vendorInfo }) {
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'space-between',
+          flexDirection: { xs: 'column', md: 'row' },
           gap: 2,
         }}
       >
@@ -21,9 +21,9 @@ function SettingsContent({ vendorInfo }) {
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'space-between',
+          flexDirection: { xs: 'column', md: 'row' },
           gap: 2,
-          width: '50%',
+          width: { xs: '100%', md: '50%' },
         }}
       >
       </Box>

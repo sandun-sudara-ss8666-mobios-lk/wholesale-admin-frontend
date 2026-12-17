@@ -12,7 +12,7 @@ export const WalletCard = ({
     <Paper
       elevation={0}
       sx={{
-        p: 3,
+        p: { xs: 2, sm: 3 },
         display: 'flex',
         alignItems: 'center', 
         justifyContent: 'space-between', 

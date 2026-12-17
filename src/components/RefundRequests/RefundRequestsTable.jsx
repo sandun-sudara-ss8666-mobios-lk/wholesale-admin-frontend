@@ -287,7 +287,13 @@ function RefundRequestsTable({
   };
 
   const searchFieldSx = {
-    width: { xs: '100%', sm: 280, md: 320 },
+    width: '100%',
+    flex: '0 1 320px',
+    minWidth: 220,
+    '@container (max-width: 780px)': {
+      flex: '1 1 auto',
+      minWidth: 0,
+    },
     '& .MuiOutlinedInput-root': {
       height: 38,
       borderRadius: '8px',
@@ -336,124 +342,150 @@ function RefundRequestsTable({
       }}
     >
       {/* Toolbar */}
-      <Box
-        sx={{
-          px: { xs: 2, sm: 2.5 },
-          py: 2,
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: { xs: 'stretch', sm: 'center' },
-          justifyContent: 'space-between',
-          gap: 1.5,
-        }}
-      >
-        <TextField
-          size="small"
-          value={activeSearchTerm}
-          onChange={handleSearchChange}
-          placeholder="Search refund requests..."
-          sx={searchFieldSx}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
-              </InputAdornment>
-            ),
-            endAdornment: activeSearchTerm ? (
-              <InputAdornment position="end">
-                <IconButton
-                  size="small"
-                  aria-label="Clear search"
-                  onClick={() => handleSearchChange({ target: { value: '' } })}
-                  sx={{ p: 0.35, color: '#64748B', '&:hover': { color: '#0F172A' } }}
-                >
-                  <CloseIcon sx={{ fontSize: 16 }} />
-                </IconButton>
-              </InputAdornment>
-            ) : null,
+      <Box sx={{ containerType: 'inline-size' }}>
+        <Box
+          sx={{
+            px: { xs: 2, sm: 2.5 },
+            py: 2,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+            '@container (max-width: 780px)': {
+              flexDirection: 'column',
+              alignItems: 'stretch',
+            },
           }}
-        />
-
-        <Stack
-          direction="row"
-          spacing={1.5}
-          alignItems="center"
-          justifyContent={{ xs: 'space-between', sm: 'flex-end' }}
         >
-          <Select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            displayEmpty
+          <TextField
             size="small"
-            sx={{ ...selectSx, minWidth: 110 }}
-          >
-            {dropdownOptions.map((option) => (
-              <MenuItem key={option.value} value={option.value} sx={{ fontSize: '0.84rem' }}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </Select>
+            value={activeSearchTerm}
+            onChange={handleSearchChange}
+            placeholder="Search refund requests..."
+            sx={searchFieldSx}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
+                </InputAdornment>
+              ),
+              endAdornment: activeSearchTerm ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    aria-label="Clear search"
+                    onClick={() => handleSearchChange({ target: { value: '' } })}
+                    sx={{ p: 0.35, color: '#64748B', '&:hover': { color: '#0F172A' } }}
+                  >
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            }}
+          />
 
-          {setLimit && (
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Typography
-                variant="body2"
-                sx={{ color: '#64748B', fontSize: '0.8125rem', fontWeight: 500, whiteSpace: 'nowrap' }}
-              >
-                Rows per page:
-              </Typography>
-              <Select
-                value={limit}
-                onChange={(e) => {
-                  setLimit(Number(e.target.value));
-                  setPage?.(1);
-                }}
-                size="small"
-                sx={{ ...selectSx, minWidth: 74 }}
-              >
-                {[10, 25, 50, 100].map((n) => (
-                  <MenuItem key={n} value={n} sx={{ fontSize: '0.84rem' }}>
-                    {n}
-                  </MenuItem>
-                ))}
-              </Select>
-            </Stack>
-          )}
-
-          <Button
-            variant="outlined"
-            onClick={handleExport}
-            disabled={isExporting}
-            startIcon={
-              isExporting ? (
-                <CircularProgress size={15} color="inherit" />
-              ) : (
-                <DownloadIcon sx={{ fontSize: 17 }} />
-              )
-            }
+          <Stack
+            direction="row"
+            spacing={1.5}
+            alignItems="center"
+            justifyContent="flex-end"
             sx={{
-              height: 38,
-              px: 2,
-              minWidth: 112,
-              borderRadius: '8px',
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.84rem',
-              whiteSpace: 'nowrap',
-              borderColor: '#CBD5E1',
-              color: '#334155',
-              bgcolor: '#FFFFFF',
-              '&:hover': {
-                borderColor: '#94A3B8',
-                bgcolor: '#F8FAFC',
-                color: '#0F172A',
+              flexShrink: 0,
+              '@container (max-width: 780px)': {
+                width: '100%',
+                justifyContent: 'space-between',
               },
-              '&:focus': { outline: 'none' },
+              '@container (max-width: 480px)': {
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0, 1fr) auto',
+                gap: 1.25,
+                '& > *': { marginLeft: '0 !important' },
+              },
             }}
           >
-            {isExporting ? 'Exporting...' : 'Export'}
-          </Button>
-        </Stack>
+            <Select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              displayEmpty
+              size="small"
+              sx={{
+                ...selectSx,
+                minWidth: 110,
+                '@container (max-width: 480px)': { minWidth: 0, width: '100%' },
+              }}
+            >
+              {dropdownOptions.map((option) => (
+                <MenuItem key={option.value} value={option.value} sx={{ fontSize: '0.84rem' }}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+
+            {setLimit && (
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ color: '#64748B', fontSize: '0.8125rem', fontWeight: 500, whiteSpace: 'nowrap' }}
+                >
+                  Rows per page:
+                </Typography>
+                <Select
+                  value={limit}
+                  onChange={(e) => {
+                    setLimit(Number(e.target.value));
+                    setPage?.(1);
+                  }}
+                  size="small"
+                  sx={{ ...selectSx, minWidth: 74 }}
+                >
+                  {[10, 25, 50, 100].map((n) => (
+                    <MenuItem key={n} value={n} sx={{ fontSize: '0.84rem' }}>
+                      {n}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Stack>
+            )}
+
+            <Button
+              variant="outlined"
+              onClick={handleExport}
+              disabled={isExporting}
+              startIcon={
+                isExporting ? (
+                  <CircularProgress size={15} color="inherit" />
+                ) : (
+                  <DownloadIcon sx={{ fontSize: 17 }} />
+                )
+              }
+              sx={{
+                height: 38,
+                px: 2,
+                minWidth: 112,
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontWeight: 600,
+                fontSize: '0.84rem',
+                whiteSpace: 'nowrap',
+                borderColor: '#CBD5E1',
+                color: '#334155',
+                bgcolor: '#FFFFFF',
+                '&:hover': {
+                  borderColor: '#94A3B8',
+                  bgcolor: '#F8FAFC',
+                  color: '#0F172A',
+                },
+                '&:focus': { outline: 'none' },
+                '@container (max-width: 480px)': setLimit
+                  ? { gridColumn: '1 / -1', width: '100%' }
+                  : {},
+              }}
+            >
+              {isExporting ? 'Exporting...' : 'Export'}
+            </Button>
+          </Stack>
+        </Box>
       </Box>
 
       {/* Table Section */}
@@ -684,7 +716,7 @@ function RefundRequestsTable({
           gap: 1.5,
         }}
       >
-        <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.8125rem' }}>
+        <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.8125rem', textAlign: { xs: 'center', sm: 'left' } }}>
           Showing {filteredRefunds.length} {filteredRefunds.length === 1 ? 'request' : 'requests'} · Page {page} of {totalPages}
         </Typography>
 
@@ -695,6 +727,7 @@ function RefundRequestsTable({
           shape="rounded"
           size="small"
           onChange={(_, newPage) => setPage?.(newPage)}
+          sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
         />
       </Box>
 

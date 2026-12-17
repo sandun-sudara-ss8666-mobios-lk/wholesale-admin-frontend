@@ -16,7 +16,7 @@ const ForgetPasswordEmailSectionBlack = ({
   const theme = useTheme();
 
   return (
-    <Card sx={{width: 400, borderRadius: 3, boxShadow: 3, margin: "auto", my: 2, backgroundColor: "#1e1e1e", color: "#fff"}}>
+    <Card sx={{width: "100%", maxWidth: 400, borderRadius: 3, boxShadow: 3, margin: "auto", my: 2, backgroundColor: "#1e1e1e", color: "#fff"}}>
       <CardContent sx={{textAlign: "center"}}>
         <ReduxLogo alt="logo" width={60} />
         <EditableText

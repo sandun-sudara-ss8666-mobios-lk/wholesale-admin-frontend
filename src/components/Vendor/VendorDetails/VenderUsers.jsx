@@ -354,14 +354,14 @@ function VenderUsers({ vendorInfo }) {
       {/* Grid Layout */}
       <Grid container spacing={2} style={{ height: "100%" }}>
         {/* First Row */}
-        <Grid item xs={12} style={{ display: "flex", flexDirection: "column" }}>
+        <Grid item xs={12} sx={{ minWidth: 0 }} style={{ display: "flex", flexDirection: "column" }}>
           <AddStaff
             onSubmit={handleAddStaff}
             userLevels={userLevels}
             componentTitle="Create Vendor User"
           />
         </Grid>
-        <Grid item xs={12} style={{ display: "flex", flexDirection: "column" }}>
+        <Grid item xs={12} sx={{ minWidth: 0 }} style={{ display: "flex", flexDirection: "column" }}>
           <EmployeeListTable
             employeeList={employeeList}
             handleStatusToggle={handleStatusToggle}

@@ -150,7 +150,17 @@ const handleStatusChange = (brandId) => async (event) => {
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
 <Grid container alignItems="center" justifyContent="flex-end" sx={{ marginBottom: 2 }}>
   {/* Search Field and Export Button */}
-  <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
+  <Grid
+    item
+    xs={12}
+    sm="auto"
+    sx={{
+      display: 'flex',
+      flexDirection: { xs: 'column', sm: 'row' },
+      alignItems: { xs: 'stretch', sm: 'center' },
+      gap: { xs: 1.5, sm: 2 },
+    }}
+  >
     {/* MSearchField */}
     <MSearchField
       value={searchTerm}
@@ -166,13 +176,13 @@ const handleStatusChange = (brandId) => async (event) => {
           prefixIcon={DownloadIcon}
           onClick={handleExport}
           sx={{
-              marginLeft: 2,
+              marginLeft: 0,
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
           }}
@@ -185,7 +195,7 @@ const handleStatusChange = (brandId) => async (event) => {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '720px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -233,14 +243,16 @@ const handleStatusChange = (brandId) => async (event) => {
                       />
                     </td>
                     <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0'}}>
-                      <IconButton color="primary" onClick={() => handleEditBrand(brand)} sx={{ marginRight: 1, '&:focus': { outline: 'none'} }}>
-                        <EditIcon />
-                        {/*This is the edit button */}
-                      </IconButton>
-                      <IconButton  color="error" onClick={() => deleteBrand(brand.id)} sx={{ marginRight: 1, '&:focus': { outline: 'none'}}}>
-                        {/*This is the delete button */}
-                        <DeleteIcon />
-                      </IconButton>
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, whiteSpace: 'nowrap' }}>
+                        <IconButton color="primary" onClick={() => handleEditBrand(brand)} sx={{ '&:focus': { outline: 'none'} }}>
+                          <EditIcon />
+                          {/*This is the edit button */}
+                        </IconButton>
+                        <IconButton  color="error" onClick={() => deleteBrand(brand.id)} sx={{ '&:focus': { outline: 'none'}}}>
+                          {/*This is the delete button */}
+                          <DeleteIcon />
+                        </IconButton>
+                      </Box>
                     </td>
                   </tr>
                 ))
@@ -257,6 +269,7 @@ const handleStatusChange = (brandId) => async (event) => {
                   display: 'flex',
                   justifyContent: 'center',
                   paddingTop: 2,
+                  '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
                 }}
               />
       </Box>

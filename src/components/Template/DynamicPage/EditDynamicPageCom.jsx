@@ -343,7 +343,7 @@ const EditDynamicPageCom = forwardRef(
                     ) : (
                         <Box>
                             <Typography variant="h4">{tempPageContent?.title}</Typography>
-                            <Box sx={{mt: 1}}>
+                            <Box sx={{mt: 1, overflowX: "auto", "& img": {maxWidth: "100%", height: "auto"}}}>
                                 <div
                                     dangerouslySetInnerHTML={{
                                         __html: tempPageContent?.bodyHtml,

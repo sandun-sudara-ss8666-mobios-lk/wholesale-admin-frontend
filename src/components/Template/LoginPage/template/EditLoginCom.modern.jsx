@@ -324,7 +324,7 @@ const EditLoginComModern = ({
       sx={{
         position: "relative",
         overflow: "hidden",
-        borderRadius: "28px",
+        borderRadius: { xs: "16px", sm: "28px" },
         border: `1.5px solid ${alpha(primaryColor, 0.25)}`,
         boxShadow: `0 30px 60px -15px ${alpha(primaryColor, 0.15)}, 0 0 0 1px rgba(255, 255, 255, 0.8) inset`,
         background: `radial-gradient(circle at 10% 20%, ${alpha(primaryColor, 0.04)} 0%, transparent 40%), radial-gradient(circle at 90% 80%, ${alpha(secondaryColor, 0.05)} 0%, transparent 40%), #FFFFFF`,
@@ -444,7 +444,7 @@ const EditLoginComModern = ({
             xs={12}
             md={6}
             sx={{
-              p: { xs: 3, sm: 4.5 },
+              p: { xs: 2, sm: 4.5 },
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -452,7 +452,7 @@ const EditLoginComModern = ({
             }}
           >
             {/* Header: Logo and Store Name */}
-            <Box sx={{ mb: 2.5, display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Box sx={{ mb: 2.5, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5 }}>
               <Box
                 component="img"
                 src={isEditMode ? tempLogoImage?.preview : logoImage?.preview}
@@ -536,6 +536,8 @@ const EditLoginComModern = ({
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 1,
                   my: 1.5,
                 }}
               >

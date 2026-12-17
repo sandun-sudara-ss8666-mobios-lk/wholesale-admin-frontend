@@ -207,153 +207,180 @@ function OrderList({
       }}
     >
       {/* Toolbar */}
-      <Box
-        sx={{
-          px: { xs: 2, sm: 2.5 },
-          py: 2,
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: { xs: 'stretch', sm: 'center' },
-          justifyContent: 'space-between',
-          gap: 1.5,
-        }}
-      >
-        <TextField
-          size="small"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          placeholder="Search orders..."
+      <Box sx={{ containerType: 'inline-size' }}>
+        <Box
           sx={{
-            width: { xs: '100%', sm: 280, md: 320 },
-            '& .MuiOutlinedInput-root': {
-              height: 38,
-              borderRadius: '8px',
-              bgcolor: '#F8FAFC',
-              fontSize: '0.84rem',
-              color: '#0F172A',
-              transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
-              '& .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#CBD5E1',
-              },
-              '&:hover .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#94A3B8',
-              },
-              '&.Mui-focused': {
-                bgcolor: '#FFFFFF',
-                boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`,
-              },
-              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                borderColor: 'primary.main',
-                borderWidth: '1.5px',
-              },
-            },
-            '& .MuiInputBase-input::placeholder': {
-              color: '#94A3B8',
-              opacity: 1,
+            px: { xs: 2, sm: 2.5 },
+            py: 2,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+            '@container (max-width: 650px)': {
+              flexDirection: 'column',
+              alignItems: 'stretch',
             },
           }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
-              </InputAdornment>
-            ),
-            endAdornment: searchTerm ? (
-              <InputAdornment position="end">
-                <IconButton
-                  size="small"
-                  aria-label="Clear search"
-                  onClick={() => onSearchChange('')}
-                  sx={{ p: 0.35, color: '#64748B', '&:hover': { color: '#0F172A' } }}
-                >
-                  <CloseIcon sx={{ fontSize: 16 }} />
-                </IconButton>
-              </InputAdornment>
-            ) : null,
-          }}
-        />
-
-        <Stack
-          direction="row"
-          spacing={1.5}
-          alignItems="center"
-          justifyContent={{ xs: 'space-between', sm: 'flex-end' }}
         >
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Typography
-              variant="body2"
-              sx={{ color: '#64748B', fontSize: '0.8125rem', fontWeight: 500, whiteSpace: 'nowrap' }}
-            >
-              Rows per page:
-            </Typography>
-            <Select
-              value={limit}
-              onChange={(e) => {
-                setLimit(Number(e.target.value));
-                setPage(1);
-              }}
-              size="small"
-              sx={{
+          <TextField
+            size="small"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            placeholder="Search orders..."
+            sx={{
+              width: '100%',
+              flex: '0 1 320px',
+              minWidth: 220,
+              '@container (max-width: 650px)': {
+                flex: '1 1 auto',
+                minWidth: 0,
+              },
+              '& .MuiOutlinedInput-root': {
                 height: 38,
-                minWidth: 74,
                 borderRadius: '8px',
-                bgcolor: '#FFFFFF',
+                bgcolor: '#F8FAFC',
                 fontSize: '0.84rem',
-                fontWeight: 600,
                 color: '#0F172A',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
                 '& .MuiOutlinedInput-notchedOutline': {
                   borderColor: '#CBD5E1',
                 },
                 '&:hover .MuiOutlinedInput-notchedOutline': {
                   borderColor: '#94A3B8',
                 },
+                '&.Mui-focused': {
+                  bgcolor: '#FFFFFF',
+                  boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`,
+                },
                 '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
                   borderColor: 'primary.main',
                   borderWidth: '1.5px',
                 },
-              }}
-            >
-              <MenuItem value={10} sx={{ fontSize: '0.84rem' }}>10</MenuItem>
-              <MenuItem value={25} sx={{ fontSize: '0.84rem' }}>25</MenuItem>
-              <MenuItem value={50} sx={{ fontSize: '0.84rem' }}>50</MenuItem>
-              <MenuItem value={100} sx={{ fontSize: '0.84rem' }}>100</MenuItem>
-            </Select>
-          </Stack>
-
-          <Button
-            variant="outlined"
-            onClick={handleExport}
-            disabled={isExporting}
-            startIcon={
-              isExporting ? (
-                <CircularProgress size={15} color="inherit" />
-              ) : (
-                <DownloadOutlined sx={{ fontSize: 17 }} />
-              )
-            }
-            sx={{
-              height: 38,
-              px: 2,
-              minWidth: 112,
-              borderRadius: '8px',
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.84rem',
-              whiteSpace: 'nowrap',
-              borderColor: '#CBD5E1',
-              color: '#334155',
-              bgcolor: '#FFFFFF',
-              '&:hover': {
-                borderColor: '#94A3B8',
-                bgcolor: '#F8FAFC',
-                color: '#0F172A',
               },
-              '&:focus': { outline: 'none' },
+              '& .MuiInputBase-input::placeholder': {
+                color: '#94A3B8',
+                opacity: 1,
+              },
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
+                </InputAdornment>
+              ),
+              endAdornment: searchTerm ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    aria-label="Clear search"
+                    onClick={() => onSearchChange('')}
+                    sx={{ p: 0.35, color: '#64748B', '&:hover': { color: '#0F172A' } }}
+                  >
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            }}
+          />
+
+          <Stack
+            direction="row"
+            spacing={1.5}
+            alignItems="center"
+            justifyContent="flex-end"
+            sx={{
+              flexShrink: 0,
+              '@container (max-width: 650px)': {
+                width: '100%',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+              },
+              '@container (max-width: 340px)': {
+                gap: 1.25,
+                '& > *': { marginLeft: '0 !important' },
+              },
             }}
           >
-            {isExporting ? 'Exporting...' : 'Export'}
-          </Button>
-        </Stack>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography
+                variant="body2"
+                sx={{ color: '#64748B', fontSize: '0.8125rem', fontWeight: 500, whiteSpace: 'nowrap' }}
+              >
+                Rows per page:
+              </Typography>
+              <Select
+                value={limit}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  setPage(1);
+                }}
+                size="small"
+                sx={{
+                  height: 38,
+                  minWidth: 74,
+                  borderRadius: '8px',
+                  bgcolor: '#FFFFFF',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  color: '#0F172A',
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#CBD5E1',
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#94A3B8',
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'primary.main',
+                    borderWidth: '1.5px',
+                  },
+                }}
+              >
+                <MenuItem value={10} sx={{ fontSize: '0.84rem' }}>10</MenuItem>
+                <MenuItem value={25} sx={{ fontSize: '0.84rem' }}>25</MenuItem>
+                <MenuItem value={50} sx={{ fontSize: '0.84rem' }}>50</MenuItem>
+                <MenuItem value={100} sx={{ fontSize: '0.84rem' }}>100</MenuItem>
+              </Select>
+            </Stack>
+
+            <Button
+              variant="outlined"
+              onClick={handleExport}
+              disabled={isExporting}
+              startIcon={
+                isExporting ? (
+                  <CircularProgress size={15} color="inherit" />
+                ) : (
+                  <DownloadOutlined sx={{ fontSize: 17 }} />
+                )
+              }
+              sx={{
+                height: 38,
+                px: 2,
+                minWidth: 112,
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontWeight: 600,
+                fontSize: '0.84rem',
+                whiteSpace: 'nowrap',
+                borderColor: '#CBD5E1',
+                color: '#334155',
+                bgcolor: '#FFFFFF',
+                '&:hover': {
+                  borderColor: '#94A3B8',
+                  bgcolor: '#F8FAFC',
+                  color: '#0F172A',
+                },
+                '&:focus': { outline: 'none' },
+                '@container (max-width: 340px)': {
+                  width: '100%',
+                },
+              }}
+            >
+              {isExporting ? 'Exporting...' : 'Export'}
+            </Button>
+          </Stack>
+        </Box>
       </Box>
 
       {/* Table Section */}
@@ -681,7 +708,7 @@ function OrderList({
           gap: 1.5,
         }}
       >
-        <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.8125rem' }}>
+        <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.8125rem', textAlign: { xs: 'center', sm: 'left' } }}>
           Showing {orders.length} {orders.length === 1 ? 'order' : 'orders'} · Page {page} of {totalPages}
         </Typography>
 
@@ -692,6 +719,7 @@ function OrderList({
           shape="rounded"
           size="small"
           onChange={(_, newPage) => setPage(newPage)}
+          sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
         />
       </Box>
 

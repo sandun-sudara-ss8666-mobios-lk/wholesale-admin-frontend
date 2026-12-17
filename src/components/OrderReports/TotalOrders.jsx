@@ -19,7 +19,7 @@ function TotalOrders({ data }) {
       }}
     >
       {/* Total Orders Section */}
-      <Grid container direction="row" alignItems="center" spacing={1} sx={{ ml:2,mt:2 }}>
+      <Grid container direction="row" alignItems="center" spacing={1} sx={{ ml: { xs: 0, sm: 2 }, mt: { xs: 1, sm: 2 } }}>
           <Grid container direction="row" alignItems="center" spacing={1}>
             <Grid item>
               {/* Replacing ShoppingCart with Image Icon */}
@@ -33,18 +33,18 @@ function TotalOrders({ data }) {
               />
             </Grid>
             
-            <Grid item sx={{ ml:1 }}>
+            <Grid item sx={{ ml: 1, minWidth: 0 }}>
               <Typography
                 variant="h3"
                 color={theme.palette.text.primary}
-                sx={{ fontWeight: 600 }}
+                sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}
               >
                 {data.totalOrders}
               </Typography>
             </Grid>
 
           </Grid>
-        <Grid item sx={{ ml:6 }}>
+        <Grid item sx={{ ml: { xs: 0, sm: 6 } }}>
           <Typography
             variant="subtitle1"
             color={theme.palette.text.secondary}
@@ -59,7 +59,7 @@ function TotalOrders({ data }) {
       <Grid
         container
         justifyContent="space-between"
-        sx={{ marginTop: 5, width: "100%" }}
+        sx={{ marginTop: { xs: 3, sm: 5 }, width: "100%" }}
       >
         {/* Canceled */}
         <Grid item xs={4} textAlign="center">

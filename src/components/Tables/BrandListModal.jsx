@@ -156,7 +156,7 @@ const BrandListModal = ({
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: { xs: 240, md: '100vh' } }}>
         <CircularProgress />
       </Box>
     );
@@ -166,9 +166,9 @@ const BrandListModal = ({
     <Dialog open={openModal} onClose={handleCloseModal} fullWidth maxWidth="md">
       <DialogTitle gutterBottom>Edit Brand</DialogTitle>
       <DialogContent>
-        <Grid container spacing={3}>
+        <Grid container spacing={{ xs: 2, sm: 3 }}>
           {/* Left side: Brand Name */}
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <MTextField
               control={control}
               name="brandName"
@@ -183,7 +183,7 @@ const BrandListModal = ({
             />
           </Grid>
           {/* Right side: Image Alt Text */}
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <MTextField
               control={control}
               name="imageAltText"
@@ -198,7 +198,7 @@ const BrandListModal = ({
             />
           </Grid>
           {/* Bottom: Logo Upload */}
-          <Grid container item xs={12} sx={{ textAlign: "center", justifyContent: "flex-start" }}>
+          <Grid container item xs={12} sx={{ textAlign: "center", justifyContent: "flex-start", flexWrap: "wrap", gap: 1 }}>
             <Tooltip title="Change Logo">
               <Box
                 sx={{

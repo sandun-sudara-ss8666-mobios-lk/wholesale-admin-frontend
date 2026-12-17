@@ -168,7 +168,7 @@ const AddNewBrand = () => {
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -218,7 +218,7 @@ const AddNewBrand = () => {
                 </Grid>
               </Grid>
 
-              <Box sx={{ mt: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ mt: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>
                 <Tooltip title="Click to upload an image (Max size: 2MB)">
                   <Paper
                     variant="outlined"
@@ -277,7 +277,7 @@ const AddNewBrand = () => {
               </Box>
             </Box>
 
-            <Box sx={{ display: 'flex', gap: 3, justifyContent: 'flex-end' }}>
+            <Box sx={{ display: 'flex', gap: { xs: 1.5, sm: 3 }, justifyContent: 'flex-end', flexWrap: 'wrap', mt: { xs: 2, sm: 0 } }}>
               <Button
                 variant="outlined"
                 onClick={handleReset}

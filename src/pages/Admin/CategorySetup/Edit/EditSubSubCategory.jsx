@@ -180,9 +180,9 @@ function EditSubSubCategory() {
                 backgroundColor: "white",
                 boxShadow: 1,
                 borderRadius: 2,
-                margin: 2,
+                margin: { xs: 1, sm: 2 },
                 padding: 2,
-                minWidth: "98%",
+                minWidth: { xs: 0, md: "98%" },
             }}
         >
             <Typography variant="h5">Edit Sub-Sub Category</Typography>

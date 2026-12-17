@@ -77,7 +77,7 @@ function EditSubCategory() {
     };
 
     return (
-        <Container sx={{ display: "flex", flexDirection: "column", gap: 3, backgroundColor: "white", boxShadow: 1, borderRadius: 2, marginY: 2, padding: 2, minWidth: "98%" }}>
+        <Container sx={{ display: "flex", flexDirection: "column", gap: 3, backgroundColor: "white", boxShadow: 1, borderRadius: 2, marginY: 2, padding: 2, minWidth: { xs: "auto", md: "98%" } }}>
             <Typography variant="h5">Edit Sub-Category</Typography>
 
             <Box component="form" onSubmit={handleSubmit(onSubmit)}>

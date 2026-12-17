@@ -214,48 +214,67 @@ function ProductListTable({ products, page, totalPages, setPage, searchTerm, set
         {/*</Grid>*/}
 
         {/* Search Field, Export Button, and Add Product Button on the Right */}
-        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
+        <Grid
+          item
+          xs={12}
+          sm="auto"
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: { xs: 1.5, sm: 0 },
+          }}
+        >
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
             placeholder="Search by name"
             fullWidth
           />
-          <LoadingButton
-              variant="outlined"
-              isLoading={isLoading}
-              text={"Export"}
-              prefixIcon={DownloadIcon}
-              onClick={handleExport}
-          />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 0 } }}>
+            <LoadingButton
+                variant="outlined"
+                isLoading={isLoading}
+                text={"Export"}
+                prefixIcon={DownloadIcon}
+                onClick={handleExport}
+                sx={{
+                  marginLeft: { xs: 0, sm: 2 },
+                  width: { xs: userRole !== 'Admin' ? 'auto' : '100%', sm: '130px' },
+                  flex: { xs: userRole !== 'Admin' ? 1 : 'none', sm: 'none' },
+                }}
+            />
 
 
-          {userRole !== 'Admin' && (
-            <Button
-              variant="contained"
-              onClick={handleAddProductClick}
-              sx={{
-                marginLeft: 2,
-                paddingRight: 2,
-                display: 'flex',
-                height: '36px',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '200px',
-                fontWeight: theme.typography.button.fontWeight,
-                fontSize: theme.typography.button.fontSize,
-              }}
-            >
-              Add Product
-            </Button>
-          )}
+            {userRole !== 'Admin' && (
+              <Button
+                variant="contained"
+                onClick={handleAddProductClick}
+                sx={{
+                  marginLeft: { xs: 0, sm: 2 },
+                  paddingRight: 2,
+                  display: 'flex',
+                  height: '36px',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: { xs: 'auto', sm: '200px' },
+                  flex: { xs: 1, sm: 'none' },
+                  whiteSpace: 'nowrap',
+                  fontWeight: theme.typography.button.fontWeight,
+                  fontSize: theme.typography.button.fontSize,
+                }}
+              >
+                Add Product
+              </Button>
+            )}
+          </Box>
         </Grid>
       </Grid>
 
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '750px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -315,7 +334,7 @@ function ProductListTable({ products, page, totalPages, setPage, searchTerm, set
                       />
                     </td>
                     <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'center' }}>{getStatusChip(product.is_approved)}</td>
-                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center' }}>
+                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center', whiteSpace: 'nowrap' }}>
                       <IconButton onClick={() => handleViewButtonClick(product.id)} color="primary" sx={{ marginRight: 1, '&:focus': { outline: 'none'} }}>
                         <ViewIcon />
                       </IconButton>
@@ -344,7 +363,13 @@ function ProductListTable({ products, page, totalPages, setPage, searchTerm, set
           onChange={(_, newPage) => setPage(newPage)}
           color="primary"
           size="large"
-          sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'} }}
+          sx={{
+            marginTop: 2,
+            display: 'flex',
+            justifyContent: 'center',
+            '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
+            '&:focus': { outline: 'none' },
+          }}
         />
       )}
     </Box>

@@ -154,7 +154,7 @@ const LogoSettingSection = ({
             border: 1,
             borderColor: theme.palette.primary.main,
             borderRadius: "10px",
-            p: 3,
+            p: { xs: 2, sm: 3 },
             height: "100%",
             minHeight: "300px",
             display: "flex",
@@ -303,7 +303,7 @@ const LogoSettingSection = ({
                     {/* Logo Radius Section */}
                     <Box
                         sx={{
-                            p: 2,
+                            p: { xs: 1.5, sm: 2 },
                             borderRadius: 2,
                             bgcolor: alpha(theme.palette.primary.main, 0.04),
                             border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
@@ -312,8 +312,10 @@ const LogoSettingSection = ({
                         <Box
                             sx={{
                                 display: "flex",
+                                flexWrap: "wrap",
                                 alignItems: "center",
                                 justifyContent: "space-between",
+                                gap: 1.5,
                                 mb: 1.5,
                             }}
                         >
@@ -370,49 +372,53 @@ const LogoSettingSection = ({
                         </Box>
 
                         {/* Presets Button Group */}
-                        <ButtonGroup
-                            size="small"
-                            variant="outlined"
-                            fullWidth
-                            sx={{
-                                mb: 2,
-                                "& .MuiButton-root": {
-                                    textTransform: "none",
-                                    fontSize: "0.78rem",
-                                    fontWeight: 600,
-                                    py: 0.5,
-                                    borderColor: alpha(theme.palette.primary.main, 0.25),
-                                },
-                            }}
-                        >
-                            {RADIUS_PRESETS.map((preset) => {
-                                const isSelected =
-                                    preset.value === safeRadius ||
-                                    (preset.label === "Circle" && safeRadius >= MAX_RADIUS);
+                        <Box sx={{ overflowX: "auto", maxWidth: "100%", mb: 2 }}>
+                            <ButtonGroup
+                                size="small"
+                                variant="outlined"
+                                fullWidth
+                                sx={{
+                                    "& .MuiButton-root": {
+                                        textTransform: "none",
+                                        fontSize: { xs: "0.72rem", sm: "0.78rem" },
+                                        fontWeight: 600,
+                                        px: { xs: 0.75, sm: 1.5 },
+                                        py: 0.5,
+                                        minWidth: 0,
+                                        whiteSpace: "nowrap",
+                                        borderColor: alpha(theme.palette.primary.main, 0.25),
+                                    },
+                                }}
+                            >
+                                {RADIUS_PRESETS.map((preset) => {
+                                    const isSelected =
+                                        preset.value === safeRadius ||
+                                        (preset.label === "Circle" && safeRadius >= MAX_RADIUS);
 
-                                return (
-                                    <Button
-                                        key={preset.label}
-                                        onClick={() => handleRadiusChange(preset.value)}
-                                        sx={{
-                                            bgcolor: isSelected
-                                                ? theme.palette.primary.main
-                                                : "#FFFFFF",
-                                            color: isSelected
-                                                ? "#FFFFFF"
-                                                : theme.palette.text.primary,
-                                            "&:hover": {
+                                    return (
+                                        <Button
+                                            key={preset.label}
+                                            onClick={() => handleRadiusChange(preset.value)}
+                                            sx={{
                                                 bgcolor: isSelected
-                                                    ? theme.palette.primary.dark
-                                                    : alpha(theme.palette.primary.main, 0.08),
-                                            },
-                                        }}
-                                    >
-                                        {preset.label}
-                                    </Button>
-                                );
-                            })}
-                        </ButtonGroup>
+                                                    ? theme.palette.primary.main
+                                                    : "#FFFFFF",
+                                                color: isSelected
+                                                    ? "#FFFFFF"
+                                                    : theme.palette.text.primary,
+                                                "&:hover": {
+                                                    bgcolor: isSelected
+                                                        ? theme.palette.primary.dark
+                                                        : alpha(theme.palette.primary.main, 0.08),
+                                                },
+                                            }}
+                                        >
+                                            {preset.label}
+                                        </Button>
+                                    );
+                                })}
+                            </ButtonGroup>
+                        </Box>
 
                         {/* Slider */}
                         <Box sx={{ px: 1 }}>

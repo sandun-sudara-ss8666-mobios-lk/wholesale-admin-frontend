@@ -49,17 +49,17 @@ function RolesTable({ employee, handleStatusToggle}) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="flex-start"   
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between"   
       sx={{
         marginBottom: 2
   }}>
-        <Grid item xs={7} sx={{ display: 'flex' }}>
+        <Grid item xs={12} md={7} sx={{ display: 'flex' }}>
             <Typography variant="h6" color="textPrimary">
             Employee Roles
             </Typography>
         </Grid>
         {/* Search Field and Export Button */}
-        <Grid container item xs={3} sx={{ display: 'flex', justifyContent:"flex-end", mt:1}}>
+        <Grid item xs={12} sm={7} md={3} sx={{ display: 'flex', justifyContent: { xs: 'stretch', md: 'flex-end' }, mt: { xs: 0, md: 1 } }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -68,25 +68,22 @@ function RolesTable({ employee, handleStatusToggle}) {
           />
         </Grid>
         <Grid
-        
-          container
           display="flex"
-          justifyContent="end"
-          item xs={2}
-
+          justifyContent="flex-end"
+          item xs={12} sm={5} md={2}
           > 
               
             <Button
             variant="outlined"
             sx={{
-              marginLeft: 2,
-              marginTop: 1,
+              marginLeft: { xs: 0, md: 2 },
+              marginTop: { xs: 0, md: 1 },
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -107,7 +104,7 @@ function RolesTable({ employee, handleStatusToggle}) {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
   <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <table style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
       <thead style={{ backgroundColor: '#f4f4f4' }}>
         <tr>
           <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -168,6 +165,7 @@ function RolesTable({ employee, handleStatusToggle}) {
     page={page}
     onPageChange={handleChangePage}
     onRowsPerPageChange={handleChangeRowsPerPage}
+    sx={{ '& .MuiTablePagination-toolbar': { flexWrap: 'wrap', px: { xs: 0, sm: 2 } } }}
   />
 </Box>
 

@@ -663,12 +663,12 @@ function EditLogin() {
                             alignItems: "center",
                             justifyContent: "center",
                             alignContent: "center",
-                            left: 10,
+                            left: { xs: 0, sm: 10 },
                             zIndex: 2,
                             backgroundColor: selectedColorPalette?.primary || "#4EC25C",
                             color: "white",
-                            width: 50,
-                            height: 50,
+                            width: { xs: 40, sm: 50 },
+                            height: { xs: 40, sm: 50 },
                             "&:hover": {
                                 backgroundColor: selectedColorPalette?.primary || "#4EC25C",
                                 transform: "scale(1.1)",
@@ -677,7 +677,7 @@ function EditLogin() {
                             boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
                         }}
                     >
-                        <ArrowBackIos sx={{ fontSize: 20 }} />
+                        <ArrowBackIos sx={{ fontSize: { xs: 16, sm: 20 } }} />
                     </IconButton>
 
                     {/* Single Thumbnail Display */}
@@ -727,9 +727,9 @@ function EditLogin() {
                                     zIndex: 10,
                                     backgroundColor: "rgba(244, 67, 54, 0.8)",
                                     color: "white",
-                                    width: 24,
-                                    height: 24,
-                                    display: "none",
+                                    width: { xs: 32, sm: 24 },
+                                    height: { xs: 32, sm: 24 },
+                                    display: { xs: "flex", sm: "none" },
                                     "&:hover": {
                                         backgroundColor: "rgba(244, 67, 54, 1)",
                                     },
@@ -776,12 +776,12 @@ function EditLogin() {
                         onClick={goToNext}
                         sx={{
                             position: "absolute",
-                            right: 10,
+                            right: { xs: 0, sm: 10 },
                             zIndex: 2,
                             backgroundColor: selectedColorPalette?.primary || "#4EC25C",
                             color: "white",
-                            width: 50,
-                            height: 50,
+                            width: { xs: 40, sm: 50 },
+                            height: { xs: 40, sm: 50 },
                             "&:hover": {
                                 backgroundColor: selectedColorPalette?.primary || "#4EC25C",
                                 transform: "scale(1.1)",
@@ -790,12 +790,12 @@ function EditLogin() {
                             boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
                         }}
                     >
-                        <ArrowForwardIos sx={{ fontSize: 20 }} />
+                        <ArrowForwardIos sx={{ fontSize: { xs: 16, sm: 20 } }} />
                     </IconButton>
                 </Box>
 
                 {/* Dot Indicators */}
-                <Box sx={{ display: "flex", justifyContent: "center", gap: 1, mt: 2 }}>
+                <Box sx={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 1, mt: 2 }}>
                     {pages.map((_, index) => (
                         <Box
                             key={index}
@@ -1000,15 +1000,18 @@ function EditLogin() {
                         position: "sticky",
                         zIndex: 1200,
                         display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
+                        flexWrap: "wrap",
                         justifyContent: "space-between",
-                        alignItems: "center",
+                        alignItems: { xs: "stretch", sm: "center" },
+                        gap: { xs: 1.5, md: 2 },
                         py: 1,
                         px: { xs: 1, md: 2 },
                     }}
                 >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, flexWrap: "wrap" }}>
                         {createIcon("grommet-icons:select", { fontSize: 28 })()}
-                        <Typography variant="h5">
+                        <Typography variant="h5" sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
                             Template {tempId}/
                             <Typography
                                 component="span"
@@ -1020,7 +1023,7 @@ function EditLogin() {
                             </Typography>
                         </Typography>
                     </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", justifyContent: { xs: "flex-start", sm: "flex-end" } }}>
                         {/* Rectangular Edit / Save / Cancel buttons to match Publish styling */}
                         {!isEditMode ? (
                             <Tooltip title="Edit Content">
@@ -1102,7 +1105,7 @@ function EditLogin() {
                                 color: "white",
                                 boxShadow: "none",
                                 textTransform: "none",
-                                ml: 1,
+                                ml: { xs: 0, md: 1 },
                                 "&:hover": {
                                     backgroundColor: selectedColorPalette?.primary || "#4EC25C",
                                     boxShadow: "none",
@@ -1133,7 +1136,7 @@ function EditLogin() {
                                         color: selectedColorPalette?.primary || "#4EC25C",
                                         borderColor: selectedColorPalette?.primary || "#4EC25C",
                                         textTransform: "none",
-                                        ml: 1,
+                                        ml: { xs: 0, md: 1 },
                                         // Ensure the disabled button still occupies space and allows hover
                                         pointerEvents: 'auto',
                                         "&:disabled": {
@@ -1231,8 +1234,10 @@ function EditLogin() {
                 <Paper
                     sx={{
                         width: { xs: "90%", sm: "400px" },
-                        maxWidth: "400px",
-                        p: 3,
+                        maxWidth: "calc(100vw - 24px)",
+                        maxHeight: "calc(100vh - 24px)",
+                        overflowY: "auto",
+                        p: { xs: 2.5, sm: 3 },
                         borderRadius: 2,
                         boxShadow: 24,
                         background: "white",
@@ -1283,7 +1288,7 @@ function EditLogin() {
                         </Typography>
                     </DialogContent>
 
-                    <DialogActions sx={{ p: 0, gap: 1 }}>
+                    <DialogActions sx={{ p: 0, gap: 1, flexWrap: "wrap" }}>
                         <Button
                             onClick={handleCancelDelete}
                             variant="outlined"

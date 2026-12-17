@@ -598,7 +598,7 @@ export default function RefundDetailsDrawer({ open, refund, onClose }) {
               />
 
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="subtitle1" fontWeight={700} color="#0F172A">
+                <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ overflowWrap: "anywhere" }}>
                   {proDetails.ProductName || "N/A"}
                 </Typography>
                 {proDetails.Variation && (

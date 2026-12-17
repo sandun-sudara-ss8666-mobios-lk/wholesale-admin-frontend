@@ -91,7 +91,7 @@ function EditStaffModal({ open, onClose, onSubmit, initialData ,userLevels }) {
             backgroundColor: theme.palette.background.paper,
             boxShadow: 1,
             borderRadius: 2,
-            padding: 2,
+            padding: { xs: 1.5, sm: 2 },
             display: 'flex',
             flexDirection: 'column',
             height: '100%',
@@ -148,7 +148,7 @@ function EditStaffModal({ open, onClose, onSubmit, initialData ,userLevels }) {
                 </Typography>
                 <Grid container spacing={1}>
                   {userPriorities.map((priority, index) => (
-                    <Grid item xs={12} md={3} key={index}>
+                    <Grid item xs={12} sm={6} md={3} key={index}>
                       <Controller
                         name={`userPriority.${priority}`}
                         control={control}

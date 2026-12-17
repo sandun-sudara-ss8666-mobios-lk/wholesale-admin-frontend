@@ -83,7 +83,7 @@ const EditCartComModern = ({
       }}
     >
       {/* Modern Header Bar */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, gap: 1.5, mb: 3 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
             sx={{
@@ -146,6 +146,8 @@ const EditCartComModern = ({
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1,
             }}
           >
             <FormControlLabel
@@ -186,10 +188,10 @@ const EditCartComModern = ({
             sx={{
               borderRadius: "18px",
               border: "1px solid #E2E8F0",
-              overflow: "hidden",
+              overflowX: "auto",
             }}
           >
-            <Table>
+            <Table sx={{ minWidth: 560 }}>
               <TableHead>
                 <TableRow sx={{ background: "#F1F5F9" }}>
                   <TableCell padding="checkbox" sx={{ pl: 2 }} />
@@ -306,9 +308,9 @@ const EditCartComModern = ({
               borderRadius: "22px",
               background: "#F8FAFC",
               border: "1.5px solid #E2E8F0",
-              p: 2.5,
-              position: "sticky",
-              top: 24,
+              p: { xs: 2, sm: 2.5 },
+              position: { md: "sticky" },
+              top: { md: 24 },
             }}
           >
             <CardContent sx={{ p: 0 }}>

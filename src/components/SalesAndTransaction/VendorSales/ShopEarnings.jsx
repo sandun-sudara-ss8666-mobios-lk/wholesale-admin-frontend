@@ -19,7 +19,7 @@ function ShopEarnings({data}) {
       }}
     >
       {/* Total Orders Section */}
-      <Grid container direction="row"  justifyContent='center' spacing={1} sx={{ ml:2, mt:20, alignItems:'center' }}>
+      <Grid container direction="row" justifyContent='center' spacing={1} sx={{ ml: { xs: 0, md: 2 }, mt: { xs: 2, md: 20 }, alignItems: 'center' }}>
             <Grid item>
               {/* Replacing ShoppingCart with Image Icon */}
               <img
@@ -36,7 +36,7 @@ function ShopEarnings({data}) {
 
           </Grid>
 
-          <Grid item sx={{ ml:2}}>
+          <Grid item sx={{ ml: { xs: 0, md: 2 }, textAlign: { xs: 'center', md: 'left' } }}>
           <Typography
             variant="subtitle1"
             color={theme.palette.text.secondary}
@@ -45,7 +45,7 @@ function ShopEarnings({data}) {
           </Typography>
 
           
-          <Grid item sx={{ ml:3 }}>
+          <Grid item sx={{ ml: { xs: 0, md: 3 } }}>
               <Typography
                 variant="h3"
                 color={theme.palette.text.primary}

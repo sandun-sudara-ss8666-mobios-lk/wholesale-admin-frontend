@@ -64,7 +64,7 @@ export default function Pos() {
       <Grid container spacing={2} sx={{ pt: 2, pb: 2 }}>
         <Grid item xs={12} sm={7} md={7} lg={8}>
           <Card sx={{ bgcolor: 'white', p: 2 }}>
-            <Box sx={{ display: 'flex', gap: 2 }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
               <MDropDown
                 control={control}
                 name="category"

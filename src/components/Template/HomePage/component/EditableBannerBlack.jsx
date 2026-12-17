@@ -1408,7 +1408,7 @@ const EditableBannerBlack = forwardRef(function EditableBannerBlack(
           )}
 
           {/* Custom URL Input */}
-          <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", mt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1.5, alignItems: { xs: "stretch", sm: "center" }, mt: 1 }}>
             <TextField
               fullWidth
               size="small"

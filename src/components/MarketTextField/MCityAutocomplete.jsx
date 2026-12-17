@@ -72,7 +72,7 @@ const MCityAutocomplete = ({
                   mt: label ? 1 : 0,
                   color: "black",
                   height: '36px',
-                  width: 385,
+                  width: { xs: '100%', sm: 385 },
                   fontSize: '0.875rem',
                   backgroundColor: disabled ? '#f0f0f0' : 'inherit',
                 },

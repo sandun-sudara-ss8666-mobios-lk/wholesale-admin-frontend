@@ -356,7 +356,7 @@ export function VendorLoginView() {
                         position: "relative",
                     }}
                 >
-                    <Box sx={{textAlign: "center", width: "100%", maxWidth: "400px", pb: 5}}>
+                    <Box sx={{textAlign: "center", width: "100%", maxWidth: "400px", pb: {xs: 12, sm: 8, md: 5}}}>
                         <Box
                             component="img"
                             src={Logo}

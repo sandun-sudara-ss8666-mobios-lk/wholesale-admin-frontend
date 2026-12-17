@@ -774,7 +774,7 @@ const EditSignupComMinimalist = ({
             xs={12}
             md={7}
             sx={{
-              p: { xs: 3.5, sm: 5, md: 6 },
+              p: { xs: 2.5, sm: 5, md: 6 },
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",

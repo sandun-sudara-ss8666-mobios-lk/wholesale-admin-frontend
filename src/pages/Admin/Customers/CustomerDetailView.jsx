@@ -85,7 +85,7 @@ function CustomerDetailView() {
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -93,7 +93,7 @@ function CustomerDetailView() {
   
   if (error) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)', p: 2 }}>
         <Typography variant="h6" color="error">
           {error.message || 'An error occurred'}
         </Typography>
@@ -103,19 +103,19 @@ function CustomerDetailView() {
 
   return (
     <Container sx={{ minWidth: '100%', minHeight: '100%', paddingY: 2, paddingX: { xs: 2 } }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 2, flexWrap: 'wrap' }}>
         <GroupOutlined sx={{ fontSize: 30 }} />
-        <Typography variant="h5" color="textPrimary">
+        <Typography variant="h5" color="textPrimary" sx={{ overflowWrap: 'anywhere' }}>
           Customer Details - {sl}
         </Typography>
       </Box>
 
       <Grid container spacing={2}>
-        <Grid item xs={4}>
+        <Grid item xs={12} md={4}>
           <CustomerCard customer={customerData} />
         </Grid>
 
-        <Grid item xs={8}>
+        <Grid item xs={12} md={8}>
           <CustomerSummary orderCount={customerOrderCountData} />
         </Grid>
 

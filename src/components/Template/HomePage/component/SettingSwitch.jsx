@@ -18,9 +18,10 @@ const SettingSwitch = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: 1,
             }}
         >
-            <Typography variant="body1">
+            <Typography variant="body1" sx={{ minWidth: 0 }}>
                 {label}
             </Typography>
 

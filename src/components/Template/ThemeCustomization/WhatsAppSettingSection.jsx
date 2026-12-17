@@ -187,7 +187,7 @@ const WhatsAppSettingSection = ({
       border: 1,
       borderColor: theme.palette.primary.main,
       borderRadius: "10px",
-      p: 3,
+      p: { xs: 2, sm: 3 },
       height: "100%",
       minHeight: "300px",
       display: "flex",
@@ -239,11 +239,13 @@ const WhatsAppSettingSection = ({
       <Box
         display="flex"
         flexDirection="row"
+        flexWrap="wrap"
         justifyContent="space-between"
         alignItems="center"
+        gap={1.5}
         mb={2}
       >
-        <Box display="flex" alignItems="center" gap={1.2}>
+        <Box display="flex" alignItems="center" gap={1.2} minWidth={0}>
           <Box
             sx={{
               display: "flex",
@@ -254,6 +256,7 @@ const WhatsAppSettingSection = ({
               borderRadius: "50%",
               backgroundColor: alpha(WHATSAPP_GREEN, 0.15),
               color: WHATSAPP_GREEN,
+              flexShrink: 0,
             }}
           >
             <WhatsAppIcon sx={{ fontSize: 24 }} />
@@ -549,8 +552,9 @@ const WhatsAppSettingSection = ({
                       display="flex"
                       alignItems="center"
                       justifyContent="space-between"
+                      gap={1.5}
                     >
-                      <Box display="flex" alignItems="center" gap={1.2}>
+                      <Box display="flex" alignItems="center" gap={1.2} minWidth={0}>
                         <Box
                           sx={{
                             width: 32,
@@ -565,11 +569,12 @@ const WhatsAppSettingSection = ({
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
+                            flexShrink: 0,
                           }}
                         >
                           <ShoppingBagOutlinedIcon fontSize="small" />
                         </Box>
-                        <Box>
+                        <Box sx={{ minWidth: 0 }}>
                           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                             Product Inquiries
                           </Typography>

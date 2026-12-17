@@ -47,13 +47,13 @@ const ContactSection = ({type, value, selectedColorPalette}) => {
                     {renderIcon()}
                 </Avatar>
 
-                <Box>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography
                         sx={{ fontSize: "0.9rem", color: "#888", textTransform: "uppercase" }}
                     >
                         {label}
                     </Typography>
-                    <Typography sx={{ fontWeight: 600, fontSize: "1.1rem", color: "#333" }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: "1.1rem", color: "#333", overflowWrap: "anywhere" }}>
                         {value || "Not provided"}
                     </Typography>
                 </Box>

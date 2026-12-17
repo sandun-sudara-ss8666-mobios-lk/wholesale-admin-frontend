@@ -14,7 +14,7 @@ const AuthCard = ({primaryColor, children}) => (
       position: "relative",
       width: "100%",
       maxWidth: 560,
-      p: 4,
+      p: { xs: 2, sm: 4 },
       backgroundColor: "rgba(30,30,30,0.8)",
       backdropFilter: "blur(10px)",
       border: `1px solid ${primaryColor}`,
@@ -119,8 +119,8 @@ const EditSignupComBlack = ({
     switch (component) {
       case "nameFields":
         fieldContent = (
-          <Box sx={{display: "flex", gap: 1.5, mb: 2}}>
-            <Box sx={{flex: 1}}>
+          <Box sx={{display: "flex", flexDirection: {xs: "column", sm: "row"}, gap: 1.5, mb: 2}}>
+            <Box sx={{flex: 1, minWidth: 0}}>
               <Box sx={{mb: 0.5}}>
                 <EditableText
                   field="firstNameLabel"
@@ -153,7 +153,7 @@ const EditSignupComBlack = ({
                 />
               )}
             </Box>
-            <Box sx={{flex: 1}}>
+            <Box sx={{flex: 1, minWidth: 0}}>
               <Box sx={{mb: 0.5}}>
                 <EditableText
                   field="lastNameLabel"
@@ -192,8 +192,8 @@ const EditSignupComBlack = ({
 
       case "contactFields":
         fieldContent = (
-          <Box sx={{display: "flex", gap: 1.5, mb: 2}}>
-            <Box sx={{flex: 1}}>
+          <Box sx={{display: "flex", flexDirection: {xs: "column", sm: "row"}, gap: 1.5, mb: 2}}>
+            <Box sx={{flex: 1, minWidth: 0}}>
               <EditableText
                 field="emailLabel"
                 value={tempTextContent?.emailLabel}
@@ -224,7 +224,7 @@ const EditSignupComBlack = ({
                 />
               )}
             </Box>
-            <Box sx={{flex: 1}}>
+            <Box sx={{flex: 1, minWidth: 0}}>
               <EditableText
                 field="phoneLabel"
                 value={tempTextContent?.phoneLabel}
@@ -261,8 +261,8 @@ const EditSignupComBlack = ({
 
       case "passwordFields":
         fieldContent = (
-          <Box sx={{display: "flex", gap: 1.5, mb: 2}}>
-            <Box sx={{flex: 1}}>
+          <Box sx={{display: "flex", flexDirection: {xs: "column", sm: "row"}, gap: 1.5, mb: 2}}>
+            <Box sx={{flex: 1, minWidth: 0}}>
               <EditableText
                 field="passwordLabel"
                 value={tempTextContent?.passwordLabel}
@@ -302,7 +302,7 @@ const EditSignupComBlack = ({
                 />
               )}
             </Box>
-            <Box sx={{flex: 1}}>
+            <Box sx={{flex: 1, minWidth: 0}}>
               <EditableText
                 field="confirmPasswordLabel"
                 value={tempTextContent?.confirmPasswordLabel}
@@ -425,6 +425,8 @@ const EditSignupComBlack = ({
           backgroundPosition: "center",
           position: "relative",
           py: 4,
+          pt: isEditMode ? {xs: 12, sm: 4} : 4,
+          px: {xs: 1.5, sm: 2},
         }}
       >
         {isEditMode && (
@@ -521,6 +523,7 @@ const EditSignupComBlack = ({
               sx={{
                 width: `${isEditMode ? tempLogoImageSize : (logoImageSize || tempLogoImageSize || 32)}px`,
                 height: `${isEditMode ? tempLogoImageSize : (logoImageSize || tempLogoImageSize || 32)}px`,
+                maxWidth: "100%",
                 objectFit: "contain",
                 cursor: "default",
                 border: isEditMode

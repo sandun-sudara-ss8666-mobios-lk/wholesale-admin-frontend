@@ -66,8 +66,8 @@ const EditProductComModern = ({
       }}
     >
       {/* Top Banner Tag */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-        <Box sx={{ display: "flex", gap: 1 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, flexWrap: "wrap", mb: 3 }}>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
           <Chip
             label="Template 04 · Modern View"
             size="small"
@@ -106,7 +106,7 @@ const EditProductComModern = ({
               border: "1.5px solid #E2E8F0",
               background: "#F8FAFC",
               position: "relative",
-              height: 380,
+              height: { xs: 280, sm: 380 },
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -159,7 +159,7 @@ const EditProductComModern = ({
           </Box>
 
           {/* Thumbnails */}
-          <Stack direction="row" spacing={1.5} sx={{ mt: 2, justifyContent: "center" }}>
+          <Stack direction="row" spacing={1.5} sx={{ mt: 2, justifyContent: { xs: "flex-start", sm: "center" }, overflowX: "auto", pb: 0.5 }}>
             {thumbnailImages.map((thumb, index) => (
               <Box
                 key={index}
@@ -167,6 +167,7 @@ const EditProductComModern = ({
                 sx={{
                   width: 65,
                   height: 65,
+                  flexShrink: 0,
                   borderRadius: "14px",
                   overflow: "hidden",
                   cursor: "pointer",
@@ -204,7 +205,7 @@ const EditProductComModern = ({
 
             {/* Price Box */}
             <Box sx={{ p: 2, borderRadius: "18px", background: "#F8FAFC", border: "1px solid #E2E8F0", my: 1.5 }}>
-              <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5 }}>
+              <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5, flexWrap: "wrap" }}>
                 <Typography variant="h4" sx={{ fontWeight: 900, color: primaryColor, letterSpacing: "-0.02em" }}>
                   Rs 250,000.00
                 </Typography>
@@ -244,7 +245,7 @@ const EditProductComModern = ({
 
             {/* Action Buttons */}
             <Grid container spacing={2} sx={{ my: 1 }}>
-              <Grid item xs={6}>
+              <Grid item xs={12} sm={6}>
                 <Button
                   fullWidth
                   variant="outlined"
@@ -261,7 +262,7 @@ const EditProductComModern = ({
                   Add to Cart
                 </Button>
               </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={12} sm={6}>
                 <Button
                   fullWidth
                   variant="contained"
@@ -281,7 +282,7 @@ const EditProductComModern = ({
             </Grid>
 
             {/* Trust Assurances */}
-            <Box sx={{ mt: "auto", pt: 2.5, borderTop: "1px solid #E2E8F0", display: "flex", gap: 2 }}>
+            <Box sx={{ mt: "auto", pt: 2.5, borderTop: "1px solid #E2E8F0", display: "flex", flexWrap: "wrap", gap: 2 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <LocalShippingIcon sx={{ color: primaryColor, fontSize: 20 }} />
                 <Typography variant="caption" sx={{ fontWeight: 600, color: "#475569" }}>

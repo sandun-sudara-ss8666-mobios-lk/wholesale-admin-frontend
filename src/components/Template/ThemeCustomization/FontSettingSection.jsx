@@ -406,7 +406,7 @@ const FontSettingSection = ({
                 border: 1,
                 borderColor: theme.palette.primary.main,
                 borderRadius: "10px",
-                p: 3,
+                p: { xs: 2, sm: 3 },
                 position: "relative",
                 overflow: "visible",
                 minHeight: "300px",

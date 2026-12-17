@@ -13,7 +13,7 @@ const ForgetPasswordOtpSectionBlack = ({
   onTextChange,
   onRestoreDefault,
 }) => (
-  <Card sx={{width: 400, borderRadius: 3, boxShadow: 3, margin: "auto", my: 2, backgroundColor: "#1e1e1e", color: "#fff"}}>
+  <Card sx={{width: "100%", maxWidth: 400, borderRadius: 3, boxShadow: 3, margin: "auto", my: 2, backgroundColor: "#1e1e1e", color: "#fff"}}>
     <CardContent sx={{textAlign: "center"}}>
       <ReduxLogo alt="logo" width={60} />
       <EditableText
@@ -35,7 +35,7 @@ const ForgetPasswordOtpSectionBlack = ({
         sx={{mt: 2, color: "#aaa"}}
       />
 
-      <Box display="flex" justifyContent="center" gap={1} mt={3}>
+      <Box display="flex" justifyContent="center" gap={{xs: 0.75, sm: 1}} mt={3}>
         {otp.map((digit, index) => (
           <TextField
             key={index}
@@ -43,7 +43,7 @@ const ForgetPasswordOtpSectionBlack = ({
             onChange={(e) => onOtpChange(e.target.value, index)}
             inputProps={{maxLength: 1, style: {textAlign: "center", color: "#fff"}}}
             sx={{
-              width: 50,
+              width: {xs: 38, sm: 50},
               "& .MuiOutlinedInput-root": {
                 "& fieldset": {borderColor: "#555"},
               },

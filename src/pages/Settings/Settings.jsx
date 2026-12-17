@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import PropTypes from "prop-types";
-import { Container, Box, Typography, Tabs, Tab } from "@mui/material";
+import { Container, Box, Typography, Tabs, Tab, useMediaQuery } from "@mui/material";
 // import UserIcon from "../../assets/icons/user.png";
 import SettingsIcon from "@mui/icons-material/Settings";
 import BasicInformation from "../../components/Settings/BasicInformation";
@@ -29,7 +29,7 @@ function TabPanel(props) {
       aria-labelledby={`vertical-tab-${index}`}
       {...other}
     >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+      {value === index && <Box sx={{ p: { xs: 1.5, sm: 3 } }}>{children}</Box>}
     </div>
   );
 }
@@ -49,6 +49,7 @@ function a11yProps(index) {
 
 function Settings() {
   const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate();
   const location = useLocation();
   const [value, setValue] = useState(() => {
@@ -119,12 +120,15 @@ function Settings() {
         }}
       >
         <Tabs
-          orientation="vertical"
+          orientation={isSmallScreen ? "horizontal" : "vertical"}
+          variant={isSmallScreen ? "scrollable" : "standard"}
+          scrollButtons="auto"
           value={value}
           onChange={handleChange}
           aria-label="Profile Information Tabs"
           sx={{
             minWidth: { xs: "100%", md: 240 },
+            maxWidth: "100%",
             "& .MuiTab-root": {
               border: "none",
               "&.Mui-selected": {
@@ -153,6 +157,7 @@ function Settings() {
               bgcolor: theme.palette.background.paper,
               borderRadius: 1,
               color: theme.palette.text.primary,
+              mr: { xs: 1, md: 0 },
               fontSize: theme.typography.body1.fontSize,
               fontWeight: theme.typography.h6.fontWeight,
             }}
@@ -170,7 +175,8 @@ function Settings() {
               bgcolor: theme.palette.background.paper,
               borderRadius: 1,
               color: theme.palette.text.primary,
-              mt: 1,
+              mt: { xs: 0, md: 1 },
+              mr: { xs: 1, md: 0 },
               fontSize: theme.typography.body1.fontSize,
               fontWeight: theme.typography.h6.fontWeight,
             }}
@@ -188,7 +194,8 @@ function Settings() {
               bgcolor: theme.palette.background.paper,
               borderRadius: 1,
               color: theme.palette.text.primary,
-              mt: 1,
+              mt: { xs: 0, md: 1 },
+              mr: { xs: 1, md: 0 },
               fontSize: theme.typography.body1.fontSize,
               fontWeight: theme.typography.h6.fontWeight,
             }}
@@ -206,7 +213,8 @@ function Settings() {
               bgcolor: theme.palette.background.paper,
               borderRadius: 1,
               color: theme.palette.text.primary,
-              mt: 1,
+              mt: { xs: 0, md: 1 },
+              mr: { xs: 1, md: 0 },
               fontSize: theme.typography.body1.fontSize,
               fontWeight: theme.typography.h6.fontWeight,
             }}
@@ -224,7 +232,7 @@ function Settings() {
               bgcolor: theme.palette.background.paper,
               borderRadius: 1,
               color: theme.palette.text.primary,
-              mt: 1,
+              mt: { xs: 0, md: 1 },
               fontSize: theme.typography.body1.fontSize,
               fontWeight: theme.typography.h6.fontWeight,
             }}
@@ -251,8 +259,9 @@ function Settings() {
         <Box
           sx={{
             flexGrow: 1,
+            minWidth: 0,
             bgcolor: "background.paper",
-            p: 2,
+            p: { xs: 1.5, sm: 2 },
             borderRadius: 2,
             boxShadow: 1,
           }}

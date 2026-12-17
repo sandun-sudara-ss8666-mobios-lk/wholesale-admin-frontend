@@ -41,6 +41,7 @@ const UploadButtonWithTextField = ({ label, required, onFileChange, name, contro
                           }}
                           sx={{
                               flex: 1,
+                              minWidth: 0,
                               ".MuiOutlinedInput-root": {
                                   height: 36,
                                   fontSize: '0.875rem',
@@ -51,7 +52,7 @@ const UploadButtonWithTextField = ({ label, required, onFileChange, name, contro
                       <Button
                           variant="contained"
                           component="label"
-                          sx={{textTransform: "none", height: 36, width: 100, borderRadius: "8px"}}
+                          sx={{textTransform: "none", height: 36, width: {xs: 88, sm: 100}, flexShrink: 0, borderRadius: "8px"}}
                       >
                           Upload
                           <input

@@ -110,7 +110,7 @@ export function ResetPasswordView() {
       <Grid
         container
         sx={{
-          height: "100vh",
+          minHeight: "100vh",
           backgroundColor: theme.palette.background.default,
         }}
       >
@@ -123,7 +123,7 @@ export function ResetPasswordView() {
             display: { xs: "none", md: "flex" },
             justifyContent: "center",
             alignItems: "center",
-            height: "100vh",
+            minHeight: "100vh",
             backgroundImage: `url(${loginHero})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
@@ -138,12 +138,12 @@ export function ResetPasswordView() {
           md={6}
           sx={{
             backgroundColor: "#D3F2F8",
-            p: 4,
+            p: { xs: 2.5, sm: 4 },
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            height: "100vh",
+            minHeight: "100vh",
           }}
         >
           <Box sx={{ textAlign: "center", width: "100%", maxWidth: "400px" }}>
@@ -164,7 +164,7 @@ export function ResetPasswordView() {
                 mt: -1,
                 fontWeight: "bold",
                 textAlign: "center",
-                fontSize: "28px",
+                fontSize: { xs: "22px", sm: "28px" },
                 color: theme.palette.text.primary,
               }}
             >

@@ -115,7 +115,7 @@ function PendingRefundRequests() {
 
   if (isLoadingUserId) {
       return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
           <CircularProgress />
         </Box>
       );
@@ -123,7 +123,7 @@ function PendingRefundRequests() {
   
     if (error) {
       return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)', p: { xs: 2, sm: 3 } }}>
           <Typography color="error">{error}</Typography>
         </Box>
       );

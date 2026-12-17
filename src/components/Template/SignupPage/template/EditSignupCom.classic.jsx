@@ -169,7 +169,7 @@ const EditSignupComClassic = ({
                 borderBottom: "1px dashed #E2E8F0",
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
                 <Typography
                   variant="caption"
                   sx={{ fontWeight: 800, color: "#475569", textTransform: "uppercase" }}
@@ -223,7 +223,7 @@ const EditSignupComClassic = ({
               </Box>
 
               {/* Upload Poster controls */}
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
                 <input
                   id="hero-image-upload-signup"
                   type="file"
@@ -383,6 +383,7 @@ const EditSignupComClassic = ({
                     sx={{
                       width: `${currentLogoSize}px`,
                       height: `${currentLogoSize}px`,
+                      maxWidth: "100%",
                       objectFit: "contain",
                       mb: 1.5,
                       border: isEditMode

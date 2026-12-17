@@ -39,8 +39,8 @@ function OrderStatistics({ data }) {
       </Grid>
 
       {/* Chart */}
-      <Box sx={{ flexGrow: 1 }}>
-        <ResponsiveContainer width="100%" height={500}>
+      <Box sx={{ flexGrow: 1, height: { xs: 280, md: 500 }, minWidth: 0 }}>
+        <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
             margin={{ top: 0, right: 0, left: -25, bottom: 0 }}

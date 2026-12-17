@@ -23,7 +23,7 @@ function AccountInformation({control, errors}) {
       }}
     >
       <Typography sx={{ fontWeight: 600 }}>Account Information</Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'row', gap: 2 }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2 }}>
           <MTextField
               name={"email"}
               control={control}

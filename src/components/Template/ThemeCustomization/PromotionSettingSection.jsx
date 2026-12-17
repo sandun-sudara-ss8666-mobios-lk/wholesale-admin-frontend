@@ -58,7 +58,7 @@ const PromotionSettingSection = ({
       border: 1,
       borderColor: theme.palette.primary.main,
       borderRadius: "10px",
-      p: 3,
+      p: { xs: 2, sm: 3 },
       height: "100%",
       minHeight: "300px",
       display: "flex",
@@ -125,8 +125,10 @@ const PromotionSettingSection = ({
       <Box
         display="flex"
         flexDirection="row"
+        flexWrap="wrap"
         justifyContent="space-between"
         alignItems="center"
+        gap={1.5}
         mb={2}
       >
         <Box display="flex" alignItems="center" gap={1}>

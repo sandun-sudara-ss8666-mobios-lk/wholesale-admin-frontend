@@ -80,7 +80,7 @@ const EditCartComClassic = ({
       )}
 
       {/* Classic Page Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3, pb: 2, borderBottom: "2px solid #F1F5F9" }}>
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, gap: 1.5, mb: 3, pb: 2, borderBottom: "2px solid #F1F5F9" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
             sx={{
@@ -133,8 +133,10 @@ const EditCartComClassic = ({
           <Box
             sx={{
               display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
               justifyContent: "space-between",
-              alignItems: "center",
+              alignItems: { xs: "flex-start", sm: "center" },
+              gap: 1,
               p: 1.5,
               bgcolor: "#F8FAFC",
               borderRadius: "8px",
@@ -175,8 +177,8 @@ const EditCartComClassic = ({
           </Box>
 
           {/* Cart Items Table */}
-          <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: "8px" }}>
-            <Table>
+          <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: "8px", overflowX: "auto" }}>
+            <Table sx={{ minWidth: 600 }}>
               <TableHead sx={{ bgcolor: tableHeaderColor || "#F8FAFC" }}>
                 <TableRow>
                   <TableCell padding="checkbox" sx={{ pl: 2 }} />
@@ -283,7 +285,7 @@ const EditCartComClassic = ({
 
         {/* Right Column: Order Summary Card */}
         <Grid item xs={12} lg={4}>
-          <Paper elevation={0} sx={{ p: 3, border: "1px solid #E2E8F0", borderRadius: "10px", bgcolor: "#FAFAFA" }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 3 }, border: "1px solid #E2E8F0", borderRadius: "10px", bgcolor: "#FAFAFA" }}>
             <Typography variant="h6" sx={{ fontWeight: 800, fontFamily: h2Font, fontSize: h2Size, color: h2Color, mb: 2 }}>
               Order Summary
             </Typography>

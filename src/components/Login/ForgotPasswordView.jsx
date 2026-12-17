@@ -89,7 +89,7 @@ export function ForgotPasswordView() {
       <Grid
         container
         sx={{
-          height: '100vh',
+          minHeight: '100vh',
           p: 2,
           backgroundColor: theme.palette.background.default,
         }}
@@ -104,7 +104,7 @@ export function ForgotPasswordView() {
           lg={4}
           sx={{
             backgroundColor: theme.palette.background.paper,
-            p: 4,
+            p: { xs: 2.5, sm: 4 },
             borderRadius: 3,
             boxShadow: 3,
           }}
@@ -139,7 +139,7 @@ export function ForgotPasswordView() {
             variant="body2"
             sx={{
               textAlign: 'center',
-              width: '80%',
+              width: { xs: '100%', sm: '80%' },
               ml: 'auto',
               mr: 'auto',
               mb: 3,

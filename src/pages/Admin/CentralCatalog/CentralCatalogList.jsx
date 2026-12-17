@@ -292,7 +292,8 @@ export default function CentralCatalogList() {
           direction="row"
           spacing={1}
           alignItems="center"
-          justifyContent="flex-end"
+          justifyContent={{ xs: "flex-start", md: "flex-end" }}
+          useFlexGap
           sx={{
             flexShrink: 0,
             flexWrap: { xs: "wrap", sm: "nowrap" },

@@ -196,7 +196,8 @@ const EditableFooter = forwardRef(
                           sx: { color: isDark ? "rgba(255, 255, 255, 0.7)" : undefined },
                         }}
                         sx={{
-                          flex: {xs: "1 1 100%", md: "0 0 40%"},
+                          flex: {xs: "1 1 auto", md: "0 0 40%"},
+                          width: {xs: "100%", md: "auto"},
                           "& .MuiOutlinedInput-root": {
                             color: isDark ? "#FFFFFF" : undefined,
                             bgcolor: isDark ? "#1E1E1E" : undefined,
@@ -213,7 +214,7 @@ const EditableFooter = forwardRef(
                         }}
                       />
 
-                      <FormControl size="small" sx={{flex: {xs: "1 1 100%", md: "0 0 20%"}}}>
+                      <FormControl size="small" sx={{flex: {xs: "1 1 auto", md: "0 0 20%"}, width: {xs: "100%", md: "auto"}}}>
                         <InputLabel sx={{ color: isDark ? "rgba(255, 255, 255, 0.7)" : undefined }}>
                           Type
                         </InputLabel>
@@ -286,7 +287,8 @@ const EditableFooter = forwardRef(
                             sx: { color: isDark ? "rgba(255, 255, 255, 0.7)" : undefined },
                           }}
                           sx={{
-                            flex: "0 0 34%",
+                            flex: {xs: "1 1 auto", md: "0 0 34%"},
+                            width: {xs: "100%", md: "auto"},
                             "& .MuiOutlinedInput-root": {
                               color: isDark ? "#FFFFFF" : undefined,
                               bgcolor: isDark ? "#1E1E1E" : undefined,
@@ -319,7 +321,7 @@ const EditableFooter = forwardRef(
                           }}
                         />
                       ) : (
-                        <FormControl size="small" sx={{flex: "0 0 34%"}}>
+                        <FormControl size="small" sx={{flex: {xs: "1 1 auto", md: "0 0 34%"}, width: {xs: "100%", md: "auto"}}}>
                           <InputLabel sx={{ color: isDark ? "rgba(255, 255, 255, 0.7)" : undefined }}>
                             Page
                           </InputLabel>
@@ -387,7 +389,7 @@ const EditableFooter = forwardRef(
                         </FormControl>
                       )}
 
-                      <IconButton color="error" sx={{flex: "0 0 auto"}} onClick={() => setLocal((p) => {
+                      <IconButton color="error" sx={{flex: "0 0 auto", alignSelf: {xs: "flex-end", md: "center"}}} onClick={() => setLocal((p) => {
                         const cols = [...(p.columns || [])];
                         const links = cols[ci].links.filter((_, i) => i !== li);
                         cols[ci] = {...cols[ci], links};

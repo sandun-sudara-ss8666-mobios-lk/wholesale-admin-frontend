@@ -24,8 +24,10 @@ function ReviewTable({reviews, loading}) {
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'stretch', sm: 'center' },
           justifyContent: 'center',
+          gap: { xs: 1.5, sm: 0 },
         }}
       >
         <Typography
@@ -36,14 +38,14 @@ function ReviewTable({reviews, loading}) {
         >
             Review table
         </Typography>
-        <Box sx={{ flex: 1 }}/>
-        <Box sx={{ width: '40%', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ flex: 1, display: { xs: 'none', sm: 'block' } }}/>
+        <Box sx={{ width: { xs: '100%', sm: '55%', md: '40%' }, display: 'flex', alignItems: 'center', gap: 1 }}>
             <MSearchField
                 onChange={(e) => console.log(e.target.value)}
                 placeholder="Search"
                 fullWidth={true}
             />
-            <Button variant="contained" color="primary">
+            <Button variant="contained" color="primary" sx={{ flexShrink: 0 }}>
                 Search
             </Button>
         </Box>
@@ -62,7 +64,7 @@ function ReviewTable({reviews, loading}) {
                 <CircularProgress/>
             </Box>
         ) : (
-            <Table sx={{ width: '100%', borderCollapse: 'collapse', }}>
+            <Table sx={{ width: '100%', minWidth: 650, borderCollapse: 'collapse' }}>
                 <TableHead sx={{ backgroundColor: '#f4f4f4' }}>
                     <TableRow>                            
                         <TableCell sx={{ minWidth: 50, padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</TableCell>

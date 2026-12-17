@@ -877,6 +877,7 @@ export default function BizzDashboard() {
           gap: 1,
           overflowX: "auto",
           whiteSpace: "nowrap",
+          "& .MuiButton-root": { flexShrink: 0 },
           "&::-webkit-scrollbar": { height: 3 },
           "&::-webkit-scrollbar-thumb": { backgroundColor: "rgba(0,0,0,0.1)", borderRadius: 4 },
         }}
@@ -1339,9 +1340,9 @@ export default function BizzDashboard() {
           boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
         }}
       >
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}>
           <Box>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
               <Typography variant="subtitle1" fontWeight={700} color="text.primary">
                 Order Fulfillment Pipeline
               </Typography>
@@ -1786,6 +1787,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={500} color="text.secondary">
@@ -1806,6 +1809,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={500} color="text.secondary">
@@ -1826,6 +1831,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={600} color="primary.main">
@@ -1846,6 +1853,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={500} color="text.secondary">
@@ -1902,6 +1911,8 @@ export default function BizzDashboard() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                flexWrap: "wrap",
+                gap: 1,
                 mb: 2,
               }}
             >
@@ -1930,7 +1941,7 @@ export default function BizzDashboard() {
             </Box>
 
             <TableContainer sx={{ overflowX: "auto" }}>
-              <Table size="small">
+              <Table size="small" sx={{ minWidth: 640 }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: "action.hover" }}>
                     <TableCell sx={{ fontWeight: 700, fontSize: "0.72rem", color: "text.secondary", py: 1.25, textTransform: "uppercase" }}>Order ID</TableCell>
@@ -2105,6 +2116,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 22,
                           height: 22,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           bgcolor: idx === 0 ? "rgba(245, 158, 11, 0.15)" : "action.hover",
                           color: idx === 0 ? "#b45309" : "text.secondary",
@@ -2121,7 +2133,7 @@ export default function BizzDashboard() {
                         src={`${BASE_URL}/media/${item.product_image || item.shop_image}?type=brand`}
                         alt={item.product_name}
                         variant="rounded"
-                        sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: "action.hover" }}
+                        sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: 1.5, bgcolor: "action.hover" }}
                       >
                         <Package size={18} />
                       </Avatar>
@@ -2138,6 +2150,7 @@ export default function BizzDashboard() {
                         label={`${item.total_sold || 0} sold`}
                         sx={{
                           height: 22,
+                          flexShrink: 0,
                           fontSize: "0.72rem",
                           fontWeight: 700,
                           bgcolor: alpha(theme.palette.primary.main, 0.08),
@@ -2178,6 +2191,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 22,
                           height: 22,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           bgcolor: idx === 0 ? "rgba(99, 102, 241, 0.15)" : "action.hover",
                           color: idx === 0 ? "#4338ca" : "text.secondary",
@@ -2194,7 +2208,7 @@ export default function BizzDashboard() {
                         src={`${BASE_URL}/media/${item.product_image}?type=brand`}
                         alt={item.product_name}
                         variant="rounded"
-                        sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: "action.hover" }}
+                        sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: 1.5, bgcolor: "action.hover" }}
                       >
                         <Package size={18} />
                       </Avatar>
@@ -2211,6 +2225,7 @@ export default function BizzDashboard() {
                         label={`${item.order_count || 0} orders`}
                         sx={{
                           height: 22,
+                          flexShrink: 0,
                           fontSize: "0.72rem",
                           fontWeight: 700,
                           bgcolor: "rgba(99, 102, 241, 0.08)",
@@ -2251,6 +2266,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 22,
                           height: 22,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           bgcolor: idx === 0 ? "rgba(16, 185, 129, 0.15)" : "action.hover",
                           color: idx === 0 ? "#047857" : "text.secondary",
@@ -2269,6 +2285,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 40,
                           height: 40,
+                          flexShrink: 0,
                           bgcolor: alpha(theme.palette.primary.main, 0.12),
                           color: "primary.main",
                           fontSize: "0.85rem",
@@ -2285,7 +2302,7 @@ export default function BizzDashboard() {
                           {item.email || "Registered customer"}
                         </Typography>
                       </Box>
-                      <Typography variant="subtitle2" fontWeight={800} color="#059669">
+                      <Typography variant="subtitle2" fontWeight={800} color="#059669" sx={{ flexShrink: 0 }}>
                         {formatCurrency(item.total_purchase_amount)}
                       </Typography>
                     </Box>

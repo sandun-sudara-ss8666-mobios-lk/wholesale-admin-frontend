@@ -171,10 +171,10 @@ function RefundDetails() {
       {/* Grid Layout */}
       <Grid container spacing={2} style={{ height: '100%' }}>
         {/* First Row */}
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} md={4} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <RefundSummary data={refundData} />
         </Grid>
-        <Grid item xs={8} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} md={8} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <ProductDetails
             data={proDetails}
             onApprove={() => handleStatusChange('APPROVED')}
@@ -184,18 +184,18 @@ function RefundDetails() {
         </Grid>
 
         {/* Second Row */}
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} md={4} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <ReasonByCustomer data={reason} />
         </Grid>
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} sm={6} md={4} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <VendorInfo data={vendorInfo} />
         </Grid>
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} sm={6} md={4} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <DeliverymanInfo data={deliveryman} />
         </Grid>
 
         {/* Third Row */}
-        <Grid item xs={12} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <StatusChangedLog data={statusChanged} />
         </Grid>
       </Grid>

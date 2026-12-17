@@ -88,12 +88,12 @@ export default function CatalogProductDetails() {
           mb: 3,
         }}
       >
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <IconButton onClick={() => navigate("/central-catalog/products")} sx={{ bgcolor: "#FFFFFF", border: "1px solid #E2E8F0" }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+          <IconButton onClick={() => navigate("/central-catalog/products")} sx={{ bgcolor: "#FFFFFF", border: "1px solid #E2E8F0", flexShrink: 0 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Box>
-            <Typography variant="h5" fontWeight={700} color="#0F172A">
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="h5" fontWeight={700} color="#0F172A" sx={{ overflowWrap: "anywhere" }}>
               {product.title}
             </Typography>
             <Typography variant="body2" color="#64748B">
@@ -167,8 +167,8 @@ export default function CatalogProductDetails() {
 
       <Card elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: 2.5, bgcolor: "#FFFFFF", mb: 3 }}>
         <CardHeader title="Product Overview & Specifications" />
-        <Box sx={{ px: 3, pb: 3 }}>
-            <Grid container spacing={4}>
+        <Box sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2, sm: 3 } }}>
+            <Grid container spacing={{ xs: 2.5, md: 4 }}>
               {/* Media Preview */}
               <Grid item xs={12} md={5}>
                 <Box
@@ -177,7 +177,7 @@ export default function CatalogProductDetails() {
                   alt={product.title}
                   sx={{
                     width: "100%",
-                    height: 320,
+                    height: { xs: 220, sm: 320 },
                     borderRadius: 2.5,
                     objectFit: "cover",
                     border: "1px solid #E2E8F0",

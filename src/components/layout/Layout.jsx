@@ -86,8 +86,13 @@ export const Layout = ({ children }) => {
           component="main"
           sx={{
             flexGrow: 1,
-            mt: 8,
-            width: { sm: `calc(100% - ${open ? '270px' : '64px'})` },
+            mt: { xs: 7, sm: 8 },
+            // minWidth: 0 stops wide children (tables, forms) from stretching <main> past the viewport,
+            // which made mobile browsers zoom the whole page out.
+            minWidth: 0,
+            maxWidth: '100%',
+            overflowX: 'auto',
+            width: { xs: '100%', sm: `calc(100% - ${open ? '270px' : '64px'})` },
             backgroundColor: customTheme.palette.background.default,
             transition: customTheme.transitions.create(['margin', 'width'], {
               easing: customTheme.transitions.easing.sharp,

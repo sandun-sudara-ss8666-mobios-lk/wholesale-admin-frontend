@@ -28,16 +28,16 @@ const CAPTCHA_NUMBER_FIELDS = [
 const CaptchaSettingSkeleton = () => (
     <Grid container spacing={2}>
       {[1, 2].map((item) => (
-          <Grid item xs={6} key={item}>
+          <Grid item xs={12} sm={6} key={item}>
             <Skeleton variant="rounded" height={56} />
           </Grid>
       ))}
 
-      <Grid item xs={6}>
+      <Grid item xs={12} sm={6}>
         <Skeleton variant="rounded" height={40} />
       </Grid>
 
-      <Grid item xs={6}>
+      <Grid item xs={12} sm={6}>
         <Skeleton variant="rounded" height={56} />
       </Grid>
 
@@ -48,7 +48,7 @@ const CaptchaSettingSkeleton = () => (
 );
 
 const CaptchaNumberField = memo(({ field, value, onChange }) => (
-    <Grid item xs={6}>
+    <Grid item xs={12} sm={6}>
       <TextField
           label={field.label}
           type="number"
@@ -78,7 +78,7 @@ function CaptchaSettingSection({
         border: 1,
         borderColor: theme.palette.primary.main,
         borderRadius: "10px",
-        p: 3,
+        p: { xs: 2, sm: 3 },
         height: "100%",
         minHeight: "300px",
         display: "flex",
@@ -120,8 +120,10 @@ function CaptchaSettingSection({
         <Box
             display="flex"
             flexDirection="row"
+            flexWrap="wrap"
             justifyContent="space-between"
             alignItems="center"
+            gap={1.5}
             mb={3}
         >
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
@@ -152,9 +154,10 @@ function CaptchaSettingSection({
 
               <Grid
                   item
-                  xs={6}
+                  xs={12}
+                  sm={6}
                   display="flex"
-                  justifyContent="center"
+                  justifyContent={{ xs: "flex-start", sm: "center" }}
                   alignItems="center"
               >
                 <FormControlLabel
@@ -170,7 +173,7 @@ function CaptchaSettingSection({
                 />
               </Grid>
 
-              <Grid item xs={6}>
+              <Grid item xs={12} sm={6}>
                 <TextField
                     label="Ignore Characters"
                     value={captchaSettings.ignoreChars}
@@ -186,7 +189,8 @@ function CaptchaSettingSection({
                     <Skeleton variant="rounded" width={220} height={80} />
                 ) : (
                     captchaData.captchaSvg && (
-                        <div
+                        <Box
+                            sx={{ maxWidth: "100%", overflowX: "auto" }}
                             dangerouslySetInnerHTML={{
                               __html: captchaData.captchaSvg,
                             }}

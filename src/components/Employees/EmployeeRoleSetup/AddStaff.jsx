@@ -182,7 +182,7 @@ function AddStaff({
             )}
             <Grid container spacing={1}>
               {userPriorities.map((priority, index) => (
-                  <Grid item xs={12} md={3} key={index}>
+                  <Grid item xs={12} sm={6} md={3} key={index}>
                     <Controller
                         name={`userPriority.${priority}`}
                         control={control}

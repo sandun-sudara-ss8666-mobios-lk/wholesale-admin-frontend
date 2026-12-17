@@ -750,7 +750,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                   )}
                 </Stack>
 
-                <Stack direction="row" spacing={0.75}>
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
                   {[
                     { key: "ALL", label: "All" },
                     { key: "READY", label: "Ready" },
@@ -965,7 +965,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
           Clear File
         </Button>
 
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           <Button
             variant="outlined"
             onClick={handleCloseModal}
