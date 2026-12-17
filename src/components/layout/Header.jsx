@@ -18,7 +18,8 @@ import {
   Tooltip,
 } from "@mui/material";
 import { Menu as MenuIcon } from "lucide-react";
-import { ArrowDropDown, Chat, ShoppingCart } from "@mui/icons-material";
+import DownArrowIcon from "../../assets/icons/down-arrow.png";
+import { Chat, ShoppingCart } from "@mui/icons-material";
 import Logo from "../../assets/images/Logo.png";
 import DropshipNotificationMenu from "./DropshipNotificationMenu";
 
@@ -302,7 +303,10 @@ export const Header = ({ onSidebarToggle }) => {
           <Tooltip title={MessageIconTitle} placement="bottom">
             <IconButton
               onClick={handleMessageClick}
+              color="inherit"
+              aria-label="Open inbox"
               sx={{
+                color: "common.white",
                 "&:focus": {
                   outline: "none",
                 },

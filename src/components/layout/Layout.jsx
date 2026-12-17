@@ -87,6 +87,7 @@ export const Layout = ({ children }) => {
           sx={{
             flexGrow: 1,
             mt: { xs: 7, sm: 8 },
+            borderTopLeftRadius: { xs: 0, sm: 3 },
             // minWidth: 0 stops wide children (tables, forms) from stretching <main> past the viewport,
             // which made mobile browsers zoom the whole page out.
             minWidth: 0,
