@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { ArrowBackIos, ArrowForwardIos, Cancel, Delete, Edit, Save, } from "@mui/icons-material";
-import { createIcon } from "../../../utils/IconHelper";
+import { createIcon } from "../../../utils/iconHelper";
 import EditLoginCom from "../../../components/Template/LoginPage/index.jsx";
 import EditSignupCom from "../../../components/Template/SignupPage/index.jsx";
 import EditCartCom from "../../../components/Template/CartPage/EditCartCom";
