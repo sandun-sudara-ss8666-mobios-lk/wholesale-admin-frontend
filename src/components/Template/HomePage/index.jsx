@@ -32,12 +32,16 @@ const components = {
   minimalist: lazy(() => import("./template/EditHomeCom.minimalist.jsx")),
 };
 
+const DEFAULT_FEATURE_POSITION_VERSION = 1;
+
 const EditHomeCom = forwardRef(({
   selectedColorPalette,
   isEditMode,
 }, ref) => {
   const {templateId} = useParams();
   const templateName = getTemplateName(templateId);
+  const defaultFeaturePosition =
+    templateName === "default" ? "above_footer" : "below_banner";
   const defaultDesktopHeight = getTemplateDefaultBannerHeight(templateName);
   const userData = useSelector((state) => state.auth?.userData);
   const vendorId = userData?.role === "vendor"
@@ -49,7 +53,9 @@ const EditHomeCom = forwardRef(({
   const [isChanged, setIsChanged] = useState(false);
   const [headerData, setHeaderData] = useState(createDefaultHeaderData);
   const [bannerData, setBannerData] = useState(() => createDefaultBannerData(defaultDesktopHeight));
-  const [featuresData, setFeaturesData] = useState(createDefaultFeaturesData);
+  const [featuresData, setFeaturesData] = useState(() =>
+    createDefaultFeaturesData(defaultFeaturePosition)
+  );
   const [footerData, setFooterData] = useState(createDefaultFooterData);
   const [sections, setSections] = useState(getDefaultSections);
   const headerRef = React.useRef(null);
@@ -178,7 +184,10 @@ const EditHomeCom = forwardRef(({
           bannerData ??
           createDefaultBannerData();
         const currentFooterData = normalizeFooterData(latestFooter ?? createDefaultFooterData());
-        const currentFeaturesData = normalizeFeaturesData(featuresData);
+        const currentFeaturesData = normalizeFeaturesData(
+          featuresData,
+          defaultFeaturePosition
+        );
 
         let headerLogoUrl = centralLogoName || currentHeaderData?.logo || null;
         try {
@@ -374,11 +383,14 @@ const EditHomeCom = forwardRef(({
             settings: {
               style: "modern",
               alignment: "center",
-              position: currentFeaturesData?.position || featuresData?.position || "below_banner",
+              position: currentFeaturesData?.position || featuresData?.position || defaultFeaturePosition,
+              ...(templateName === "default" && {
+                defaultFeaturePositionVersion: DEFAULT_FEATURE_POSITION_VERSION,
+              }),
             },
             props: {
               features: featuresPayload,
-              position: currentFeaturesData?.position || featuresData?.position || "below_banner",
+              position: currentFeaturesData?.position || featuresData?.position || defaultFeaturePosition,
             },
           },
           {
@@ -462,7 +474,7 @@ const EditHomeCom = forwardRef(({
       defaultBanner.banners = initialBanners;
     }
     setBannerData(defaultBanner);
-    setFeaturesData(createDefaultFeaturesData());
+    setFeaturesData(createDefaultFeaturesData(defaultFeaturePosition));
     setFooterData(createDefaultFooterData());
     setSections(getDefaultSections());
   };
@@ -571,13 +583,27 @@ const EditHomeCom = forwardRef(({
 
         const featureProps = featuresComp?.props || {};
         const featureSettings = featuresComp?.settings || {};
-        const featurePosition =
+        const savedFeaturePosition =
           featureSettings?.position ||
           featureProps?.position ||
-          "below_banner";
-        setFeaturesData(
-          normalizeFeaturesData(featureProps.features, featurePosition)
+          featureProps?.features?.position;
+        const needsDefaultPositionMigration =
+          templateName === "default" &&
+          featuresComp &&
+          featureSettings?.defaultFeaturePositionVersion !==
+            DEFAULT_FEATURE_POSITION_VERSION;
+        const featurePosition = needsDefaultPositionMigration
+          ? defaultFeaturePosition
+          : savedFeaturePosition || defaultFeaturePosition;
+        const normalizedFeatures = normalizeFeaturesData(
+          featureProps.features,
+          featurePosition
         );
+        normalizedFeatures.position = featurePosition;
+        setFeaturesData(normalizedFeatures);
+        if (needsDefaultPositionMigration) {
+          setIsChanged(true);
+        }
 
         const fd = footerComp?.props?.footer || footerComp?.props || {};
         const normalizedFooter = normalizeFooterData({

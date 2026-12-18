@@ -1,11 +1,11 @@
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTheme } from "@mui/material";
+import { Box, Paper, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTheme } from "@mui/material";
 import PropTypes from "prop-types";
 
 /**
  * Theme-aware table with caller-defined columns and cell renderers.
  * A column may provide render(value, row); otherwise the value is rendered as text.
  */
-export default function ReusableDataTable({ columns, rows, getRowId, emptyMessage = "No records found" }) {
+export default function ReusableDataTable({ columns, rows, getRowId, emptyMessage = "No records found", loading = false, error = "", loadingRows = 3 }) {
     const theme = useTheme();
 
     return (
@@ -42,7 +42,21 @@ export default function ReusableDataTable({ columns, rows, getRowId, emptyMessag
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {rows.length ? rows.map((row, index) => (
+                    {loading ? Array.from({ length: loadingRows }, (_, rowIndex) => (
+                        <TableRow key={`loading-${rowIndex}`} aria-hidden="true">
+                            {columns.map((column) => (
+                                <TableCell key={column.id} align={column.align || "left"} sx={{ borderBottomColor: "divider", py: 1.75 }}>
+                                    <Skeleton variant="text" width={column.id === "actions" ? 32 : "75%"} />
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    )) : error ? (
+                        <TableRow>
+                            <TableCell colSpan={columns.length} align="center" role="alert" sx={{ color: "error.main", py: 5 }}>
+                                <Box component="span">{error}</Box>
+                            </TableCell>
+                        </TableRow>
+                    ) : rows.length ? rows.map((row, index) => (
                         <TableRow
                             key={getRowId ? getRowId(row) : row.id ?? index}
                             hover
@@ -84,4 +98,7 @@ ReusableDataTable.propTypes = {
     rows: PropTypes.arrayOf(PropTypes.object).isRequired,
     getRowId: PropTypes.func,
     emptyMessage: PropTypes.node,
+    loading: PropTypes.bool,
+    error: PropTypes.node,
+    loadingRows: PropTypes.number,
 };

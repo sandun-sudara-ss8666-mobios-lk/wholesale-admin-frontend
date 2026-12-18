@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import {
     CheckCircle,
+    OpenInNew,
     Palette,
     Refresh as RefreshIcon,
 } from "@mui/icons-material";
@@ -155,6 +156,22 @@ function Templates() {
         return HomePage;
     };
 
+    const getDemoTemplateUrl = (template) => {
+        const demoUrl =
+            template.demo_template_url ||
+            template.demo_url ||
+            template.demoTemplateUrl ||
+            template.demoUrl;
+        if (!demoUrl) return "";
+
+        try {
+            const url = new URL(demoUrl);
+            return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+        } catch {
+            return "";
+        }
+    };
+
     return (
         <Container
             maxWidth="xl"
@@ -288,17 +305,17 @@ function Templates() {
                                 (templateCode && String(templateCode) === String(selectedTemplate)));
 
                         const previewImg = getPreviewImage(template);
+                        const demoTemplateUrl = getDemoTemplateUrl(template);
 
                         return (
                             <Grid item xs={12} sm={6} md={6} lg={3} key={template.id || templateCode || index}>
                                 <Card
-                                    onClick={() => handleTemplateClick(template)}
+                                    // onClick={() => handleTemplateClick(template)}
                                     sx={{
                                         height: "100%",
                                         display: "flex",
                                         flexDirection: "column",
                                         borderRadius: "16px",
-                                        cursor: "pointer",
                                         position: "relative",
                                         overflow: "hidden",
                                         border: isSelected
@@ -356,55 +373,93 @@ function Templates() {
                                             <Box/>
                                         )}
 
-                                        {isSelected && (
-                                            <Chip
-                                                icon={<CheckCircle sx={{"&&": {color: "#FFFFFF", fontSize: 16}}}/>}
-                                                label="ACTIVE"
-                                                size="small"
-                                                sx={{
-                                                    backgroundColor: theme.palette.success.main,
-                                                    color: "#FFFFFF",
-                                                    fontWeight: 700,
-                                                    fontSize: "0.72rem",
-                                                    letterSpacing: "0.03em",
-                                                    boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
-                                                    borderRadius: "8px",
-                                                }}
-                                            />
-                                        )}
                                     </Box>
 
-                                    {/* Preview Image Container */}
+                                    {/* Live demo preview; retain the template image when no demo URL is configured. */}
                                     <Box
                                         sx={{
-                                            height: 240,
+                                            height: 300,
                                             width: "100%",
                                             overflow: "hidden",
                                             backgroundColor: "#F8FAFC",
                                             position: "relative",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
                                         }}
                                     >
-                                        <CardMedia
-                                            component="img"
-                                            className="template-media"
-                                            sx={{
-                                                height: "100%",
-                                                width: "100%",
-                                                objectFit: "cover",
-                                                objectPosition: "top",
-                                                transition: "transform 0.4s ease",
-                                                filter: isSelected ? "contrast(1.02)" : "none",
-                                            }}
-                                            image={previewImg}
-                                            alt={template.name || "Template preview"}
-                                            onError={(e) => {
-                                                e.currentTarget.onerror = null;
-                                                e.currentTarget.src = HomePage;
-                                            }}
-                                        />
+                                        {demoTemplateUrl ? (
+                                            <Box
+                                                component="iframe"
+                                                title={`${template.name || "Template"} live demo preview`}
+                                                src={demoTemplateUrl}
+                                                loading="lazy"
+                                                tabIndex={-1}
+                                                aria-hidden="true"
+                                                referrerPolicy="no-referrer"
+                                                sx={{
+                                                    position: "absolute",
+                                                    top: 0,
+                                                    left: 0,
+                                                    width: "400%",
+                                                    height: "400%",
+                                                    border: 0,
+                                                    transform: "scale(0.25)",
+                                                    transformOrigin: "top left",
+                                                    pointerEvents: "none",
+                                                    backgroundColor: "#FFFFFF",
+                                                }}
+                                            />
+                                        ) : (
+                                            <CardMedia
+                                                component="img"
+                                                className="template-media"
+                                                sx={{
+                                                    height: "100%",
+                                                    width: "100%",
+                                                    objectFit: "cover",
+                                                    objectPosition: "top",
+                                                    transition: "transform 0.4s ease",
+                                                    filter: isSelected ? "contrast(1.02)" : "none",
+                                                }}
+                                                image={previewImg}
+                                                alt={template.name || "Template preview"}
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src = HomePage;
+                                                }}
+                                            />
+                                        )}
+
+                                        {demoTemplateUrl && (
+                                            <Button
+                                                component="a"
+                                                href={demoTemplateUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                size="small"
+                                                variant="contained"
+                                                endIcon={<OpenInNew sx={{ fontSize: 16 }} />}
+                                                onClick={(event) => event.stopPropagation()}
+                                                sx={{
+                                                    position: "absolute",
+                                                    top: 12,
+                                                    right: 12,
+                                                    zIndex: 2,
+                                                    borderRadius: "999px",
+                                                    px: 1.5,
+                                                    py: 0.5,
+                                                    textTransform: "none",
+                                                    fontWeight: 700,
+                                                    fontSize: "0.75rem",
+                                                    color: "#0F172A",
+                                                    backgroundColor: "rgba(255,255,255,0.94)",
+                                                    boxShadow: "0 2px 8px rgba(15,23,42,0.18)",
+                                                    "&:hover": {
+                                                        backgroundColor: "#FFFFFF",
+                                                    },
+                                                }}
+                                            >
+                                                Open Store
+                                            </Button>
+                                        )}
 
                                         {/* Gradient bottom scrim */}
                                         <Box
@@ -434,6 +489,41 @@ function Templates() {
                                         }}
                                     >
                                         <Box sx={{mb: 2}}>
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
+                                                sx={{ mb: 0.75, minHeight: 24 }}
+                                            >
+                                                <Typography
+                                                    variant="overline"
+                                                    sx={{
+                                                        color: demoTemplateUrl ? "#0F766E" : "#64748B",
+                                                        fontWeight: 700,
+                                                        fontSize: "0.68rem",
+                                                        letterSpacing: "0.08em",
+                                                        lineHeight: 1,
+                                                    }}
+                                                >
+                                                    {demoTemplateUrl ? "LIVE STORE PREVIEW" : "TEMPLATE PREVIEW"}
+                                                </Typography>
+                                                {isSelected && (
+                                                    <Chip
+                                                        icon={<CheckCircle sx={{"&&": {color: "#FFFFFF", fontSize: 14}}}/>}
+                                                        label="ACTIVE"
+                                                        size="small"
+                                                        sx={{
+                                                            height: 22,
+                                                            backgroundColor: theme.palette.success.main,
+                                                            color: "#FFFFFF",
+                                                            fontWeight: 700,
+                                                            fontSize: "0.66rem",
+                                                            letterSpacing: "0.03em",
+                                                            borderRadius: "8px",
+                                                        }}
+                                                    />
+                                                )}
+                                            </Stack>
                                             {/* Template Title */}
                                             <Typography
                                                 variant="h6"
@@ -465,42 +555,77 @@ function Templates() {
                                             </Typography>
                                         </Box>
 
-                                        {/* Action Button */}
-                                        <Button
-                                            fullWidth
-                                            variant={isSelected ? "contained" : "outlined"}
-                                            sx={{
-                                                borderRadius: "10px",
-                                                textTransform: "none",
-                                                fontWeight: 700,
-                                                fontSize: "0.88rem",
-                                                py: 1,
-                                                backgroundColor: isSelected
-                                                    ? theme.palette.success.main
-                                                    : "transparent",
-                                                color: isSelected
-                                                    ? "#FFFFFF"
-                                                    : theme.palette.primary.main,
-                                                borderColor: isSelected
-                                                    ? theme.palette.success.main
-                                                    : theme.palette.primary.main,
-                                                transition: "all 0.2s ease",
-                                                "&:hover": {
+                                        {/* Template actions */}
+                                        <Stack direction="row" spacing={1} sx={{ width: "100%" }}>
+                                            <Button
+                                                fullWidth
+                                                component="a"
+                                                href={demoTemplateUrl || undefined}
+                                                target={demoTemplateUrl ? "_blank" : undefined}
+                                                rel={demoTemplateUrl ? "noopener noreferrer" : undefined}
+                                                variant="outlined"
+                                                color="info"
+                                                disabled={!demoTemplateUrl}
+                                                title={demoTemplateUrl ? "Open the live template demo" : "No demo URL configured"}
+                                                onClick={(event) => event.stopPropagation()}
+                                                sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
+                                                    px: 1,
+                                                    borderRadius: "10px",
+                                                    textTransform: "none",
+                                                    fontWeight: 700,
+                                                    fontSize: { xs: "0.72rem", sm: "0.8rem" },
+                                                    whiteSpace: "nowrap",
+                                                    py: 1,
+                                                }}
+                                            >
+                                                View demo
+                                            </Button>
+                                            <Button
+                                                fullWidth
+                                                variant={isSelected ? "contained" : "outlined"}
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    handleTemplateClick(template);
+                                                }}
+                                                sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
+                                                    px: 1,
+                                                    borderRadius: "10px",
+                                                    textTransform: "none",
+                                                    fontWeight: 700,
+                                                    fontSize: { xs: "0.72rem", sm: "0.8rem" },
+                                                    whiteSpace: "nowrap",
+                                                    py: 1,
                                                     backgroundColor: isSelected
-                                                        ? theme.palette.success.dark
+                                                        ? theme.palette.success.main
+                                                        : "transparent",
+                                                    color: isSelected
+                                                        ? "#FFFFFF"
                                                         : theme.palette.primary.main,
-                                                    color: "#FFFFFF",
                                                     borderColor: isSelected
-                                                        ? theme.palette.success.dark
+                                                        ? theme.palette.success.main
                                                         : theme.palette.primary.main,
-                                                    boxShadow: isSelected
-                                                        ? "0 4px 12px rgba(16, 185, 129, 0.35)"
-                                                        : "0 4px 12px rgba(0, 0, 0, 0.12)",
-                                                },
-                                            }}
-                                        >
-                                            {isSelected ? "Customize Active" : "Customize & Preview"}
-                                        </Button>
+                                                    transition: "all 0.2s ease",
+                                                    "&:hover": {
+                                                        backgroundColor: isSelected
+                                                            ? theme.palette.success.dark
+                                                            : theme.palette.primary.main,
+                                                        color: "#FFFFFF",
+                                                        borderColor: isSelected
+                                                            ? theme.palette.success.dark
+                                                            : theme.palette.primary.main,
+                                                        boxShadow: isSelected
+                                                            ? "0 4px 12px rgba(16, 185, 129, 0.35)"
+                                                            : "0 4px 12px rgba(0, 0, 0, 0.12)",
+                                                    },
+                                                }}
+                                            >
+                                                Customize
+                                            </Button>
+                                        </Stack>
                                     </Box>
                                 </Card>
                             </Grid>
