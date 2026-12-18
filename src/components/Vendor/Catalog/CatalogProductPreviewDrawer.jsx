@@ -5,10 +5,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Divider,
   Grid,
   IconButton,
@@ -23,15 +19,12 @@ import {
   Tooltip,
   Typography,
   alpha,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import {
   AccessTimeOutlined as TimeIcon,
   AddCircleOutline as AddIcon,
   ChevronLeft as PrevIcon,
   ChevronRight as NextIcon,
-  Close as CloseIcon,
   EditOutlined as EditIcon,
   Inventory2Outlined as StockIcon,
   OpenInNew as OpenInNewIcon,
@@ -42,6 +35,7 @@ import {
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import ImageService from "../../../service/ImageService";
 import { catalogProductDetails } from "../../../pages/Vendor/AddNewProduct/catalogProductDetails";
+import ReusableDrawer from "../../Drawer/ReusableDrawer";
 import { getYouTubeVideoId } from "./CatalogProductMedia";
 import {
   CATALOG_LISTING_STATUS,
@@ -139,16 +133,16 @@ SectionBox.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
-export default function CatalogProductPreviewModal({
+/**
+ * Right-side drawer displaying full master catalog product details, media, pricing, and specs.
+ */
+export default function CatalogProductPreviewDrawer({
   open,
   product,
   shopId,
   onClose,
   onEdit,
 }) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
   const [source, setSource] = useState(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
@@ -276,8 +270,6 @@ export default function CatalogProductPreviewModal({
     }
   }, [galleryItems.length, selectedImageIdx]);
 
-  if (!product) return null;
-
   const activeGalleryItem = galleryItems[selectedImageIdx] || null;
   const currency = fields.price_currency || normalizedDetails?.price_currency || "LKR";
   const wholesaleCost = Number(activeData.wholesale) || 0;
@@ -356,80 +348,99 @@ export default function CatalogProductPreviewModal({
   const sanitizedDescription = sanitizeDescriptionHtml(activeData.description);
 
   return (
-    <Dialog
+    <ReusableDrawer
       open={open}
       onClose={onClose}
-      maxWidth="lg"
-      fullWidth
-      fullScreen={isMobile}
-      scroll="paper"
-      PaperProps={{
-        sx: {
-          borderRadius: isMobile ? 0 : 2.5,
-          overflow: "hidden",
-        },
-      }}
-    >
-      {/* Header */}
-      <DialogTitle
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 1.75,
-          bgcolor: "#FFFFFF",
-          borderBottom: "1px solid #E2E8F0",
-        }}
-      >
-        <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="space-between">
-          <Box sx={{ minWidth: 0 }}>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Typography variant="h6" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.25 }}>
-                Product Preview
-              </Typography>
-              {activeData.isNew && (
-                <Chip
-                  label="NEW PRODUCT"
-                  size="small"
-                  sx={{ height: 22, fontSize: "0.68rem", fontWeight: 800, bgcolor: "#0284C7", color: "#FFF" }}
-                />
-              )}
+      mode="view"
+      width={{ xs: "100%", sm: 760, md: 900, lg: 1000 }}
+      title="Product Preview"
+      headerBadge={
+        product ? (
+          <>
+            {activeData.isNew && (
               <Chip
-                label={isPublished ? "Published" : isDraft ? "Draft" : "Not Added"}
+                label="NEW PRODUCT"
                 size="small"
-                sx={{
-                  height: 22,
-                  fontSize: "0.7rem",
-                  fontWeight: 700,
-                  bgcolor: isPublished
-                    ? alpha("#059669", 0.12)
-                    : isDraft
-                    ? "#E0E7FF"
-                    : "#F1F5F9",
-                  color: isPublished ? "#059669" : isDraft ? "#3730A3" : "#475569",
-                }}
+                sx={{ height: 22, fontSize: "0.68rem", fontWeight: 800, bgcolor: "#0284C7", color: "#FFF" }}
               />
-            </Stack>
-            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 0.4, color: "#64748B" }}>
-              <TimeIcon sx={{ fontSize: 13 }} />
-              <Typography variant="caption" color="#64748B">
-                {addedTimestamp}
-              </Typography>
-              {loadingDetails && <CircularProgress size={12} sx={{ ml: 0.5 }} />}
-            </Stack>
-          </Box>
-
-          <IconButton
-            aria-label="Close preview"
-            onClick={onClose}
-            size="small"
-            sx={{ color: "#64748B", flexShrink: 0, minWidth: { xs: 36, sm: 0 }, minHeight: { xs: 36, sm: 0 } }}
+            )}
+            <Chip
+              label={isPublished ? "Published" : isDraft ? "Draft" : "Not Added"}
+              size="small"
+              sx={{
+                height: 22,
+                fontSize: "0.7rem",
+                fontWeight: 700,
+                bgcolor: isPublished
+                  ? alpha("#059669", 0.12)
+                  : isDraft
+                  ? "#E0E7FF"
+                  : "#F1F5F9",
+                color: isPublished ? "#059669" : isDraft ? "#3730A3" : "#475569",
+              }}
+            />
+          </>
+        ) : undefined
+      }
+      subtitle={
+        product ? (
+          <Box
+            component="span"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}
           >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
-
-      {/* Body */}
-      <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: 2.5, bgcolor: "#FFFFFF" }}>
+            <TimeIcon sx={{ fontSize: 13 }} />
+            <span>{addedTimestamp}</span>
+            {loadingDetails && <CircularProgress size={12} sx={{ ml: 0.5 }} />}
+          </Box>
+        ) : undefined
+      }
+      bodySx={{ bgcolor: "#FFFFFF", px: { xs: 2, sm: 3 }, py: 2.5 }}
+      footerSx={{ py: 1.5, bgcolor: "#F8FAFC" }}
+      footer={
+        product ? (
+          <Stack
+            direction={{ xs: "column-reverse", sm: "row" }}
+            justifyContent="flex-end"
+            alignItems={{ xs: "stretch", sm: "center" }}
+            spacing={1}
+          >
+            <Button
+              variant="outlined"
+              onClick={onClose}
+              sx={{ textTransform: "none", fontWeight: 600, borderColor: "#CBD5E1", color: "#334155" }}
+            >
+              Close
+            </Button>
+            {onEdit && (
+              <Button
+                variant="contained"
+                startIcon={
+                  isPublished || isDraft ? (
+                    <EditIcon sx={{ fontSize: 16 }} />
+                  ) : (
+                    <AddIcon sx={{ fontSize: 16 }} />
+                  )
+                }
+                onClick={() => {
+                  const target = activeData;
+                  onClose();
+                  onEdit(target);
+                }}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  bgcolor: "#0284C7",
+                  "&:hover": { bgcolor: "#0369A1" },
+                }}
+              >
+                {actionLabel}
+              </Button>
+            )}
+          </Stack>
+        ) : null
+      }
+    >
+      {product && (
         <Stack spacing={2.5}>
           {/* Top Hero Row: Media Gallery (Left) + Core Summary & Pricing (Right) */}
           <Grid container spacing={3} alignItems="flex-start">
@@ -1165,60 +1176,12 @@ export default function CatalogProductPreviewModal({
             </Grid>
           )}
         </Stack>
-      </DialogContent>
-
-      {/* Footer */}
-      <DialogActions
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 1.5,
-          bgcolor: "#F8FAFC",
-          borderTop: "1px solid #E2E8F0",
-          gap: 1,
-          flexWrap: "wrap",
-          flexDirection: { xs: "column-reverse", sm: "row" },
-          "& > :not(style) ~ :not(style)": { ml: { xs: 0, sm: 1 } },
-          "& > button": { width: { xs: "100%", sm: "auto" } },
-        }}
-      >
-        <Button
-          variant="outlined"
-          onClick={onClose}
-          sx={{ textTransform: "none", fontWeight: 600, borderColor: "#CBD5E1", color: "#334155" }}
-        >
-          Close
-        </Button>
-        {onEdit && (
-          <Button
-            variant="contained"
-            startIcon={
-              isPublished || isDraft ? (
-                <EditIcon sx={{ fontSize: 16 }} />
-              ) : (
-                <AddIcon sx={{ fontSize: 16 }} />
-              )
-            }
-            onClick={() => {
-              const target = activeData;
-              onClose();
-              onEdit(target);
-            }}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              bgcolor: "#0284C7",
-              "&:hover": { bgcolor: "#0369A1" },
-            }}
-          >
-            {actionLabel}
-          </Button>
-        )}
-      </DialogActions>
-    </Dialog>
+      )}
+    </ReusableDrawer>
   );
 }
 
-CatalogProductPreviewModal.propTypes = {
+CatalogProductPreviewDrawer.propTypes = {
   open: PropTypes.bool.isRequired,
   product: PropTypes.object,
   shopId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

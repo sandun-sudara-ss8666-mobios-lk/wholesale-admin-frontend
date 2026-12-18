@@ -116,7 +116,7 @@ function BrandList() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
         <ListAltOutlined sx={{ fontSize: 30 }} />
         <Typography variant="h5" color="textPrimary">
-          Brand List
+          Brand
         </Typography>
       </Box>
 

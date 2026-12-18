@@ -14,7 +14,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { VisibilityOutlined } from "@mui/icons-material";
+import { Close, VisibilityOutlined } from "@mui/icons-material";
 import PropTypes from "prop-types";
 import { apiGet, apiPost } from "../../api/apiManager";
 import ReusableDrawer from "../Drawer/ReusableDrawer";

@@ -43,7 +43,7 @@ import {
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import CatalogDateSection from "../../../components/Vendor/Catalog/CatalogDateSection";
 import CatalogProductCard from "../../../components/Vendor/Catalog/CatalogProductCard";
-import CatalogProductPreviewModal from "../../../components/Vendor/Catalog/CatalogProductPreviewModal";
+import CatalogProductPreviewDrawer from "../../../components/Vendor/Catalog/CatalogProductPreviewDrawer";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
 import {
   CATALOG_LISTING_STATUS,
@@ -920,8 +920,8 @@ export default function CatalogExplorer() {
         </Stack>
       )}
 
-      {/* Catalog Product Preview Modal */}
-      <CatalogProductPreviewModal
+      {/* Catalog Product Preview Drawer */}
+      <CatalogProductPreviewDrawer
         open={Boolean(previewProduct)}
         product={previewProduct}
         shopId={shopId}

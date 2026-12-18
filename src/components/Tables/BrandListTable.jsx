@@ -705,6 +705,7 @@ function BrandListTable({
         />
       </Box>
 
+      {/* Side drawer for editing brand */}
       <BrandListModal
         openModal={openModal}
         handleCloseModal={handleCloseModal}
@@ -717,22 +718,7 @@ function BrandListTable({
         logoPreview={selectedBrand?.logoUrl || ''} // Display existing logo if available
         handleLogoChange={handleLogoChange}
         handleSave={handleSave}
-        brand={selectedBrand} // Pass the selected brand to the modal
-      />
-      {/* Modal for editing brand */}
-      <BrandListModal
-        openModal={openModal}
-        handleCloseModal={handleCloseModal}
-        fetchBrands={fetchBrands}
-        page={page}
-        control={control}
-        formData={formData}
-        setFormData={setFormData}
-        errors={errors}
-        logoPreview={selectedBrand?.logoUrl || ''} // Display existing logo if available
-        handleLogoChange={handleLogoChange}
-        handleSave={handleSave}
-        brand={selectedBrand} // Pass the selected brand to the modal
+        brand={selectedBrand} // Pass the selected brand to the drawer
       />
     </Paper>
   );
