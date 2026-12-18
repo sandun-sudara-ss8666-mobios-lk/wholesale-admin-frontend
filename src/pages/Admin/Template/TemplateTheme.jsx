@@ -8,7 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import { createIcon } from "../../../utils/iconHelper";
-import { templateImageMap } from "./TemplateImageMap";
+import { templateImageMap } from "./templateImageMap";
 import { useNavigate } from "react-router-dom";
 
 import React from "react";
