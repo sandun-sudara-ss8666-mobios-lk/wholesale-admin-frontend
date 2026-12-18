@@ -1,149 +1,120 @@
-import MTextField from "../../components/MarketTextField/MTextField";
-import {Box, Button, Grid} from "@mui/material";
-import {useForm} from "react-hook-form";
-import {useTheme} from "@emotion/react";
-import {useState} from "react";
-import {apiPost} from "../../api/apiManager";
-import {showAlterToast} from "../../utils/swalHelper.js";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import { Add as AddIcon } from "@mui/icons-material";
+import { apiPost } from "../../api/apiManager";
+import EmailConfigTable from "../EmailConfigTable/EmailConfigTable";
+import EmailConfigDrawer from "../EmailConfigTable/EmailConfigUpdate";
+import { confirmDialog, showAlterToast } from "../../utils/swalHelper.js";
 
-function EmailConfiguraton() {
-  const { control, setValue } = useForm();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [host, setHost] = useState("");
-  const [port, setPort] = useState("");
-  const [provider, setProvider] = useState("");
-  const theme = useTheme();
+function EmailConfiguration() {
+  const [configs, setConfigs] = useState([]);
+  const [selectedConfig, setSelectedConfig] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async () => {
+  const fetchConfigs = useCallback(async () => {
+    setLoading(true);
+    setError("");
     try {
-      const requestBody = {
-        email: email,
-        smtp_host: host,
-        smtp_port: Number(port),
-        type: "DEFAULT",
-        password: password,
-        provider: provider,
-      };
-
-      const response = await apiPost({
-        path: "/email-config/create",
-        requestBody,
-      });
-      console.log("Add email:", response);
-
-      showAlterToast({
-        icon: "success",
-        title: "Email ADDED successfully",
-      });
-      window.location.reload();
-    } catch (error) {
-      console.error("Error adding email:", error);
-
-      showAlterToast({
-        icon: "error",
-        title: error?.response?.data?.message || "Failed to add email.",
-      });
+      const response = await apiPost({ path: "/email-config/list", requestBody: {} });
+      setConfigs(response?.data?.data || []);
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || "Could not load email senders.");
+    } finally {
+      setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetchConfigs();
+  }, [fetchConfigs]);
+
+  const openCreateDrawer = () => {
+    setSelectedConfig(null);
+    setDrawerOpen(true);
   };
 
+  const openEditDrawer = (config) => {
+    setSelectedConfig(config);
+    setDrawerOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    setSelectedConfig(null);
+  };
+
+  const handleSaved = async () => {
+    closeDrawer();
+    await fetchConfigs();
+  };
+
+  const handleDelete = (config) => {
+    if (config.type === "DEFAULT") return;
+    confirmDialog({
+      title: "Delete this email sender?",
+      text: `${config.type} messages will use the DEFAULT sender instead.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Delete sender",
+    }).then(async (result) => {
+      if (!result.isConfirmed) return;
+      try {
+        await apiPost({ path: "/email-config/delete", requestBody: { id: config.id } });
+        showAlterToast({ icon: "success", title: "Email sender deleted." });
+        await fetchConfigs();
+      } catch (requestError) {
+        showAlterToast({
+          icon: "error",
+          title: requestError?.response?.data?.message || "Could not delete this sender.",
+        });
+      }
+    });
+  };
+
+  const hasDefault = configs.some((config) => config.type === "DEFAULT");
+
   return (
-    <>
-      <Grid item xs={12}>
-        <Box
-          sx={{
-            backgroundColor: "white",
-            boxShadow: 1,
-            borderRadius: 2,
-            padding: 2,
-          }}
-        >
-          <Grid container spacing={2}>
-            <Grid item md={6}>
-              <MTextField
-                control={control}
-                name="Email"
-                label="Email"
-                placeholder="Enter Email"
-                required
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                }}
-              />
-            </Grid>
-
-            <Grid item md={6}>
-              <MTextField
-                name="password"
-                control={control}
-                label="Password"
-                placeholder="Enter your password"
-                required
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                }}
-              />
-            </Grid>
-            <Grid item md={6}>
-              <MTextField
-                control={control}
-                name="Host"
-                label="Host"
-                placeholder="Enter Host"
-                required
-                onChange={(event) => {
-                  setHost(event.target.value);
-                }}
-              />
-            </Grid>
-
-            <Grid item md={6}>
-              <MTextField
-                control={control}
-                name="Port"
-                label="Port"
-                placeholder="Enter Port"
-                required
-                type="number" // Ensure this is a number input
-                onChange={(event) => {
-                  setPort(event.target.value);
-                }}
-              />
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={6}>
-              <MTextField
-                control={control}
-                name="Provider"
-                label="Provider"
-                placeholder="Enter Provider"
-                required
-                onChange={(event) => {
-                  setProvider("Provider", event.target.value);
-                }}
-              />
-            </Grid>
-          </Grid>
-          <Grid item xs={12} container justifyContent="flex-end" spacing={2}>
-            <Grid item>
-              <Button
-                variant="contained"
-                color="primary"
-                sx={{
-                  width: "100px",
-                  fontWeight: theme.typography.button.fontWeight,
-                  fontSize: theme.typography.button.fontSize,
-                }}
-                type="submit"
-                onClick={handleSubmit}
-              >
-                Submit
-              </Button>
-            </Grid>
-          </Grid>
+    <Stack spacing={2} sx={{ width: "100%" }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
+        <Box>
+          <Typography variant="h6" fontWeight={700}>Email Senders</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Choose a sender by email purpose. If that type is not configured, BizBuddy uses DEFAULT.
+          </Typography>
         </Box>
-      </Grid>
-    </>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateDrawer}>
+          Add sender
+        </Button>
+      </Box>
+
+      {!hasDefault && !loading && (
+        <Alert severity="warning">Add a DEFAULT sender first. It is the fallback for every email type.</Alert>
+      )}
+      {error && <Alert severity="error" action={<Button color="inherit" onClick={fetchConfigs}>Retry</Button>}>{error}</Alert>}
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
+          <CircularProgress size={28} />
+        </Box>
+      ) : (
+        <EmailConfigTable
+          configs={configs}
+          onEdit={openEditDrawer}
+          onDelete={handleDelete}
+        />
+      )}
+
+      <EmailConfigDrawer
+        open={drawerOpen}
+        config={selectedConfig}
+        configs={configs}
+        onClose={closeDrawer}
+        onSaved={handleSaved}
+      />
+    </Stack>
   );
 }
-export default EmailConfiguraton;
+
+export default EmailConfiguration;

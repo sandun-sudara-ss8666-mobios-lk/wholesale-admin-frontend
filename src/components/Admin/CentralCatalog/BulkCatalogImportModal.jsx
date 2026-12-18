@@ -235,6 +235,11 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
         setParsing(false);
         return;
       }
+      if (records.length > 500) {
+        setParseError("A CSV upload can contain at most 500 product rows.");
+        setParsing(false);
+        return;
+      }
 
       // Resolve sub-category hierarchy for every category referenced in the CSV
       const subCategoriesByCatId = { ...metadata.subCategoriesByCatId };
@@ -401,51 +406,59 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
 
     setImporting(true);
     setImportProgress({ done: 0, total: queue.length });
+    setRows((prev) =>
+      prev.map((row) =>
+        queue.some((target) => target.id === row.id)
+          ? { ...row, importStatus: "IMPORTING", apiError: "" }
+          : row
+      )
+    );
 
     let successCount = 0;
     let failCount = 0;
+    try {
+      const response = await WholesaleCatalogService.createMasterProducts(
+        queue.map((row) => row.payload)
+      );
+      const result = response?.data || response;
+      const created = Array.isArray(result?.created) ? result.created : [];
+      const failed = Array.isArray(result?.failed) ? result.failed : [];
+      const createdByIndex = new Map(created.map((item) => [item.index, item.product]));
+      const failedByIndex = new Map(failed.map((item) => [item.index, item]));
+      successCount = created.length;
+      failCount = failed.length;
 
-    for (let i = 0; i < queue.length; i += 1) {
-      const target = queue[i];
+      setExistingProducts((prev) => [...prev, ...created.map((item) => item.product)]);
       setRows((prev) =>
-        prev.map((r) =>
-          r.id === target.id ? { ...r, importStatus: "IMPORTING", apiError: "" } : r
+        prev.map((row) => {
+          const index = queue.findIndex((target) => target.id === row.id);
+          if (index < 0) return row;
+          const rowFailure = failedByIndex.get(index);
+          if (createdByIndex.has(index)) {
+            return { ...row, importStatus: "IMPORTED", apiError: "" };
+          }
+          return {
+            ...row,
+            importStatus: rowFailure?.status === 409 ? "DUPLICATE" : "FAILED",
+            apiError: rowFailure?.message || "Server rejected this product.",
+          };
+        })
+      );
+    } catch (err) {
+      failCount = queue.length;
+      const message =
+        err?.response?.data?.message || err?.message || "Bulk upload failed.";
+      setRows((prev) =>
+        prev.map((row) =>
+          queue.some((target) => target.id === row.id)
+            ? { ...row, importStatus: "FAILED", apiError: message }
+            : row
         )
       );
-
-      try {
-        await WholesaleCatalogService.createMasterProduct(target.payload);
-        successCount += 1;
-        setExistingProducts((prev) => [...prev, target.payload]);
-        setRows((prev) =>
-          prev.map((r) =>
-            r.id === target.id ? { ...r, importStatus: "IMPORTED", apiError: "" } : r
-          )
-        );
-      } catch (err) {
-        failCount += 1;
-        const status = err?.response?.status;
-        const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          "Server rejected this product.";
-        setRows((prev) =>
-          prev.map((r) =>
-            r.id === target.id
-              ? {
-                  ...r,
-                  importStatus: status === 409 ? "DUPLICATE" : "FAILED",
-                  apiError: msg,
-                }
-              : r
-          )
-        );
-      }
-
-      setImportProgress({ done: i + 1, total: queue.length });
+    } finally {
+      setImportProgress({ done: queue.length, total: queue.length });
+      setImporting(false);
     }
-
-    setImporting(false);
 
     if (successCount > 0 && onImported) {
       await onImported();

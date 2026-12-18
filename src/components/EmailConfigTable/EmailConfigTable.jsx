@@ -1,308 +1,85 @@
 import PropTypes from "prop-types";
-import {Box, Grid, IconButton, Pagination, Typography, useTheme,} from "@mui/material";
-import {Delete as DeleteIcon, Edit as EditIcon,} from "@mui/icons-material";
-import NoData from "../../assets/images/nodata.png";
-import {apiPost} from "../../api/apiManager";
-import React, {useEffect, useState} from "react";
-import EmailConfigModal from "./EmailConfigUpdate";
-import {confirmDialog, showAlterToast} from '../../utils/swalHelper.js';
+import {
+  Chip,
+  IconButton,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { DeleteOutline, EditOutlined } from "@mui/icons-material";
 
-
-function EmailConfigTable({
-  page,
-  totalPages,
-  setPage,
-}) {
-  const theme = useTheme();
-  const [emailConfig, setEmailConfig] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedConfig, setSelectedConfig] = React.useState(null);
-
-  const fetchEmailConfig = async () => {
-    try {
-      const response = await apiPost({
-        path: "/email-config/list",
-        requestBody: {},
-      });
-      console.log("Email API Response:", response.data.data);
-      setEmailConfig(response.data.data);
-    } catch (error) {
-      console.error("Error fetching announcements:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchEmailConfig();
-  }, []);
-
-
-
-  const handleEditClick = (config) => {
-    console.log("Edit Clicked:", config);
-    setSelectedConfig(config);
-    setIsModalOpen(true);
-  };
-
-  // Close the modal
-  const handleModalClose = () => {
-    setIsModalOpen(false);
-    setSelectedConfig(null);
-  };
-
-  const handleDeleteProduct = async (EmailId) => {
-    confirmDialog({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await apiPost({
-            path: "/email-config/delete",
-            requestBody: { id: EmailId },
-          });
-          showAlterToast({icon: 'success', title: 'Email configuration deleted successfully!'});
-          window.location.reload();
-          //   fetchProducts();
-        } catch {
-          showAlterToast({icon: 'error', title: 'There was an error deleting the email configuration.'});
-        }
-      }
-    });
-    // window.location.reload();
-  };
-
+function EmailConfigTable({ configs, onEdit, onDelete }) {
   return (
-    <Box
-      sx={{
-        backgroundColor: "white",
-        boxShadow: 1,
-        borderRadius: 2,
-        padding: 2,
-      }}
-    >
-      <Grid
-        container
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ marginBottom: 2 }}
-      >
-        
-      </Grid>
+    <TableContainer component={Paper} variant="outlined">
+      <Table size="medium" aria-label="Email sender configurations">
+        <TableHead>
+          <TableRow>
+            <TableCell>Email purpose</TableCell>
+            <TableCell>From email</TableCell>
+            <TableCell>SMTP host</TableCell>
+            <TableCell>Port / encryption</TableCell>
+            <TableCell>From name</TableCell>
 
-      {/* Table */}
-      <Box sx={{ marginTop: 2 }}>
-        <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead style={{ backgroundColor: "#f4f4f4" }}>
-              <tr>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    fontSize: theme.typography.body2.fontSize,
-                  }}
-                >
-                  Email
-                </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    fontSize: theme.typography.body2.fontSize,
-                  }}
-                >
-                  Password
-                </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    fontSize: theme.typography.body2.fontSize,
-                  }}
-                >
-                  Host
-                </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    fontSize: theme.typography.body2.fontSize,
-                  }}
-                >
-                  Port
-                </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    fontSize: theme.typography.body2.fontSize,
-                  }}
-                >
-                  Provider
-                </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    fontSize: theme.typography.body2.fontSize,
-                  }}
-                >
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {emailConfig.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="8"
-                    style={{ textAlign: "center", padding: "20px" }}
-                  >
-                    <Box sx={{ textAlign: "center" }}>
-                      <img
-                        src={NoData}
-                        alt="No Data"
-                        style={{
-                          width: "135px",
-                          marginBottom: "5px",
-                          marginTop: "5px",
-                        }}
-                      />
-                      <Typography variant="body2" color="textSecondary">
-                        No Data Found
-                      </Typography>
-                    </Box>
-                  </td>
-                </tr>
-              ) : (
-                emailConfig.map((emailCon) => (
-                  <tr key={emailCon.id}>
-                    <td
-                      style={{
-                        padding: "12px 16px",
-                        borderBottom: "1px solid #f0f0f0",
-                        fontSize: theme.typography.body2.fontSize,
-                        textAlign: "center",
-                      }}
+            <TableCell align="right">Actions</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {configs.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                <Typography color="text.secondary">No email senders configured yet.</Typography>
+              </TableCell>
+            </TableRow>
+          ) : configs.map((config) => (
+            <TableRow key={config.id} hover>
+              <TableCell>
+                <Chip
+                  size="small"
+                  color={config.type === "DEFAULT" ? "primary" : "default"}
+                  label={config.type === "DEFAULT" ? "DEFAULT · Fallback" : config.type}
+                />
+              </TableCell>
+              <TableCell>{config.email}</TableCell>
+              <TableCell>{config.smtp_host}</TableCell>
+              <TableCell>{config.smtp_port} · {config.secure || Number(config.smtp_port) === 465 ? "SSL/TLS" : "STARTTLS"}</TableCell>
+              <TableCell>{config.from_name || "BizBuddy"}</TableCell>
+              <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                <Tooltip title="Edit sender">
+                  <IconButton aria-label={`Edit ${config.type} sender`} onClick={() => onEdit(config)}>
+                    <EditOutlined />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title={config.type === "DEFAULT" ? "DEFAULT is required as fallback" : "Delete sender"}>
+                  <span>
+                    <IconButton
+                      aria-label={`Delete ${config.type} sender`}
+                      color="error"
+                      disabled={config.type === "DEFAULT"}
+                      onClick={() => onDelete(config)}
                     >
-                      {emailCon.email}
-                    </td>
-                    <td
-                      style={{
-                        padding: "12px 16px",
-                        borderBottom: "1px solid #f0f0f0",
-                        fontSize: theme.typography.body2.fontSize,
-                        textAlign: "center",
-                      }}
-                    >
-                      {emailCon.password}
-                    </td>
-                    <td
-                      style={{
-                        padding: "12px 16px",
-                        borderBottom: "1px solid #f0f0f0",
-                        fontSize: theme.typography.body2.fontSize,
-                        textAlign: "center",
-                      }}
-                    >
-                      {emailCon.smtp_host}
-                    </td>
-                    <td
-                      style={{
-                        padding: "12px 16px",
-                        borderBottom: "1px solid #f0f0f0",
-                        fontSize: theme.typography.body2.fontSize,
-                        textAlign: "center",
-                      }}
-                    >
-                      {emailCon.smtp_port}
-                    </td>
-                    <td
-                      style={{
-                        padding: "12px 16px",
-                        borderBottom: "1px solid #f0f0f0",
-                        fontSize: theme.typography.body2.fontSize,
-                        textAlign: "center",
-                      }}
-                    >
-                      {emailCon.provider}
-                    </td>
-
-                    <td
-                      style={{
-                        padding: "12px 16px",
-                        borderBottom: "1px solid #f0f0f0",
-                        textAlign: "center",
-                      }}
-                    >
-                      <IconButton
-                        color="primary"
-                        sx={{ marginRight: 1, "&:focus": { outline: "none" } }}
-                        onClick={() => handleEditClick(emailCon)}
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        color="error"
-                        sx={{ marginRight: 1, "&:focus": { outline: "none" } }}
-                        onClick={() => handleDeleteProduct(emailCon.id)}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </Box>
-      </Box>
-
-      {/* Pagination Section */}
-      {emailConfig.length > 0 && (
-        <Pagination
-          count={totalPages}
-          page={page}
-          onChange={(_, newPage) => setPage(newPage)}
-          color="primary"
-          size="large"
-          sx={{
-            marginTop: 2,
-            display: "flex",
-            justifyContent: "center",
-            "&:focus": { outline: "none" },
-          }}
-        />
-      )}
-
-      {/* Edit Category Modal */}
-      <EmailConfigModal
-        open={isModalOpen}
-        onClose={handleModalClose}
-        config={selectedConfig}
-      />
-    </Box>
+                      <DeleteOutline />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 
 EmailConfigTable.propTypes = {
-  products: PropTypes.array.isRequired,
-  page: PropTypes.number.isRequired,
-  totalPages: PropTypes.number.isRequired,
-  setPage: PropTypes.func.isRequired,
-  searchTerm: PropTypes.string.isRequired,
-  setSearchTerm: PropTypes.func.isRequired,
+  configs: PropTypes.arrayOf(PropTypes.object).isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
 };
 
 export default EmailConfigTable;
