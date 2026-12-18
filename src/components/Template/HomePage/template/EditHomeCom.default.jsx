@@ -26,7 +26,7 @@ const EditHomeComDefault = ({
   footerRef,
   onRequestCreatePage,
 }) => {
-  const featurePosition = featuresData?.position || "below_banner";
+  const featurePosition = featuresData?.position || "above_footer";
 
   return (
     <Box sx={{minHeight: "100vh", position: "relative"}}>
