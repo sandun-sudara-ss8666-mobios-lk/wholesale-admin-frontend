@@ -7,7 +7,7 @@ import {
   Grid,
   Typography,
 } from "@mui/material";
-import { createIcon } from "../../../utils/IconHelper";
+import { createIcon } from "../../../utils/iconHelper";
 import { templateImageMap } from "./TemplateImageMap";
 import { useNavigate } from "react-router-dom";
 

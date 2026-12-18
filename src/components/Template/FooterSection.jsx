@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Typography, Grid, useTheme } from "@mui/material";
-import { createIcon } from "../../utils/IconHelper";
+import { createIcon } from "../../utils/iconHelper";
 
 const FooterSection = ({ footerData, onFooterChange }) => {
   const theme = useTheme();

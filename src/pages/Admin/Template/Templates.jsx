@@ -26,7 +26,7 @@ import {clearAllThemeData} from "../../../reducers/palletteReducer.js";
 import TemplateService from "../../../service/TemplateService.js";
 import VenderService from "../../../service/VendorService.js";
 import {showAlterToast} from "../../../utils/swalHelper.js";
-import {createIcon} from "../../../utils/IconHelper";
+import {createIcon} from "../../../utils/iconHelper";
 import HomePage from "../../../assets/images/Templates/HomePage.png";
 import NoData from "../../../assets/images/nodata.png";
 

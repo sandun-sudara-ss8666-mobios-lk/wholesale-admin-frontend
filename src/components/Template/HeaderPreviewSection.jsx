@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import PropTypes from "prop-types";
 import {Box, Button, Divider, Grid, IconButton, TextField, Typography, useTheme,} from "@mui/material";
-import {createIcon} from "../../utils/IconHelper";
+import {createIcon} from "../../utils/iconHelper";
 import {useSelector} from "react-redux";
 import {selectAllThemeData} from "../../reducers/palletteReducer";
 import {getLogoImageSrc, getLogoRadiusStyle} from "../../utils/logoSettings.js";
