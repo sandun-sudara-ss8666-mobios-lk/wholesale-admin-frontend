@@ -55,13 +55,13 @@ export const menuItems = [
     roles: ["Vendor"],
     permission: "is_templates",
   },
-  {
-    id: "domain",
-    title: "DOMAIN",
-    icon: Language,
-    path: "/domain",
-    roles: ["Admin", "Vendor"],
-  },
+  // {
+  //   id: "domain",
+  //   title: "DOMAIN",
+  //   icon: Language,
+  //   path: "/domain",
+  //   roles: ["Admin", "Vendor"],
+  // },
 
   {
     id: "templates-management",
