@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import PropTypes from "prop-types";
 import EnterpreneurIcon from "../../../assets/icons/enterpreneur.png";
 import ShopOverview from "../../../components/Vendor/VendorDetails/ShopOverview";
 import OrdersContent from "../../../components/Vendor/VendorDetails/OrdersContent";
@@ -22,20 +23,23 @@ import InboxContent from "../../../components/Vendor/VendorDetails/InboxContent"
 import SubscriptionContent from "../../../components/Vendor/VendorDetails/SubscriptionContent";
 import BundleContent from "../../../components/Vendor/VendorDetails/BundleContent";
 import { apiPost } from "../../../api/apiManager";
+import ReusableDrawer from "../../../components/Drawer/ReusableDrawer";
 
-function VendorDetailsView() {
+function VendorDetailsView({ vendorId: selectedVendorId, open = true, onClose }) {
   const [activeTab, setActiveTab] = useState(0);
   const [vendorInfo, setVendorInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { vendorId, tab } = useParams();
+  const isDrawer = selectedVendorId !== undefined;
+  const resolvedVendorId = selectedVendorId ?? vendorId;
 
   useEffect(() => {
     const fetchVendorInfo = async () => {
       try {
         const response = await apiPost({
           path: "/vendor/view",
-          requestBody: { id: vendorId },
+          requestBody: { id: resolvedVendorId },
         });
 
         if (response.data.status === 201) {
@@ -53,7 +57,7 @@ function VendorDetailsView() {
     };
 
     fetchVendorInfo();
-  }, [vendorId]);
+  }, [resolvedVendorId]);
 
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
@@ -69,7 +73,7 @@ function VendorDetailsView() {
       "review",
       "users",
     ];
-    navigate(`/vendors/vendors-list/${vendorId}/details/${tabs[newValue]}`);
+    if (!isDrawer) navigate(`/vendors/vendors-list/${resolvedVendorId}/details/${tabs[newValue]}`);
   };
 
   useEffect(() => {
@@ -85,10 +89,10 @@ function VendorDetailsView() {
       "review",
       "users",
     ];
-    setActiveTab(tabs.indexOf(tab));
-  }, [tab]);
+    if (!isDrawer && tab) setActiveTab(Math.max(0, tabs.indexOf(tab)));
+  }, [isDrawer, tab]);
 
-  if (loading) {
+  if (loading && !isDrawer) {
     return (
       <Box
         sx={{
@@ -105,7 +109,7 @@ function VendorDetailsView() {
     );
   }
 
-  return (
+  const content = (
     <Container
       maxWidth={false}
       sx={{
@@ -184,6 +188,32 @@ function VendorDetailsView() {
       </Box>
     </Container>
   );
+
+  if (isDrawer) {
+    return (
+      <ReusableDrawer
+        open={open}
+        onClose={onClose}
+        title="Vendor record"
+        subtitle={vendorInfo?.shop?.name || vendorInfo?.shop_name || "Vendor details"}
+        size="xl"
+        loading={loading}
+        loadingText="Loading vendor details..."
+        hideFooter
+        bodySx={{ p: 0, overflowX: "hidden" }}
+      >
+        {content}
+      </ReusableDrawer>
+    );
+  }
+
+  return content;
 }
+
+VendorDetailsView.propTypes = {
+  vendorId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  open: PropTypes.bool,
+  onClose: PropTypes.func,
+};
 
 export default VendorDetailsView;

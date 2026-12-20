@@ -1,4 +1,4 @@
-import {Avatar, Box, CircularProgress, Container, Grid, Typography} from '@mui/material';
+import {Avatar, Box, Container, Typography} from '@mui/material';
 import CheckListIcon from '../../../assets/icons/checklist.png';
 import VendorListTable from '../../../components/Vendor/VendorListTable';
 import {useEffect, useState} from 'react';
@@ -118,24 +118,17 @@ function AssignedVendorList() {
           Vendor List
         </Typography>
       </Box>
-      <Grid item xs={12}>
-        {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100px' }}>
-            <CircularProgress />
-          </Box>
-        ) : (
-            <VendorListTable
-                vendors={vendors}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-                onSearch={handleSearch}
-                subAdmins={subAdmins}
-                searchQueryCriteria={searchQuery.criteria}
-                searchQueryValue={searchQuery.query}
-            />
-        )}
-      </Grid>
+      <VendorListTable
+        vendors={vendors}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        subAdmins={subAdmins}
+        searchQueryCriteria={searchQuery.criteria}
+        searchQueryValue={searchQuery.query}
+        loading={loading}
+      />
     </Container>
   );
 }

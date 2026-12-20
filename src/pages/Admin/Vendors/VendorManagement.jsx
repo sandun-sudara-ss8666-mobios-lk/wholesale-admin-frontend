@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Checkbox, CircularProgress, Menu, MenuItem, Pagination } from "@mui/material";
+import { Alert, Box, Checkbox, Menu, MenuItem, TableCell, TableRow, Typography } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import {
   Ban, CircleCheck, CirclePause, Download, Eye, MoreHorizontal,
@@ -9,8 +9,9 @@ import {
 } from "lucide-react";
 import { exportSellers, listSellers, sellerError, updateSellerStatus } from "../../../service/VendorManagementService";
 import { confirmDialog } from "../../../utils/swalHelper";
-import SellerDetailsPanel from "./SellerDetailsPanel";
-import { catalogueStatuses, downloadSellerFile, sellerCount, sellerDate, sellerDetailsPath, sellerName, sellerStatuses, sellerWhatsApp } from "./sellerDirectory";
+import CategorySetupTable from "../../../components/CategorySetup/CategorySetupTable";
+import VendorDetails from "./VendorDetails";
+import { catalogueStatuses, downloadSellerFile, sellerCount, sellerDate, sellerName, sellerStatuses, sellerWhatsApp } from "./sellerDirectory";
 import "./vendorManagement.css";
 
 const emptyFilters = { search: "", status: "", catalogue: "" };
@@ -39,46 +40,53 @@ function SellerMetrics({ counts }) {
   );
 }
 
-function SellerTable({ sellers, catalogueTotal, activeId, checked, loading, error, onCheck, onCheckAll, onView, onMenu }) {
-  const allChecked = sellers.length > 0 && checked.size === sellers.length;
+const SELLER_COLUMNS = [
+  { id: "select", label: "", align: "center", skeleton: "action", sx: { width: 42 } },
+  { id: "id", label: "Seller ID", skeleton: "name" },
+  { id: "seller", label: "Seller / Business", skeleton: "name" },
+  { id: "mobile", label: "Mobile", skeleton: "name" },
+  { id: "catalogues", label: "Catalogues", skeleton: "name" },
+  { id: "status", label: "Status", skeleton: "name" },
+  { id: "activity", label: "Last Activity", skeleton: "name" },
+  { id: "actions", label: "Actions", align: "right", skeleton: "action" },
+];
+
+function SellerRows({ sellers, catalogueTotal, activeId, checked, error, onCheck, onView, onMenu }) {
   return (
-    <div className="seller-table-wrap">
-      <table className="seller-table" aria-label="Sellers" aria-busy={loading}>
-        <thead><tr>
-          <th scope="col"><Checkbox size="small" checked={allChecked} indeterminate={checked.size > 0 && !allChecked}
-            onChange={onCheckAll} disabled={!sellers.length} slotProps={{ input: { "aria-label": "Select all sellers on this page" } }} /></th>
-          {['Seller ID', 'Seller Name / Business Name', 'Mobile Number', 'Catalogues', 'Status', 'Last Activity', 'Actions'].map((label) => <th scope="col" key={label}>{label}</th>)}
-        </tr></thead>
-        <tbody>
-          {loading && <tr><td colSpan={8} className="seller-empty"><CircularProgress size={23} aria-label="Loading sellers" /></td></tr>}
-          {!loading && !error && !sellers.length && <tr><td colSpan={8} className="seller-empty">No sellers match these filters.</td></tr>}
-          {sellers.map((seller) => (
-            <tr key={seller.id} className={activeId === seller.id ? "seller-row-active" : ""} onClick={() => onView(seller.id)}>
-              <td onClick={(event) => event.stopPropagation()}>
-                <Checkbox size="small" checked={checked.has(seller.id)} onChange={() => onCheck(seller.id)}
-                  slotProps={{ input: { "aria-label": `Select ${sellerName(seller)}` } }} />
-              </td>
-              <td className="seller-id">#{seller.id}</td>
-              <td><strong>{sellerName(seller)}</strong><small>{seller.shopName || "No shop"}</small></td>
-              <td className="seller-phone">{seller.phone || "—"}{sellerWhatsApp(seller.whatsapp) && (
-                <a className="seller-whatsapp" href={sellerWhatsApp(seller.whatsapp)} target="_blank" rel="noreferrer"
-                  onClick={(event) => event.stopPropagation()} aria-label={`Open WhatsApp for ${sellerName(seller)}`}><WhatsAppIcon sx={{ fontSize: 14 }} /></a>
-              )}</td>
-              <td title="Selected products out of all Central Catalog products">{sellerCount.format(seller.selectedProducts)} / {sellerCount.format(catalogueTotal)}</td>
-              <td><span className="seller-badge" data-status={seller.status}>{sellerStatuses[seller.status] || seller.status}</span></td>
-              <td>{sellerDate(seller.lastActivity)}</td>
-              <td>
-                <div className="seller-table-actions" onClick={(event) => event.stopPropagation()}>
-                  <button type="button" className="seller-icon-button" onClick={() => onView(seller.id)} aria-label={`View ${sellerName(seller)}`} title="View seller"><Eye size={14} /></button>
-                  <button type="button" className="seller-icon-button" onClick={(event) => onMenu({ anchor: event.currentTarget, seller })}
-                    aria-label={`More actions for ${sellerName(seller)}`} aria-haspopup="menu" title="More actions"><MoreHorizontal size={14} /></button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      {!sellers.length && !error && (
+        <TableRow><TableCell colSpan={SELLER_COLUMNS.length} align="center">No sellers match these filters.</TableCell></TableRow>
+      )}
+      {sellers.map((seller) => (
+        <TableRow key={seller.id} hover selected={activeId === seller.id} onClick={() => onView(seller.id)} sx={{ cursor: "pointer" }}>
+          <TableCell align="center" onClick={(event) => event.stopPropagation()}>
+            <Checkbox size="small" checked={checked.has(seller.id)} onChange={() => onCheck(seller.id)}
+              slotProps={{ input: { "aria-label": `Select ${sellerName(seller)}` } }} />
+          </TableCell>
+          <TableCell sx={{ fontVariantNumeric: "tabular-nums" }}>#{seller.id}</TableCell>
+          <TableCell>
+            <Box component="strong" sx={{ display: "block", color: "text.primary" }}>{sellerName(seller)}</Box>
+            <Typography component="small" variant="caption" color="text.secondary">{seller.shopName || "No shop"}</Typography>
+          </TableCell>
+          <TableCell>
+            {seller.phone || "—"}{sellerWhatsApp(seller.whatsapp) && (
+              <a className="seller-whatsapp" href={sellerWhatsApp(seller.whatsapp)} target="_blank" rel="noreferrer"
+                onClick={(event) => event.stopPropagation()} aria-label={`Open WhatsApp for ${sellerName(seller)}`}><WhatsAppIcon sx={{ fontSize: 14 }} /></a>
+            )}
+          </TableCell>
+          <TableCell title="Selected products out of all Central Catalog products">{sellerCount.format(seller.selectedProducts)} / {sellerCount.format(catalogueTotal)}</TableCell>
+          <TableCell><span className="seller-badge" data-status={seller.status}>{sellerStatuses[seller.status] || seller.status}</span></TableCell>
+          <TableCell>{sellerDate(seller.lastActivity)}</TableCell>
+          <TableCell align="right" onClick={(event) => event.stopPropagation()}>
+            <div className="seller-table-actions">
+              <button type="button" className="seller-icon-button" onClick={() => onView(seller.id)} aria-label={`View ${sellerName(seller)}`} title="View seller"><Eye size={14} /></button>
+              <button type="button" className="seller-icon-button" onClick={(event) => onMenu({ anchor: event.currentTarget, seller })}
+                aria-label={`More actions for ${sellerName(seller)}`} aria-haspopup="menu" title="More actions"><MoreHorizontal size={14} /></button>
+            </div>
+          </TableCell>
+        </TableRow>
+      ))}
+    </>
   );
 }
 
@@ -122,10 +130,10 @@ export default function VendorManagement() {
   const current = result?.requestKey === requestKey ? result : null;
   const data = current?.data;
   const sellers = data?.sellers ?? [];
-  const selected = sellers.find(({ id }) => id === selectedId) ?? sellers[0];
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const counts = data?.counts ?? result?.data?.counts;
+  const allChecked = sellers.length > 0 && checked.size === sellers.length;
 
   function changePage(value) {
     setPage(value);
@@ -141,8 +149,6 @@ export default function VendorManagement() {
 
   function viewSeller(id) {
     setSelectedId(id);
-    const panel = document.getElementById("seller-details");
-    if (panel && panel.getBoundingClientRect().top >= window.innerHeight) panel.scrollIntoView({ block: "start" });
   }
 
   function refresh(message) {
@@ -195,57 +201,59 @@ export default function VendorManagement() {
       <div className="seller-layout">
         <div className="seller-directory">
           <SellerMetrics counts={counts} />
-          <section className="seller-panel seller-list" aria-label="Seller directory">
-            <div className="seller-status-tabs" aria-label="Filter by seller status">
-              {statusMetrics.map(([status]) => (
-                <button type="button" key={status} aria-pressed={filters.status === status} onClick={() => changeFilter("status", status)}>
-                  {sellerStatuses[status] || "All Sellers"}{counts && ` (${sellerCount.format(counts[status || "total"] ?? 0)})`}
-                </button>
-              ))}
-            </div>
-            <div className="seller-filters">
-              <label className="seller-search"><Search size={16} /><input type="search" maxLength={150} aria-label="Search sellers"
-                placeholder="Search by name, mobile, business name or seller ID…" value={filters.search} onChange={(event) => changeFilter("search", event.target.value)} /></label>
-              <select aria-label="Seller status" value={filters.status} onChange={(event) => changeFilter("status", event.target.value)}>
-                <option value="">All Statuses</option>
-                {Object.entries(sellerStatuses).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
-              </select>
-              <select aria-label="Catalogue status" value={filters.catalogue} onChange={(event) => changeFilter("catalogue", event.target.value)}>
-                <option value="">All Catalogues</option>
-                {Object.entries(catalogueStatuses).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
-              </select>
-              <button type="button" className="seller-reset" onClick={() => { setFilters(emptyFilters); changePage(1); }}><RotateCcw size={15} /> Reset</button>
-            </div>
-
-            {current?.error && <Alert className="seller-list-error" severity="error" action={<button className="seller-button" type="button" onClick={() => refresh()}>Retry</button>}>{current.error}</Alert>}
-            <SellerTable sellers={sellers} catalogueTotal={data?.catalogueTotal ?? 0} activeId={selected?.id} checked={checked} loading={!current} error={current?.error}
-              onCheck={(id) => setChecked((previous) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
-              onCheckAll={(_, next) => setChecked(new Set(next ? sellers.map(({ id }) => id) : []))}
-              onView={viewSeller} onMenu={setMenu} />
-
-            <div className="seller-pagination">
-              <span>{total ? `Showing ${sellerCount.format((page - 1) * limit + 1)}–${sellerCount.format(Math.min(page * limit, total))} of ${sellerCount.format(total)} sellers` : current && !current.error ? "0 sellers" : ""}</span>
-              <div>
+          {current?.error && <Alert className="seller-list-error" severity="error" action={<button className="seller-button" type="button" onClick={() => refresh()}>Retry</button>}>{current.error}</Alert>}
+          <CategorySetupTable
+            title="Sellers"
+            countLabel={current?.error ? "Unavailable" : `${sellerCount.format(total)} total sellers`}
+            toolbar={(
+              <div className="seller-table-toolbar">
+                <Checkbox size="small" checked={allChecked} indeterminate={checked.size > 0 && !allChecked}
+                  onChange={(_, next) => setChecked(new Set(next ? sellers.map(({ id }) => id) : []))} disabled={!sellers.length}
+                  slotProps={{ input: { "aria-label": "Select all sellers on this page" } }} />
+                <label className="seller-search"><Search size={16} /><input type="search" maxLength={150} aria-label="Search sellers"
+                  placeholder="Search name, mobile, business or ID" value={filters.search} onChange={(event) => changeFilter("search", event.target.value)} /></label>
+                <select aria-label="Seller status" value={filters.status} onChange={(event) => changeFilter("status", event.target.value)}>
+                  <option value="">All Statuses</option>
+                  {Object.entries(sellerStatuses).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
+                </select>
+                <select aria-label="Catalogue status" value={filters.catalogue} onChange={(event) => changeFilter("catalogue", event.target.value)}>
+                  <option value="">All Catalogues</option>
+                  {Object.entries(catalogueStatuses).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
+                </select>
                 <select aria-label="Sellers per page" value={limit} onChange={(event) => { setLimit(Number(event.target.value)); changePage(1); }}>
                   {[10, 25, 50, 100].map((value) => <option key={value} value={value}>{value} per page</option>)}
                 </select>
-                <Pagination shape="rounded" size="small" page={Math.min(page, pageCount)} count={pageCount} disabled={!current}
-                  siblingCount={1} boundaryCount={1} onChange={(_, value) => changePage(value)} />
+                <button type="button" className="seller-reset" onClick={() => { setFilters(emptyFilters); changePage(1); }}><RotateCcw size={15} /> Reset</button>
               </div>
-            </div>
-          </section>
+            )}
+            columns={SELLER_COLUMNS}
+            loading={!current}
+            page={Math.min(page, pageCount)}
+            totalPages={pageCount}
+            onPageChange={changePage}
+            footerText={total ? `Showing ${sellerCount.format((page - 1) * limit + 1)}–${sellerCount.format(Math.min(page * limit, total))} of ${sellerCount.format(total)} sellers` : current && !current.error ? "0 sellers" : ""}
+          >
+            <SellerRows
+              sellers={sellers}
+              catalogueTotal={data?.catalogueTotal ?? 0}
+              activeId={selectedId}
+              checked={checked}
+              error={current?.error}
+              onCheck={(id) => setChecked((previous) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
+              onView={viewSeller}
+              onMenu={setMenu}
+            />
+          </CategorySetupTable>
         </div>
-
-        <SellerDetailsPanel key={selected?.id ?? "empty"} seller={selected} catalogueTotal={data?.catalogueTotal ?? 0}
-          revision={revision} onStatus={changeStatus} updating={updating} />
       </div>
 
       <Menu anchorEl={menu?.anchor} open={!!menu} onClose={() => setMenu(null)}>
-        {menu?.seller.shopId && <MenuItem component={Link} to={sellerDetailsPath(menu.seller.id)} onClick={() => setMenu(null)}>Open full details</MenuItem>}
+        {menu?.seller.shopId && <MenuItem onClick={() => { viewSeller(menu.seller.id); setMenu(null); }}>View vendor details</MenuItem>}
         {menu && Object.entries(transitions).filter(([status]) => status !== menu.seller.status).map(([status, [label]]) => (
           <MenuItem key={status} disabled={updating} onClick={() => changeStatus(menu.seller, status)}>{label}</MenuItem>
         ))}
       </Menu>
+      {selectedId !== null && <VendorDetails vendorId={selectedId} open onClose={() => setSelectedId(null)} />}
     </section>
   );
 }

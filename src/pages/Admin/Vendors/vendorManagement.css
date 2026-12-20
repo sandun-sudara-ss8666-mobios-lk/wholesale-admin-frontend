@@ -54,7 +54,7 @@
 .seller-management .seller-success { background: #effaf1; color: #18703b; border-color: #a9d6b7; }
 .seller-notice { margin-bottom: 12px; }
 
-.seller-layout { display: grid; grid-template-columns: minmax(0, 2.12fr) minmax(285px, 1fr); gap: 14px; align-items: start; }
+.seller-layout { display: block; min-width: 0; }
 .seller-directory { min-width: 0; }
 .seller-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 13px; }
 .seller-metric {
@@ -94,6 +94,11 @@
 .seller-search:focus-within { outline: 2px solid #1860bf; outline-offset: 1px; }
 .seller-reset { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--seller-blue); font-weight: 700; padding: 4px; cursor: pointer; }
 .seller-list-error { margin: 6px 10px 12px; }
+
+.seller-table-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; width: 100%; }
+.seller-table-toolbar .seller-search { flex: 1 1 250px; min-height: 34px; }
+.seller-table-toolbar select { min-height: 34px; max-width: 150px; padding: 4px 7px; border: 1px solid #d8e1ec; border-radius: 6px; background: #fbfcff; color: var(--seller-text); font: inherit; }
+.seller-table-toolbar .seller-reset { flex: 0 0 auto; }
 
 .seller-table-wrap { overflow-x: auto; padding: 0 8px; }
 .seller-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12px; text-align: left; }
@@ -155,12 +160,8 @@
 .seller-activity li { justify-content: flex-start; }
 .seller-activity svg { color: var(--seller-blue); }
 
-@container (max-width: 950px) {
-  .seller-layout { grid-template-columns: minmax(0, 1fr); }
-}
 @container (max-width: 540px) {
   .seller-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .seller-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .seller-search { grid-column: 1 / -1; }
-  .seller-reset { justify-self: start; }
+  .seller-table-toolbar .seller-search { flex-basis: 100%; }
+  .seller-table-toolbar select { flex: 1 1 125px; max-width: none; }
 }
