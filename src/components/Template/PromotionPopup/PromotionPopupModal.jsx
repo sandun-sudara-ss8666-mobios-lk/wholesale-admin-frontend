@@ -188,7 +188,7 @@ export const PromotionPopupModal = ({
                 p: { xs: 2.5, sm: 3, md: 4 },
                 display: "flex",
                 flexDirection: "column",
-                justifyContent: "center",
+                justifyContent: "safe center",
                 position: "relative",
                 backgroundColor: "#FFFFFF",
                 flex: 1,
@@ -515,7 +515,7 @@ export const PromotionPopupModal = ({
                                     ? { xs: "360px", sm: "460px" }
                                     : { xs: "95%", sm: "750px", md: "850px" },
                         borderRadius: 3,
-                        overflow: "hidden",
+                        overflowY: isMobile ? "auto" : "hidden",
                         display: "flex",
                         flexDirection: isMobile
                             ? "column"
@@ -530,6 +530,7 @@ export const PromotionPopupModal = ({
                             },
                         boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.4)",
                         maxHeight: isPreview ? "98%" : "92vh",
+                        ...(isMobile && { "& > *": { flexShrink: 0 } }),
                         backgroundColor: "#FFFFFF",
                     }}
                 >

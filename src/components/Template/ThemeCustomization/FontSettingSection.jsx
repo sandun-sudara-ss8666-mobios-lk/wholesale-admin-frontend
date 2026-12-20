@@ -12,7 +12,7 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import FormatSizeIcon from "@mui/icons-material/FormatSize";
+import { settingsSectionSx } from "./settingsStyles.js";
 import AddIcon from "@mui/icons-material/Add";
 import PropTypes from "prop-types";
 
@@ -56,7 +56,7 @@ const isSameColor = (firstColor, secondColor) =>
     String(secondColor || "").toLowerCase();
 
 const FontHeaderSkeleton = () => (
-    <Grid item xs={12} md={4}>
+    <Grid item xs={12}>
         <Skeleton variant="text" width="40%" height={28} sx={{ mb: 2 }} />
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -116,18 +116,23 @@ const FontColorPicker = memo(
                         alignItems: "center",
                         gap: 1,
                         flexWrap: "wrap",
-                        flex: "0 0 auto",
+                        maxWidth: "100%",
                     }}
                 >
                     {paletteColors.map((color, index) => (
                         <Tooltip title={color} key={`${headerType}-${color}-${index}`}>
                             <Box
+                                component="button"
+                                type="button"
+                                aria-label={`${headerType} ${color}`}
+                                aria-pressed={isSameColor(selectedColor, color)}
                                 onClick={() =>
                                     onFontChange(headerType, "color", color)
                                 }
                                 sx={{
-                                    width: 22,
-                                    height: 22,
+                                    width: 26,
+                                    height: 26,
+                                    p: 0,
                                     backgroundColor: color,
                                     borderRadius: "50%",
                                     border: isSameColor(selectedColor, color)
@@ -140,20 +145,6 @@ const FontColorPicker = memo(
                         </Tooltip>
                     ))}
                 </Box>
-
-                {/* <Box
-                    component="span"
-                    sx={{
-                        width: 1,
-                        height: 24,
-                        bgcolor: "divider",
-                        mx: 0.25,
-                        flex: "0 0 auto",
-                    }}
-                /> */}
-                 {/* <Typography variant="caption" sx={{ flex: "0 0 auto", fontWeight: 700, color: "text.secondary" }}>
-                    |
-                </Typography> */}
 
                 <Box
                     sx={{
@@ -267,6 +258,8 @@ const FontColorPicker = memo(
         );
     }
 );
+FontColorPicker.displayName = "FontColorPicker";
+
 const FontHeader = memo(
     ({
          headerType,
@@ -275,15 +268,23 @@ const FontHeader = memo(
          colors,
          onFontChange,
          selectMenuProps,
-         borderSx,
      }) => (
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12}>
             <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
                 {title}
             </Typography>
 
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <FormControl size="small" fullWidth>
+            <Box
+                sx={{
+                    display: "grid",
+                    gap: 1.5,
+                    gridTemplateColumns: {
+                        xs: "minmax(0, 1fr) 88px",
+                        sm: "minmax(0, 1.4fr) minmax(0, 1fr) 88px",
+                    },
+                }}
+            >
+                <FormControl size="small" fullWidth sx={{ gridColumn: { xs: "1 / -1", sm: "auto" } }}>
                     <InputLabel>Font</InputLabel>
                     <Select
                         value={settings.font}
@@ -291,8 +292,8 @@ const FontHeader = memo(
                             onFontChange(headerType, "font", e.target.value)
                         }
                         label="Font"
+                        inputProps={{ "aria-label": `${title} font` }}
                         MenuProps={selectMenuProps}
-                        sx={borderSx}
                     >
                         {FONT_OPTIONS.map((font) => (
                             <MenuItem key={font} value={font}>
@@ -310,8 +311,8 @@ const FontHeader = memo(
                             onFontChange(headerType, "style", e.target.value)
                         }
                         label="Style"
+                        inputProps={{ "aria-label": `${title} style` }}
                         MenuProps={selectMenuProps}
-                        sx={borderSx}
                     >
                         {STYLE_OPTIONS.map((style) => (
                             <MenuItem key={style} value={style}>
@@ -321,21 +322,16 @@ const FontHeader = memo(
                     </Select>
                 </FormControl>
 
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <FormatSizeIcon fontSize="small" />
-
-                    <TextField
-                        size="small"
-                        value={settings.size}
-                        onChange={(e) =>
-                            onFontChange(headerType, "size", e.target.value)
-                        }
-                        sx={{ width: 96, ...borderSx }}
-                        type="number"
-                        inputProps={FONT_SIZE_INPUT_PROPS}
-                    />
-                </Box>
-
+                <TextField
+                    label="Size"
+                    size="small"
+                    value={settings.size}
+                    onChange={(e) => onFontChange(headerType, "size", e.target.value)}
+                    type="number"
+                    inputProps={{ ...FONT_SIZE_INPUT_PROPS, "aria-label": `${title} size` }}
+                />
+            </Box>
+            <Box sx={{ mt: 1.5 }}>
                 <FontColorPicker
                     headerType={headerType}
                     selectedColor={settings.color}
@@ -347,6 +343,8 @@ const FontHeader = memo(
     )
 );
 
+FontHeader.displayName = "FontHeader";
+
 const FontSettingSection = ({
                                 fontSettings,
                                 onFontChange,
@@ -354,21 +352,6 @@ const FontSettingSection = ({
                                 loading = false,
                             }) => {
     const theme = useTheme();
-
-    const borderSx = useMemo(
-        () => ({
-            "& .MuiOutlinedInput-notchedOutline": {
-                borderColor: theme.palette.primary.main,
-            },
-            "&:hover .MuiOutlinedInput-notchedOutline": {
-                borderColor: theme.palette.primary.main,
-            },
-            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                borderColor: theme.palette.primary.main,
-            },
-        }),
-        [theme.palette.primary.main]
-    );
 
     const selectMenuProps = useMemo(
         () => ({
@@ -401,27 +384,12 @@ const FontSettingSection = ({
     const colors = selectedColorPalette?.colors || [];
 
     return (
-        <Box
-            sx={{
-                border: 1,
-                borderColor: theme.palette.primary.main,
-                borderRadius: "10px",
-                p: { xs: 2, sm: 3 },
-                position: "relative",
-                overflow: "visible",
-                minHeight: "300px",
-                "& .MuiSelect-root": {
-                    "& .MuiOutlinedInput-root": {
-                        transition: "none !important",
-                    },
-                },
-            }}
-        >
-            <Typography variant="subtitle1" sx={{ mb: 3, fontWeight: 600 }}>
-                Font Setting
+        <Box sx={settingsSectionSx}>
+            <Typography variant="h6" fontWeight={700} mb={2}>
+                Font Settings
             </Typography>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={2}>
                 {loading
                     ? HEADER_CONFIG.map(({ type }) => (
                         <FontHeaderSkeleton key={type} />
@@ -435,7 +403,6 @@ const FontSettingSection = ({
                             colors={colors}
                             onFontChange={onFontChange}
                             selectMenuProps={selectMenuProps}
-                            borderSx={borderSx}
                         />
                     ))}
             </Grid>
@@ -464,7 +431,6 @@ FontHeader.propTypes = {
     colors: PropTypes.arrayOf(PropTypes.string),
     onFontChange: PropTypes.func.isRequired,
     selectMenuProps: PropTypes.shape({}),
-    borderSx: PropTypes.shape({}),
 };
 
 FontSettingSection.propTypes = {

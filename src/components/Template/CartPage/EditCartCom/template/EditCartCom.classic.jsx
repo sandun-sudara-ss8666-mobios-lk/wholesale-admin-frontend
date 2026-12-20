@@ -14,7 +14,6 @@ import {
   Radio,
   RadioGroup,
   Stack,
-  Table,
   TableBody,
   TableCell,
   TableContainer,
@@ -23,6 +22,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import CartTable from "../CartTable.jsx";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -177,8 +177,8 @@ const EditCartComClassic = ({
           </Box>
 
           {/* Cart Items Table */}
-          <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: "8px", overflowX: "auto" }}>
-            <Table sx={{ minWidth: 600 }}>
+          <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E2E8F0", borderRadius: "8px" }}>
+            <CartTable>
               <TableHead sx={{ bgcolor: tableHeaderColor || "#F8FAFC" }}>
                 <TableRow>
                   <TableCell padding="checkbox" sx={{ pl: 2 }} />
@@ -214,7 +214,7 @@ const EditCartComClassic = ({
                             sx={{ color: primaryColor, "&.Mui-checked": { color: primaryColor } }}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell data-product="">
                           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                             {item.image && (
                               <Box
@@ -234,12 +234,12 @@ const EditCartComClassic = ({
                             </Box>
                           </Box>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell data-label="Price" align="center">
                           <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: "#1E293B" }}>
                             ${itemPrice.toFixed(2)}
                           </Typography>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell data-label="Quantity" align="center">
                           <Box sx={{ display: "inline-flex", alignItems: "center", border: "1px solid #CBD5E1", borderRadius: "6px" }}>
                             <IconButton
                               size="small"
@@ -258,13 +258,13 @@ const EditCartComClassic = ({
                             </IconButton>
                           </Box>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell data-label="Total" align="center">
                           <Typography sx={{ fontWeight: 800, fontSize: "0.92rem", color: primaryColor }}>
                             ${itemTotal.toFixed(2)}
                           </Typography>
                         </TableCell>
                         {tempPageSettings?.isShowDeleteButtonEachRow !== false && (
-                          <TableCell align="center">
+                          <TableCell data-action="" align="center">
                             <IconButton
                               size="small"
                               onClick={() => handleRemoveItem && handleRemoveItem(item.id)}
@@ -279,7 +279,7 @@ const EditCartComClassic = ({
                   })
                 )}
               </TableBody>
-            </Table>
+            </CartTable>
           </TableContainer>
         </Grid>
 

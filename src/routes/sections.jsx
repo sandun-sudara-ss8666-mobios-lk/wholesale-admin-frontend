@@ -51,13 +51,10 @@ const SubSubCategory = lazy(() => import('../pages/Admin/CategorySetup/SubSubCat
 const SubSubSubCategory = lazy(() => import('../pages/Admin/CategorySetup/SubSubSubCategory'));
 
 // Edit Category Setup
-const EditCategory = lazy(() => import('../pages/Admin/CategorySetup/Edit/EditCategory'));
-const EditSubCategory = lazy(() => import('../pages/Admin/CategorySetup/Edit/EditSubCategory'));
 const EditSubSubCategory = lazy(() => import('../pages/Admin/CategorySetup/Edit/EditSubSubCategory'));
 const EditSubSubSubCategory = lazy(() => import('../pages/Admin/CategorySetup/Edit/EditSubSubSubCategory'));
 
 // Brands
-const AddNewBrand = lazy(() => import('../pages/Admin/Brands/AddNewBrand'));
 const BrandsList = lazy(() => import('../pages/Admin/Brands/BrandsList'));
 
 // Product Attributes
@@ -384,11 +381,11 @@ export default function Sections() {
         },
         {
           path: 'category-setup/category/edit-category/:id',
-          element: <ProtectedRoute><EditCategory /></ProtectedRoute>,
+          element: <Navigate to="/category-setup/category" replace />,
         },
         {
           path: 'category-setup/sub-category/edit-sub-category/:id',
-          element: <ProtectedRoute><EditSubCategory /></ProtectedRoute>,
+          element: <Navigate to="/category-setup/sub-category" replace />,
         },
         {
           path: 'category-setup/sub-sub-category/edit-sub-sub-category/:id',
@@ -401,7 +398,7 @@ export default function Sections() {
 
         {
           path: 'brands/add-new-brand',
-          element: <ProtectedRoute><AddNewBrand /></ProtectedRoute>,
+          element: <Navigate to="/brands/brands-list" replace />,
         },
         {
           path: 'brands/brands-list',

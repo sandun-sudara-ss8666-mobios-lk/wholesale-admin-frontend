@@ -61,6 +61,7 @@ export const WhatsAppFloatingTrigger = ({
   product = null,
   isPreview = false,
   size = null,
+  bottomOffset = 0,
   onClick,
   overrideSettings = null,
 }) => {
@@ -80,7 +81,7 @@ export const WhatsAppFloatingTrigger = ({
   const positionStyles = isPreview
     ? {
         position: "absolute",
-        bottom: 16,
+        bottom: 16 + bottomOffset,
         ...(isBottomLeft ? { left: 16 } : { right: 16 }),
         zIndex: 10,
       }
@@ -204,6 +205,7 @@ WhatsAppFloatingTrigger.propTypes = {
     PropTypes.object,
     PropTypes.string,
   ]),
+  bottomOffset: PropTypes.number,
   onClick: PropTypes.func,
   overrideSettings: PropTypes.shape({
     position: PropTypes.oneOf(["bottom-left", "bottom-right"]),

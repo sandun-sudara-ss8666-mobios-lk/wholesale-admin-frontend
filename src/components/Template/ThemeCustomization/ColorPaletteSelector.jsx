@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import {
     alpha,
     Box,
@@ -13,6 +13,7 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
+import { settingsSectionSx } from "./settingsStyles.js";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PropTypes from "prop-types";
@@ -79,8 +80,8 @@ const buildCustomPalette = (colors) => ({
     isCustom: true,
 });
 
-const PaletteCardSkeleton = () => (
-    <Grid item xs={12} sm={6} md={3}>
+const PaletteCardSkeleton = ({ compact }) => (
+    <Grid item xs={12} sm={6} md={compact ? 6 : 3}>
         <Card sx={{ p: 2 }}>
             <Skeleton variant="text" width="60%" height={28} />
 
@@ -96,11 +97,15 @@ const PaletteCardSkeleton = () => (
     </Grid>
 );
 
+PaletteCardSkeleton.propTypes = {
+    compact: PropTypes.bool,
+};
+
 const PaletteCard = memo(
-    ({ palette, isSelected, onSelect, cardSx, colorBorderColor }) => (
-        <Grid item xs={12} sm={6} md={3}>
-            <Card sx={cardSx(isSelected)} onClick={() => onSelect(palette)}>
-                <Box sx={{ p: 2 }}>
+    ({ palette, isSelected, onSelect, cardSx, colorBorderColor, compact }) => (
+        <Grid item xs={12} sm={6} md={compact ? 6 : 3}>
+            <Card component="button" type="button" aria-pressed={isSelected} sx={cardSx(isSelected)} onClick={() => onSelect(palette)}>
+                <Box sx={{ p: compact ? 1.25 : 2 }}>
                     <Typography
                         variant="subtitle2"
                         sx={{ mb: 1, fontWeight: 600 }}
@@ -108,7 +113,7 @@ const PaletteCard = memo(
                         {palette.name}
                     </Typography>
 
-                    <Box sx={{ display: "flex", gap: 1, mb: 1 }}>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1 }}>
                         {(palette.colors || []).map((color) => (
                             <Box
                                 key={color}
@@ -144,13 +149,13 @@ PaletteCard.propTypes = {
     onSelect: PropTypes.func.isRequired,
     cardSx: PropTypes.func.isRequired,
     colorBorderColor: PropTypes.string,
+    compact: PropTypes.bool,
 };
 
 PaletteCard.displayName = "PaletteCard";
 
-const CustomColorItem = memo(({ field, color, onChange }) => {
+const CustomColorItem = memo(({ field, color, onChange, compact }) => {
     const theme = useTheme();
-    const inputRef = useRef(null);
     const [hexInput, setHexInput] = useState(color);
 
     useEffect(() => {
@@ -190,10 +195,11 @@ const CustomColorItem = memo(({ field, color, onChange }) => {
             : DEFAULT_CUSTOM_COLORS[field.key] || "#000000";
 
     return (
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={12} sm={6} md={compact ? 6 : 3}>
             <Box
                 sx={{
-                    p: 1.75,
+                    height: "100%",
+                    p: compact ? 1.25 : 1.75,
                     borderRadius: "10px",
                     bgcolor: "background.paper",
                     border: "1px solid",
@@ -230,8 +236,10 @@ const CustomColorItem = memo(({ field, color, onChange }) => {
 
                     <Tooltip title={`Pick ${field.label} color`} arrow>
                         <Box
-                            onClick={() => inputRef.current?.click()}
+                            component="label"
                             sx={{
+                                position: "relative",
+                                flexShrink: 0,
                                 width: 32,
                                 height: 32,
                                 borderRadius: "50%",
@@ -244,22 +252,16 @@ const CustomColorItem = memo(({ field, color, onChange }) => {
                                     transform: "scale(1.12)",
                                 },
                             }}
-                        />
+                        >
+                            <input
+                                type="color"
+                                value={pickerValue}
+                                onChange={handlePickerChange}
+                                style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", cursor: "pointer" }}
+                                aria-label={`${field.label} color picker`}
+                            />
+                        </Box>
                     </Tooltip>
-                    <input
-                        ref={inputRef}
-                        type="color"
-                        value={pickerValue}
-                        onChange={handlePickerChange}
-                        style={{
-                            position: "absolute",
-                            opacity: 0,
-                            width: 0,
-                            height: 0,
-                            pointerEvents: "none",
-                        }}
-                        aria-label={`${field.label} color picker`}
-                    />
                 </Box>
 
                 <TextField
@@ -271,6 +273,7 @@ const CustomColorItem = memo(({ field, color, onChange }) => {
                     placeholder="#000000"
                     inputProps={{
                         spellCheck: "false",
+                        "aria-label": `${field.label} hex color`,
                         style: {
                             fontFamily: "monospace",
                             fontSize: "0.82rem",
@@ -325,6 +328,7 @@ CustomColorItem.propTypes = {
     }).isRequired,
     color: PropTypes.string.isRequired,
     onChange: PropTypes.func.isRequired,
+    compact: PropTypes.bool,
 };
 
 CustomColorItem.displayName = "CustomColorItem";
@@ -335,13 +339,14 @@ const CustomPaletteSection = memo(
          isSelected,
          onColorChange,
          onSelect,
+         compact,
      }) => {
         return (
             <Card
                 elevation={0}
                 sx={{
-                    mt: 3,
-                    p: { xs: 2, sm: 2.5 },
+                    mt: compact ? 2 : 3,
+                    p: compact ? 1.5 : { xs: 2, sm: 2.5 },
                     borderRadius: "12px",
                     border: "1px solid",
                     borderColor: isSelected ? "primary.main" : "divider",
@@ -359,7 +364,7 @@ const CustomPaletteSection = memo(
                         justifyContent: "space-between",
                         flexDirection: { xs: "column", sm: "row" },
                         gap: 1.5,
-                        mb: 2.5,
+                        mb: compact ? 1.5 : 2.5,
                     }}
                 >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -368,6 +373,7 @@ const CustomPaletteSection = memo(
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
+                                flexShrink: 0,
                                 width: 38,
                                 height: 38,
                                 borderRadius: "10px",
@@ -382,8 +388,8 @@ const CustomPaletteSection = memo(
                             <PaletteOutlinedIcon sx={{ fontSize: 22 }} />
                         </Box>
                         <Box>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+                            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
                                     Custom Palette
                                 </Typography>
                                 {isSelected && (
@@ -401,7 +407,7 @@ const CustomPaletteSection = memo(
                                 )}
                             </Box>
                             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.3, fontSize: "0.85rem" }}>
-                                Select four colors for primary, secondary, third, and fourth.
+                                Choose four colors for your storefront.
                             </Typography>
                         </Box>
                     </Box>
@@ -413,7 +419,7 @@ const CustomPaletteSection = memo(
                         startIcon={isSelected ? <CheckCircleOutlineIcon sx={{ fontSize: 18 }} /> : null}
                         sx={{
                             alignSelf: { xs: "stretch", sm: "center" },
-                            minWidth: 140,
+                            minWidth: compact ? 110 : 140,
                             height: 36,
                             fontWeight: 600,
                             textTransform: "none",
@@ -425,18 +431,19 @@ const CustomPaletteSection = memo(
                     </Button>
                 </Box>
 
-                <Grid container spacing={2} alignItems="stretch">
+                <Grid container spacing={compact ? 1.5 : 2} alignItems="stretch">
                     {CUSTOM_COLOR_FIELDS.map((field) => (
                         <CustomColorItem
                             key={field.key}
                             field={field}
                             color={customPaletteValues[field.key] || DEFAULT_CUSTOM_COLORS[field.key]}
                             onChange={onColorChange}
+                            compact={compact}
                         />
                     ))}
                 </Grid>
 
-                <Box sx={{ mt: 2.5 }}>
+                <Box sx={{ mt: compact ? 1.5 : 2.5 }}>
                     <Typography
                         variant="caption"
                         sx={{
@@ -452,10 +459,14 @@ const CustomPaletteSection = memo(
                         Palette Preview (Click to apply)
                     </Typography>
                     <Box
+                        component="button"
+                        type="button"
                         onClick={onSelect}
                         sx={{
-                            display: "flex",
-                            flexWrap: { xs: "wrap", sm: "nowrap" },
+                            display: "grid",
+                            width: "100%",
+                            p: 0,
+                            gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(4, minmax(0, 1fr))" },
                             borderRadius: "8px",
                             overflow: "hidden",
                             border: "1px solid",
@@ -476,9 +487,8 @@ const CustomPaletteSection = memo(
                                 <Box
                                     key={field.key}
                                     sx={{
-                                        flex: { xs: "1 1 50%", sm: 1 },
                                         minWidth: 0,
-                                        minHeight: 42,
+                                        minHeight: 44,
                                         backgroundColor: color,
                                         display: "flex",
                                         flexDirection: "column",
@@ -534,6 +544,7 @@ CustomPaletteSection.propTypes = {
     isSelected: PropTypes.bool.isRequired,
     onColorChange: PropTypes.func.isRequired,
     onSelect: PropTypes.func.isRequired,
+    compact: PropTypes.bool,
 };
 
 CustomPaletteSection.displayName = "CustomPaletteSection";
@@ -545,6 +556,7 @@ function ColorPaletteSelector({
     title = "Select Color Palette",
     loading = false,
     allowCustomPalette = true,
+    compact = false,
 }) {
     const theme = useTheme();
     const [customPaletteValues, setCustomPaletteValues] = useState(
@@ -583,20 +595,14 @@ function ColorPaletteSelector({
         [customPaletteValues]
     );
 
-    const containerSx = useMemo(
-        () => ({
-            border: 1,
-            borderColor: theme.palette.primary.main,
-            borderRadius: "10px",
-            p: { xs: 2, sm: 3 },
-        }),
-        [theme.palette.primary.main]
-    );
-
     const cardSx = useMemo(
         () => (isSelected) => ({
             cursor: "pointer",
-            border: isSelected ? 2 : 1,
+            width: "100%",
+            height: "100%",
+            p: 0,
+            textAlign: "left",
+            border: 2,
             borderColor: isSelected
                 ? theme.palette.primary.main
                 : theme.palette.divider,
@@ -631,15 +637,15 @@ function ColorPaletteSelector({
     };
 
     return (
-        <Box sx={containerSx}>
-            <Typography variant="subtitle1" sx={{ mb: 3, fontWeight: 600 }}>
+        <Box sx={settingsSectionSx}>
+            <Typography variant="h6" fontWeight={700} mb={2}>
                 {title}
             </Typography>
 
             {loading ? (
                 <Grid container spacing={2}>
                     {SKELETON_ITEMS.map((item) => (
-                        <PaletteCardSkeleton key={item} />
+                        <PaletteCardSkeleton key={item} compact={compact} />
                     ))}
                 </Grid>
             ) : colorPalettes.length === 0 ? (
@@ -661,6 +667,7 @@ function ColorPaletteSelector({
                             onSelect={handlePresetSelect}
                             cardSx={cardSx}
                             colorBorderColor={colorBorderColor}
+                            compact={compact}
                         />
                     ))}
                 </Grid>
@@ -672,6 +679,7 @@ function ColorPaletteSelector({
                     isSelected={customPaletteSelected}
                     onColorChange={handleCustomColorChange}
                     onSelect={handleCustomSelect}
+                    compact={compact}
                 />
             )}
         </Box>
@@ -705,6 +713,7 @@ ColorPaletteSelector.propTypes = {
     title: PropTypes.string,
     loading: PropTypes.bool,
     allowCustomPalette: PropTypes.bool,
+    compact: PropTypes.bool,
 };
 
 export default ColorPaletteSelector;

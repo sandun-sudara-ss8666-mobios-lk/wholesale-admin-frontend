@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { settingsHeaderSx, settingsSectionSx } from "./settingsStyles.js";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -32,10 +32,10 @@ const PromotionSettingSkeleton = () => (
     <Grid item xs={12}>
       <Skeleton variant="text" width="60%" height={24} sx={{ mb: 2 }} />
     </Grid>
-    <Grid item xs={12} sm={6}>
+    <Grid item xs={12}>
       <Skeleton variant="rounded" height={160} />
     </Grid>
-    <Grid item xs={12} sm={6}>
+    <Grid item xs={12}>
       <Skeleton variant="rounded" height={160} />
     </Grid>
   </Grid>
@@ -52,20 +52,6 @@ const PromotionSettingSection = ({
     promotionSettings?.type && promotionSettings?.type !== PROMOTION_TYPES.SPIN_WHEEL
       ? promotionSettings.type
       : PROMOTION_TYPES.DIRECT_OFFER;
-
-  const containerSx = useMemo(
-    () => ({
-      border: 1,
-      borderColor: theme.palette.primary.main,
-      borderRadius: "10px",
-      p: { xs: 2, sm: 3 },
-      height: "100%",
-      minHeight: "300px",
-      display: "flex",
-      flexDirection: "column",
-    }),
-    [theme.palette.primary.main]
-  );
 
   const handleActiveToggle = (event) => {
     onPromotionSettingChange?.("is_active", event.target.checked);
@@ -120,20 +106,12 @@ const PromotionSettingSection = ({
   ];
 
   return (
-    <Box sx={containerSx}>
+    <Box sx={settingsSectionSx}>
       {/* Header Row */}
-      <Box
-        display="flex"
-        flexDirection="row"
-        flexWrap="wrap"
-        justifyContent="space-between"
-        alignItems="center"
-        gap={1.5}
-        mb={2}
-      >
+      <Box sx={settingsHeaderSx}>
         <Box display="flex" alignItems="center" gap={1}>
           <CampaignOutlinedIcon color="primary" sx={{ fontSize: 26 }} />
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          <Typography variant="h6" fontWeight={700}>
             Promotion Settings
           </Typography>
         </Box>
@@ -148,6 +126,7 @@ const PromotionSettingSection = ({
           <FormControlLabel
             control={
               <Switch
+                inputProps={{ "aria-label": "Enable promotions" }}
                 checked={isActive}
                 onChange={handleActiveToggle}
                 color="primary"
@@ -188,7 +167,7 @@ const PromotionSettingSection = ({
               {options.map((option) => {
                 const isSelected = selectedType === option.type;
                 return (
-                  <Grid item xs={12} sm={6} key={option.type}>
+                  <Grid item xs={12} key={option.type}>
                     <Tooltip
                       title={option.disabled ? option.disabledReason : ""}
                       arrow
@@ -229,7 +208,7 @@ const PromotionSettingSection = ({
                             onClick={() => handleTypeSelect(option.type, option.disabled)}
                             sx={{
                               height: "100%",
-                              p: 2,
+                              p: { xs: 1.25, sm: 2 },
                               display: "flex",
                               flexDirection: "column",
                               alignItems: "flex-start",
@@ -244,7 +223,7 @@ const PromotionSettingSection = ({
                               width="100%"
                               mb={1.5}
                             >
-                              <Box display="flex" alignItems="center" gap={1.2}>
+                              <Box display="flex" alignItems="center" gap={1} minWidth={0}>
                                 <Box
                                   sx={{
                                     p: 1,
@@ -335,7 +314,7 @@ const PromotionSettingSection = ({
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              p: 3,
+              p: 2,
               borderRadius: 2,
               backgroundColor: alpha(theme.palette.grey[500], 0.05),
               border: `1px dashed ${theme.palette.divider}`,

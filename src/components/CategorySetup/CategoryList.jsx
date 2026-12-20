@@ -1,293 +1,102 @@
-import React, {useState} from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
-import {Box, Button, Grid, Pagination, Typography, useTheme} from '@mui/material';
-// import { IconButton } from '@mui/material';
-import {Download as DownloadIcon} from '@mui/icons-material';
-// import { Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
-import {useNavigate} from 'react-router-dom';
-import MSearchField from '../MarketSearchField/MSearchField';
-import NoData from '../../assets/images/nodata.png';
-import LoadingButton from "../Button/LoadingButton.jsx";
-import {apiPost} from "../../api/apiManager.js";
-// import Swal from 'sweetalert2';
-// import { apiPost } from "../../api/apiManager";
+import { Add as AddIcon, DownloadOutlined as DownloadIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import { Box, Button, IconButton, InputAdornment, Switch, TableCell, TableRow, TextField, Typography, alpha, useTheme } from '@mui/material';
+import CategorySetupTable from './CategorySetupTable';
+import { apiPost } from '../../api/apiManager.js';
+import { confirmDialog, showAlterToast } from '../../utils/swalHelper.js';
 
-function CategoryList({ categories, page, setPage, totalPages }) {
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [isLoading, setIsLoading] = useState(false)
+const BASE_URL = import.meta.env.VITE_BASE_URL;
+const COLUMNS = [
+  { id: 'id', label: 'ID', align: 'left', sx: { width: 56 }, skeleton: 'text' },
+  { id: 'logo', label: 'Logo', align: 'left', skeleton: 'logo' },
+  { id: 'banner', label: 'Banner', align: 'left', skeleton: 'banner' },
+  { id: 'name', label: 'Name', align: 'left', skeleton: 'name' },
+  { id: 'priority', label: 'Priority', align: 'right', skeleton: 'text' },
+  { id: 'status', label: 'Status', align: 'center', skeleton: 'switch' },
+  { id: 'action', label: 'Action', align: 'center', skeleton: 'action' },
+];
+const getPrimaryBanner = (banners = []) => banners.find((banner) => banner.is_active) || banners[0];
+const getMediaUrl = (image) => image ? (image.startsWith('http') ? image : `${BASE_URL}/media/${image}?type=category`) : '';
 
+function CategoryList({ categories, loading, page, setPage, totalPages, totalCount, onAdd, onEdit, onRefresh }) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
   const theme = useTheme();
-  const navigate = useNavigate();
-
-  // const Toast = Swal.mixin({
-  //   toast: true,
-  //   position: 'bottom-right',
-  //   showConfirmButton: false,
-  //   timer: 3000,
-  //   timerProgressBar: true,
-  //   didOpen: (toast) => {
-  //     toast.onmouseenter = Swal.stopTimer;
-  //     toast.onmouseleave = Swal.resumeTimer;
-  //   },
-  // });
-
-  // Handle search input change
-  const handleSearchChange = (event) => {
-    setSearchTerm(event.target.value);
-  };
-
-  // Filter categories based on search term
-  const filteredOrders = categories.filter((order) =>
-    order.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredCategories = categories.filter((category) => category.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
   const handleExport = async () => {
     try {
-      setIsLoading(true)
-      const response = await apiPost({
-        path: "/categories/export",
-        requestBody: {
-          sortBy: "modified_datetime",
-          order: "DESC",
-          search: searchTerm || "",
-        },
-        responseType: "blob",
-      });
-
-      const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "exported_report.xlsx";
-      a.click();
-      a.remove();
+      setIsExporting(true);
+      const response = await apiPost({ path: '/categories/export', requestBody: { sortBy: 'modified_datetime', order: 'DESC', search: searchTerm || '' }, responseType: 'blob' });
+      const url = URL.createObjectURL(new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'categories.xlsx';
+      anchor.click();
+      anchor.remove();
       URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("API Error:", err);
+    } catch (error) {
+      console.error('Category export failed:', error);
     } finally {
-      setIsLoading(false)
+      setIsExporting(false);
     }
   };
 
-  // Delete category with confirmation
-  // const handleDeleteClick = async (categoryId) => {
-  //   Swal.fire({
-  //     title: 'Are you sure?',
-  //     text: 'This action cannot be undone.',
-  //     icon: 'warning',
-  //     showCancelButton: true,
-  //     confirmButtonText: 'Yes, delete it!',
-  //     cancelButtonText: 'No, cancel!',
-  //     confirmButtonColor: theme.palette.error.main,
-  //     cancelButtonColor: theme.palette.grey[600],
-  //   }).then(async (result) => {
-  //     if (result.isConfirmed) {
-  //       try {
-  //         const response = await apiPost({
-  //           path: '/categories/delete',
-  //           requestBody: { id: categoryId },
-  //         });
-  //         if (response.data.status === 200) {
-  //           showAlterToast({
-  //             icon: 'success',
-  //             title: 'Category has been deleted.',
-  //           });
-  //           setPage(1); // Reset to first page after deletion
-  //         } else {
-  //           showAlterToast({
-  //             icon: 'error',
-  //             title: 'Failed to delete the category.',
-  //           });
-  //         }
-  //       } catch (error) {
-  //         showAlterToast({
-  //           icon: 'error',
-  //           title: 'There was an error deleting the category.',
-  //         });
-  //         console.error('Error deleting category:', error);
-  //       }
-  //     }
-  //   });
-  // };
+  const handleStatusChange = (category) => (event) => {
+    const homeStatus = event.target.checked;
+    confirmDialog({ title: 'Do you want to change the status?', text: 'This action will update the category status.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, change it!', cancelButtonText: 'No, cancel!' }).then(async (result) => {
+      if (!result.isConfirmed) return;
+      try {
+        const response = await apiPost({ path: '/categories/update', requestBody: { id: category.id, homeStatus } });
+        if (response.data.status !== 200) throw new Error(response.data?.message || 'Could not update category status.');
+        showAlterToast({ icon: 'success', title: 'Category status updated successfully!' });
+        onRefresh();
+      } catch (error) {
+        showAlterToast({ icon: 'error', title: error.response?.data?.message || error.message || 'Could not update category status.' });
+      }
+    });
+  };
+
+  const toolbar = (
+    <>
+      <Button variant="outlined" onClick={handleExport} disabled={isExporting} startIcon={isExporting ? <span /> : <DownloadIcon sx={{ fontSize: 17 }} />} sx={{ height: 38, px: 1.75, borderRadius: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap', borderColor: '#d9dfe5', color: '#43505d', bgcolor: '#fff' }}>{isExporting ? 'Exporting...' : 'Export'}</Button>
+      <TextField size="small" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search categories..." inputProps={{ 'aria-label': 'Search categories' }} sx={{ width: { xs: '100%', sm: 260 }, '& .MuiOutlinedInput-root': { height: 38, borderRadius: 3, bgcolor: '#fff', fontSize: '12px', color: '#17212e', '& .MuiOutlinedInput-notchedOutline': { borderColor: '#dce1e6' }, '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#9ba6b2' }, '&.Mui-focused': { boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}` }, '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main', borderWidth: '1.5px' } }, '& .MuiInputBase-input': { py: 0 }, '& .MuiInputBase-input::placeholder': { color: '#9ba6b2', opacity: 1 } }} InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17, color: '#9ba6b2' }} /></InputAdornment> }} />
+      <Button variant="contained" startIcon={<AddIcon />} onClick={onAdd} sx={{ height: 38, minWidth: { xs: '100%', sm: 120 }, px: 1.75, borderRadius: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap' }}>Add new</Button>
+    </>
+  );
 
   return (
-    <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      {/* Header Section */}
-      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item xs={12} sm="auto">
-          <Typography variant="h6" color="textPrimary">
-            Category List
-          </Typography>
-        </Grid>
-
-        <Grid
-          item
-          xs={12}
-          sm="auto"
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            gap: { xs: 1.5, sm: 0 },
-          }}
-        >
-          <MSearchField
-            value={searchTerm}
-            onChange={handleSearchChange}
-            placeholder="Search by name"
-            fullWidth
-          />
-
-          <LoadingButton
-              variant="outlined"
-              isLoading={isLoading}
-              text="Export"
-              prefixIcon={DownloadIcon}
-              onClick={handleExport}
-              sx={{
-                marginLeft: { xs: 0, sm: 2 },
-                paddingRight: 2,
-                display: 'flex',
-                height: '36px',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: { xs: '100%', sm: '130px' },
-                fontWeight: theme.typography.button.fontWeight,
-                fontSize: theme.typography.button.fontSize,
-              }}
-          />
-        </Grid>
-      </Grid>
-
-      {/* Table Section */}
-      <Box sx={{ marginTop: 2 }}>
-        <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', minWidth: 650, borderCollapse: 'collapse' }}>
-            <thead style={{ backgroundColor: '#f4f4f4' }}>
-              <tr>
-                <th style={{ padding: '10px', width: '7%', textAlign: 'center', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
-                  ID
-                </th>
-                <th style={{ padding: '10px', width: '20%', textAlign: 'center', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
-                  Category Image
-                </th>
-                <th style={{ padding: '10px', width: '24%', textAlign: 'left', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
-                  Name
-                </th>
-                <th style={{ padding: '10px', width: '16%', textAlign: 'left', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
-                  Priority
-                </th>
-                <th style={{ padding: '10px', width: '15%', textAlign: 'left', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
-                  Home Category Status
-                </th>
-                <th style={{ padding: '10px', width: '15%', textAlign: 'center', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredOrders.length === 0 ? (
-                <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
-                    <Box sx={{ textAlign: 'center' }}>
-                      <img
-                        src={NoData}
-                        alt="No Data"
-                        style={{ width: '135px', marginBottom: '5px', marginTop: '5px' }}
-                      />
-                      <Typography variant="body2" color="textSecondary">
-                        No Data Found
-                      </Typography>
-                    </Box>
-                  </td>
-                </tr>
-              ) : (
-                filteredOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td style={{ padding: '12px', paddingLeft: '35px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>
-                      {order.id}
-                    </td>
-                    <td style={{ padding: '12px', textAlign: 'center', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>
-                      <img
-                        src={order.categoryImage}
-                        alt="Category"
-                        style={{
-                          width: '50px',
-                          height: '50px',
-                          objectFit: 'cover',
-                          borderRadius: '4px',
-                        }}
-                      />
-                    </td>
-                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>
-                      {order.name}
-                    </td>
-                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>
-                      {order.priority}
-                    </td>
-                    <td style={{ padding: '12px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize }}>
-                      {order.homeCategoryStatus}
-                    </td>
-                    <td style={{ padding: '12px', textAlign: 'center', borderBottom: '1px solid #f0f0f0' }}>
-                    {/* <IconButton
-                      color="primary"
-                      sx={{ marginRight: 1, '&:focus': { outline: 'none' } }}
-                      onClick={() => navigate(`/category-setup/category/edit-category/${order.id}`, {
-                        state: { category: order }
-                      })}
-                    >
-                      <EditIcon />
-                    </IconButton> */}
-                      <Button
-                        variant="outlined" 
-                        size="small" 
-                        color="primary" 
-                        sx={{ marginRight: 1, '&:focus': { outline: 'none' } }}
-                        onClick={() => navigate(`/category-setup/category/edit-category/${order.id}`, {
-                          state: { category: order }
-                        })}
-                      >
-                        Edit
-                      </Button>
-                      {/* <IconButton
-                        color="error"
-                        sx={{ '&:focus': { outline: 'none' } }}
-                        onClick={() => handleDeleteClick(order.id)}
-                      >
-                        <DeleteIcon />
-                      </IconButton> */}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </Box>
-
-        {/* Pagination Section */}
-        {filteredOrders.length > 0 && (
-          <Pagination
-            count={totalPages}
-            page={page}
-            onChange={(_, newPage) => setPage(newPage)}
-            color="primary"
-            size="large"
-            sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
-          />
-        )}
-      </Box>
-    </Box>
+    <CategorySetupTable title="Category List" countLabel={`${totalCount} ${totalCount === 1 ? 'category' : 'categories'}`} toolbar={toolbar} columns={COLUMNS} loading={loading} page={page} totalPages={totalPages} onPageChange={setPage} footerText={`Showing ${filteredCategories.length} of ${totalCount} categories · Page ${page} of ${Math.max(totalPages, 1)}`}>
+      {filteredCategories.length ? filteredCategories.map((category) => {
+        const banner = getPrimaryBanner(category.banners);
+        const bannerUrl = getMediaUrl(banner?.image);
+        return (
+          <TableRow key={category.id} hover sx={{ transition: 'background-color 0.15s ease', '&:hover': { bgcolor: '#f7fbfc' } }}>
+            <TableCell sx={{ fontVariantNumeric: 'tabular-nums' }}>{category.id}</TableCell>
+            <TableCell>{category.categoryImage ? <Box component="img" src={category.categoryImage} alt={`${category.name} logo`} sx={{ width: 36, height: 36, objectFit: 'cover', borderRadius: '50%', border: '1px solid #e4e8ed', display: 'block' }} /> : <Box aria-label={`${category.name} has no logo`} sx={{ width: 36, height: 36, border: '1px solid #e4e8ed', borderRadius: '50%', bgcolor: 'action.hover' }} />}</TableCell>
+            <TableCell>{bannerUrl ? <Box component="img" src={bannerUrl} alt={`${category.name} banner`} sx={{ width: 72, height: 36, objectFit: 'cover', borderRadius: 1, display: 'block' }} /> : <Box sx={{ width: 88, height: 30, display: 'grid', placeItems: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 1, color: 'text.secondary', fontSize: '10px' }}>No banner</Box>}</TableCell>
+            <TableCell sx={{ fontWeight: 600, color: '#253444' }}>{category.name}</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 600, color: '#17212e', fontVariantNumeric: 'tabular-nums' }}>{category.priority}</TableCell>
+            <TableCell align="center"><Switch size="small" checked={Boolean(category.homeStatus)} onChange={handleStatusChange(category)} color="primary" inputProps={{ 'aria-label': `Toggle ${category.name} status` }} /></TableCell>
+            <TableCell align="center"><IconButton size="small" color="primary" onClick={() => onEdit(category)} aria-label={`Edit ${category.name}`}><EditIcon fontSize="small" /></IconButton></TableCell>
+          </TableRow>
+        );
+      }) : <TableRow><TableCell colSpan={COLUMNS.length} align="center" sx={{ py: 5, color: '#85919d' }}><Typography sx={{ fontSize: '14px', fontWeight: 600, color: '#17212e' }}>No categories found</Typography><Typography sx={{ fontSize: '12px', color: '#85919d' }}>Try adjusting your search criteria to find matching categories.</Typography></TableCell></TableRow>}
+    </CategorySetupTable>
   );
 }
 
 CategoryList.propTypes = {
   categories: PropTypes.array.isRequired,
+  loading: PropTypes.bool.isRequired,
   page: PropTypes.number.isRequired,
   setPage: PropTypes.func.isRequired,
   totalPages: PropTypes.number.isRequired,
+  totalCount: PropTypes.number.isRequired,
+  onAdd: PropTypes.func.isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onRefresh: PropTypes.func.isRequired,
 };
 
 export default CategoryList;

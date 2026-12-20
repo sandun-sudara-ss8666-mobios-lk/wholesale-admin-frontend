@@ -32,6 +32,7 @@ export const PromotionFloatingTrigger = ({
     onClick,
     selectedColorPalette,
     isPreview = false,
+    bottomOffset = 0,
 }) => {
     const iconSrc =
         config?.floatingIcon?.preview ||
@@ -44,7 +45,7 @@ export const PromotionFloatingTrigger = ({
     const positionStyles = isPreview
         ? {
               position: "absolute",
-              bottom: 20,
+              bottom: 20 + bottomOffset,
               ...(position === "bottom-left" ? { left: 20 } : { right: 20 }),
               zIndex: 10,
           }
@@ -105,6 +106,7 @@ PromotionFloatingTrigger.propTypes = {
     onClick: PropTypes.func,
     selectedColorPalette: PropTypes.object,
     isPreview: PropTypes.bool,
+    bottomOffset: PropTypes.number,
 };
 
 export default PromotionFloatingTrigger;

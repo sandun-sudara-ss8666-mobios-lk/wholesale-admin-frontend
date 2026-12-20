@@ -1,27 +1,46 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Box, Grid, Typography } from "@mui/material";
+import { Provider, useDispatch, useSelector, useStore } from "react-redux";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+    Box,
+    Button,
+    IconButton,
+    Stack,
+    Tooltip,
+    Typography,
+    useMediaQuery,
+} from "@mui/material";
+import DesktopWindowsOutlinedIcon from "@mui/icons-material/DesktopWindowsOutlined";
+import PhoneIphoneOutlinedIcon from "@mui/icons-material/PhoneIphoneOutlined";
+import CloseIcon from "@mui/icons-material/Close";
+import TuneIcon from "@mui/icons-material/Tune";
+import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
+import ReusableDrawer from "../../../components/Drawer/ReusableDrawer.jsx";
+import StorefrontPreview from "../../../components/Template/ThemeCustomization/StorefrontPreview.jsx";
+import { selectCustomPages } from "../../../reducers/pagesReducer.js";
+import { DEFAULT_PAGES } from "./templatePageRegistry.js";
+import EditDynamicPageCom from "../../../components/Template/DynamicPage/EditDynamicPageCom.jsx";
 import { TemplateColorPalettes } from "../../../utils/constant";
-import { createIcon } from "../../../utils/iconHelper";
-import { templateImageMap } from "./templateImageMap";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { setAllThemeData, setSelectedPalette, } from "../../../reducers/palletteReducer";
 import ColorPaletteSelector from "../../../components/Template/ThemeCustomization/ColorPaletteSelector.jsx";
 import FontSettingSection from "../../../components/Template/ThemeCustomization/FontSettingSection.jsx";
 import ButtonSettingSection from "../../../components/Template/ThemeCustomization/ButtonSettingSection.jsx";
 import CaptchaSettingSection from "../../../components/Template/ThemeCustomization/CaptchaSettingSection.jsx";
-import { apiGet } from "../../../api/apiManager";
 import TemplateService from "../../../service/TemplateService.js";
-import templateService from "../../../service/TemplateService.js";
-import LoadingButton from "@mui/lab/LoadingButton";
 import LogoSettingSection from "../../../components/Template/ThemeCustomization/LogoSettingSection.jsx";
 import PromotionSettingSection from "../../../components/Template/ThemeCustomization/PromotionSettingSection.jsx";
 import WhatsAppSettingSection from "../../../components/Template/ThemeCustomization/WhatsAppSettingSection.jsx";
+import WhatsAppFloatingTrigger from "../../../components/Template/ThemeCustomization/WhatsAppFloatingTrigger.jsx";
+import PromotionFloatingTrigger from "../../../components/Template/PromotionPopup/PromotionFloatingTrigger.jsx";
+import { createDefaultPromotionConfig } from "../../../components/Template/PromotionPopup/promotionPopupDefaults.js";
 import ImageService from "../../../service/ImageService.js";
 import VenderService from "../../../service/VendorService.js";
 import { showAlterToast } from "../../../utils/swalHelper.js";
 import getTemplateName from "../../../utils/getTemplateName.js";
 import { normalizeLogoSettings } from "../../../utils/logoSettings.js";
+
+const DRAWER_WIDTH = 560;
+const WIDE_PREVIEW = "@container editor (min-width: 800px)";
 
 // Default font settings tailored to template and palette
 const getDefaultFontSettings = (templateName, palette) => {
@@ -103,8 +122,27 @@ const DEFAULT_WHATSAPP_SETTINGS = {
     phone_number: "",
 };
 
+const createPreviewStore = (initialState) => {
+    let state = initialState;
+    const listeners = new Set();
+
+    return {
+        getState: () => state,
+        dispatch: (action) => action,
+        subscribe: (listener) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+        },
+        setState: (nextState) => {
+            state = nextState;
+            listeners.forEach((listener) => listener());
+        },
+    };
+};
+
 function ThemeCustomization() {
     const vendorId = useSelector((state) => state.auth?.userData?.id);
+    const reduxStore = useStore();
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const { templateId } = useParams();
@@ -178,13 +216,77 @@ function ThemeCustomization() {
     const [whatsAppFloatingSettings, setWhatsAppFloatingSettings] = useState(
         reduxWhatsAppSettings || DEFAULT_WHATSAPP_SETTINGS
     );
+    const [promotionPreviewConfig, setPromotionPreviewConfig] = useState(
+        createDefaultPromotionConfig
+    );
     const [vendorWhatsAppNumber, setVendorWhatsAppNumber] = useState("");
 
     const [initialSettings, setInitialSettings] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const narrowScreen = useMediaQuery((theme) => theme.breakpoints.down("md"));
+    const shortScreen = useMediaQuery("(max-height: 500px)");
+    const sideNavigation = shortScreen ? "@container editor (min-width: 440px)" : WIDE_PREVIEW;
+    const toolbarHeight = shortScreen ? 44 : 60;
+    const [deviceChoice, setDeviceChoice] = useState(null);
+    const previewDevice = deviceChoice ?? (narrowScreen ? "mobile" : "desktop");
+    const [selectedPreviewPage, setSelectedPreviewPage] = useState(DEFAULT_PAGES[0]);
 
     const [loading, setLoading] = useState(false);
-    const currentImages = templateImageMap[location.state?.id] || templateImageMap[templateId] || templateImageMap[1] || {};
+    const customPages = useSelector(selectCustomPages);
+    const previewPages = useMemo(() => {
+        const defaultPages = promotionSettings?.is_active
+            ? DEFAULT_PAGES
+            : DEFAULT_PAGES.filter((page) => page.component !== "EditPromotionPopupCom");
+        const customPageEntries = (Array.isArray(customPages) ? customPages : []).map((page) => ({
+            ...page,
+            ComponentRef: EditDynamicPageCom,
+            isCustomPage: true,
+        }));
+        return [...defaultPages, ...customPageEntries];
+    }, [customPages, promotionSettings?.is_active]);
+    const previewStoreRef = useRef(null);
+    if (!previewStoreRef.current) {
+        previewStoreRef.current = createPreviewStore(reduxStore.getState());
+    }
+
+    useEffect(() => {
+        const state = reduxStore.getState();
+        previewStoreRef.current.setState({
+            ...state,
+            basic: {
+                ...state.basic,
+                selectedPalette: selectedColorPalette,
+                fontSettings,
+                headerData,
+                buttonSettings,
+                footerData,
+                captchaSettings,
+                logoSettings,
+                promotionSettings,
+                whatsAppFloatingSettings,
+            },
+        });
+    }, [
+        reduxStore,
+        vendorId,
+        customPages,
+        selectedColorPalette,
+        fontSettings,
+        headerData,
+        buttonSettings,
+        footerData,
+        captchaSettings,
+        logoSettings,
+        promotionSettings,
+        whatsAppFloatingSettings,
+    ]);
+
+    useEffect(() => {
+        if (!previewPages.some((page) => page.id === selectedPreviewPage?.id)) {
+            setSelectedPreviewPage(previewPages[0] || null);
+        }
+    }, [previewPages, selectedPreviewPage?.id]);
 
     const handlePromotionSettingChange = (field, value) => {
         setPromotionSettings((prev) => ({
@@ -201,9 +303,7 @@ function ThemeCustomization() {
     };
 
     const handleColorPaletteSelect = (palette) => {
-        // Set the selected palette in local state
         setSelectedColorPalette(palette);
-        dispatch(setSelectedPalette(palette));
 
         // When user chooses a palette, update font colors to match the new palette
         // and do not retain font colors from other palettes
@@ -246,13 +346,6 @@ function ThemeCustomization() {
         }));
     };
 
-    const handleHeaderChange = (field, value) => {
-        setHeaderData((prev) => ({
-            ...prev,
-            [field]: value,
-        }));
-    };
-
     const handleButtonSettingChange = (buttonType, setting, value) => {
         if (setting === null) {
             // Handle global button settings
@@ -272,26 +365,6 @@ function ThemeCustomization() {
         }
     };
 
-    const handleFooterChange = (field, subField, value) => {
-        if (subField === null) {
-            // Handle direct field updates
-            setFooterData((prev) => ({
-                ...prev,
-                [field]: value,
-            }));
-        } else {
-            // Handle nested field updates
-            setFooterData((prev) => ({
-                ...prev,
-                [field]: {
-                    ...prev[field],
-                    [subField]: value,
-                },
-            }));
-        }
-    };
-
-    // Handler for captcha settings
     const handleCaptchaSettingChange = (field, value) => {
         setCaptchaSettings((prev) => ({
             ...prev,
@@ -299,23 +372,42 @@ function ThemeCustomization() {
         }));
     };
 
-    // Handler to check sample captcha from backend
-    const handleCheckCaptcha = async () => {
+    const handleResetChanges = () => {
+        const settingsToRestore = initialSettings || {
+            selectedPalette: colorPalettes[0] || null,
+            fontSettings: getDefaultFontSettings(templateName, colorPalettes[0]),
+            headerData: DEFAULT_HEADER_DATA,
+            buttonSettings: DEFAULT_BUTTON_SETTINGS,
+            footerData: DEFAULT_FOOTER_DATA,
+            captchaSettings: DEFAULT_CAPTCHA_SETTINGS,
+            logoSettings: DEFAULT_LOGO_SETTINGS,
+            promotionSettings: DEFAULT_PROMOTION_SETTINGS,
+            whatsAppFloatingSettings: DEFAULT_WHATSAPP_SETTINGS,
+        };
 
-        try {
-            // Replace with your actual backend API endpoint and request
-            const response = await apiGet({
-                path: "/captcha/sample",
-                requestBody: captchaSettings,
-            });
-            // Assume response.data contains a captcha image URL or SVG
-            return response.data?.captchaImage || "No captcha returned";
-        } catch (error) {
-            return "Error fetching captcha";
-        }
+        setSelectedColorPalette(settingsToRestore.selectedPalette || colorPalettes[0] || null);
+        setFontSettings(settingsToRestore.fontSettings || getDefaultFontSettings(templateName, colorPalettes[0]));
+        setHeaderData(settingsToRestore.headerData || DEFAULT_HEADER_DATA);
+        setButtonSettings(settingsToRestore.buttonSettings || DEFAULT_BUTTON_SETTINGS);
+        setFooterData(settingsToRestore.footerData || DEFAULT_FOOTER_DATA);
+        setCaptchaSettings(settingsToRestore.captchaSettings || DEFAULT_CAPTCHA_SETTINGS);
+        setLogoSettings(normalizeLogoSettings(settingsToRestore.logoSettings || DEFAULT_LOGO_SETTINGS));
+        setPromotionSettings(settingsToRestore.promotionSettings || DEFAULT_PROMOTION_SETTINGS);
+        setWhatsAppFloatingSettings(
+            settingsToRestore.whatsAppFloatingSettings || DEFAULT_WHATSAPP_SETTINGS
+        );
     };
 
     const handleSaveChanges = async () => {
+        setIsSaving(true);
+        try {
+            await saveTheme();
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const saveTheme = async () => {
         const headerDataCopy = { ...headerData };
         delete headerDataCopy.logoPreview;
 
@@ -336,7 +428,7 @@ function ThemeCustomization() {
         const finalTableId = tableId || location.state?.tableId || location.state?.id || (Number(templateId) && !isNaN(Number(templateId)) ? Number(templateId) : null) || backendTemplateId;
 
         try {
-            await templateService.setTemplate({
+            await TemplateService.setTemplate({
                 vendor_id: vendorId,
                 template_id: finalTableId,
             });
@@ -344,97 +436,92 @@ function ThemeCustomization() {
             console.log("setTemplate error:", error.message);
         }
 
-        setIsSaving(true);
+        const activeWhatsAppPhone =
+            whatsAppFloatingSettings?.phone_number || vendorWhatsAppNumber || "";
+        const finalWhatsAppSettings = {
+            ...whatsAppFloatingSettings,
+            phone_number: activeWhatsAppPhone,
+        };
+
+        // Exclude footer data from main theme data - footer goes to "home" section separately
+        const mainThemeData = {
+            selectedPalette: selectedColorPalette || tempColor,
+            fontSettings,
+            headerData: headerDataCopy,
+            buttonSettings,
+            captchaSettings,
+            logoSettings: { ...savedLogoSettings, logo },
+            promotionSettings,
+            whatsAppFloatingSettings: finalWhatsAppSettings,
+        };
+
+        const themeDataList = Object.entries(mainThemeData).map(
+            ([key, value]) => {
+                return {
+                    [key]: { ...value },
+                };
+            }
+        );
+
+        let response = null;
         try {
-            const activeWhatsAppPhone =
-                whatsAppFloatingSettings?.phone_number || vendorWhatsAppNumber || "";
-            const finalWhatsAppSettings = {
-                ...whatsAppFloatingSettings,
-                phone_number: activeWhatsAppPhone,
-            };
+            response = await TemplateService.templateSave({
+                name: "page_theme_configuration",
+                path: "main",
+                vendor_id: vendorId,
+                template_id: finalTableId,
+                preview_image: null,
+                components: themeDataList,
+            });
+        } catch (saveError) {
+            console.warn("templateSave error:", saveError?.response?.data || saveError.message);
+        }
 
-            // Exclude footer data from main theme data - footer goes to "home" section separately
-            const mainThemeData = {
-                selectedPalette: selectedColorPalette || tempColor,
-                fontSettings,
-                headerData: headerDataCopy,
-                buttonSettings,
-                captchaSettings,
-                logoSettings: { ...savedLogoSettings, logo },
-                promotionSettings,
-                whatsAppFloatingSettings: finalWhatsAppSettings,
-            };
+        // Keep all data for Redux store (including footer data)
+        const allThemeData = {
+            selectedPalette: selectedColorPalette || tempColor,
+            fontSettings,
+            headerData: headerDataCopy,
+            buttonSettings,
+            footerData,
+            captchaSettings,
+            logoSettings: savedLogoSettings,
+            promotionSettings,
+            whatsAppFloatingSettings: finalWhatsAppSettings,
+        };
 
-            const themeDataList = Object.entries(mainThemeData).map(
-                ([key, value]) => {
-                    return {
-                        [key]: { ...value },
-                    };
-                }
-            );
-
-            let response = null;
-            try {
-                response = await TemplateService.templateSave({
-                    name: "page_theme_configuration",
-                    path: "main",
-                    vendor_id: vendorId,
-                    template_id: finalTableId,
-                    preview_image: null,
-                    components: themeDataList,
-                });
-            } catch (saveError) {
-                console.warn("templateSave error:", saveError?.response?.data || saveError.message);
-            }
-
-            // Keep all data for Redux store (including footer data)
-            const allThemeData = {
-                selectedPalette: selectedColorPalette || tempColor,
-                fontSettings,
-                headerData: headerDataCopy,
-                buttonSettings,
-                footerData,
-                captchaSettings,
-                logoSettings: savedLogoSettings,
-                promotionSettings,
-                whatsAppFloatingSettings: finalWhatsAppSettings,
-            };
-
-            if (response?.status == 201 || response?.status == 200) {
-                showAlterToast({
-                    icon: "success",
-                    title: "Theme changes saved successfully",
-                });
-                dispatch(setAllThemeData(allThemeData));
-                navigate(`/template-theme/${templateId}/edit-template`, {
-                    state: {
-                        templateId: templateId,
-                        tableId: finalTableId,
-                        id: finalTableId,
-                        tempId: tempId,
-                        backendTemplateId: finalTableId,
-                        selectedColorPalette: selectedColorPalette,
-                        selectedTheme: selectedTheme,
-                        color: selectedColorPalette || tempColor,
-                        templateType: "Login",
-                        fontSettings,
-                        headerData,
-                        buttonSettings,
-                        footerData,
-                        captchaSettings,
-                        logoSettings: savedLogoSettings,
-                        promotionSettings,
-                        whatsAppFloatingSettings: finalWhatsAppSettings,
-                    },
-                });
-            } else {
-                showAlterToast({
-                    icon: "error",
-                    title: response?.data?.message || "Failed to save theme configuration",
-                });
-            }
-        } finally {
-            setIsSaving(false);
+        if (response?.status == 201 || response?.status == 200) {
+            showAlterToast({
+                icon: "success",
+                title: "Theme changes saved successfully",
+            });
+            dispatch(setAllThemeData(allThemeData));
+            navigate(`/template-theme/${templateId}/edit-template`, {
+                state: {
+                    templateId: templateId,
+                    tableId: finalTableId,
+                    id: finalTableId,
+                    tempId: tempId,
+                    backendTemplateId: finalTableId,
+                    selectedColorPalette: selectedColorPalette,
+                    selectedTheme: selectedTheme,
+                    color: selectedColorPalette || tempColor,
+                    templateType: "Login",
+                    fontSettings,
+                    headerData,
+                    buttonSettings,
+                    footerData,
+                    captchaSettings,
+                    logoSettings: savedLogoSettings,
+                    promotionSettings,
+                    whatsAppFloatingSettings: finalWhatsAppSettings,
+                },
+            });
+        } else {
+            showAlterToast({
+                icon: "error",
+                title: response?.data?.message || "Failed to save theme configuration",
+            });
         }
     };
 
@@ -501,6 +588,40 @@ function ThemeCustomization() {
                 );
 
             const isCurrentTemplate = isPublishedTemplate || isSavedForThisTemplate;
+
+            let currentPromotionPreviewConfig = createDefaultPromotionConfig();
+            if (vendorId) {
+                try {
+                    const promotionResponse = await TemplateService.templateView({
+                        vendor_id: vendorId,
+                        path: "promotion-popup",
+                    });
+                    const promotionComponents =
+                        promotionResponse?.data?.data?.components || [];
+                    const promotionComponent = promotionComponents.find(
+                        (component) =>
+                            component.type === "PromotionPopup" ||
+                            component.name === "PromotionPopup"
+                    );
+                    if (promotionComponent?.props) {
+                        const defaultConfig = createDefaultPromotionConfig();
+                        currentPromotionPreviewConfig = {
+                            ...defaultConfig,
+                            ...promotionComponent.props,
+                            floatingIcon: {
+                                ...defaultConfig.floatingIcon,
+                                ...(promotionComponent.props.floatingIcon || {}),
+                            },
+                        };
+                    }
+                } catch (error) {
+                    console.warn(
+                        "Could not load the saved promotion preview icon:",
+                        error.message
+                    );
+                }
+            }
+            setPromotionPreviewConfig(currentPromotionPreviewConfig);
 
             if (data) {
                 const components = data.components || [];
@@ -612,126 +733,359 @@ function ThemeCustomization() {
         fetchThemeDate();
     }, []);
 
-    return (
-        <Box
-            sx={{
-                minWidth: "100%",
-                minHeight: "100%",
-                padding: 0,
-                paddingX: { xs: 2 },
-            }}
-        >
-            {/* Header Section */}
-            <Grid container spacing={2} sx={{ pt: 3, pb: 3 }}>
-                <Grid item xs={12}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        {createIcon("grommet-icons:select", { fontSize: 28 })()}
-                        <Typography variant="h5">Basic Changes</Typography>
-                    </Box>
-                </Grid>
-            </Grid>
+    const renderPagePreview = (page) => {
+        const PageComponent = page?.ComponentRef;
+        if (!PageComponent) return null;
 
-            {/* Main Grid Layout */}
-            <Grid container spacing={3}>
-                <Grid item xs={12}>
-                    {/* Use the existing ColorPaletteSelector component */}
-                    <ColorPaletteSelector
-                        colorPalettes={colorPalettes}
-                        selectedColorPalette={selectedColorPalette}
-                        onColorPaletteSelect={handleColorPaletteSelect}
-                        title="Select Color Palette"
-                        loading={loading}
-                        allowCustomPalette={true}
-                    />
-
-                    {/* Font Setting Section - Using separate component */}
-                    <Box sx={{ mt: 3 }}>
-                        <FontSettingSection
-                            fontSettings={fontSettings}
-                            onFontChange={handleFontChange}
-                            selectedColorPalette={selectedColorPalette}
-                            loading={loading}
-                        />
-                    </Box>
-
-                    {/* Logo and Promotion Settings Section in one row */}
-                    <Grid container spacing={3} sx={{ mt: 1 }}>
-                        <Grid item xs={12} md={6}>
-                            <LogoSettingSection
-                                logoSettings={logoSettings}
-                                setLogoSettings={setLogoSettings}
-                                loading={loading}
-                            />
-                        </Grid>
-                        <Grid item xs={12} md={6}>
-                            <PromotionSettingSection
-                                promotionSettings={promotionSettings}
-                                onPromotionSettingChange={handlePromotionSettingChange}
-                                loading={loading}
-                            />
-                        </Grid>
-                        {/* WhatsApp Floating Icon Settings Section */}
-                        <Grid item xs={12}>
-                            <WhatsAppSettingSection
-                                whatsAppFloatingSettings={whatsAppFloatingSettings}
-                                onWhatsAppSettingChange={handleWhatsAppSettingChange}
-                                vendorWhatsAppNumber={vendorWhatsAppNumber}
-                                vendorId={vendorId}
-                                loading={loading}
-                            />
-                        </Grid>
-                    </Grid>
-
-                    {/* Footer Section - Using separate component */}
-                    {/* <Box sx={{ mt: 3 }}>
-            <FooterSection
-              footerData={footerData}
-              onFooterChange={handleFooterChange}
+        return (
+            <PageComponent
+                selectedColorPalette={selectedColorPalette}
+                isEditMode={false}
+                setIsEditMode={() => {}}
+                templateId={templateId}
+                pageName={page.name}
+                path={page.path}
+                promotionSettings={promotionSettings}
+                whatsAppFloatingSettings={whatsAppFloatingSettings}
             />
-          </Box> */}
+        );
+    };
+    const isStorefrontPage = ![
+        "EditPromotionPopupCom",
+        "EditLoginCom",
+        "EditSignupCom",
+    ].includes(selectedPreviewPage?.component);
+    const whatsappPosition =
+        whatsAppFloatingSettings?.position || DEFAULT_WHATSAPP_SETTINGS.position;
+    const promotionPosition =
+        promotionPreviewConfig?.floatingIcon?.position || "bottom-right";
+    const floatingIconsOverlap =
+        promotionSettings?.is_active &&
+        whatsAppFloatingSettings?.is_active &&
+        whatsappPosition === promotionPosition;
+    const isProductPreview = selectedPreviewPage?.component === "EditProductCom";
 
-                    {/* Save Changes Button */}
-                    <Box
-                        sx={{ display: "flex", justifyContent: "flex-end", mt: 4, mb: 3 }}
+    return (
+        <Box sx={{ height: "100%", containerType: "inline-size" }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    height: "100%",
+                    minHeight: shortScreen ? 256 : 440,
+                    gap: shortScreen ? 1 : 1.5,
+                    p: shortScreen ? 1 : { xs: 1.5, md: 2 },
+                    container: "editor / inline-size",
+                    // Keep the live preview visible alongside the drawer when there's room.
+                    "@container (min-width: 1020px)": {
+                        mr: isSettingsOpen ? `${DRAWER_WIDTH}px` : 0,
+                    },
+                }}
+            >
+                <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+                    <Stack direction="row" alignItems="center" gap={1.25}>
+                        <PaletteOutlinedIcon
+                            color="primary"
+                            sx={{ display: "none", [WIDE_PREVIEW]: { display: "block" }, fontSize: 28 }}
+                        />
+                        <Box>
+                            <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: { xs: "1.125rem", sm: "1.25rem" } }}>
+                                Basic Changes
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ display: "none", [WIDE_PREVIEW]: { display: "block" } }}
+                            >
+                                Preview your theme updates across your storefront pages.
+                            </Typography>
+                        </Box>
+                    </Stack>
+                    <Button
+                        variant="contained"
+                        startIcon={isSettingsOpen ? <CloseIcon /> : <TuneIcon />}
+                        onClick={() => setIsSettingsOpen((open) => !open)}
+                        aria-expanded={isSettingsOpen}
+                        sx={{ flexShrink: 0, px: { xs: 1.25, sm: 2 } }}
                     >
-                        <LoadingButton
-                            variant="contained"
-                            onClick={handleSaveChanges}
-                            loading={isSaving}
-                            sx={{
-                                width: { xs: "100%", sm: "auto" },
-                                backgroundColor: "#00bcd4",
-                                color: "white",
-                                px: 4,
-                                py: 1,
-                                "&:hover": {
-                                    backgroundColor: "#00acc1",
-                                },
-                            }}
-                        >
-                            Save Changes
-                        </LoadingButton>
-                    </Box>
-                </Grid>
-            </Grid>
+                        {isSettingsOpen ? "Close settings" : "Customize"}
+                    </Button>
+                </Stack>
 
-            {/* Bottom right dimension indicator */}
-            {/* <Box
-        sx={{
-          position: "fixed",
-          bottom: 20,
-          right: 20,
-          backgroundColor: "#2196f3",
-          color: "white",
-          px: 2,
-          py: 1,
-          borderRadius: 1,
-          fontSize: "16px",
-          fontWeight: 600,
-        }}
-      >
-        362 ?? 286.33
-      </Box> */}
+                <Provider store={previewStoreRef.current}>
+                    <Box
+                        sx={{
+                            display: "grid",
+                            flex: 1,
+                            minHeight: 0,
+                            gridTemplateColumns: "minmax(0, 1fr)",
+                            gridTemplateRows: "auto minmax(0, 1fr)",
+                            [sideNavigation]: {
+                                gridTemplateColumns: shortScreen ? "140px minmax(0, 1fr)" : "190px minmax(0, 1fr)",
+                                gridTemplateRows: "minmax(0, 1fr)",
+                            },
+                            gap: 1.5,
+                            "& > nav, & > section": {
+                                minWidth: 0,
+                                minHeight: 0,
+                                overflow: "hidden",
+                                border: "1px solid",
+                                borderColor: "divider",
+                                borderRadius: 2,
+                                bgcolor: "background.paper",
+                                display: "flex",
+                                flexDirection: "column",
+                            },
+                        }}
+                    >
+                        <Box component="nav" aria-label="Storefront pages">
+                            <Typography
+                                variant="subtitle2"
+                                fontWeight={700}
+                                sx={{
+                                    display: "none",
+                                    [sideNavigation]: { display: "flex" },
+                                    alignItems: "center",
+                                    minHeight: toolbarHeight,
+                                    px: 2,
+                                    borderBottom: "1px solid",
+                                    borderColor: "divider",
+                                }}
+                            >
+                                Pages
+                            </Typography>
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    gap: 1,
+                                    p: 1,
+                                    overflow: "auto",
+                                    overscrollBehavior: "contain",
+                                    [sideNavigation]: { flexDirection: "column", p: 1.25 },
+                                }}
+                            >
+                                {previewPages.map((page) => {
+                                    const isSelected = selectedPreviewPage?.id === page.id;
+                                    return (
+                                        <Box
+                                            key={`${page.component}-${page.id}`}
+                                            sx={{
+                                                position: "relative",
+                                                width: 116,
+                                                [sideNavigation]: { width: "100%" },
+                                                flexShrink: 0,
+                                                borderRadius: 1.25,
+                                                overflow: "hidden",
+                                                bgcolor: isSelected ? "action.selected" : "background.paper",
+                                            }}
+                                        >
+                                            {!shortScreen && (
+                                                <StorefrontPreview title={`${page.name} thumbnail`} thumbnail>
+                                                    <Suspense fallback={null}>
+                                                        {renderPagePreview(page)}
+                                                    </Suspense>
+                                                </StorefrontPreview>
+                                            )}
+                                            <Typography
+                                                component="button"
+                                                type="button"
+                                                variant="caption"
+                                                noWrap
+                                                title={page.name}
+                                                onClick={() => setSelectedPreviewPage(page)}
+                                                aria-current={isSelected ? "page" : undefined}
+                                                sx={{
+                                                    display: "block",
+                                                    width: "100%",
+                                                    px: 1,
+                                                    py: 0.75,
+                                                    border: 0,
+                                                    bgcolor: "transparent",
+                                                    fontWeight: isSelected ? 700 : 500,
+                                                    color: isSelected ? "primary.main" : "text.primary",
+                                                    "&::after": {
+                                                        content: '""',
+                                                        position: "absolute",
+                                                        inset: 0,
+                                                        border: "2px solid",
+                                                        borderColor: isSelected ? "primary.main" : "divider",
+                                                        borderRadius: 1.25,
+                                                    },
+                                                    "&:hover::after, &:focus-visible::after": {
+                                                        borderColor: "primary.main",
+                                                    },
+                                                }}
+                                            >
+                                                {page.name}
+                                            </Typography>
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                        </Box>
+
+                        <Box component="section" aria-label="Storefront preview">
+                            <Stack
+                                direction="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                gap={1}
+                                sx={{ minHeight: toolbarHeight, px: 1.5, borderBottom: "1px solid", borderColor: "divider" }}
+                            >
+                                <Box sx={{ minWidth: 0 }}>
+                                    <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                        {selectedPreviewPage?.name || "Storefront preview"}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" display={shortScreen ? "none" : "block"}>
+                                        Live preview
+                                    </Typography>
+                                </Box>
+                                <Stack direction="row" gap={0.5} role="group" aria-label="Preview size">
+                                    {[
+                                        ["desktop", "Desktop preview", DesktopWindowsOutlinedIcon],
+                                        ["mobile", "Mobile preview", PhoneIphoneOutlinedIcon],
+                                    ].map(([device, label, Icon]) => (
+                                        <Tooltip key={device} title={label}>
+                                            <IconButton
+                                                aria-label={label}
+                                                aria-pressed={previewDevice === device}
+                                                color={previewDevice === device ? "primary" : "default"}
+                                                onClick={() => setDeviceChoice(device)}
+                                                sx={{ bgcolor: previewDevice === device ? "action.selected" : undefined }}
+                                            >
+                                                <Icon fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
+                                    ))}
+                                </Stack>
+                            </Stack>
+                            <Box sx={{ flex: 1, minHeight: 0, p: { xs: 1, sm: 1.5 }, bgcolor: "grey.100" }}>
+                                <StorefrontPreview
+                                    key={selectedPreviewPage?.id}
+                                    title={`${selectedPreviewPage?.name} storefront preview`}
+                                    mobile={previewDevice === "mobile"}
+                                >
+                                    <Suspense fallback={<Box sx={{ p: 3 }}>Loading page preview…</Box>}>
+                                        {renderPagePreview(selectedPreviewPage)}
+                                    </Suspense>
+                                    {isStorefrontPage && (
+                                        <Box
+                                            aria-hidden="true"
+                                            inert=""
+                                            sx={{
+                                                position: "fixed",
+                                                inset: 0,
+                                                zIndex: 1250,
+                                                pointerEvents: "none",
+                                            }}
+                                        >
+                                            {promotionSettings?.is_active && (
+                                                <PromotionFloatingTrigger
+                                                    config={promotionPreviewConfig}
+                                                    selectedColorPalette={selectedColorPalette}
+                                                    isPreview
+                                                    bottomOffset={floatingIconsOverlap ? 72 : 0}
+                                                />
+                                            )}
+                                            {whatsAppFloatingSettings?.is_active && (
+                                                <WhatsAppFloatingTrigger
+                                                    phoneNumber={
+                                                        whatsAppFloatingSettings?.phone_number ||
+                                                        vendorWhatsAppNumber
+                                                    }
+                                                    position={whatsappPosition}
+                                                    product={
+                                                        isProductPreview &&
+                                                        whatsAppFloatingSettings?.display_on_products
+                                                            ? { name: "Sample Product", price: "LKR 4,500" }
+                                                            : null
+                                                    }
+                                                    isPreview
+                                                    size={46}
+                                                />
+                                            )}
+                                        </Box>
+                                    )}
+                                </StorefrontPreview>
+                            </Box>
+                        </Box>
+                    </Box>
+                </Provider>
+            </Box>
+
+            <ReusableDrawer
+                open={isSettingsOpen}
+                onClose={() => setIsSettingsOpen(false)}
+                anchor={narrowScreen ? "bottom" : "right"}
+                variant="persistent"
+                mode="edit"
+                title="Theme settings"
+                subtitle={shortScreen ? null : "Changes update the preview immediately."}
+                width={narrowScreen ? "100%" : DRAWER_WIDTH}
+                busy={isSaving}
+                keepMounted
+                paperSx={{
+                    height: narrowScreen ? "55dvh" : "100dvh",
+                    overflow: "hidden",
+                    ...(narrowScreen ? { borderLeft: 0, borderTop: "1px solid", borderColor: "divider" } : {}),
+                }}
+                headerSx={{ alignItems: "center", py: shortScreen ? 1 : 2 }}
+                bodySx={{ minHeight: 0, overscrollBehavior: "contain" }}
+                footerSx={{
+                    pt: shortScreen ? 1 : 2,
+                    pb: `max(${shortScreen ? 8 : 16}px, env(safe-area-inset-bottom))`,
+                }}
+                secondaryAction={{ label: "Reset", onClick: handleResetChanges, disabled: loading }}
+                primaryAction={{
+                    label: "Save Changes",
+                    onClick: handleSaveChanges,
+                    loading: isSaving,
+                    disabled: loading,
+                }}
+            >
+                <ColorPaletteSelector
+                    colorPalettes={colorPalettes}
+                    selectedColorPalette={selectedColorPalette}
+                    onColorPaletteSelect={handleColorPaletteSelect}
+                    title="Color palette"
+                    loading={loading}
+                    allowCustomPalette
+                    compact
+                />
+                <FontSettingSection
+                    fontSettings={fontSettings}
+                    onFontChange={handleFontChange}
+                    selectedColorPalette={selectedColorPalette}
+                    loading={loading}
+                />
+                <ButtonSettingSection
+                    buttonSettings={buttonSettings}
+                    onButtonSettingChange={handleButtonSettingChange}
+                    loading={loading}
+                />
+                <CaptchaSettingSection
+                    captchaSettings={captchaSettings}
+                    onCaptchaSettingChange={handleCaptchaSettingChange}
+                    loading={loading}
+                />
+                <LogoSettingSection
+                    logoSettings={logoSettings}
+                    setLogoSettings={setLogoSettings}
+                    loading={loading}
+                />
+                <PromotionSettingSection
+                    promotionSettings={promotionSettings}
+                    onPromotionSettingChange={handlePromotionSettingChange}
+                    loading={loading}
+                />
+                <WhatsAppSettingSection
+                    whatsAppFloatingSettings={whatsAppFloatingSettings}
+                    onWhatsAppSettingChange={handleWhatsAppSettingChange}
+                    vendorWhatsAppNumber={vendorWhatsAppNumber}
+                    vendorId={vendorId}
+                    loading={loading}
+                />
+            </ReusableDrawer>
         </Box>
     );
 }

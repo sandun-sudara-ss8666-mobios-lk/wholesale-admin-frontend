@@ -9,8 +9,6 @@ const http = axios.create({
   baseURL: cleanBaseUrl,
   headers: {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE, HEAD, OPTIONS',
   },
 });
 
@@ -80,7 +78,9 @@ export const apiPost = async ({ path, requestBody, headers = {}, responseType = 
   return http
     .post(path, requestBody, {
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token && !path.startsWith('/auth/')
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         ...headers, // Override or add custom headers
       },
       responseType,

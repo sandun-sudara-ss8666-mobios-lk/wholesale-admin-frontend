@@ -12,7 +12,6 @@ import {
   Radio,
   RadioGroup,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableContainer,
@@ -20,6 +19,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import CartTable from "../CartTable.jsx";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
@@ -115,8 +115,8 @@ const EditCartComMinimalist = ({
               overflowX: "auto",
             }}
           >
-            <Table sx={{ minWidth: 520 }}>
-              <TableHead sx={{ bgcolor: "#F5EDE4" }}>
+            <CartTable>
+              <TableHead data-select-all="" sx={{ bgcolor: "#F5EDE4" }}>
                 <TableRow>
                   <TableCell padding="checkbox">
                     <Checkbox
@@ -141,7 +141,7 @@ const EditCartComMinimalist = ({
                         sx={{ color: primaryColor, "&.Mui-checked": { color: primaryColor } }}
                       />
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-product="">
                       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                         <Box
                           component="img"
@@ -159,21 +159,21 @@ const EditCartComMinimalist = ({
                         </Box>
                       </Box>
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell data-label="Quantity" align="center">
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>{item.quantity}</Typography>
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell data-label="Price" align="right">
                       <Typography variant="body2" sx={{ fontWeight: 700, color: "#1F1B18" }}>
                         ${(item.price * item.quantity).toFixed(2)}
                       </Typography>
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell data-action="" align="center">
                       <DeleteOutlinedIcon sx={{ color: "#9E8E84", cursor: "pointer", "&:hover": { color: "#EF4444" } }} />
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </CartTable>
           </TableContainer>
         </Grid>
 
