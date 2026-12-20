@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -37,6 +38,7 @@ import ImageService from "../../../service/ImageService";
 import { catalogProductDetails } from "../../../pages/Vendor/AddNewProduct/catalogProductDetails";
 import ReusableDrawer from "../../Drawer/ReusableDrawer";
 import { getYouTubeVideoId } from "./CatalogProductMedia";
+import CatalogSocialShareSection from "./CatalogSocialShareSection";
 import {
   CATALOG_LISTING_STATUS,
   formatAddedFullTimestamp,
@@ -85,18 +87,55 @@ function sanitizeDescriptionHtml(rawHtml) {
   return doc.body.innerHTML;
 }
 
+const FONT_SIZE = {
+  sm: "0.75rem",
+  md: "0.875rem",
+  lg: "1.125rem",
+};
+
+const CARD_SX = {
+  p: { xs: 2, sm: 2.25 },
+  borderRadius: 2.5,
+  bgcolor: "#FFFFFF",
+  borderColor: "#E2E8F0",
+};
+
+const TABLE_HEAD_CELL_SX = {
+  fontSize: FONT_SIZE.sm,
+  fontWeight: 600,
+  color: "#64748B",
+  borderBottomColor: "#E2E8F0",
+};
+
+const TABLE_BODY_CELL_SX = {
+  fontSize: FONT_SIZE.md,
+  color: "#0F172A",
+  borderBottomColor: "#F1F5F9",
+};
+
 function DetailItem({ label, value }) {
   return (
     <Box sx={{ minWidth: 0 }}>
       <Typography
-        variant="caption"
-        sx={{ color: "#64748B", fontWeight: 600, display: "block", lineHeight: 1.3 }}
+        sx={{
+          fontSize: FONT_SIZE.sm,
+          color: "#64748B",
+          fontWeight: 600,
+          display: "block",
+          lineHeight: 1.35,
+        }}
       >
         {label}
       </Typography>
       <Typography
-        variant="body2"
-        sx={{ color: "#0F172A", fontWeight: 500, mt: 0.25, wordBreak: "break-word" }}
+        sx={{
+          fontSize: FONT_SIZE.md,
+          color: "#0F172A",
+          fontWeight: 500,
+          lineHeight: 1.45,
+          mt: 0.35,
+          wordBreak: "break-word",
+        }}
       >
         {hasValue(value) ? value : "—"}
       </Typography>
@@ -109,28 +148,83 @@ DetailItem.propTypes = {
   value: PropTypes.node,
 };
 
-function SectionBox({ title, children }) {
+function SectionCard({ title, children, sx }) {
   return (
     <Paper
       variant="outlined"
       sx={{
-        p: 2,
-        borderRadius: 2,
-        bgcolor: "#F8FAFC",
-        borderColor: "#E2E8F0",
+        ...CARD_SX,
+        ...sx,
       }}
     >
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#0F172A", mb: 1.5 }}>
-        {title}
-      </Typography>
+      {title && (
+        <Typography
+          sx={{
+            fontSize: FONT_SIZE.md,
+            fontWeight: 700,
+            color: "#0F172A",
+            lineHeight: 1.4,
+            mb: 1.5,
+          }}
+        >
+          {title}
+        </Typography>
+      )}
       {children}
     </Paper>
   );
 }
 
-SectionBox.propTypes = {
-  title: PropTypes.string.isRequired,
+SectionCard.propTypes = {
+  title: PropTypes.string,
   children: PropTypes.node.isRequired,
+  sx: PropTypes.object,
+};
+
+function PriceTile({ label, value, valueColor }) {
+  return (
+    <Box
+      sx={{
+        height: "100%",
+        p: 1.5,
+        borderRadius: 1.5,
+        bgcolor: "#FFFFFF",
+        border: "1px solid #E2E8F0",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        gap: 0.75,
+      }}
+    >
+      <Typography
+        sx={{
+          fontSize: FONT_SIZE.sm,
+          fontWeight: 600,
+          color: "#64748B",
+          lineHeight: 1.35,
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        sx={{
+          fontSize: FONT_SIZE.lg,
+          fontWeight: 700,
+          color: valueColor,
+          lineHeight: 1.25,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {value}
+      </Typography>
+    </Box>
+  );
+}
+
+PriceTile.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.string.isRequired,
+  valueColor: PropTypes.string.isRequired,
 };
 
 /**
@@ -146,6 +240,7 @@ export default function CatalogProductPreviewDrawer({
   const [source, setSource] = useState(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const shopSlug = useSelector((state) => state.auth?.userData?.shop?.slug) || "";
 
   useEffect(() => {
     if (!open || !product) return;
@@ -224,7 +319,7 @@ export default function CatalogProductPreviewDrawer({
         list.push({
           type: "image",
           src: resolved,
-          label: idx === 0 ? "Thumbnail" : `Sub Image ${idx}`,
+          label: idx === 0 ? "Thumbnail" : `Sub image ${idx}`,
           isPrimary: idx === 0,
         });
       }
@@ -256,7 +351,7 @@ export default function CatalogProductPreviewDrawer({
         src: youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : "",
         videoUrl,
         youtubeId,
-        label: "Product Video",
+        label: "Product video",
         isPrimary: false,
       });
     }
@@ -271,6 +366,14 @@ export default function CatalogProductPreviewDrawer({
   }, [galleryItems.length, selectedImageIdx]);
 
   const activeGalleryItem = galleryItems[selectedImageIdx] || null;
+  const galleryImageUrls = useMemo(
+    () => galleryItems.filter((item) => item.type === "image").map((item) => item.src),
+    [galleryItems]
+  );
+  const primaryShareImage =
+    activeGalleryItem?.type === "image"
+      ? activeGalleryItem.src
+      : galleryImageUrls[0] || "";
   const currency = fields.price_currency || normalizedDetails?.price_currency || "LKR";
   const wholesaleCost = Number(activeData.wholesale) || 0;
   const suggestedRetail = Number(activeData.suggestedRetail ?? activeData.retail) || 0;
@@ -315,12 +418,18 @@ export default function CatalogProductPreviewDrawer({
 
   const taxPct = fields.TaxAmount ?? normalizedDetails?.tax ?? 0;
   const taxModel = fields.TaxCalculation || normalizedDetails?.tax_model || "INCLUDE";
+  const taxModelDisplay =
+    String(taxModel).toUpperCase() === "INCLUDE"
+      ? "Include"
+      : String(taxModel).toUpperCase() === "EXCLUDE"
+      ? "Exclude"
+      : taxModel;
 
   const processingEnabled = Boolean(
     fields.processingFeeEnabled ?? normalizedDetails?.is_processing_fee
   );
   const processingFeeName =
-    fields.processingFeeName || normalizedDetails?.processing_fee_name || "Processing Fee";
+    fields.processingFeeName || normalizedDetails?.processing_fee_name || "Processing fee";
   const processingFeeVal = fields.processingFee ?? normalizedDetails?.processing_fee;
 
   const shippingMethods = Array.isArray(fields.ShippingMethod)
@@ -332,7 +441,13 @@ export default function CatalogProductPreviewDrawer({
   const shippingMethodLabel =
     shippingMethods.length > 0
       ? shippingMethods
-          .map((m) => (m === "ShippingAvailable" ? "Shipping Available" : m === "PickupAvailable" ? "Pickup Available" : m))
+          .map((m) =>
+            m === "ShippingAvailable"
+              ? "Shipping available"
+              : m === "PickupAvailable"
+              ? "Pickup available"
+              : m
+          )
           .join(", ")
       : "—";
 
@@ -347,30 +462,54 @@ export default function CatalogProductPreviewDrawer({
 
   const sanitizedDescription = sanitizeDescriptionHtml(activeData.description);
 
+  const pricingCards = [
+    {
+      label: "Drop shipping price",
+      value: formatMoney(wholesaleCost, currency),
+      valueColor: "#0284C7",
+    },
+    {
+      label: "Recommended selling price (market price)",
+      value: suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—",
+      valueColor: "#334155",
+    },
+    {
+      label: "Your selling price",
+      value: formatMoney(sellingPrice, currency),
+      valueColor: "#0F172A",
+    },
+  ];
+
   return (
     <ReusableDrawer
       open={open}
       onClose={onClose}
       mode="view"
       width={{ xs: "100%", sm: 760, md: 900, lg: 1000 }}
-      title="Product Preview"
+      title="Product preview"
       headerBadge={
         product ? (
           <>
             {activeData.isNew && (
               <Chip
-                label="NEW PRODUCT"
+                label="New product"
                 size="small"
-                sx={{ height: 22, fontSize: "0.68rem", fontWeight: 800, bgcolor: "#0284C7", color: "#FFF" }}
+                sx={{
+                  height: 22,
+                  fontSize: FONT_SIZE.sm,
+                  fontWeight: 600,
+                  bgcolor: "#0284C7",
+                  color: "#FFFFFF",
+                }}
               />
             )}
             <Chip
-              label={isPublished ? "Published" : isDraft ? "Draft" : "Not Added"}
+              label={isPublished ? "Published" : isDraft ? "Draft" : "Not added"}
               size="small"
               sx={{
                 height: 22,
-                fontSize: "0.7rem",
-                fontWeight: 700,
+                fontSize: FONT_SIZE.sm,
+                fontWeight: 600,
                 bgcolor: isPublished
                   ? alpha("#059669", 0.12)
                   : isDraft
@@ -388,14 +527,26 @@ export default function CatalogProductPreviewDrawer({
             component="span"
             sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}
           >
-            <TimeIcon sx={{ fontSize: 13 }} />
+            <TimeIcon sx={{ fontSize: 14 }} />
             <span>{addedTimestamp}</span>
             {loadingDetails && <CircularProgress size={12} sx={{ ml: 0.5 }} />}
           </Box>
         ) : undefined
       }
-      bodySx={{ bgcolor: "#FFFFFF", px: { xs: 2, sm: 3 }, py: 2.5 }}
-      footerSx={{ py: 1.5, bgcolor: "#F8FAFC" }}
+      headerSx={{
+        bgcolor: "#FFFFFF",
+        "& .MuiTypography-h6": {
+          fontSize: FONT_SIZE.lg,
+          fontWeight: 700,
+          lineHeight: 1.3,
+        },
+        "& .MuiTypography-body2": {
+          fontSize: FONT_SIZE.sm,
+          lineHeight: 1.4,
+        },
+      }}
+      bodySx={{ bgcolor: "#F5F7FA", px: { xs: 2, sm: 3 }, py: 2.5 }}
+      footerSx={{ py: 1.5, bgcolor: "#FFFFFF" }}
       footer={
         product ? (
           <Stack
@@ -407,7 +558,14 @@ export default function CatalogProductPreviewDrawer({
             <Button
               variant="outlined"
               onClick={onClose}
-              sx={{ textTransform: "none", fontWeight: 600, borderColor: "#CBD5E1", color: "#334155" }}
+              sx={{
+                textTransform: "none",
+                fontSize: FONT_SIZE.md,
+                fontWeight: 600,
+                borderColor: "#CBD5E1",
+                color: "#334155",
+                "&:hover": { borderColor: "#94A3B8", bgcolor: "#F8FAFC" },
+              }}
             >
               Close
             </Button>
@@ -428,7 +586,8 @@ export default function CatalogProductPreviewDrawer({
                 }}
                 sx={{
                   textTransform: "none",
-                  fontWeight: 700,
+                  fontSize: FONT_SIZE.md,
+                  fontWeight: 600,
                   bgcolor: "#0284C7",
                   "&:hover": { bgcolor: "#0369A1" },
                 }}
@@ -441,460 +600,396 @@ export default function CatalogProductPreviewDrawer({
       }
     >
       {product && (
-        <Stack spacing={2.5}>
+        <Stack spacing={2}>
           {/* Top Hero Row: Media Gallery (Left) + Core Summary & Pricing (Right) */}
-          <Grid container spacing={3} alignItems="flex-start">
+          <Grid container spacing={2} alignItems="stretch">
             {/* Left: Main Media Viewport + Thumbnail / Sub Images / Video Strip */}
-            <Grid item xs={12} md={5}>
-              <Stack spacing={1.5}>
-                {/* Main Media Preview (Image or Video) */}
-                <Box
-                  sx={{
-                    position: "relative",
-                    width: "100%",
-                    height: { xs: 240, sm: 300 },
-                    borderRadius: 2.5,
-                    overflow: "hidden",
-                    border: "1px solid #E2E8F0",
-                    bgcolor: activeGalleryItem?.type === "video" ? "#0F172A" : "#F8FAFC",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {activeGalleryItem?.type === "video" ? (
-                    activeGalleryItem.youtubeId ? (
-                      <Box
-                        component="iframe"
-                        src={`https://www.youtube.com/embed/${activeGalleryItem.youtubeId}`}
-                        title="Product video preview"
-                        sx={{ width: "100%", height: "100%", border: "none", display: "block" }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
+            <Grid item xs={12} md={5} sx={{ display: "flex", minWidth: 0 }}>
+              <SectionCard sx={{ width: "100%", height: "100%" }}>
+                <Stack spacing={1.5}>
+                  {/* Main Media Preview (Image or Video) */}
+                  <Box
+                    sx={{
+                      position: "relative",
+                      width: "100%",
+                      height: { xs: 240, sm: 300 },
+                      borderRadius: 2,
+                      overflow: "hidden",
+                      border: "1px solid #E2E8F0",
+                      bgcolor: activeGalleryItem?.type === "video" ? "#0F172A" : "#FFFFFF",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {activeGalleryItem?.type === "video" ? (
+                      activeGalleryItem.youtubeId ? (
+                        <Box
+                          component="iframe"
+                          src={`https://www.youtube.com/embed/${activeGalleryItem.youtubeId}`}
+                          title="Product video preview"
+                          sx={{ width: "100%", height: "100%", border: "none", display: "block" }}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <Stack spacing={1.5} alignItems="center" sx={{ p: 3, textAlign: "center" }}>
+                          <YouTubeIcon sx={{ fontSize: 48, color: "#FF0000" }} />
+                          <Typography sx={{ fontSize: FONT_SIZE.md, color: "#E2E8F0", fontWeight: 600 }}>
+                            Product video link
+                          </Typography>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            href={activeGalleryItem.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
+                            sx={{ textTransform: "none", fontSize: FONT_SIZE.md, fontWeight: 600 }}
+                          >
+                            Open video
+                          </Button>
+                        </Stack>
+                      )
                     ) : (
-                      <Stack spacing={1.5} alignItems="center" sx={{ p: 3, textAlign: "center" }}>
-                        <YouTubeIcon sx={{ fontSize: 48, color: "#FF0000" }} />
-                        <Typography variant="body2" color="#E2E8F0" fontWeight={600}>
-                          Product Video Link
-                        </Typography>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          href={activeGalleryItem.videoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
-                          sx={{ textTransform: "none", fontWeight: 600 }}
-                        >
-                          Open Video
-                        </Button>
-                      </Stack>
-                    )
-                  ) : (
-                    <Box
-                      component="img"
-                      src={activeGalleryItem?.src || "/no-image.png"}
-                      alt={activeData.title || "Product preview"}
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = "/no-image.png";
-                      }}
-                      sx={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
-                    />
-                  )}
+                      <Box
+                        component="img"
+                        src={activeGalleryItem?.src || "/no-image.png"}
+                        alt={activeData.title || "Product preview"}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/no-image.png";
+                        }}
+                        sx={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+                      />
+                    )}
 
-                  {activeGalleryItem && (
-                    <Chip
-                      label={activeGalleryItem.label}
-                      size="small"
-                      sx={{
-                        position: "absolute",
-                        top: 10,
-                        left: 10,
-                        height: 22,
-                        fontSize: "0.7rem",
-                        fontWeight: 700,
-                        bgcolor: activeGalleryItem.isPrimary
-                          ? "#0284C7"
-                          : activeGalleryItem.type === "video"
-                          ? "#DC2626"
-                          : "rgba(15, 23, 42, 0.72)",
-                        color: "#FFFFFF",
-                        pointerEvents: "none",
-                      }}
-                    />
-                  )}
-
-                  {galleryItems.length > 1 && (
-                    <>
+                    {activeGalleryItem && (
                       <Chip
-                        label={`${selectedImageIdx + 1} / ${galleryItems.length}`}
+                        label={activeGalleryItem.label}
                         size="small"
                         sx={{
                           position: "absolute",
                           top: 10,
-                          right: 10,
-                          height: 22,
-                          fontSize: "0.7rem",
-                          fontWeight: 700,
-                          bgcolor: "rgba(15, 23, 42, 0.72)",
+                          left: 10,
+                          height: 24,
+                          fontSize: FONT_SIZE.sm,
+                          fontWeight: 600,
+                          bgcolor: activeGalleryItem.isPrimary
+                            ? "#0284C7"
+                            : activeGalleryItem.type === "video"
+                            ? "#DC2626"
+                            : "rgba(15, 23, 42, 0.72)",
                           color: "#FFFFFF",
                           pointerEvents: "none",
                         }}
                       />
-                      <IconButton
-                        size="small"
-                        aria-label="Previous media"
-                        onClick={() =>
-                          setSelectedImageIdx((prev) => (prev - 1 + galleryItems.length) % galleryItems.length)
-                        }
-                        sx={{
-                          position: "absolute",
-                          left: 8,
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          minWidth: { xs: 36, sm: 0 },
-                          minHeight: { xs: 36, sm: 0 },
-                          bgcolor: "rgba(255,255,255,0.92)",
-                          border: "1px solid #E2E8F0",
-                          "&:hover": { bgcolor: "#FFFFFF" },
-                        }}
-                      >
-                        <PrevIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        aria-label="Next media"
-                        onClick={() => setSelectedImageIdx((prev) => (prev + 1) % galleryItems.length)}
-                        sx={{
-                          position: "absolute",
-                          right: 8,
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          minWidth: { xs: 36, sm: 0 },
-                          minHeight: { xs: 36, sm: 0 },
-                          bgcolor: "rgba(255,255,255,0.92)",
-                          border: "1px solid #E2E8F0",
-                          "&:hover": { bgcolor: "#FFFFFF" },
-                        }}
-                      >
-                        <NextIcon fontSize="small" />
-                      </IconButton>
-                    </>
-                  )}
-                </Box>
-
-                {/* Thumbnail, Sub Images & Video Strip */}
-                <Box>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                    <Typography variant="caption" fontWeight={700} color="#475569">
-                      Images{videoUrl ? " & Video" : ""} ({galleryItems.length})
-                    </Typography>
-                    {videoUrl && (
-                      <Button
-                        size="small"
-                        href={videoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
-                        sx={{ textTransform: "none", fontWeight: 600, fontSize: "0.72rem", p: 0, minWidth: "auto" }}
-                      >
-                        Open Video
-                      </Button>
                     )}
-                  </Stack>
 
-                  {galleryItems.length > 0 ? (
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                      {galleryItems.map((mediaItem, idx) => {
-                        const isSelected = idx === selectedImageIdx;
-                        const isVideo = mediaItem.type === "video";
-                        return (
-                          <Tooltip key={`${mediaItem.type}-${mediaItem.src || mediaItem.videoUrl}-${idx}`} title={mediaItem.label}>
-                            <Box
-                              onClick={() => setSelectedImageIdx(idx)}
-                              sx={{
-                                position: "relative",
-                                width: 64,
-                                height: 64,
-                                borderRadius: 1.5,
-                                overflow: "hidden",
-                                cursor: "pointer",
-                                border: isSelected ? "2px solid #0284C7" : "1px solid #CBD5E1",
-                                boxShadow: isSelected ? "0 0 0 2px rgba(2, 132, 199, 0.2)" : "none",
-                                bgcolor: isVideo ? "#0F172A" : "#F8FAFC",
-                                flexShrink: 0,
-                              }}
-                            >
-                              {isVideo ? (
-                                <>
-                                  {mediaItem.src ? (
-                                    <Box
-                                      component="img"
-                                      src={mediaItem.src}
-                                      alt="Video thumbnail"
-                                      sx={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.78, display: "block" }}
-                                    />
-                                  ) : null}
-                                  <Box
-                                    sx={{
-                                      position: "absolute",
-                                      inset: 0,
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      bgcolor: "rgba(15, 23, 42, 0.35)",
-                                    }}
-                                  >
+                    {galleryItems.length > 1 && (
+                      <>
+                        <Chip
+                          label={`${selectedImageIdx + 1} / ${galleryItems.length}`}
+                          size="small"
+                          sx={{
+                            position: "absolute",
+                            top: 10,
+                            right: 10,
+                            height: 24,
+                            fontSize: FONT_SIZE.sm,
+                            fontWeight: 600,
+                            bgcolor: "rgba(15, 23, 42, 0.72)",
+                            color: "#FFFFFF",
+                            pointerEvents: "none",
+                          }}
+                        />
+                        <IconButton
+                          size="small"
+                          aria-label="Previous media"
+                          onClick={() =>
+                            setSelectedImageIdx((prev) => (prev - 1 + galleryItems.length) % galleryItems.length)
+                          }
+                          sx={{
+                            position: "absolute",
+                            left: 8,
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            minWidth: { xs: 36, sm: 0 },
+                            minHeight: { xs: 36, sm: 0 },
+                            bgcolor: "rgba(255,255,255,0.92)",
+                            border: "1px solid #E2E8F0",
+                            "&:hover": { bgcolor: "#FFFFFF" },
+                          }}
+                        >
+                          <PrevIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          aria-label="Next media"
+                          onClick={() => setSelectedImageIdx((prev) => (prev + 1) % galleryItems.length)}
+                          sx={{
+                            position: "absolute",
+                            right: 8,
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            minWidth: { xs: 36, sm: 0 },
+                            minHeight: { xs: 36, sm: 0 },
+                            bgcolor: "rgba(255,255,255,0.92)",
+                            border: "1px solid #E2E8F0",
+                            "&:hover": { bgcolor: "#FFFFFF" },
+                          }}
+                        >
+                          <NextIcon fontSize="small" />
+                        </IconButton>
+                      </>
+                    )}
+                  </Box>
+
+                  {/* Thumbnail, Sub Images & Video Strip */}
+                  <Box>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                      <Typography sx={{ fontSize: FONT_SIZE.sm, fontWeight: 600, color: "#64748B" }}>
+                        Images{videoUrl ? " & video" : ""} ({galleryItems.length})
+                      </Typography>
+                      {videoUrl && (
+                        <Button
+                          size="small"
+                          href={videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
+                          sx={{
+                            textTransform: "none",
+                            fontWeight: 600,
+                            fontSize: FONT_SIZE.sm,
+                            p: 0,
+                            minWidth: "auto",
+                          }}
+                        >
+                          Open video
+                        </Button>
+                      )}
+                    </Stack>
+
+                    {galleryItems.length > 0 ? (
+                      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        {galleryItems.map((mediaItem, idx) => {
+                          const isSelected = idx === selectedImageIdx;
+                          const isVideo = mediaItem.type === "video";
+                          return (
+                            <Tooltip key={`${mediaItem.type}-${mediaItem.src || mediaItem.videoUrl}-${idx}`} title={mediaItem.label}>
+                              <Box
+                                onClick={() => setSelectedImageIdx(idx)}
+                                sx={{
+                                  position: "relative",
+                                  width: 64,
+                                  height: 64,
+                                  borderRadius: 1.5,
+                                  overflow: "hidden",
+                                  cursor: "pointer",
+                                  border: isSelected ? "2px solid #0284C7" : "1px solid #E2E8F0",
+                                  boxShadow: isSelected ? "0 0 0 2px rgba(2, 132, 199, 0.16)" : "none",
+                                  bgcolor: isVideo ? "#0F172A" : "#FFFFFF",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {isVideo ? (
+                                  <>
+                                    {mediaItem.src ? (
+                                      <Box
+                                        component="img"
+                                        src={mediaItem.src}
+                                        alt="Video thumbnail"
+                                        sx={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.78, display: "block" }}
+                                      />
+                                    ) : null}
                                     <Box
                                       sx={{
-                                        width: 26,
-                                        height: 26,
-                                        borderRadius: "50%",
-                                        bgcolor: "rgba(220, 38, 38, 0.92)",
+                                        position: "absolute",
+                                        inset: 0,
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
+                                        bgcolor: "rgba(15, 23, 42, 0.35)",
                                       }}
                                     >
-                                      <PlayArrowIcon sx={{ fontSize: 16, color: "#FFFFFF" }} />
+                                      <Box
+                                        sx={{
+                                          width: 24,
+                                          height: 24,
+                                          borderRadius: "50%",
+                                          bgcolor: "rgba(220, 38, 38, 0.92)",
+                                          display: "flex",
+                                          alignItems: "center",
+                                          justifyContent: "center",
+                                        }}
+                                      >
+                                        <PlayArrowIcon sx={{ fontSize: 15, color: "#FFFFFF" }} />
+                                      </Box>
                                     </Box>
-                                  </Box>
-                                  <Box
-                                    sx={{
-                                      position: "absolute",
-                                      bottom: 0,
-                                      left: 0,
-                                      right: 0,
-                                      bgcolor: "rgba(220, 38, 38, 0.9)",
-                                      color: "#FFFFFF",
-                                      fontSize: "0.6rem",
-                                      fontWeight: 700,
-                                      textAlign: "center",
-                                      py: 0.1,
-                                    }}
-                                  >
-                                    Video
-                                  </Box>
-                                </>
-                              ) : (
-                                <>
-                                  <Box
-                                    component="img"
-                                    src={mediaItem.src}
-                                    alt={mediaItem.label}
-                                    onError={(e) => {
-                                      e.currentTarget.onerror = null;
-                                      e.currentTarget.src = "/no-image.png";
-                                    }}
-                                    sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                                  />
-                                  {mediaItem.isPrimary && (
                                     <Box
                                       sx={{
                                         position: "absolute",
                                         bottom: 0,
                                         left: 0,
                                         right: 0,
-                                        bgcolor: "rgba(2, 132, 199, 0.88)",
+                                        bgcolor: "rgba(220, 38, 38, 0.9)",
                                         color: "#FFFFFF",
-                                        fontSize: "0.6rem",
-                                        fontWeight: 700,
+                                        fontSize: FONT_SIZE.sm,
+                                        fontWeight: 600,
+                                        lineHeight: 1.3,
                                         textAlign: "center",
-                                        py: 0.1,
+                                        py: 0.15,
                                       }}
                                     >
-                                      Main
+                                      Video
                                     </Box>
-                                  )}
-                                </>
-                              )}
-                            </Box>
-                          </Tooltip>
-                        );
-                      })}
-                    </Stack>
-                  ) : (
-                    <Typography variant="body2" color="#64748B">
-                      No product media uploaded.
-                    </Typography>
-                  )}
-                </Box>
-              </Stack>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Box
+                                      component="img"
+                                      src={mediaItem.src}
+                                      alt={mediaItem.label}
+                                      onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = "/no-image.png";
+                                      }}
+                                      sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                                    />
+                                    {mediaItem.isPrimary && (
+                                      <Box
+                                        sx={{
+                                          position: "absolute",
+                                          bottom: 0,
+                                          left: 0,
+                                          right: 0,
+                                          bgcolor: "rgba(2, 132, 199, 0.9)",
+                                          color: "#FFFFFF",
+                                          fontSize: FONT_SIZE.sm,
+                                          fontWeight: 600,
+                                          lineHeight: 1.3,
+                                          textAlign: "center",
+                                          py: 0.15,
+                                        }}
+                                      >
+                                        Main
+                                      </Box>
+                                    )}
+                                  </>
+                                )}
+                              </Box>
+                            </Tooltip>
+                          );
+                        })}
+                      </Stack>
+                    ) : (
+                      <Typography sx={{ fontSize: FONT_SIZE.md, color: "#64748B" }}>
+                        No product media uploaded.
+                      </Typography>
+                    )}
+                  </Box>
+                </Stack>
+              </SectionCard>
             </Grid>
 
             {/* Right: Title, Short Description, Pricing & Quick Snapshot */}
-            <Grid item xs={12} md={7}>
+            <Grid item xs={12} md={7} sx={{ minWidth: 0 }}>
               <Stack spacing={2}>
                 {/* Title & Short Description */}
-                <Box>
-                  <Typography variant="h5" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.3, overflowWrap: "anywhere" }}>
-                    {activeData.title || "Untitled Product"}
+                <SectionCard>
+                  <Typography
+                    sx={{
+                      fontSize: FONT_SIZE.lg,
+                      fontWeight: 700,
+                      color: "#0F172A",
+                      lineHeight: 1.35,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {activeData.title || "Untitled product"}
                   </Typography>
-                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 0.75, flexWrap: "wrap" }}>
-                    <Typography variant="caption" color="#64748B" fontWeight={600}>
-                      SKU: <strong>{skuValue}</strong>
+                  <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 0.75, flexWrap: "wrap" }}>
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B", fontWeight: 500 }}>
+                      SKU:{" "}
+                      <Box component="span" sx={{ color: "#0F172A", fontWeight: 600 }}>
+                        {skuValue}
+                      </Box>
                     </Typography>
-                    <Typography variant="caption" color="#64748B" fontWeight={600}>
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#94A3B8" }}>
                       •
                     </Typography>
-                    <Stack direction="row" spacing={0.4} alignItems="center">
-                      <StockIcon sx={{ fontSize: 14, color: Number(activeData.stock) > 0 ? "#059669" : "#DC2626" }} />
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <StockIcon sx={{ fontSize: 15, color: Number(activeData.stock) > 0 ? "#059669" : "#DC2626" }} />
                       <Typography
-                        variant="caption"
-                        fontWeight={700}
-                        color={Number(activeData.stock) > 0 ? "#059669" : "#DC2626"}
+                        sx={{
+                          fontSize: FONT_SIZE.sm,
+                          fontWeight: 600,
+                          color: Number(activeData.stock) > 0 ? "#059669" : "#DC2626",
+                        }}
                       >
                         {activeData.stock ?? 0} in stock
                       </Typography>
                     </Stack>
                   </Stack>
                   {activeData.shortDescription && (
-                    <Typography variant="body2" color="#475569" sx={{ mt: 1.25, lineHeight: 1.6 }}>
+                    <Typography
+                      sx={{
+                        fontSize: FONT_SIZE.md,
+                        color: "#475569",
+                        mt: 1.25,
+                        lineHeight: 1.6,
+                      }}
+                    >
                       {activeData.shortDescription}
                     </Typography>
                   )}
-                </Box>
+                </SectionCard>
 
                 {/* Pricing & Profit Matrix */}
-                <Paper
-                  variant="outlined"
-                  sx={{
-                    p: 2,
-                    borderRadius: 2,
-                    bgcolor: "#F0F9FF",
-                    borderColor: "#BAE6FD",
-                  }}
-                >
+                <SectionCard>
                   <Grid container spacing={1.5} alignItems="stretch">
-                    <Grid item xs={12} sm={4}>
-                      <Box
-                        sx={{
-                          height: "100%",
-                          p: 1.25,
-                          borderRadius: 1.5,
-                          bgcolor: "#FFFFFF",
-                          border: "1px solid #BAE6FD",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="#0369A1"
-                          fontWeight={700}
-                          display="block"
-                          sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
-                        >
-                          Drop Shipping Price
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: "1.125rem",
-                            fontWeight: 800,
-                            color: "#0284C7",
-                            mt: 0.35,
-                            fontVariantNumeric: "tabular-nums",
-                          }}
-                        >
-                          {formatMoney(wholesaleCost, currency)}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={12} sm={4}>
-                      <Box
-                        sx={{
-                          height: "100%",
-                          p: 1.25,
-                          borderRadius: 1.5,
-                          bgcolor: "#FFFFFF",
-                          border: "1px solid #E2E8F0",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="#475569"
-                          fontWeight={700}
-                          display="block"
-                          sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
-                        >
-                          Recommended Selling Price (market price)
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: "1.125rem",
-                            fontWeight: 800,
-                            color: "#334155",
-                            mt: 0.35,
-                            fontVariantNumeric: "tabular-nums",
-                          }}
-                        >
-                          {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={12} sm={4}>
-                      <Box
-                        sx={{
-                          height: "100%",
-                          p: 1.25,
-                          borderRadius: 1.5,
-                          bgcolor: "#FFFFFF",
-                          border: "1px solid #CBD5E1",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="#0F172A"
-                          fontWeight={700}
-                          display="block"
-                          sx={{ textTransform: "uppercase", letterSpacing: 0.25 }}
-                        >
-                          Your Selling Price
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: "1.125rem",
-                            fontWeight: 800,
-                            color: "#0F172A",
-                            mt: 0.35,
-                            fontVariantNumeric: "tabular-nums",
-                          }}
-                        >
-                          {formatMoney(sellingPrice, currency)}
-                        </Typography>
-                      </Box>
-                    </Grid>
+                    {pricingCards.map((card) => (
+                      <Grid item xs={12} sm={4} key={card.label}>
+                        <PriceTile
+                          label={card.label}
+                          value={card.value}
+                          valueColor={card.valueColor}
+                        />
+                      </Grid>
+                    ))}
                   </Grid>
 
-                  <Divider sx={{ my: 1.25, borderColor: "#BAE6FD" }} />
+                  <Divider sx={{ my: 1.5, borderColor: "#E2E8F0" }} />
 
                   <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
                     <Chip
                       icon={<TrendingUpIcon style={{ fontSize: 14 }} />}
-                      label={`Estimated Profit: ${formatMoney(profit, currency)} (${marginPct.toFixed(1)}%)`}
+                      label={`Estimated profit: ${formatMoney(profit, currency)} (${marginPct.toFixed(1)}%)`}
                       size="small"
                       sx={{
                         maxWidth: "100%",
-                        fontWeight: 700,
-                        fontSize: "0.75rem",
-                        bgcolor: profit >= 0 ? alpha("#059669", 0.14) : alpha("#DC2626", 0.12),
-                        color: profit >= 0 ? "#047857" : "#B91C1C",
+                        fontWeight: 600,
+                        fontSize: FONT_SIZE.sm,
+                        bgcolor: profit >= 0 ? alpha("#059669", 0.1) : alpha("#DC2626", 0.1),
+                        color: profit >= 0 ? "#059669" : "#DC2626",
+                        border: `1px solid ${profit >= 0 ? alpha("#059669", 0.25) : alpha("#DC2626", 0.25)}`,
                       }}
                     />
                     {fields.comparePrice ? (
-                      <Typography variant="caption" color="#475569">
-                        Compare-at Price: <strong>{formatMoney(fields.comparePrice, currency)}</strong>
+                      <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
+                        Compare-at price:{" "}
+                        <Box component="span" sx={{ color: "#0F172A", fontWeight: 600 }}>
+                          {formatMoney(fields.comparePrice, currency)}
+                        </Box>
                       </Typography>
                     ) : null}
                   </Stack>
-                </Paper>
+                </SectionCard>
 
                 {/* Quick Snapshot */}
-                <Paper
-                  variant="outlined"
-                  sx={{ p: 1.75, borderRadius: 2, bgcolor: "#F8FAFC", borderColor: "#E2E8F0" }}
-                >
-                  <Grid container spacing={1.5}>
+                <SectionCard>
+                  <Grid container spacing={2}>
                     <Grid item xs={6} sm={4}>
                       <DetailItem label="Category" value={categoryName} />
                     </Grid>
@@ -906,7 +1001,7 @@ export default function CatalogProductPreviewDrawer({
                     </Grid>
                     <Grid item xs={6} sm={4}>
                       <DetailItem
-                        label="Minimum Order Qty"
+                        label="Minimum order qty"
                         value={fields.MinimumOrderQty ?? normalizedDetails?.minimum_order_qty ?? 1}
                       />
                     </Grid>
@@ -915,262 +1010,304 @@ export default function CatalogProductPreviewDrawer({
                     </Grid>
                     <Grid item xs={6} sm={4}>
                       <DetailItem
-                        label="Free Shipping"
+                        label="Free shipping"
                         value={formatYesNo(fields.freeShipping ?? normalizedDetails?.free_shipping)}
                       />
                     </Grid>
                   </Grid>
-                </Paper>
+                </SectionCard>
               </Stack>
             </Grid>
           </Grid>
 
+          {/* Social Media Sharing (Published Products Only) */}
+          {isPublished && (
+            <CatalogSocialShareSection
+              product={activeData}
+              title={activeData.title}
+              shortDescription={activeData.shortDescription}
+              description={activeData.description}
+              formattedPrice={formatMoney(sellingPrice, currency)}
+              imageUrl={primaryShareImage}
+              imageUrls={galleryImageUrls}
+              shopSlug={shopSlug}
+            />
+          )}
+
           {/* Bottom Full-Width & Balanced Details */}
           {sanitizedDescription && (
-            <SectionBox title="Detailed Description">
+            <SectionCard title="Detailed description">
               <Box
                 sx={{
-                  fontSize: "0.875rem",
+                  fontSize: FONT_SIZE.md,
                   color: "#334155",
                   lineHeight: 1.65,
                   overflowX: "auto",
                   overflowWrap: "anywhere",
                   "& img": { maxWidth: "100%", height: "auto" },
                   "& p": { mt: 0, mb: 1 },
+                  "& p:last-child": { mb: 0 },
                   "& ul, & ol": { pl: 2.5, my: 0.75 },
+                  "& h1, & h2, & h3, & h4, & h5, & h6": {
+                    fontSize: FONT_SIZE.md,
+                    fontWeight: 700,
+                    color: "#0F172A",
+                    mt: 1,
+                    mb: 0.75,
+                  },
                 }}
                 dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
               />
-            </SectionBox>
+            </SectionCard>
           )}
 
-          <Grid container spacing={2.5} alignItems="stretch">
+          <Grid container spacing={2} alignItems="stretch">
             <Grid item xs={12} md={6} sx={{ display: "flex", minWidth: 0 }}>
-              <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
-                <SectionBox title="Category, Brand & Identification">
-                  <Grid container spacing={2}>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Category" value={categoryName} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Sub Category" value={subCategoryName} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Brand" value={brandName} />
-                    </Grid>
-                    {subSubCategoryName && (
-                      <Grid item xs={6} sm={4}>
-                        <DetailItem label="Sub-Sub Category" value={subSubCategoryName} />
-                      </Grid>
-                    )}
-                    {subSubSubCategoryName && (
-                      <Grid item xs={6} sm={4}>
-                        <DetailItem label="Sub-Sub-Sub Category" value={subSubSubCategoryName} />
-                      </Grid>
-                    )}
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Product SKU" value={skuValue} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Unit" value={unitValue} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="New Product Badge"
-                        value={
-                          (fields.NewProductBadge ?? normalizedDetails?.is_new_product) === "Y"
-                            ? fields.BadgeLabel || normalizedDetails?.badge_label
-                              ? `Yes (${fields.BadgeLabel || normalizedDetails?.badge_label})`
-                              : "Yes"
-                            : "No"
-                        }
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Featured Product"
-                        value={formatYesNo(fields.FeatureProduct ?? normalizedDetails?.is_featured)}
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Clearance Sale"
-                        value={formatYesNo(fields.ClearanceSale ?? normalizedDetails?.is_stock_clearance)}
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Enable Buy Now"
-                        value={formatYesNo(fields.enableBuyNow ?? normalizedDetails?.is_buy_enabled)}
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Show Stock"
-                        value={formatYesNo(fields.showStocks ?? normalizedDetails?.is_show_stock)}
-                      />
-                    </Grid>
-                    {searchTagsList.length > 0 && (
-                      <Grid item xs={12}>
-                        <Typography variant="caption" sx={{ color: "#64748B", fontWeight: 600, display: "block", mb: 0.5 }}>
-                          Keywords / Search Tags
-                        </Typography>
-                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-                          {searchTagsList.map((tag, idx) => (
-                            <Chip
-                              key={`${tag}-${idx}`}
-                              label={tag}
-                              size="small"
-                              sx={{ height: 22, fontSize: "0.72rem", bgcolor: "#FFFFFF", border: "1px solid #E2E8F0" }}
-                            />
-                          ))}
-                        </Stack>
-                      </Grid>
-                    )}
+              <SectionCard title="Category, brand & identification" sx={{ width: "100%", height: "100%" }}>
+                <Grid container spacing={2}>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Category" value={categoryName} />
                   </Grid>
-                </SectionBox>
-              </Box>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Sub category" value={subCategoryName} />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Brand" value={brandName} />
+                  </Grid>
+                  {subSubCategoryName && (
+                    <Grid item xs={6} sm={4}>
+                      <DetailItem label="Sub-sub category" value={subSubCategoryName} />
+                    </Grid>
+                  )}
+                  {subSubSubCategoryName && (
+                    <Grid item xs={6} sm={4}>
+                      <DetailItem label="Sub-sub-sub category" value={subSubSubCategoryName} />
+                    </Grid>
+                  )}
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Product SKU" value={skuValue} />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Unit" value={unitValue} />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="New product badge"
+                      value={
+                        (fields.NewProductBadge ?? normalizedDetails?.is_new_product) === "Y"
+                          ? fields.BadgeLabel || normalizedDetails?.badge_label
+                            ? `Yes (${fields.BadgeLabel || normalizedDetails?.badge_label})`
+                            : "Yes"
+                          : "No"
+                      }
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Featured product"
+                      value={formatYesNo(fields.FeatureProduct ?? normalizedDetails?.is_featured)}
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Clearance sale"
+                      value={formatYesNo(fields.ClearanceSale ?? normalizedDetails?.is_stock_clearance)}
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Enable buy now"
+                      value={formatYesNo(fields.enableBuyNow ?? normalizedDetails?.is_buy_enabled)}
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Show stock"
+                      value={formatYesNo(fields.showStocks ?? normalizedDetails?.is_show_stock)}
+                    />
+                  </Grid>
+                  {searchTagsList.length > 0 && (
+                    <Grid item xs={12}>
+                      <Typography
+                        sx={{
+                          fontSize: FONT_SIZE.sm,
+                          color: "#64748B",
+                          fontWeight: 600,
+                          display: "block",
+                          mb: 0.75,
+                        }}
+                      >
+                        Keywords / search tags
+                      </Typography>
+                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                        {searchTagsList.map((tag, idx) => (
+                          <Chip
+                            key={`${tag}-${idx}`}
+                            label={tag}
+                            size="small"
+                            sx={{
+                              height: 24,
+                              fontSize: FONT_SIZE.sm,
+                              bgcolor: "#F8FAFC",
+                              color: "#334155",
+                              border: "1px solid #E2E8F0",
+                            }}
+                          />
+                        ))}
+                      </Stack>
+                    </Grid>
+                  )}
+                </Grid>
+              </SectionCard>
             </Grid>
 
             <Grid item xs={12} md={6} sx={{ display: "flex", minWidth: 0 }}>
-              <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
-                <SectionBox title="Discounts, Tax, Inventory & Shipping">
-                  <Grid container spacing={2}>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Product Currency" value={fields.price_currency || "Shop currency (LKR)"} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Discount" value={discountDisplay} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Tax" value={`${taxPct || 0}% (${taxModel})`} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Current Stock Qty"
-                        value={normalizedDetails?.current_stock ?? activeData.stock ?? 0}
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Minimum Order Qty"
-                        value={fields.MinimumOrderQty ?? normalizedDetails?.minimum_order_qty ?? 1}
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Processing Fee"
-                        value={
-                          processingEnabled
-                            ? `${processingFeeName}: ${
-                                hasValue(processingFeeVal) ? formatMoney(processingFeeVal, currency) : "Enabled"
-                              }`
-                            : "Disabled"
-                        }
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem label="Shipping Method" value={shippingMethodLabel} />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Free Shipping"
-                        value={formatYesNo(fields.freeShipping ?? normalizedDetails?.free_shipping)}
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Shipping Cost"
-                        value={
-                          fields.freeShipping || normalizedDetails?.free_shipping
-                            ? "Free (0.00)"
-                            : hasValue(fields.ShippingCost ?? normalizedDetails?.shipping_cost)
-                            ? formatMoney(fields.ShippingCost ?? normalizedDetails?.shipping_cost, currency)
-                            : "—"
-                        }
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Shipping Days"
-                        value={
-                          fields.ShippingDays || normalizedDetails?.shipping_days
-                            ? `${fields.ShippingDays || normalizedDetails?.shipping_days} day(s)`
-                            : "—"
-                        }
-                      />
-                    </Grid>
-                    <Grid item xs={6} sm={4}>
-                      <DetailItem
-                        label="Multiply Shipping w/ Qty"
-                        value={formatYesNo(fields.shippingCostMultiply ?? normalizedDetails?.is_multiply_qty)}
-                      />
-                    </Grid>
+              <SectionCard title="Discounts, tax, inventory & shipping" sx={{ width: "100%", height: "100%" }}>
+                <Grid container spacing={2}>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Product currency" value={fields.price_currency || "Shop currency (LKR)"} />
                   </Grid>
-                </SectionBox>
-              </Box>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Discount" value={discountDisplay} />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Tax" value={`${taxPct || 0}% (${taxModelDisplay})`} />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Current stock qty"
+                      value={normalizedDetails?.current_stock ?? activeData.stock ?? 0}
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Minimum order qty"
+                      value={fields.MinimumOrderQty ?? normalizedDetails?.minimum_order_qty ?? 1}
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Processing fee"
+                      value={
+                        processingEnabled
+                          ? `${processingFeeName}: ${
+                              hasValue(processingFeeVal) ? formatMoney(processingFeeVal, currency) : "Enabled"
+                            }`
+                          : "Disabled"
+                      }
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem label="Shipping method" value={shippingMethodLabel} />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Free shipping"
+                      value={formatYesNo(fields.freeShipping ?? normalizedDetails?.free_shipping)}
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Shipping cost"
+                      value={
+                        fields.freeShipping || normalizedDetails?.free_shipping
+                          ? "Free (0.00)"
+                          : hasValue(fields.ShippingCost ?? normalizedDetails?.shipping_cost)
+                          ? formatMoney(fields.ShippingCost ?? normalizedDetails?.shipping_cost, currency)
+                          : "—"
+                      }
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Shipping days"
+                      value={
+                        fields.ShippingDays || normalizedDetails?.shipping_days
+                          ? `${fields.ShippingDays || normalizedDetails?.shipping_days} day(s)`
+                          : "—"
+                      }
+                    />
+                  </Grid>
+                  <Grid item xs={6} sm={4}>
+                    <DetailItem
+                      label="Multiply shipping w/ qty"
+                      value={formatYesNo(fields.shippingCostMultiply ?? normalizedDetails?.is_multiply_qty)}
+                    />
+                  </Grid>
+                </Grid>
+              </SectionCard>
             </Grid>
           </Grid>
 
           {(variations.length > 0 || specifications.length > 0) && (
-            <Grid container spacing={2.5} alignItems="stretch">
+            <Grid container spacing={2} alignItems="stretch">
               {variations.length > 0 && (
                 <Grid item xs={12} md={specifications.length > 0 ? 6 : 12} sx={{ display: "flex", minWidth: 0 }}>
-                  <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
-                    <SectionBox title={`Product Variations (${variations.length})`}>
-                      <TableContainer component={Paper} variant="outlined" sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}>
-                        <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
-                          <TableHead sx={{ bgcolor: "#F1F5F9" }}>
-                            <TableRow>
-                              <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>Variation</TableCell>
-                              <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>SKU</TableCell>
-                              <TableCell align="right" sx={{ fontWeight: 700, fontSize: "0.75rem" }}>Stock</TableCell>
-                              <TableCell align="right" sx={{ fontWeight: 700, fontSize: "0.75rem" }}>Price</TableCell>
+                  <SectionCard title={`Product variations (${variations.length})`} sx={{ width: "100%", height: "100%" }}>
+                    <TableContainer
+                      component={Paper}
+                      variant="outlined"
+                      sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0", borderRadius: 2 }}
+                    >
+                      <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
+                        <TableHead sx={{ bgcolor: "#F8FAFC" }}>
+                          <TableRow>
+                            <TableCell sx={TABLE_HEAD_CELL_SX}>Variation</TableCell>
+                            <TableCell sx={TABLE_HEAD_CELL_SX}>SKU</TableCell>
+                            <TableCell align="right" sx={TABLE_HEAD_CELL_SX}>Stock</TableCell>
+                            <TableCell align="right" sx={TABLE_HEAD_CELL_SX}>Price</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {variations.map((v, idx) => (
+                            <TableRow
+                              key={`${v.variation}-${idx}`}
+                              sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                            >
+                              <TableCell sx={TABLE_BODY_CELL_SX}>{v.variation || "—"}</TableCell>
+                              <TableCell sx={{ ...TABLE_BODY_CELL_SX, color: "#64748B" }}>{v.sku || "—"}</TableCell>
+                              <TableCell align="right" sx={TABLE_BODY_CELL_SX}>{v.stock ?? "—"}</TableCell>
+                              <TableCell align="right" sx={TABLE_BODY_CELL_SX}>
+                                {hasValue(v.price) ? formatMoney(v.price, currency) : "—"}
+                              </TableCell>
                             </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {variations.map((v, idx) => (
-                              <TableRow key={`${v.variation}-${idx}`}>
-                                <TableCell sx={{ fontSize: "0.8rem" }}>{v.variation || "—"}</TableCell>
-                                <TableCell sx={{ fontSize: "0.8rem", color: "#64748B" }}>{v.sku || "—"}</TableCell>
-                                <TableCell align="right" sx={{ fontSize: "0.8rem" }}>{v.stock ?? "—"}</TableCell>
-                                <TableCell align="right" sx={{ fontSize: "0.8rem" }}>
-                                  {hasValue(v.price) ? formatMoney(v.price, currency) : "—"}
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </TableContainer>
-                    </SectionBox>
-                  </Box>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </SectionCard>
                 </Grid>
               )}
 
               {specifications.length > 0 && (
                 <Grid item xs={12} md={variations.length > 0 ? 6 : 12} sx={{ display: "flex", minWidth: 0 }}>
-                  <Box sx={{ width: "100%", minWidth: 0, "& > .MuiPaper-root": { height: "100%" } }}>
-                    <SectionBox title="Product Specifications">
-                      <TableContainer component={Paper} variant="outlined" sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}>
-                        <Table size="small">
-                          <TableHead sx={{ bgcolor: "#F1F5F9" }}>
-                            <TableRow>
-                              <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>Specification</TableCell>
-                              <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>Details</TableCell>
+                  <SectionCard title="Product specifications" sx={{ width: "100%", height: "100%" }}>
+                    <TableContainer
+                      component={Paper}
+                      variant="outlined"
+                      sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0", borderRadius: 2 }}
+                    >
+                      <Table size="small">
+                        <TableHead sx={{ bgcolor: "#F8FAFC" }}>
+                          <TableRow>
+                            <TableCell sx={TABLE_HEAD_CELL_SX}>Specification</TableCell>
+                            <TableCell sx={TABLE_HEAD_CELL_SX}>Details</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {specifications.map((spec, idx) => (
+                            <TableRow
+                              key={`${spec.name}-${idx}`}
+                              sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                            >
+                              <TableCell sx={{ ...TABLE_BODY_CELL_SX, fontWeight: 600 }}>{spec.name || "—"}</TableCell>
+                              <TableCell sx={TABLE_BODY_CELL_SX}>{spec.value || "—"}</TableCell>
                             </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {specifications.map((spec, idx) => (
-                              <TableRow key={`${spec.name}-${idx}`}>
-                                <TableCell sx={{ fontSize: "0.8rem", fontWeight: 600 }}>{spec.name || "—"}</TableCell>
-                                <TableCell sx={{ fontSize: "0.8rem" }}>{spec.value || "—"}</TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </TableContainer>
-                    </SectionBox>
-                  </Box>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </SectionCard>
                 </Grid>
               )}
             </Grid>

@@ -1,15 +1,17 @@
-import Pagination from "@mui/material/Pagination";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
   Button,
-  Card,
   Chip,
   CircularProgress,
-  Divider,
   IconButton,
   InputAdornment,
+  MenuItem,
+  Pagination,
+  Paper,
+  Select,
+  Skeleton,
   Stack,
   Switch,
   Tab,
@@ -24,17 +26,21 @@ import {
   Tooltip,
   Typography,
   alpha,
+  useTheme,
 } from "@mui/material";
 import {
-  Search as SearchIcon,
-  Storefront as StorefrontIcon,
-  Edit as EditIcon,
-  TrendingUp as TrendingUpIcon,
   Add as AddIcon,
-  Inventory2Outlined as StockIcon,
+  Close as CloseIcon,
+  Edit as EditIcon,
   InfoOutlined as InfoOutlinedIcon,
+  Inventory2Outlined as StockIcon,
+  Search as SearchIcon,
+  TrendingUp as TrendingUpIcon,
+  VisibilityOutlined as ViewIcon,
 } from "@mui/icons-material";
+import NoData from "../../../assets/images/nodata.png";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
+import CatalogProductPreviewDrawer from "../../../components/Vendor/Catalog/CatalogProductPreviewDrawer";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
 import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
@@ -58,25 +64,42 @@ function calculateProfitAndMargin(sellingPrice, wholesaleCost) {
   return { profit, marginPct };
 }
 
-const HEAD_CELL_SX = {
-  fontWeight: 700,
-  fontSize: "0.85rem",
-  color: "#475569",
-  whiteSpace: "nowrap",
-  py: 1.4,
-  px: 0.75,
-  borderBottom: "1px solid #E2E8F0",
-};
-
-const BODY_CELL_SX = {
-  py: 1.35,
-  px: 0.75,
-  verticalAlign: "middle",
-  borderBottom: "1px solid #F1F5F9",
-};
+const TABLE_COLUMNS = [
+  { id: "listing", label: "Storefront Listing", align: "left" },
+  {
+    id: "dropShippingPrice",
+    label: (
+      <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="flex-end" sx={{ display: "inline-flex" }}>
+        <span>Drop Shipping Price</span>
+        <Tooltip title="Drop shipping price floor">
+          <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
+        </Tooltip>
+      </Stack>
+    ),
+    align: "right",
+  },
+  {
+    id: "recommendedSellingPrice",
+    label: (
+      <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="flex-end" sx={{ display: "inline-flex" }}>
+        <span>Recommended Selling Price (market price)</span>
+        <Tooltip title="Recommended Selling Price (market price)">
+          <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
+        </Tooltip>
+      </Stack>
+    ),
+    align: "right",
+  },
+  { id: "sellingPrice", label: "Selling Price", align: "right" },
+  { id: "profitMargin", label: "Profit & Margin", align: "right" },
+  { id: "centralStock", label: "Central Stock", align: "center" },
+  { id: "showInStore", label: "Show in Store", align: "center" },
+  { id: "actions", label: "Actions", align: "center" },
+];
 
 export default function MyStoreProducts() {
   const navigate = useNavigate();
+  const theme = useTheme();
   const shopId = useShopId();
   const { previousLoginAt, firstLogin } = useSessionCutoff();
 
@@ -84,17 +107,20 @@ export default function MyStoreProducts() {
   const [loading, setLoading] = useState(true);
   const [tabStatus, setTabStatus] = useState("ALL"); // 'ALL' | 'PUBLISHED' | 'UNPUBLISHED'
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [togglingId, setTogglingId] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [previewProduct, setPreviewProduct] = useState(null);
 
   const fetchStoreListings = useCallback(async () => {
     setLoading(true);
     try {
       const res = await WholesaleCatalogService.getVendorCatalog(shopId, {
-        page, listed: true,
-        limit: 100,
+        page,
+        listed: true,
+        limit,
         q: search,
         publishedFilter: tabStatus,
         previousLoginAt,
@@ -103,7 +129,7 @@ export default function MyStoreProducts() {
 
       if (res.status === 200 && res.data?.items) {
         setProducts(res.data.items);
-        setTotal(res.data.total);
+        setTotal(Number(res.data.total) || 0);
       }
     } catch (err) {
       console.error("Error fetching store listings:", err);
@@ -111,7 +137,7 @@ export default function MyStoreProducts() {
     } finally {
       setLoading(false);
     }
-  }, [shopId, page, tabStatus, search, previousLoginAt, firstLogin]);
+  }, [shopId, page, limit, tabStatus, search, previousLoginAt, firstLogin]);
 
   useEffect(() => {
     if (shopId) fetchStoreListings();
@@ -156,6 +182,22 @@ export default function MyStoreProducts() {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
+  const bodyCellSx = {
+    py: "7px",
+    px: "14px",
+    fontSize: "11px",
+    lineHeight: "15px",
+    color: "#526171",
+    borderBottom: "1px solid #e8ecf0",
+    verticalAlign: "middle",
+    whiteSpace: "nowrap",
+    "@container (min-width: 961px)": {
+      fontSize: "12.5px",
+    },
+  };
+
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "#F8FAFC", minHeight: "100vh" }}>
       {/* Top Header */}
@@ -195,130 +237,302 @@ export default function MyStoreProducts() {
         </Button>
       </Box>
 
-      {/* Tabs & Search */}
-      <Card
+      {/* Listings Table Card (consistent with Orders page) */}
+      <Paper
         elevation={0}
         sx={{
-          border: "1px solid #E2E8F0",
-          borderRadius: 2.5,
+          containerType: "inline-size",
+          borderRadius: "21px",
+          border: "1px solid #e4e8ed",
           bgcolor: "#FFFFFF",
-          mb: 3,
+          boxShadow: "none",
           overflow: "hidden",
         }}
       >
+        {/* Toolbar */}
         <Box
           sx={{
-            p: 2,
+            px: "20px",
+            py: "14px",
             display: "flex",
-            justifyContent: "space-between",
+            flexDirection: "row",
             alignItems: "center",
-            flexWrap: "wrap",
-            gap: 2,
+            justifyContent: "space-between",
+            gap: "16px",
+            "@container (max-width: 680px)": {
+              flexDirection: "column",
+              alignItems: "stretch",
+              gap: "12px",
+            },
           }}
         >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
+            <Typography
+              component="h2"
+              sx={{
+                fontSize: "19px",
+                fontWeight: 700,
+                color: "#17212e",
+                m: 0,
+                lineHeight: 1.3,
+              }}
+            >
+              Store Listings
+            </Typography>
+            {!loading && (
+              <Box
+                component="span"
+                sx={{
+                  display: "inline-block",
+                  borderRadius: "20px",
+                  fontSize: "10px",
+                  px: "8px",
+                  py: "4px",
+                  lineHeight: "15px",
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  bgcolor: "#fff7e9",
+                  color: "#b7720d",
+                }}
+              >
+                {total} {total === 1 ? "listing" : "listings"}
+              </Box>
+            )}
+          </Box>
+
+          <Stack
+            direction="row"
+            spacing={1.25}
+            useFlexGap
+            alignItems="center"
+            justifyContent="flex-end"
+            sx={{
+              flexShrink: 0,
+              "@container (max-width: 680px)": {
+                width: "100%",
+                flexWrap: "wrap",
+                justifyContent: "stretch",
+              },
+            }}
+          >
+            <TextField
+              size="small"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search listings..."
+              inputProps={{ "aria-label": "Search listings" }}
+              sx={{
+                width: 305,
+                "@container (max-width: 680px)": {
+                  width: "100%",
+                },
+                "& .MuiOutlinedInput-root": {
+                  height: 38,
+                  borderRadius: "24px",
+                  bgcolor: "#FFFFFF",
+                  fontSize: "12px",
+                  color: "#17212e",
+                  transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+                  "& .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#dce1e6",
+                  },
+                  "&:hover .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#9ba6b2",
+                  },
+                  "&.Mui-focused": {
+                    bgcolor: "#FFFFFF",
+                    boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}`,
+                  },
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "primary.main",
+                    borderWidth: "1.5px",
+                  },
+                },
+                "& .MuiInputBase-input": {
+                  py: 0,
+                },
+                "& .MuiInputBase-input::placeholder": {
+                  color: "#9ba6b2",
+                  opacity: 1,
+                },
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" sx={{ mr: 0.75 }}>
+                    <SearchIcon sx={{ fontSize: 17, color: "#9ba6b2" }} />
+                  </InputAdornment>
+                ),
+                endAdornment: search ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      aria-label="Clear search"
+                      onClick={() => {
+                        setSearch("");
+                        setPage(1);
+                      }}
+                      sx={{ p: 0.35, color: "#76818c", "&:hover": { color: "#17212e" } }}
+                    >
+                      <CloseIcon sx={{ fontSize: 15 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              }}
+            />
+          </Stack>
+        </Box>
+
+        {/* Status Filter Tabs */}
+        <Box sx={{ px: "20px", borderTop: "1px solid #f0f2f5" }}>
           <Tabs
             value={tabStatus}
-            onChange={(_, val) => setTabStatus(val)}
+            onChange={(_, val) => {
+              setTabStatus(val);
+              setPage(1);
+            }}
             variant="scrollable"
             scrollButtons="auto"
-            sx={{ maxWidth: "100%", "& .MuiTab-root": { textTransform: "none", fontWeight: 700 } }}
+            sx={{
+              minHeight: 42,
+              maxWidth: "100%",
+              "& .MuiTab-root": {
+                minHeight: 42,
+                py: 1,
+                textTransform: "none",
+                fontWeight: 600,
+                fontSize: "12.5px",
+                color: "#596575",
+              },
+              "& .MuiTab-root.Mui-selected": {
+                color: "primary.main",
+                fontWeight: 700,
+              },
+            }}
           >
             <Tab label="All Catalog Listings" value="ALL" />
             <Tab label="Live on Storefront" value="PUBLISHED" />
             <Tab label="Hidden / Off" value="UNPUBLISHED" />
           </Tabs>
-
-          <TextField
-            size="small"
-            placeholder="Search listings..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ color: "#94A3B8", fontSize: 18 }} />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: { xs: "100%", sm: 280 }, bgcolor: "#F8FAFC" }}
-          />
         </Box>
 
-        <Divider />
-
-        {/* Listings Table */}
-        <TableContainer sx={{ overflowX: { xs: "auto", md: "hidden" } }}>
-          <Table
-            sx={{
-              width: "100%",
-              tableLayout: "fixed",
-              minWidth: { xs: 840, md: "100%" },
-            }}
-          >
-            <TableHead sx={{ bgcolor: "#F8FAFC" }}>
-              <TableRow>
-                <TableCell align="left" sx={{ ...HEAD_CELL_SX, pl: 2, width: "19%" }}>
-                  Storefront Listing
-                </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
-                  <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Drop Shipping Price</span>
-                    <Tooltip title="Drop shipping price floor">
-                      <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
-                    </Tooltip>
-                  </Stack>
-                </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
-                  <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
-                    <span>Recommended Selling Price (market price)</span>
-                    <Tooltip title="Recommended Selling Price (market price)">
-                      <InfoOutlinedIcon sx={{ fontSize: 13, color: "#94A3B8", cursor: "help" }} />
-                    </Tooltip>
-                  </Stack>
-                </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
-                  Selling Price
-                </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "16.5%" }}>
-                  Profit &amp; Margin
-                </TableCell>
-                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "10.5%" }}>
-                  Central Stock
-                </TableCell>
-                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "11%" }}>
-                  Show in Store
-                </TableCell>
-                <TableCell align="center" sx={{ ...HEAD_CELL_SX, pr: 2, width: "6.5%" }}>
-                  Actions
-                </TableCell>
+        {/* Table Section */}
+        <TableContainer
+          sx={{
+            overflowX: "auto",
+            scrollbarColor: "#bfc6cd #f4f5f7",
+            scrollbarWidth: "thin",
+          }}
+        >
+          <Table sx={{ minWidth: 960, tableLayout: "auto" }}>
+            <TableHead>
+              <TableRow sx={{ bgcolor: "#f8fafc" }}>
+                {TABLE_COLUMNS.map((col) => (
+                  <TableCell
+                    key={col.id}
+                    align={col.align}
+                    sx={{
+                      py: "10px",
+                      px: "14px",
+                      fontWeight: 600,
+                      fontSize: "11px",
+                      letterSpacing: "0.15px",
+                      lineHeight: "16px",
+                      color: "#596575",
+                      bgcolor: "#f8fafc",
+                      whiteSpace: "nowrap",
+                      borderTop: "1px solid #f0f2f5",
+                      borderBottom: "1px solid #e1e6ec",
+                      "@container (min-width: 961px)": {
+                        fontSize: "12px",
+                      },
+                    }}
+                  >
+                    {col.label}
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
 
             <TableBody>
               {loading ? (
-                <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
-                    <CircularProgress size={36} sx={{ color: "#0284C7" }} />
-                  </TableCell>
-                </TableRow>
+                Array.from({ length: 5 }).map((_, rowIdx) => (
+                  <TableRow key={rowIdx}>
+                    <TableCell sx={bodyCellSx}>
+                      <Stack direction="row" spacing={1.25} alignItems="center">
+                        <Skeleton variant="rounded" width={40} height={40} />
+                        <Skeleton width={140} />
+                      </Stack>
+                    </TableCell>
+                    <TableCell align="right" sx={bodyCellSx}>
+                      <Skeleton width={85} sx={{ ml: "auto" }} />
+                    </TableCell>
+                    <TableCell align="right" sx={bodyCellSx}>
+                      <Skeleton width={85} sx={{ ml: "auto" }} />
+                    </TableCell>
+                    <TableCell align="right" sx={bodyCellSx}>
+                      <Skeleton width={85} sx={{ ml: "auto" }} />
+                    </TableCell>
+                    <TableCell align="right" sx={bodyCellSx}>
+                      <Skeleton width={115} height={22} sx={{ ml: "auto", borderRadius: 4 }} />
+                    </TableCell>
+                    <TableCell align="center" sx={bodyCellSx}>
+                      <Skeleton width={75} sx={{ mx: "auto" }} />
+                    </TableCell>
+                    <TableCell align="center" sx={bodyCellSx}>
+                      <Skeleton width={90} height={24} sx={{ mx: "auto", borderRadius: 4 }} />
+                    </TableCell>
+                    <TableCell align="center" sx={bodyCellSx}>
+                      <Skeleton width={56} height={24} sx={{ mx: "auto", borderRadius: 2 }} />
+                    </TableCell>
+                  </TableRow>
+                ))
               ) : products.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
-                    <StorefrontIcon sx={{ fontSize: 48, color: "#CBD5E1", mb: 1 }} />
-                    <Typography variant="subtitle1" fontWeight={600} color="#475569">
-                      No Listings Found
-                    </Typography>
-                    <Typography variant="body2" color="#94A3B8" sx={{ mb: 2 }}>
-                      All central catalog products are automatically available for your shop.
-                    </Typography>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      onClick={() => navigate("/catalog/browse")}
-                      sx={{ textTransform: "none", color: "#0284C7", borderColor: "#0284C7" }}
-                    >
-                      Browse Central Catalog
-                    </Button>
+                  <TableCell
+                    colSpan={TABLE_COLUMNS.length}
+                    align="center"
+                    sx={{ py: "50px", px: 2, borderBottom: "1px solid #e8ecf0", color: "#85919d" }}
+                  >
+                    <Stack spacing={1} alignItems="center">
+                      <Box
+                        component="img"
+                        src={NoData}
+                        alt="No listings found"
+                        sx={{ width: 120, opacity: 0.85, mb: 0.5 }}
+                      />
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: "14px", color: "#17212e" }}>
+                        No listings found
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: "#85919d", fontSize: "12px" }}>
+                        All central catalog products are automatically available for your shop.
+                      </Typography>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={() => navigate("/catalog/browse")}
+                        sx={{
+                          mt: 0.5,
+                          borderRadius: "11px",
+                          textTransform: "none",
+                          fontWeight: 600,
+                          fontSize: "12px",
+                          color: "#0284C7",
+                          borderColor: "#0284C7",
+                        }}
+                      >
+                        Browse Central Catalog
+                      </Button>
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ) : (
@@ -335,10 +549,13 @@ export default function MyStoreProducts() {
                     <TableRow
                       key={item.id}
                       hover
-                      sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                      sx={{
+                        transition: "background-color 0.15s ease",
+                        "&:hover": { bgcolor: "#f7fbfc" },
+                      }}
                     >
                       {/* Storefront Title & Image */}
-                      <TableCell align="left" sx={{ ...BODY_CELL_SX, pl: 2, overflow: "hidden" }}>
+                      <TableCell align="left" sx={{ ...bodyCellSx, minWidth: 200, maxWidth: 280 }}>
                         <Stack direction="row" spacing={1.25} alignItems="center">
                           <Box
                             component="img"
@@ -349,12 +566,12 @@ export default function MyStoreProducts() {
                               e.currentTarget.src = "https://placehold.co/60x60?text=No+Image";
                             }}
                             sx={{
-                              width: 44,
-                              height: 44,
+                              width: 40,
+                              height: 40,
                               flexShrink: 0,
                               borderRadius: 1.5,
                               objectFit: "cover",
-                              border: "1px solid #E2E8F0",
+                              border: "1px solid #e4e8ed",
                               bgcolor: "#F1F5F9",
                             }}
                           />
@@ -362,10 +579,10 @@ export default function MyStoreProducts() {
                             <Tooltip title={item.title || ""}>
                               <Typography
                                 variant="subtitle2"
-                                fontWeight={700}
-                                color="#0F172A"
+                                fontWeight={600}
+                                color="#253444"
                                 noWrap
-                                sx={{ fontSize: "0.8125rem" }}
+                                sx={{ fontSize: "inherit", lineHeight: "16px" }}
                               >
                                 {item.title}
                               </Typography>
@@ -375,76 +592,95 @@ export default function MyStoreProducts() {
                       </TableCell>
 
                       {/* Drop Shipping Price */}
-                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                      <TableCell align="right" sx={bodyCellSx}>
                         <Typography
                           variant="body2"
                           fontWeight={700}
                           color="#0284C7"
                           noWrap
-                          sx={{ fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}
+                          sx={{ fontSize: "inherit", fontVariantNumeric: "tabular-nums", lineHeight: "15px" }}
                         >
                           {formatLKR(wholesale)}
                         </Typography>
-                        <Typography variant="caption" color="#94A3B8" noWrap display="block" sx={{ fontSize: "0.68rem" }}>
+                        <Typography
+                          variant="caption"
+                          color="#76818c"
+                          noWrap
+                          display="block"
+                          sx={{ fontSize: "11px", lineHeight: "14px" }}
+                        >
                           Cost floor
                         </Typography>
                       </TableCell>
 
                       {/* Recommended Selling Price */}
-                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                      <TableCell align="right" sx={bodyCellSx}>
                         <Typography
                           variant="body2"
-                          color="#475569"
+                          color="#253444"
                           fontWeight={600}
                           noWrap
-                          sx={{ fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}
+                          sx={{ fontSize: "inherit", fontVariantNumeric: "tabular-nums", lineHeight: "15px" }}
                         >
                           {formatLKR(suggested)}
                         </Typography>
-                        <Typography variant="caption" color="#94A3B8" noWrap display="block" sx={{ fontSize: "0.68rem" }}>
+                        <Typography
+                          variant="caption"
+                          color="#76818c"
+                          noWrap
+                          display="block"
+                          sx={{ fontSize: "11px", lineHeight: "14px" }}
+                        >
                           Catalog MSRP
                         </Typography>
                       </TableCell>
 
                       {/* Your Selling Price */}
-                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                      <TableCell align="right" sx={bodyCellSx}>
                         <Typography
                           variant="body2"
-                          fontWeight={800}
+                          fontWeight={700}
                           color="#059669"
                           noWrap
-                          sx={{ fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}
+                          sx={{ fontSize: "inherit", fontVariantNumeric: "tabular-nums", lineHeight: "15px" }}
                         >
                           {formatLKR(selling)}
                         </Typography>
-                        <Typography variant="caption" color="#64748B" noWrap display="block" sx={{ fontSize: "0.68rem" }}>
+                        <Typography
+                          variant="caption"
+                          color="#76818c"
+                          noWrap
+                          display="block"
+                          sx={{ fontSize: "11px", lineHeight: "14px" }}
+                        >
                           Storefront price
                         </Typography>
                       </TableCell>
 
                       {/* Profit & Margin */}
-                      <TableCell align="right" sx={{ ...BODY_CELL_SX, overflow: "hidden" }}>
+                      <TableCell align="right" sx={bodyCellSx}>
                         <Tooltip title={`+${formatLKR(profit)} (${marginPct.toFixed(1)}%)`}>
                           <Chip
                             icon={<TrendingUpIcon style={{ fontSize: 12 }} />}
                             label={`+${formatLKR(profit)} (${marginPct.toFixed(1)}%)`}
                             size="small"
                             sx={{
-                              maxWidth: "100%",
-                              height: 22,
-                              fontWeight: 700,
-                              fontSize: "0.7rem",
+                              height: "auto",
+                              minHeight: 22,
+                              fontWeight: 600,
+                              fontSize: "11px",
+                              lineHeight: "14px",
+                              borderRadius: "20px",
                               fontVariantNumeric: "tabular-nums",
-                              bgcolor: profit >= 0 ? alpha("#059669", 0.12) : alpha("#DC2626", 0.12),
-                              color: profit >= 0 ? "#059669" : "#DC2626",
+                              bgcolor: profit >= 0 ? "#e9faf3" : "#fdecec",
+                              color: profit >= 0 ? "#078d6d" : "#DC2626",
                               "& .MuiChip-icon": {
-                                color: profit >= 0 ? "#059669" : "#DC2626",
-                                ml: 0.6,
+                                color: profit >= 0 ? "#078d6d" : "#DC2626",
+                                ml: 0.75,
                               },
                               "& .MuiChip-label": {
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                px: 0.8,
+                                px: "9px",
+                                py: "2px",
                               },
                             }}
                           />
@@ -452,8 +688,8 @@ export default function MyStoreProducts() {
                       </TableCell>
 
                       {/* Central Stock */}
-                      <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
-                        <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="center">
+                      <TableCell align="center" sx={bodyCellSx}>
+                        <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
                           <StockIcon
                             sx={{
                               fontSize: 15,
@@ -466,9 +702,9 @@ export default function MyStoreProducts() {
                             fontWeight={600}
                             noWrap
                             sx={{
-                              fontSize: "0.78rem",
+                              fontSize: "inherit",
                               fontVariantNumeric: "tabular-nums",
-                              color: item.stock > 0 ? "#334155" : "#DC2626",
+                              color: item.stock > 0 ? "#253444" : "#DC2626",
                             }}
                           >
                             {item.stock > 0 ? `${item.stock} in stock` : "Out of stock"}
@@ -477,7 +713,7 @@ export default function MyStoreProducts() {
                       </TableCell>
 
                       {/* Show in Store Switch */}
-                      <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
+                      <TableCell align="center" sx={bodyCellSx}>
                         <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
                           {isToggling ? (
                             <CircularProgress size={18} sx={{ color: "#059669", mx: 1 }} />
@@ -493,24 +729,42 @@ export default function MyStoreProducts() {
                             label={isLive ? "Visible" : "Hidden"}
                             size="small"
                             sx={{
-                              height: 22,
-                              fontWeight: 700,
-                              fontSize: "0.7rem",
-                              bgcolor: isLive ? alpha("#059669", 0.12) : "#F1F5F9",
-                              color: isLive ? "#059669" : "#64748B",
-                              "& .MuiChip-label": { px: 0.8 },
+                              height: "auto",
+                              minHeight: 22,
+                              fontWeight: 600,
+                              fontSize: "11px",
+                              lineHeight: "14px",
+                              borderRadius: "20px",
+                              bgcolor: isLive ? "#e9faf3" : "#f0f2f5",
+                              color: isLive ? "#078d6d" : "#6b7580",
+                              "& .MuiChip-label": { px: "9px", py: "2px" },
                             }}
                           />
                         </Stack>
                       </TableCell>
 
                       {/* Action */}
-                      <TableCell align="center" sx={{ ...BODY_CELL_SX, pr: 2, whiteSpace: "nowrap" }}>
-                        <Tooltip title="Edit Listing (Price, Title, Description, Images)">
-                          <IconButton size="small" onClick={() => setEditingProduct(item)} sx={{ color: "#0284C7", p: 0.4 }}>
-                            <EditIcon sx={{ fontSize: 18 }} />
-                          </IconButton>
-                        </Tooltip>
+                      <TableCell align="center" sx={bodyCellSx}>
+                        <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, whiteSpace: "nowrap" }}>
+                          <Tooltip title="View Product Details & Share">
+                            <IconButton
+                              size="small"
+                              onClick={() => setPreviewProduct(item)}
+                              sx={{ color: "#475569", p: 0.4, "&:focus": { outline: "none" } }}
+                            >
+                              <ViewIcon sx={{ fontSize: 18 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Edit Listing (Price, Title, Description, Images)">
+                            <IconButton
+                              size="small"
+                              onClick={() => setEditingProduct(item)}
+                              sx={{ color: "#0284C7", p: 0.4, "&:focus": { outline: "none" } }}
+                            >
+                              <EditIcon sx={{ fontSize: 18 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
                       </TableCell>
                     </TableRow>
                   );
@@ -519,9 +773,142 @@ export default function MyStoreProducts() {
             </TableBody>
           </Table>
         </TableContainer>
-      </Card>
 
-      {/* Edit Listing Modal */}
+        {/* Pagination Footer */}
+        <Box
+          sx={{
+            px: "20px",
+            py: "11px",
+            bgcolor: "#fbfcfe",
+            color: "#8993a0",
+            fontSize: "11px",
+            display: "flex",
+            flexWrap: "wrap",
+            flexDirection: { xs: "column", sm: "row" },
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              flexWrap: "wrap",
+              justifyContent: { xs: "center", sm: "flex-start" },
+            }}
+          >
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography
+                component="label"
+                htmlFor="listings-rows-per-page"
+                sx={{ color: "#8993a0", fontSize: "11px", fontWeight: 500, whiteSpace: "nowrap" }}
+              >
+                Rows per page:
+              </Typography>
+              <Select
+                id="listings-rows-per-page"
+                value={limit}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  setPage(1);
+                }}
+                size="small"
+                sx={{
+                  height: 30,
+                  minWidth: 64,
+                  borderRadius: "14px",
+                  bgcolor: "#FFFFFF",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  color: "#536172",
+                  "& .MuiSelect-select": {
+                    py: "5px",
+                    pl: "12px",
+                    pr: "28px !important",
+                  },
+                  "& .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#dce1e6",
+                  },
+                  "&:hover .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#9ba6b2",
+                  },
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "primary.main",
+                    borderWidth: "1.5px",
+                  },
+                }}
+              >
+                <MenuItem value={10} sx={{ fontSize: "12px" }}>10</MenuItem>
+                <MenuItem value={25} sx={{ fontSize: "12px" }}>25</MenuItem>
+                <MenuItem value={50} sx={{ fontSize: "12px" }}>50</MenuItem>
+                <MenuItem value={100} sx={{ fontSize: "12px" }}>100</MenuItem>
+              </Select>
+            </Stack>
+
+            <Typography
+              component="span"
+              sx={{ color: "#8993a0", fontSize: "11px", textAlign: { xs: "center", sm: "left" } }}
+            >
+              Showing {products.length} {products.length === 1 ? "listing" : "listings"} · Page {page} of {totalPages}
+            </Typography>
+          </Box>
+
+          <Pagination
+            count={totalPages}
+            page={page}
+            color="primary"
+            shape="rounded"
+            size="small"
+            onChange={(_, newPage) => setPage(newPage)}
+            sx={{
+              "& .MuiPagination-ul": {
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: "4px",
+              },
+              "& .MuiPaginationItem-root": {
+                fontSize: "11px",
+                fontWeight: 600,
+                minWidth: 28,
+                height: 28,
+                borderRadius: "8px",
+                color: "#536172",
+                "&:hover": {
+                  bgcolor: "#eff8fa",
+                  color: "#17212e",
+                },
+                "&.Mui-selected": {
+                  color: "primary.contrastText",
+                },
+              },
+              "& .MuiPaginationItem-previousNext": {
+                bgcolor: "#eff8fa",
+                color: "#2592a3",
+                "&:hover": {
+                  bgcolor: "#e1f2f5",
+                },
+                "&.Mui-disabled": {
+                  opacity: 0.45,
+                  bgcolor: "#eff8fa",
+                },
+              },
+            }}
+          />
+        </Box>
+      </Paper>
+
+      {/* View Product Details Drawer */}
+      <CatalogProductPreviewDrawer
+        open={Boolean(previewProduct)}
+        product={previewProduct}
+        shopId={shopId}
+        onClose={() => setPreviewProduct(null)}
+        onEdit={(prod) => setEditingProduct(prod)}
+      />
+
+      {/* Edit Listing Drawer */}
       <SubVendorCatalogEditModal
         open={Boolean(editingProduct)}
         product={editingProduct}
@@ -529,19 +916,6 @@ export default function MyStoreProducts() {
         onClose={() => setEditingProduct(null)}
         onSaved={fetchStoreListings}
       />
-
-      {total > 100 && (
-        <Pagination
-          count={Math.ceil(total / 100)}
-          page={page}
-          onChange={(_, n) => setPage(n)}
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            "& .MuiPagination-ul": { flexWrap: "wrap", justifyContent: "center" },
-          }}
-        />
-      )}
     </Box>
   );
 }
