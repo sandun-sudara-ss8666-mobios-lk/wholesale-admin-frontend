@@ -125,6 +125,39 @@ InfoRow.propTypes = {
   value: PropTypes.node,
 };
 
+function SummaryRow({ label, children }) {
+  return (
+    <>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        spacing={2}
+        sx={{ py: 1 }}
+      >
+        <Typography variant="body2" color="#64748B" sx={{ flexShrink: 0 }}>
+          {label}
+        </Typography>
+        <Box
+          sx={{
+            minWidth: 0,
+            maxWidth: { xs: "100%", sm: "70%" },
+            textAlign: { xs: "left", sm: "right" },
+          }}
+        >
+          {children}
+        </Box>
+      </Stack>
+      <Divider />
+    </>
+  );
+}
+
+SummaryRow.propTypes = {
+  label: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired,
+};
+
 function AddressCard({ title, icon, badge, address }) {
   if (!address) return null;
   return (
@@ -296,81 +329,71 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
     >
       {orderData && overview && invoice && (
         <>
-          {/* Summary KPI Strip */}
+          <OrderShipping
+            orderId={numericOrderId}
+            order={overview}
+            total={invoice.total}
+            onUpdated={handleOrderUpdated}
+            elevation={0}
+            sx={{
+              width: "100%",
+              p: { xs: 2, sm: 2.25 },
+              borderRadius: 2.5,
+              border: "1px solid #E2E8F0",
+              bgcolor: "#FFFFFF",
+            }}
+          />
+
+          {/* Order and delivery summary */}
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
+              gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
               gap: 2,
               width: "100%",
+              alignItems: "stretch",
             }}
           >
-            <Card
-              elevation={0}
-              sx={{
-                p: { xs: 2, sm: 2.25 },
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-                height: "100%",
-              }}
-            >
-              <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                Order Total
-              </Typography>
-              <Typography
-                variant="h6"
-                fontWeight={800}
-                color="#0284C7"
-                sx={{ mt: 0.5, fontVariantNumeric: "tabular-nums" }}
-              >
-                {formatOrderMoney(invoice.total, currency)}
-              </Typography>
-              <Typography variant="caption" color="#64748B">
-                {overview.items.length} {overview.items.length === 1 ? "item" : "items"}
-              </Typography>
-            </Card>
+            <SectionCard title="Summary" sx={{ height: "100%" }}>
+              <SummaryRow label="Order Total">
+                <Stack alignItems="flex-end" spacing={0.25}>
+                  <Typography variant="body2" color="#0F172A" fontWeight={700}>
+                    {formatOrderMoney(invoice.total, currency)}
+                  </Typography>
+                </Stack>
+              </SummaryRow>
+              <SummaryRow label="Payment Method">
+                <Stack alignItems="flex-end" spacing={0.25}>
+                  <Typography variant="body2" color="#0F172A">
+                    {formatPaymentMethod(overview.paymentMethod)}
+                  </Typography>
+                </Stack>
+              </SummaryRow>
+              <SummaryRow label="Payment">
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="flex-end"
+                  flexWrap="wrap"
+                  spacing={0.75}
+                  useFlexGap
+                >
+                  <Chip
+                    size="small"
+                    label={formatStatus(overview.paymentStatus)}
+                    color={overview.paymentStatus === "PAID" ? "success" : "default"}
+                    sx={{ fontWeight: 700 }}
+                  />
+                </Stack>
+              </SummaryRow>
+            </SectionCard>
 
-            <Card
-              elevation={0}
-              sx={{
-                p: { xs: 2, sm: 2.25 },
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-                height: "100%",
-              }}
+            <SectionCard
+              title="Delivery & Tracking"
+              icon={<LocalShippingOutlined fontSize="small" />}
+              sx={{ height: "100%" }}
             >
-              <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                Payment
-              </Typography>
-              <Box sx={{ mt: 0.75, mb: 0.5 }}>
-                <Chip
-                  size="small"
-                  label={formatStatus(overview.paymentStatus)}
-                  color={overview.paymentStatus === "PAID" ? "success" : "default"}
-                  sx={{ fontWeight: 700 }}
-                />
-              </Box>
-              <Typography variant="caption" color="#64748B">
-                {formatPaymentMethod(overview.paymentMethod)}
-              </Typography>
-            </Card>
-
-            <Card
-              elevation={0}
-              sx={{
-                p: { xs: 2, sm: 2.25 },
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-                height: "100%",
-              }}
-            >
-              <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                Fulfillment
-              </Typography>
-              <Box sx={{ mt: 0.75, mb: 0.5 }}>
+              <SummaryRow label="Fulfillment">
                 <Chip
                   size="small"
                   icon={
@@ -384,104 +407,66 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
                   color={isPickup ? "info" : "default"}
                   sx={{ fontWeight: 600 }}
                 />
-              </Box>
-              {overview.trackingId ? (
-                <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.25 }}>
-                  <Typography
-                    variant="caption"
-                    color="#0F172A"
-                    fontWeight={600}
-                    noWrap
-                    sx={{ fontFamily: "monospace" }}
-                  >
-                    {overview.trackingId}
+              </SummaryRow>
+              {overview.deliveryProvider && (
+                <SummaryRow label="Delivery Provider">
+                  <Typography variant="body2" color="#0F172A" fontWeight={500}>
+                    {overview.deliveryProvider}
                   </Typography>
-                  <Tooltip title={copiedTracking ? "Copied!" : "Copy Tracking ID"}>
-                    <IconButton
-                      size="small"
-                      aria-label="Copy tracking ID"
-                      onClick={() => handleCopyTracking(overview.trackingId)}
-                      color={copiedTracking ? "success" : "default"}
-                      sx={{ p: 0.25 }}
+                </SummaryRow>
+              )}
+              {overview.waybill && (
+                <SummaryRow label="Waybill Number">
+                  <Typography
+                    variant="body2"
+                    color="#0F172A"
+                    fontWeight={500}
+                    sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}
+                  >
+                    {overview.waybill}
+                  </Typography>
+                </SummaryRow>
+              )}
+              {overview.trackingId && (
+                <SummaryRow label="Tracking ID">
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="flex-end"
+                    spacing={0.25}
+                  >
+                    <Typography
+                      variant="body2"
+                      color="#0F172A"
+                      fontWeight={500}
+                      sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}
                     >
-                      {copiedTracking ? (
-                        <CheckCircleOutlined sx={{ fontSize: 14 }} />
-                      ) : (
-                        <ContentCopyOutlined sx={{ fontSize: 14 }} />
-                      )}
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
-              ) : (
-                <Typography variant="caption" color="#64748B">
-                  {overview.waybill ? `Waybill: ${overview.waybill}` : "No tracking assigned"}
+                      {overview.trackingId}
+                    </Typography>
+                    <Tooltip title={copiedTracking ? "Copied!" : "Copy Tracking ID"}>
+                      <IconButton
+                        size="small"
+                        aria-label="Copy tracking ID"
+                        onClick={() => handleCopyTracking(overview.trackingId)}
+                        color={copiedTracking ? "success" : "default"}
+                        sx={{ p: 0.25, flexShrink: 0 }}
+                      >
+                        {copiedTracking ? (
+                          <CheckCircleOutlined sx={{ fontSize: 14 }} />
+                        ) : (
+                          <ContentCopyOutlined sx={{ fontSize: 14 }} />
+                        )}
+                      </IconButton>
+                    </Tooltip>
+                  </Stack>
+                </SummaryRow>
+              )}
+              {!hasDeliveryDetails && (
+                <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+                  No tracking assigned
                 </Typography>
               )}
-            </Card>
-          </Box>
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: hasDeliveryDetails
-                ? { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }
-                : "minmax(0, 1fr)",
-              gap: 2,
-              width: "100%",
-              alignItems: "stretch",
-            }}
-          >
-            {/* Order Status Management */}
-            <OrderShipping
-              orderId={numericOrderId}
-              order={overview}
-              total={invoice.total}
-              onUpdated={handleOrderUpdated}
-              elevation={0}
-              sx={{
-                width: "100%",
-                height: "100%",
-                p: { xs: 2, sm: 2.25 },
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-              }}
-            />
-
-            {/* Delivery / Tracking Details (when extra delivery info is present) */}
-            {hasDeliveryDetails && (
-              <SectionCard
-                title="Delivery & Tracking"
-                icon={<LocalShippingOutlined fontSize="small" />}
-                sx={{ height: "100%" }}
-              >
-                <Stack spacing={0.5}>
-                  {overview.deliveryProvider && (
-                    <InfoRow label="Delivery Provider" value={overview.deliveryProvider} />
-                  )}
-                  {overview.waybill && (
-                    <InfoRow
-                      label="Waybill Number"
-                      value={
-                        <Box component="span" sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>
-                          {overview.waybill}
-                        </Box>
-                      }
-                    />
-                  )}
-                  {overview.trackingId && (
-                    <InfoRow
-                      label="Tracking ID"
-                      value={
-                        <Box component="span" sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>
-                          {overview.trackingId}
-                        </Box>
-                      }
-                    />
-                  )}
-                </Stack>
-              </SectionCard>
-            )}
+            </SectionCard>
           </Box>
 
           {/* Order Items */}

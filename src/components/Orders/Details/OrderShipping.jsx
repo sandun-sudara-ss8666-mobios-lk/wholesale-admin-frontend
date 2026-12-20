@@ -4,8 +4,10 @@ import { useParams } from 'react-router-dom';
 import {
   Box,
   Button,
+  ButtonBase,
   Chip,
   CircularProgress,
+  Collapse,
   Divider,
   Paper,
   Stack,
@@ -17,6 +19,7 @@ import {
   Inventory2Outlined,
   LocalShippingOutlined,
   ReplayOutlined,
+  ShoppingBagOutlined,
   StorefrontOutlined,
 } from '@mui/icons-material';
 import PropTypes from 'prop-types';
@@ -36,6 +39,33 @@ const STATUS_ACTIONS = {
   CANCELED: { label: 'Cancel order', icon: <CloseOutlined /> },
 };
 
+const PROGRESS_STEPS = [
+  { status: 'PENDING', icon: <ShoppingBagOutlined /> },
+  { status: 'CONFIRMED', icon: <CheckCircleOutline /> },
+  { status: 'PROCESSING', icon: <Inventory2Outlined /> },
+  { status: 'DISPATCHED', icon: <LocalShippingOutlined /> },
+  { status: 'DELIVERED', icon: <StorefrontOutlined /> },
+];
+
+function progressIndex(status, history) {
+  const directIndex = PROGRESS_STEPS.findIndex((step) => step.status === status);
+  if (directIndex >= 0) return directIndex;
+  if (status === 'CANCELED') {
+    return history.some((entry) => entry.status === 'CONFIRMED') ? 1 : 0;
+  }
+  if (['DELIVERY_NOT_COMPLETE', 'FAILED_TO_DELIVER'].includes(status)) return 3;
+  if (['HAND_OVER', 'RETURNED'].includes(status)) return 4;
+  return 0;
+}
+
+function formatStatusTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
 function OrderShipping({
   order,
   total,
@@ -48,7 +78,14 @@ function OrderShipping({
   const resolvedOrderId = propOrderId ?? paramOrderId;
   const user = useSelector((state) => state.auth.userData);
   const [busy, setBusy] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const available = availableStatuses(order.status, user);
+  const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+  const activeIndex = progressIndex(order.status, history);
+  const nextStepIndex = PROGRESS_STEPS.findIndex(
+    (step, index) => index > activeIndex && available.includes(step.status),
+  );
+  const actionIndex = nextStepIndex >= 0 ? nextStepIndex : activeIndex;
   const canConfirmCash =
     user?.role === 'admin' &&
     user.roleType === 'admin' &&
@@ -60,6 +97,7 @@ function OrderShipping({
     const payment = status === 'PAID';
     const cancel = status === 'CANCELED';
     setBusy(true);
+    setActionsOpen(false);
     try {
       const result = await confirmDialog({
         title: payment ? 'Confirm cash received?' : `Change status to ${formatStatus(status)}?`,
@@ -101,8 +139,6 @@ function OrderShipping({
     }
   }
 
-  const paymentIsPaid = order.paymentStatus === 'PAID';
-
   return (
     <Paper
       elevation={elevation}
@@ -130,120 +166,141 @@ function OrderShipping({
             />
           </Stack>
           <Divider />
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            spacing={1}
-          >
-            <Typography variant="body2" color="text.secondary">
-              Payment
-            </Typography>
-            <Chip
-              size="small"
-              label={formatStatus(order.paymentStatus)}
-              color={paymentIsPaid ? 'success' : 'warning'}
-              variant={paymentIsPaid ? 'filled' : 'outlined'}
-              sx={{ fontWeight: 600 }}
-            />
-          </Stack>
-        </Stack>
-
-        {(available.length > 0 || canConfirmCash) && (
-          <>
-            <Divider />
-            <Box>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                fontWeight={600}
-                display="block"
-                sx={{ mb: 0.75 }}
-              >
-                Next action
-              </Typography>
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                  gap: 1,
-                }}
-              >
-                {available.map((status, index) => {
-                  const action = STATUS_ACTIONS[status] || {
-                    label: `Mark as ${formatStatus(status).toLowerCase()}`,
-                    icon: <CheckCircleOutline />,
-                  };
-                  const isCancel = status === 'CANCELED';
-                  return (
-                    <Button
-                      key={status}
-                      size="small"
-                      variant={isCancel ? 'outlined' : index === 0 ? 'contained' : 'outlined'}
-                      color={isCancel ? 'error' : 'primary'}
-                      startIcon={
-                        busy ? <CircularProgress size={16} color="inherit" /> : action.icon
-                      }
-                      disabled={busy}
-                      onClick={() => update(status)}
+          <Box sx={{ pt: 1.5 }}>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                alignItems: 'start',
+                position: 'relative',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 17,
+                  transform: 'translateY(-50%)',
+                  left: '10%',
+                  right: '10%',
+                  height: '4px',
+                  bgcolor: '#CBD5E1',
+                },
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 17,
+                  transform: 'translateY(-50%)',
+                  left: '10%',
+                  width: `${activeIndex * 20}%`,
+                  maxWidth: '80%',
+                  height: '4px',
+                  bgcolor: '#0E7490',
+                },
+              }}
+            >
+              {PROGRESS_STEPS.map((step, index) => {
+                const isComplete = index < activeIndex;
+                const isCurrent = index === activeIndex;
+                const isActive = isComplete || isCurrent;
+                const timestamp = history.find((entry) => entry.status === step.status)?.at;
+                const canInteract = index === actionIndex && available.length > 0 && !busy;
+                return (
+                  <Stack key={step.status} alignItems="center" spacing={0.55} sx={{ minWidth: 0, zIndex: 1 }}>
+                    <ButtonBase
+                      aria-label={canInteract ? `Choose next status from ${formatStatus(step.status)}` : formatStatus(step.status)}
+                      aria-expanded={Boolean(canInteract && actionsOpen)}
+                      disabled={!canInteract}
+                      onClick={() => {
+                        if (available.length === 1) update(available[0]);
+                        else setActionsOpen((open) => !open);
+                      }}
                       sx={{
-                        width: '100%',
-                        minWidth: 0,
-                        minHeight: 44,
-                        px: 1,
-                        justifyContent: 'flex-start',
-                        textAlign: 'left',
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        lineHeight: 1.2,
-                        whiteSpace: 'normal',
-                        '& .MuiButton-startIcon': { mr: 0.75, ml: 0 },
+                        width: 34,
+                        height: 34,
+                        borderRadius: '50%',
+                        bgcolor: isActive ? '#0E7490' : '#E2E8F0',
+                        color: isActive ? '#FFFFFF' : '#64748B',
+                        border: '2px solid #FFFFFF',
+                        boxShadow: isCurrent ? '0 0 0 2px #0E7490' : 'none',
+                        '&.Mui-disabled': { color: isActive ? '#FFFFFF' : '#64748B', opacity: 1 },
+                        '&:hover': canInteract ? { bgcolor: '#155E75' } : undefined,
                       }}
                     >
-                      {action.label}
-                    </Button>
-                  );
-                })}
-                {canConfirmCash && (
-                  <Button
-                    size="small"
-                    variant={available.length ? 'outlined' : 'contained'}
-                    color="success"
-                    startIcon={
-                      busy ? (
-                        <CircularProgress size={16} color="inherit" />
-                      ) : (
-                        <CheckCircleOutline />
-                      )
-                    }
-                    disabled={busy}
-                    onClick={() => update('PAID')}
-                    sx={{
-                      width: '100%',
-                      minWidth: 0,
-                      minHeight: 44,
-                      px: 1,
-                      justifyContent: 'flex-start',
-                      textAlign: 'left',
-                      textTransform: 'none',
-                      fontWeight: 600,
-                      lineHeight: 1.2,
-                      whiteSpace: 'normal',
-                      '& .MuiButton-startIcon': { mr: 0.75, ml: 0 },
-                    }}
-                  >
-                    Confirm cash received
-                  </Button>
-                )}
-              </Box>
+                      {step.icon}
+                    </ButtonBase>
+                    <Typography
+                      variant="caption"
+                      textAlign="center"
+                      fontWeight={isCurrent ? 700 : 600}
+                      color={isActive ? '#0F172A' : '#64748B'}
+                      sx={{ lineHeight: 1.2, overflowWrap: 'anywhere' }}
+                    >
+                      {formatStatus(step.status)}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ minHeight: '1em', lineHeight: 1.2 }}>
+                      {formatStatusTime(timestamp)}
+                    </Typography>
+                  </Stack>
+                );
+              })}
             </Box>
-          </>
-        )}
+            {available.length > 1 && (
+              <Collapse in={actionsOpen} unmountOnExit>
+                <Stack
+                  spacing={0.5}
+                  sx={{
+                    mt: 1,
+                    ml: `clamp(0%, ${actionIndex * 20}%, 76%)`,
+                    width: 'fit-content',
+                    maxWidth: '100%',
+                    p: 0.75,
+                    border: '1px solid #E2E8F0',
+                    borderRadius: 1.5,
+                    bgcolor: '#FFFFFF',
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                  }}
+                >
+                  {available.map((status) => {
+                    const action = STATUS_ACTIONS[status] || {
+                      label: formatStatus(status),
+                      icon: <CheckCircleOutline />,
+                    };
+                    return (
+                      <Button
+                        key={status}
+                        size="small"
+                        variant="text"
+                        color={status === 'CANCELED' ? 'error' : 'primary'}
+                        startIcon={action.icon}
+                        disabled={busy}
+                        onClick={() => update(status)}
+                        sx={{ justifyContent: 'flex-start', textTransform: 'none', whiteSpace: 'nowrap' }}
+                      >
+                        {action.label}
+                      </Button>
+                    );
+                  })}
+                </Stack>
+              </Collapse>
+            )}
+          </Box>
+        </Stack>
 
-        {available.length === 0 && !canConfirmCash && (
-          <Typography variant="body2" color="text.secondary">
-            No further actions are available for this order.
-          </Typography>
+        {canConfirmCash && (
+          <>
+            <Divider />
+            <Button
+              size="small"
+              variant="outlined"
+              color="success"
+              startIcon={
+                busy ? <CircularProgress size={16} color="inherit" /> : <CheckCircleOutline />
+              }
+              disabled={busy}
+              onClick={() => update('PAID')}
+              sx={{ textTransform: 'none', alignSelf: 'flex-start' }}
+            >
+              Confirm cash received
+            </Button>
+          </>
         )}
       </Stack>
     </Paper>

@@ -29,6 +29,7 @@ export function mapOrderViewResponse(data) {
     date: data.created_datetime ? new Date(data.created_datetime).toLocaleDateString() : "N/A",
     time: data.created_datetime ? new Date(data.created_datetime).toLocaleTimeString() : "",
     status: data.status,
+    statusHistory: Array.isArray(data.status_history) ? data.status_history : [],
     paymentMethod: data.payment_method || "Standard",
     paymentStatus: data.payment_status,
     shippingMethod: data.shipping_method,
