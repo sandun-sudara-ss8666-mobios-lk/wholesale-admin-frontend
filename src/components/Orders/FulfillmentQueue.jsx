@@ -413,7 +413,7 @@ export default function FulfillmentQueue({ central = false }) {
             onClose={() => setSelectedOrder(null)}
             onOrderUpdated={() => refresh((n) => n + 1)}
             allowedStatusTargets={["CONFIRMED"]}
-            confirmStatusUpdates={false}
+            confirmStatusUpdates
           />
         )}
     </Stack>

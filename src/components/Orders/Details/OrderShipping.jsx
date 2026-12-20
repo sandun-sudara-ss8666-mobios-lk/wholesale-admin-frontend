@@ -25,7 +25,7 @@ import {
 import PropTypes from 'prop-types';
 import { apiPost } from '../../../api/apiManager';
 import { availableStatuses, formatStatus } from '../../../config/orderStatuses';
-import { confirmDialog, showAlterToast } from '../../../utils/swalHelper';
+import Swal, { confirmDialog, showAlterToast } from '../../../utils/swalHelper';
 
 const STATUS_ACTIONS = {
   CONFIRMED: { label: 'Confirm order', icon: <CheckCircleOutline /> },
@@ -100,10 +100,47 @@ function OrderShipping({
   async function update(status) {
     const payment = status === 'PAID';
     const cancel = status === 'CANCELED';
+    const requiresConfirmation = confirmStatusUpdates || payment || cancel;
+    let dialogUpdateLoading = false;
+    const submitUpdate = async (note) => apiPost({
+      path: payment ? '/order/payment/status/update' : '/order/status/update',
+      requestBody: {
+        order_id: Number(resolvedOrderId),
+        status,
+        note,
+      },
+    });
+    const setDialogConfirmLoading = (loading) => {
+      const button = Swal.getConfirmButton();
+      if (!button) return;
+
+      const existingSpinner = button.querySelector('[data-order-confirm-spinner]');
+      if (loading && !existingSpinner) {
+        const spinner = document.createElement('span');
+        spinner.className = 'swal2-loader';
+        spinner.dataset.orderConfirmSpinner = 'true';
+        spinner.setAttribute('aria-hidden', 'true');
+        Object.assign(spinner.style, {
+          display: 'inline-block',
+          width: '1em',
+          height: '1em',
+          margin: '0',
+          borderWidth: '2px',
+          flex: '0 0 auto',
+        });
+        button.append(spinner);
+      } else if (!loading && existingSpinner) {
+        existingSpinner.remove();
+      }
+
+      button.disabled = loading;
+      button.setAttribute('aria-busy', String(loading));
+    };
+
     setBusy(true);
     setActionsOpen(false);
     try {
-      const result = confirmStatusUpdates || payment || cancel
+      const result = requiresConfirmation
         ? await confirmDialog({
             title: payment ? 'Confirm cash received?' : `Change status to ${formatStatus(status)}?`,
             text: payment
@@ -111,6 +148,23 @@ function OrderShipping({
               : `Order ${order.id}`,
             showCancelButton: true,
             confirmButtonText: payment ? 'Confirm and mark paid' : 'Update status',
+            allowOutsideClick: () => !dialogUpdateLoading,
+            allowEscapeKey: () => !dialogUpdateLoading,
+            preConfirm: async (value) => {
+              dialogUpdateLoading = true;
+              setDialogConfirmLoading(true);
+              try {
+                return await submitUpdate(cancel ? value.trim() : undefined);
+              } catch (error) {
+                dialogUpdateLoading = false;
+                setDialogConfirmLoading(false);
+                if (error.response?.status === 409) onUpdated();
+                Swal.showValidationMessage(
+                  error.response?.data?.message || 'Order update failed',
+                );
+                return false;
+              }
+            },
             ...(cancel && {
               input: 'textarea',
               inputLabel: 'Cancellation reason',
@@ -120,14 +174,7 @@ function OrderShipping({
           })
         : { isConfirmed: true };
       if (!result.isConfirmed) return;
-      await apiPost({
-        path: payment ? '/order/payment/status/update' : '/order/status/update',
-        requestBody: {
-          order_id: Number(resolvedOrderId),
-          status,
-          note: cancel ? result.value.trim() : undefined,
-        },
-      });
+      if (!requiresConfirmation) await submitUpdate();
       window.dispatchEvent(new Event('order-status-changed'));
       onUpdated();
       showAlterToast({
@@ -227,7 +274,7 @@ function OrderShipping({
                         border: '2px solid #FFFFFF',
                         boxShadow: isCurrent ? '0 0 0 2px #0E7490' : 'none',
                         '&.Mui-disabled': { color: isActive ? '#FFFFFF' : '#64748B', opacity: 1 },
-                        '&:hover': canInteract ? { bgcolor: '#155E75' } : undefined,
+                        '&:hover': canInteract ? { bgcolor: '#155E75', color: '#FFFFFF' } : undefined,
                       }}
                     >
                       {step.icon}
