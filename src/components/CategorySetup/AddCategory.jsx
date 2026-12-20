@@ -1,330 +1,353 @@
-import {Box, Button, CircularProgress, Container} from "@mui/material";
-import {useEffect, useState} from "react";
-import {useForm} from "react-hook-form";
-import {yupResolver} from "@hookform/resolvers/yup";
-import addCategorySchema from "../../schema/CategorySetup/addCategorySchema";
-import MDropDown from "../MarketDropDown/MDropDown";
-import MTextField from "../MarketTextField/MTextField";
-import UploadButtonWithTextField from "../../components/UploadButtons/UploadButtonWithTextField";
-import {apiPost} from "../../api/apiManager";
+import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import {compressImage} from '../../utils/compressImage';
-import {useMediaUserId} from "../../hooks/useSpecialData";
-import {showAlterToast} from "../../utils/swalHelper.js";
+import { Box, Grid, Stack, Typography } from '@mui/material';
+import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import addCategorySchema from '../../schema/CategorySetup/addCategorySchema';
+import MDropDown from '../MarketDropDown/MDropDown';
+import MTextField from '../MarketTextField/MTextField';
+import UploadButtonWithTextField from '../UploadButtons/UploadButtonWithTextField';
+import ReusableDrawer from '../Drawer/ReusableDrawer';
+import { apiPost } from '../../api/apiManager';
+import { compressImage } from '../../utils/compressImage';
+import { useMediaUserId } from '../../hooks/useSpecialData';
+import { showAlterToast } from '../../utils/swalHelper.js';
 
-AddCategory.propTypes = {
-  onCategoryAdded: PropTypes.func,
+const BASE_URL = import.meta.env.VITE_BASE_URL;
+const EMPTY_VALUES = {
+  CategoryName: '',
+  priority: '',
+  CategoryLogo: null,
+  CategoryBanner: null,
+  existingImage: '',
 };
 
-export default function AddCategory({ onCategoryAdded }) {
+const getMediaName = (value) => value?.split('/').pop()?.split('?')[0] || '';
+const getMediaUrl = (value) => {
+  if (!value) return '';
+  return value.startsWith('http') ? value : `${BASE_URL}/media/${value}?type=category`;
+};
+const getPrimaryBanner = (banners = []) => banners.find((banner) => banner.is_active) || banners[0];
+
+function ImagePreview({ src, alt, ratioLabel, onImageLoad }) {
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        width: '100%',
+        height: { xs: 180, sm: 240 },
+        overflow: 'hidden',
+        border: '1px dashed',
+        borderColor: 'divider',
+        borderRadius: 1,
+        bgcolor: 'action.hover',
+      }}
+    >
+      {src ? (
+        <Box component="img" src={src} alt={alt} onLoad={onImageLoad} sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      ) : (
+        <Stack alignItems="center" justifyContent="center" spacing={0.5} sx={{ position: 'absolute', inset: 0, color: 'text.secondary' }}>
+          <ImageOutlinedIcon />
+          <Typography variant="caption">{ratioLabel}</Typography>
+        </Stack>
+      )}
+    </Box>
+  );
+}
+
+ImagePreview.propTypes = {
+  src: PropTypes.string,
+  alt: PropTypes.string.isRequired,
+  ratioLabel: PropTypes.string.isRequired,
+  onImageLoad: PropTypes.func,
+};
+
+function AddCategory({ open, category, onClose, onCategoryAdded }) {
   const { control, handleSubmit, reset, setValue, formState: { errors } } = useForm({
     resolver: yupResolver(addCategorySchema),
-    defaultValues: {
-      CategoryName: "",
-      priority: "",
-      CategoryLogo: null,
-      CategoryBanner: null,
-    },
+    defaultValues: EMPTY_VALUES,
   });
-
   const [priorityOptions, setPriorityOptions] = useState([]);
   const [imagePreview, setImagePreview] = useState(null);
   const [bannerPreview, setBannerPreview] = useState(null);
-  const [uploadedFileName, setUploadedFileName] = useState("");
-  const [uploadedBannerName, setUploadedBannerName] = useState("");
-  const [uploadKey, setUploadKey] = useState(0);
+  const [logoDimensions, setLogoDimensions] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingUserId, setIsLoadingUserId] = useState(true);
+  const [formKey, setFormKey] = useState(0);
   const userId = useMediaUserId();
+  const isEditing = Boolean(category);
+  const existingBanner = getPrimaryBanner(category?.banners);
 
   useEffect(() => {
-      if (userId) {
-        setIsLoadingUserId(false); 
-      }
-  }, [userId]);
-
-
-  useEffect(() => {
-    const fetchCategoryCount = async () => {
+    const fetchPriorityOptions = async () => {
       try {
-        const response = await apiPost({
-          path: "/categories/list",
-        });
-
+        const response = await apiPost({ path: '/categories/list' });
         if ((response.data.status === 200 || response.data.status === 201) && Array.isArray(response.data.data)) {
           const count = response.data.data.length;
-          const options = Array.from({ length: count + 1 }, (_, i) => ({
-            value: i + 1,
-            label: String(i + 1),
-          }));
-
-          setPriorityOptions(options);
+          setPriorityOptions(Array.from({ length: count + 1 }, (_, index) => ({
+            value: index + 1,
+            label: String(index + 1),
+          })));
         }
       } catch (error) {
-        console.error("Error fetching category list:", error);
+        console.error('Error fetching category list:', error);
       }
     };
-
-    fetchCategoryCount();
+    fetchPriorityOptions();
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const existingImage = getMediaName(category?.categoryImage);
+    reset({
+      ...EMPTY_VALUES,
+      CategoryName: category?.name || '',
+      priority: category?.priority || '',
+      CategoryLogo: existingImage || null,
+      CategoryBanner: existingBanner?.image || null,
+      existingImage,
+    });
+    setImagePreview(category?.categoryImage || null);
+    setBannerPreview(existingBanner ? getMediaUrl(existingBanner.image) : null);
+    setLogoDimensions(null);
+    setFormKey((current) => current + 1);
+  }, [category, existingBanner, open, reset]);
 
   const handleFileUpload = async (file, type) => {
     if (!file) return;
-
-    const validImageTypes = ["image/jpeg", "image/png"];
-    if (!validImageTypes.includes(file.type)) {
-      showAlterToast({
-        icon: "error",
-        title: "Only image files (JPEG, PNG) are allowed.",
-      });
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      showAlterToast({ icon: 'error', title: 'Only image files (JPEG, PNG) are allowed.' });
       return;
     }
-
     try {
+      if (type === 'logo') {
+        const dimensions = await new Promise((resolve, reject) => {
+          const image = new Image();
+          const objectUrl = URL.createObjectURL(file);
+          image.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({ width: image.naturalWidth, height: image.naturalHeight });
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Could not read logo dimensions.'));
+          };
+          image.src = objectUrl;
+        });
+        setLogoDimensions(dimensions);
+      }
       const compressedFile = await compressImage(file);
-
       const reader = new FileReader();
       reader.onload = () => {
-        const base64 = reader.result;
-        if (type === "logo") {
-          setImagePreview(base64);
-          setValue("CategoryLogo", compressedFile, { shouldValidate: true });
-          setUploadedFileName(compressedFile.name);
-        } else if (type === "banner") {
-          setBannerPreview(base64);
-          setValue("CategoryBanner", compressedFile, { shouldValidate: true });
-          setUploadedBannerName(compressedFile.name);
+        if (type === 'logo') {
+          setImagePreview(reader.result);
+          setValue('CategoryLogo', compressedFile, { shouldValidate: true });
+        } else {
+          setBannerPreview(reader.result);
+          setValue('CategoryBanner', compressedFile, { shouldValidate: true });
         }
       };
-
       reader.readAsDataURL(compressedFile);
     } catch (error) {
-      console.log("Error compressing image:", error);
-      showAlterToast({
-        icon: "error",
-        title: "Error compressing the image.",
-      });
+      console.error('Error compressing image:', error);
+      showAlterToast({ icon: 'error', title: 'Error compressing the image.' });
     }
   };
 
   const uploadImage = async (file) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("type", "category");
-
-    try {
-      const response = await apiPost({
-        path: `/media/upload?vendor_id=${userId}`,
-        requestBody: formData,
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      if (response.status === 201) {
-        return response.data.data;
-      } else {
-        throw new Error("Image upload failed");
-      }
-    } catch (error) {
-      throw new Error(error.response?.data?.message || "Error uploading image");
-    }
-  };
-
-  const handleReset = () => {
-    reset({
-      CategoryName: "",
-      priority: "",
-      CategoryLogo: null,
-      CategoryBanner: null,
+    const body = new FormData();
+    body.append('file', file);
+    body.append('type', 'category');
+    const response = await apiPost({
+      path: `/media/upload?vendor_id=${userId}`,
+      requestBody: body,
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
-    setImagePreview(null);
-    setBannerPreview(null);
-    setUploadedFileName("");
-    setUploadedBannerName("");
-    setUploadKey((prev) => prev + 1);
+    if (response.status !== 201) throw new Error('Image upload failed.');
+    return response.data.data;
   };
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
-      const logoData = await uploadImage(data.CategoryLogo);
-  
+      if (logoDimensions && (logoDimensions.width < 256 || logoDimensions.height < 256)) {
+        showAlterToast({
+          icon: 'warning',
+          title: `Low resolution (${logoDimensions.width} × ${logoDimensions.height}). Recommended logo size is 512 × 512.`,
+        });
+      }
+      const icon = data.CategoryLogo instanceof File
+        ? await uploadImage(data.CategoryLogo)
+        : data.existingImage;
+      const uploadedBanner = data.CategoryBanner instanceof File
+        ? await uploadImage(data.CategoryBanner)
+        : null;
       const requestBody = {
         name: data.CategoryName,
-        icon: logoData,
+        icon,
         priority: Number(data.priority),
-        banners: []
       };
-  
-      // Include banner data only if a banner file is provided
-      if (data.CategoryBanner) {
-        const bannerData = await uploadImage(data.CategoryBanner);
-        requestBody.banners.push({
-          url: "",
-          type: "CATEGORY",
-          image: bannerData,
-          click_action: "NEW_TAB"
-        });
+
+      if (!isEditing) {
+        requestBody.banners = uploadedBanner
+          ? [{ url: '', type: 'CATEGORY', image: uploadedBanner, click_action: 'NEW_TAB' }]
+          : [];
+      } else {
+        requestBody.id = category.id;
       }
-  
+
       const response = await apiPost({
-        path: "/categories/create",
+        path: isEditing ? '/categories/update' : '/categories/create',
         requestBody,
       });
-  
-      if (response.status === 201) {
-        showAlterToast({
-          icon: "success",
-          title: "Category added successfully!",
-        });
-        handleReset();
-  
-        if (onCategoryAdded) onCategoryAdded();
-      } else {
-        throw new Error("Failed to create category");
+      const succeeded = isEditing ? response.data.status === 200 : response.status === 201;
+      if (!succeeded) throw new Error(response.data?.message || 'Could not save category.');
+
+      if (isEditing && uploadedBanner) {
+        if (existingBanner) {
+          await apiPost({
+            path: '/category-banner/update',
+            requestBody: { banner_id: existingBanner.id, image: uploadedBanner },
+          });
+        } else {
+          await apiPost({
+            path: '/category-banner/create',
+            requestBody: [{ id: category.id, type: 'CATEGORY', url: '', image: uploadedBanner, click_action: 'NEW_TAB' }],
+          });
+        }
       }
-    } catch (error) {
-      const errorMessage = error.response?.data?.message || error.message || "Error adding category";
+
       showAlterToast({
-        icon: "error",
-        title: errorMessage,
+        icon: 'success',
+        title: isEditing ? 'Category updated successfully!' : 'Category added successfully!',
+      });
+      onClose();
+      onCategoryAdded?.();
+    } catch (error) {
+      showAlterToast({
+        icon: 'error',
+        title: error.response?.data?.message || error.message || 'Could not save category.',
       });
     } finally {
       setIsSubmitting(false);
     }
   };
-  
-    if (isLoadingUserId) {
-      return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
-          <CircularProgress />
-        </Box>
-      );
-    }
+
+  const closeDrawer = () => {
+    if (!isSubmitting) onClose();
+  };
 
   return (
-    <Container
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 3,
-        backgroundColor: "white",
-        boxShadow: 1,
-        borderRadius: 2,
-        padding: { xs: 2, sm: 3 },
-        minWidth: "100%",
+    <ReusableDrawer
+      open={open}
+      onClose={closeDrawer}
+      mode={isEditing ? 'edit' : 'add'}
+      title={isEditing ? 'Edit category' : 'Add category'}
+      subtitle={isEditing ? category?.name : undefined}
+      size="lg"
+      headerSx={{ p: 2 }}
+      bodySx={{ p: 2, minHeight: 0, overflowX: 'hidden' }}
+      footerSx={{ p: 2 }}
+      loading={Boolean(open && !userId)}
+      loadingText="Loading category form..."
+      busy={isSubmitting}
+      formId="category-form"
+      primaryAction={{
+        label: isSubmitting ? 'Saving...' : isEditing ? 'Save changes' : 'Save',
+        type: 'submit',
+        form: 'category-form',
+        loading: isSubmitting,
       }}
+      secondaryAction={{ label: 'Cancel', onClick: closeDrawer }}
     >
-      <Box sx={{ display: "flex", flexDirection: "column", width: "100%", gap: 2 }}>
-        <MTextField
-          name="CategoryName"
-          control={control}
-          label="Category Name"
-          required
-          placeholder="New Category"
-          fullWidth
-          error={errors.CategoryName}
-        />
-        <MDropDown
-          control={control}
-          label="Priority"
-          name="priority"
-          options={priorityOptions}
-          placeholder="Set Priority"
-          fullWidth
-          error={errors.priority}
-        />
-      </Box>
       <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          gap: 2,
-          width: "100%",
-        }}
+        component="form"
+        key={formKey}
+        id="category-form"
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        sx={{ width: '100%', minWidth: 0 }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 1,
-            width: { xs: "100%", md: "30%" },
-          }}
-        >
-          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", paddingY: 0.5 }}>
-            <Box
-              component="img"
-              src={imagePreview || "https://placehold.co/800x800/ebe1f5/a0a0a0?text=1:1\\n[Aspect+Ratio]"}
-              alt="Category Logo"
-              sx={{
-                width: "100%",
-                height: { xs: 200, sm: 260, md: 300 },
-                objectFit: "cover",
-                borderRadius: 1,
-              }}
-            />
-          </Box>
-          <UploadButtonWithTextField
-            key={uploadKey}
-            label="Category Logo"
-            required
-            fileName={uploadedFileName}
-            onFileChange={(file) => handleFileUpload(file, "logo")}
-            name="CategoryLogo"
-            control={control}
-            error={errors.CategoryLogo}
-          />
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 1,
-            width: { xs: "100%", md: "70%" },
-          }}
-        >
-          <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", paddingY: 0.5, position: 'relative' }}>
-            <Box
-              component="img"
-              src={bannerPreview || "https://placehold.co/2560x865/ebe1f5/a0a0a0?text=Category+Banner+Image"}
-              alt="Category Banner"
-              sx={{
-                width: "100%",
-                height: { xs: 140, sm: 220, md: 300 },
-                objectFit: "cover",
-                borderRadius: 1,
-              }}
-            />
-          </Box>
-          <UploadButtonWithTextField
-            key={uploadKey}
-            label="Category Banner"
-            fileName={uploadedBannerName}
-            onFileChange={(file) => handleFileUpload(file, "banner")}
-            name="CategoryBanner"
-            control={control}
-            error={errors.CategoryBanner}
-          />
-        </Box>
-      </Box>
-      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-        <Button
-          sx={{ minWidth: 100, textTransform: 'uppercase', fontWeight: 'bold' }}
-          variant="outlined"
-          onClick={handleReset}
-          disabled={isSubmitting}
-        >
-          Reset
-        </Button>
+        <Stack>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={8}>
+              <MTextField
+                name="CategoryName"
+                control={control}
+                label="Category name"
+                required
+                placeholder="New category"
+                error={Boolean(errors.CategoryName)}
+              />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <MDropDown
+                control={control}
+                label="Priority"
+                name="priority"
+                options={priorityOptions}
+                placeholder="Set priority"
+                fullWidth
+                error={Boolean(errors.priority)}
+              />
+            </Grid>
 
-        <Button
-          sx={{ minWidth: 100, textTransform: 'uppercase', fontWeight: 'bold' }}
-          variant="contained"
-          onClick={handleSubmit(onSubmit)}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Submitting..." : "ADD"}
-        </Button>
+            <Grid item xs={4} sm={4}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2">Logo *</Typography>
+                <ImagePreview
+                  src={imagePreview}
+                  alt="Category logo preview"
+                  ratioLabel="1:1"
+                  onImageLoad={(event) => setLogoDimensions({
+                    width: event.currentTarget.naturalWidth,
+                    height: event.currentTarget.naturalHeight,
+                  })}
+                />
+              </Stack>
+            </Grid>
+            <Grid item xs={8}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2">Banner</Typography>
+                <ImagePreview src={bannerPreview} alt="Category banner preview" ratioLabel="3:1" />
+              </Stack>
+            </Grid>
+            <Grid item xs={4} >
+              <Stack spacing={1}>
+                <UploadButtonWithTextField
+                  key={`logo-${formKey}`}
+                  label="Logo file"
+                  required={!isEditing}
+                  onFileChange={(file) => handleFileUpload(file, 'logo')}
+                  name="CategoryLogo"
+                  control={control}
+                />
+              </Stack>
+            </Grid>
+
+            <Grid item xs={8}>
+              <UploadButtonWithTextField
+                  key={`banner-${formKey}`}
+                  label="Banner file"
+                  onFileChange={(file) => handleFileUpload(file, 'banner')}
+                  name="CategoryBanner"
+                  control={control}
+              />
+            </Grid>
+
+
+          </Grid>
+        </Stack>
       </Box>
-    </Container>
+    </ReusableDrawer>
   );
 }
+
+AddCategory.propTypes = {
+  open: PropTypes.bool.isRequired,
+  category: PropTypes.object,
+  onClose: PropTypes.func.isRequired,
+  onCategoryAdded: PropTypes.func,
+};
+
+export default AddCategory;

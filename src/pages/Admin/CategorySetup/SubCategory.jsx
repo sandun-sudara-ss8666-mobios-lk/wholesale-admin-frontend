@@ -1,6 +1,5 @@
-import {useEffect, useState} from 'react';
-import {Box, Container, Grid, Typography} from '@mui/material';
-import {FormatListBulletedOutlined} from '@mui/icons-material';
+import {useCallback, useEffect, useState} from 'react';
+import {Container} from '@mui/material';
 import SetSubCategory from '../../../components/CategorySetup/SetSubCategory';
 import SubCategoryList from '../../../components/CategorySetup/SubCategoryList';
 import {apiPost} from '../../../api/apiManager';
@@ -12,9 +11,11 @@ function SubCategory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
 
   // Fetch Sub-Categories from API
-  const fetchSubCategories = async (pageNumber = 1, term) => {
+  const fetchSubCategories = useCallback(async (pageNumber = 1, term = '') => {
     setLoading(true);
     setError(null);
     try {
@@ -33,13 +34,13 @@ function SubCategory() {
         const formattedSubCategories = response.data.data.map((item) => ({
           id: item.id,
           subCategoryName: item.name,
-          categoryName: item.category.name,
+          categoryName: item.category?.name || '',
           priority: item.priority == null ? '' : String(item.priority),
-          banners: item.banners,
-          categoryid: item.category.id,
+          banners: item.banners || [],
+          categoryid: item.category?.id,
         }));
         setSubCategories(formattedSubCategories);
-        setTotalPages(Math.ceil(response.total / 10));
+        setTotalPages(formattedSubCategories.length === 10 ? pageNumber + 1 : pageNumber);
       } else {
         setError(response.message || 'Failed to fetch sub-categories.');
       }
@@ -49,44 +50,43 @@ function SubCategory() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   // Fetch data on component mount
   useEffect(() => {
     fetchSubCategories(page, searchTerm);
-  }, [page, searchTerm]);
+  }, [fetchSubCategories, page, searchTerm]);
+
+  const openAddDrawer = () => {
+    setSelectedSubCategory(null);
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (item) => {
+    setSelectedSubCategory(item);
+    setDrawerOpen(true);
+  };
 
   return (
-    <Container sx={{ minWidth: '100%', minHeight: '100%', paddingY: 2, paddingX: { xs: 2 } }}>
-      {/* Top Section with Icon and Title */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 2 }}>
-        <FormatListBulletedOutlined sx={{ fontSize: 30 }} />
-        <Typography variant="h5" color="textPrimary">
-          Sub Category
-        </Typography>
-      </Box>
-
-      {/* Grid layout for Filter and Order List */}
-      <Grid container spacing={2}>
-        {/* Filter Order Component - Takes full width (100%) */}
-        <Grid item xs={12}>
-          <SetSubCategory onSubCategoryAdded={() => fetchSubCategories(page)} />
-        </Grid>
-
-        {/* Order List Component */}
-        <Grid item xs={12}>
-
-          <SubCategoryList
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              loading={loading}
-              subCategories={subCategories} 
-              page={page} 
-              setPage={setPage} 
-              totalPages={totalPages} 
-            />
-        </Grid>
-      </Grid>
+    <Container sx={{ minWidth: '100%', minHeight: '100%', py: 2, px: 2 }}>
+      <SubCategoryList
+        searchTerm={searchTerm}
+        setSearchTerm={(value) => { setPage(1); setSearchTerm(value); }}
+        loading={loading}
+        error={error}
+        subCategories={subCategories}
+        page={page}
+        setPage={setPage}
+        totalPages={totalPages}
+        onAdd={openAddDrawer}
+        onEdit={openEditDrawer}
+      />
+      <SetSubCategory
+        open={drawerOpen}
+        subCategory={selectedSubCategory}
+        onClose={() => setDrawerOpen(false)}
+        onSubCategorySaved={() => fetchSubCategories(page, searchTerm)}
+      />
     </Container>
   );
 }
