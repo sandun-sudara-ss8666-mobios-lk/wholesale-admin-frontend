@@ -12,7 +12,6 @@ import {
   Radio,
   RadioGroup,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableContainer,
@@ -20,6 +19,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import CartTable from "../CartTable.jsx";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
@@ -191,7 +191,7 @@ const EditCartComModern = ({
               overflowX: "auto",
             }}
           >
-            <Table sx={{ minWidth: 560 }}>
+            <CartTable>
               <TableHead>
                 <TableRow sx={{ background: "#F1F5F9" }}>
                   <TableCell padding="checkbox" sx={{ pl: 2 }} />
@@ -255,7 +255,7 @@ const EditCartComModern = ({
                         </TableCell>
                       )}
 
-                      <TableCell>
+                      <TableCell data-product="">
                         <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.9rem" }}>
                           {product.name}
                         </Typography>
@@ -264,11 +264,11 @@ const EditCartComModern = ({
                         </Typography>
                       </TableCell>
 
-                      <TableCell sx={{ fontWeight: 700, color: "#334155" }}>
+                      <TableCell data-label="Price" sx={{ fontWeight: 700, color: "#334155" }}>
                         ${product.price.toFixed(2)}
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell data-label="Quantity">
                         <Chip
                           label={`× ${product.quantity}`}
                           size="small"
@@ -281,12 +281,12 @@ const EditCartComModern = ({
                         />
                       </TableCell>
 
-                      <TableCell sx={{ fontWeight: 800, color: primaryColor }}>
+                      <TableCell data-label="Total" sx={{ fontWeight: 800, color: primaryColor }}>
                         ${(product.price * product.quantity).toFixed(2)}
                       </TableCell>
 
                       {tempPageSettings.isShowDeleteButtonEachRow && (
-                        <TableCell align="center">
+                        <TableCell data-action="" align="center">
                           <Button size="small" sx={{ color: "#EF4444", minWidth: 32 }}>
                             <DeleteOutlinedIcon fontSize="small" />
                           </Button>
@@ -296,7 +296,7 @@ const EditCartComModern = ({
                   );
                 })}
               </TableBody>
-            </Table>
+            </CartTable>
           </TableContainer>
         </Grid>
 

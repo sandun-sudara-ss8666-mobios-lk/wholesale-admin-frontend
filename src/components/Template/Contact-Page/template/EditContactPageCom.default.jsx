@@ -30,7 +30,7 @@ const EditContactPageComDefault = ({
         isLoading ? null :
             <Paper
                 sx={{
-                    px: {xs: 1.5, sm: 4}, py: {xs: 2, sm: 3}, overflow: "hidden",
+                    px: { xs: 2, md: 4 }, py: 3, overflow: "hidden", overflowWrap: "anywhere",
                     border: `2px solid ${selectedColorPalette?.primary}`,
                     backgroundColor: '#f5f6f7',
                 }}>
@@ -59,12 +59,12 @@ const EditContactPageComDefault = ({
                     }}
                 />
 
-                <Grid container spacing={4} mt={4}>
+                <Grid container spacing={{ xs: 2, md: 4 }} mt={{ xs: 1, md: 4 }}>
                     <Grid item xs={12} md={6}>
                         <Paper
                             elevation={3}
                             sx={{
-                                p: {xs: 2, sm: 4},
+                                p: { xs: 2, md: 4 },
                                 borderRadius: "24px",
                                 height: "100%",
                                 backgroundImage: `linear-gradient(to top right, ${selectedColorPalette?.secondary}, #FFFFFF 50%, #FFFFFF)`,
@@ -108,7 +108,7 @@ const EditContactPageComDefault = ({
                         <Paper
                             elevation={3}
                             sx={{
-                                p: {xs: 2, sm: 4},
+                                p: { xs: 2, md: 4 },
                                 borderRadius: "24px"
                             }}>
                             <EditableText
@@ -282,7 +282,7 @@ const EditContactPageComDefault = ({
                                             fontWeight: 700,
                                             textTransform: "none",
                                             backgroundColor: "#ca3a31",
-                                            width: {xs: "100%", sm: "50%"},
+                                            width: { xs: "100%", sm: "50%" },
                                         }}
                                     />
                                 </Grid>

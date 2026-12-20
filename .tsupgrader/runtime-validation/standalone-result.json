@@ -1,0 +1,177 @@
+{
+  "planHash": "4f56f90472c03fb224c20d915f2b58ad67b8ffc18944a20fa2dada79e87fd023",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-18T10:21:19.4046528Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E vite-project@0.0.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v6.4.6 \u001B[32mbuilding for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u001B[32m\u2713\u001B[39m 16563 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                                                   \u001B[39m\u001B[1m\u001B[2m    0.58 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.37 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/image--BwFoBxMt.png                                   \u001B[39m\u001B[1m\u001B[2m    4.64 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/person-v3yAWO6G.jpg                                   \u001B[39m\u001B[1m\u001B[2m    4.99 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/product3-DOTaQID1.png                                 \u001B[39m\u001B[1m\u001B[2m   33.75 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/product2-Dlo22AB6.png                                 \u001B[39m\u001B[1m\u001B[2m   39.68 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/product4-B_u9F3F8.png                                 \u001B[39m\u001B[1m\u001B[2m   39.80 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/deliveryman-BRJZpVqr.svg                              \u001B[39m\u001B[1m\u001B[2m   40.57 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  29.76 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/cart-NsG0soz9.svg                                     \u001B[39m\u001B[1m\u001B[2m   47.04 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  34.86 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/earnings-C0-4NCH6.svg                                 \u001B[39m\u001B[1m\u001B[2m   51.95 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  38.55 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/product1-BjPsdamv.png                                 \u001B[39m\u001B[1m\u001B[2m   51.99 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/background-Drp7k7m1.png                               \u001B[39m\u001B[1m\u001B[2m   62.65 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/Logo-DxvUBrLN.png                                     \u001B[39m\u001B[1m\u001B[2m   69.07 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/Cash-BOnMcwCg.jpg                                     \u001B[39m\u001B[1m\u001B[2m   88.80 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/products-CSoFL0Ia.svg                                 \u001B[39m\u001B[1m\u001B[2m  110.94 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  83.33 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/BannerMinimalist-G-qm5ewu.jpg                         \u001B[39m\u001B[1m\u001B[2m  120.15 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/heroAvatar-CO5xf-m0.png                               \u001B[39m\u001B[1m\u001B[2m  121.57 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/notfound-GYoC-Xbw.png                                 \u001B[39m\u001B[1m\u001B[2m  181.21 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/BizLogo-BjSkbf6f.svg                                  \u001B[39m\u001B[1m\u001B[2m  285.69 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 201.57 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/Card-DIAC-iu_.jpg                                     \u001B[39m\u001B[1m\u001B[2m  388.68 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/lumiere_serum-Bhhhicqa.jpg                            \u001B[39m\u001B[1m\u001B[2m  412.24 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/lumiere_cream-Dsr5l9tX.jpg                            \u001B[39m\u001B[1m\u001B[2m  433.89 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/lumiere_facewash-ueSmv3jV.jpg                         \u001B[39m\u001B[1m\u001B[2m  467.39 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/default-banner-B0HJXL72.jpg                           \u001B[39m\u001B[1m\u001B[2m  535.20 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/lumiere_toner-CCe_Bjql.jpg                            \u001B[39m\u001B[1m\u001B[2m  549.42 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/loginHero-CennuU9x.png                                \u001B[39m\u001B[1m\u001B[2m  676.00 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/403-BrV6BBzl.png                                      \u001B[39m\u001B[1m\u001B[2m  968.47 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[32massets/HomePage-DDiTDTK-.png                                 \u001B[39m\u001B[1m\u001B[2m2,050.40 kB\u001B[22m\u001B[1m\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/LoadingSpinner-CL_Uo1O9.css                           \u001B[39m\u001B[1m\u001B[2m    0.81 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.40 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/compressor-DYH2Kl9K.css                               \u001B[39m\u001B[1m\u001B[2m    4.83 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   1.12 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/VendorList-Di6ZAliK.css                               \u001B[39m\u001B[1m\u001B[2m   10.04 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   2.73 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/Reports-B4T3V2MG.cs\n\u2026[truncated]",
+        "durationMs": 124566
+      },
+      {
+        "name": "repository-lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "\r\n\u003E vite-project@0.0.0 lint\r\n\u003E eslint .\r\n\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Bundles\\AddBundles.jsx\r\n  66:6  warning  React Hook useEffect has missing dependencies: \u0027defaultValues\u0027 and \u0027optionFieldMap\u0027. Either include them or remove the dependency array  react-hooks/exhaustive-deps\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Bundles\\EditBundlesModal.jsx\r\n  96:8  warning  React Hook useEffect has missing dependencies: \u0027defaultValues\u0027 and \u0027optionFieldMap\u0027. Either include them or remove the dependency array  react-hooks/exhaustive-deps\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\CategorySetup\\CategoryBannerTable.jsx\r\n  222:28  error  \u0027control\u0027 is not defined  no-undef\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\CategorySetup\\SubCategoryList.jsx\r\n  1:8  error  \u0027React\u0027 is defined but never used  no-unused-vars\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\CategorySetup\\SubSubCategoryList.jsx\r\n  1:8  error  \u0027React\u0027 is defined but never used  no-unused-vars\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Customers\\CustomerCard.jsx\r\n   10:10  error  \u0027isUpdatingStatus\u0027 is assigned a value but never used      no-unused-vars\r\n  144:36  error  \u0027customer.user_type\u0027 is missing in props validation        react/prop-types\r\n  178:38  error  \u0027customer.customer_status\u0027 is missing in props validation  react/prop-types\r\n  180:66  error  \u0027customer.customer_status\u0027 is missing in props validation  react/prop-types\r\n  180:97  error  \u0027customer.customer_id\u0027 is missing in props validation      react/prop-types\r\n  189:32  error  \u0027customer.customer_status\u0027 is missing in props validation  react/prop-types\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Customers\\CustomerWalletBonusDetails.jsx\r\n    9:62  error  \u0027formData\u0027 is missing in props validation                     react/prop-types\r\n   31:31  error  \u0027formData.Bonus_Title\u0027 is missing in props validation         react/prop-types\r\n   40:31  error  \u0027formData.description\u0027 is missing in props validation         react/prop-types\r\n   64:31  error  \u0027formData.bonus_amount\u0027 is missing in props validation        react/prop-types\r\n   75:31  error  \u0027formData.minimum_add_amount\u0027 is missing in props validation  react/prop-types\r\n   85:31  error  \u0027formData.maximum_bonus\u0027 is missing in props validation       react/prop-types\r\n   92:33  error  \u0027formData.start_date\u0027 is missing in props validation          react/prop-types\r\n  103:33  error  \u0027formData.end_date\u0027 is missing in props validation            react/prop-types\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Customers\\CustomerWalletBonusTable.jsx\r\n    4:22  error  \u0027DownloadIcon\u0027 is defined but never used              no-unused-vars\r\n   34:9   error  \u0027handleExport\u0027 is assigned a value but never used     no-unused-vars\r\n   39:9   error  \u0027handleViewClick\u0027 is assigned a value but never used  no-unused-vars\r\n  108:37  error  \u0027handleStatusToggle\u0027 is not defined                   no-undef\r\n  113:66  error  \u0027handleOpenModal\u0027 is not defined                      no-undef\r\n  113:82  error  \u0027brand\u0027 is not defined                                no-undef\r\n  117:65  error  \u0027deleteBrand\u0027 is not defined                          no-undef\r\n  117:77  error  \u0027brand\u0027 is not defined                                no-undef\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Dashboard\\TopDataCard .jsx\r\n  4:31  error  \u0027title\u0027 is missing in props validation      react/prop-types\r\n  4:38  error  \u0027salesData\u0027 is missing in props validation  react/prop-types\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\Delivery\\DeliveryEmergencyEditModal.jsx\r\n  17:24  error  \u0027setIsSubmitting\u0027 is assigned a value but never used  no-unused-vars\r\n\r\nE:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend\\src\\components\\EmailConfigTa\n\u2026[truncated]",
+        "durationMs": 35556
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E vite-project@0.0.0 test\r\n\u003E node --test\r\n\r\nTAP version 13\r\n# Subtest: vendor payload contains only the approved product fields\r\nok 1 - vendor payload contains only the approved product fields\r\n  ---\r\n  duration_ms: 6.027\r\n  ...\r\n# Subtest: the full product form restores master defaults and live stock\r\nok 2 - the full product form restores master defaults and live stock\r\n  ---\r\n  duration_ms: 1.3773\r\n  ...\r\n# Subtest: physical product fields are validated without a type selection\r\nok 3 - physical product fields are validated without a type selection\r\n  ---\r\n  duration_ms: 91.0883\r\n  ...\r\n1..3\r\n# tests 3\r\n# suites 0\r\n# pass 3\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 2917.0597\r\n",
+        "durationMs": 5088,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "dev-server-serves-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "\u003Cprobe error: The operation was canceled.\u003E",
+        "durationMs": 120265
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "E:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 29728,
+          "Completed": true,
+          "ProcessesObserved": 12,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "repository-lint",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "E:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 37340,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "E:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 10660,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "dev-server-serves-home",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5180",
+          "--strictPort"
+        ],
+        "cwd": "E:\\MobiOS Projects\\DropShipping project\\wholesale-admin-frontend",
+        "env": {
+          "NO_PROXY": "127.0.0.1,localhost"
+        },
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 25732,
+          "Completed": true,
+          "ProcessesObserved": 12,
+          "ProcessesTerminated": 6,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

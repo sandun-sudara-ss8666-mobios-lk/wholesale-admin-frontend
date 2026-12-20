@@ -357,6 +357,7 @@ export const Header = ({ onSidebarToggle }) => {
           <IconButton
             edge="end"
             onClick={handleProfileMenuOpen}
+            aria-label={`Account menu for ${userName}`}
             color="inherit"
             sx={{
               "&:focus": {

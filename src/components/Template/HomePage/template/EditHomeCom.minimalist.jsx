@@ -1,4 +1,5 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { StorefrontDeviceContext } from "../../ThemeCustomization/StorefrontDeviceContext.js";
 import {
   Box,
   Button,
@@ -83,7 +84,9 @@ const EditHomeComMinimalist = ({
   const [isBannerModalOpen, setIsBannerModalOpen] = useState(false);
   const [customBannerUrl, setCustomBannerUrl] = useState("");
   const [previewDevice, setPreviewDevice] = useState("desktop");
-  const [previewView, setPreviewView] = useState("desktop");
+  const storefrontDevice = useContext(StorefrontDeviceContext);
+  const [localView, setPreviewView] = useState("desktop");
+  const previewView = storefrontDevice ?? localView;
   const [tempResponsiveBanner, setTempResponsiveBanner] = useState(() => ({
     responsiveHeight: normalizeResponsiveHeight(bannerData, 680),
     responsiveBanners: normalizeResponsiveBanners(bannerData),
@@ -359,7 +362,7 @@ const EditHomeComMinimalist = ({
         HERO SECTION: 100vh First Screen with Banner as Background to Navbar & Header
         ========================================================================
       */}
-      {!isEditMode && previewView !== "all" && activePreviewDevice !== "desktop" && (
+      {!storefrontDevice && !isEditMode && previewView !== "all" && activePreviewDevice !== "desktop" && (
         <Box
           sx={{
             width: "100%",
@@ -450,7 +453,7 @@ const EditHomeComMinimalist = ({
           />
         </Box>
 
-        {!isEditMode && (
+        {!storefrontDevice && !isEditMode && (
           <Container maxWidth="xl" sx={{ position: "relative", zIndex: 130, px: { xs: 2, sm: 3 }, pt: 1.5 }}>
             <BannerDisplayPreviewBar
               value={previewView}
