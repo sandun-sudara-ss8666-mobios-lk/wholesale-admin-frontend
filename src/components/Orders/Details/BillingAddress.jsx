@@ -72,7 +72,7 @@ function BillingAddress({ addressData }) {
       <Typography
         variant="body2"
         color={theme.palette.text.secondary}
-        sx={{ marginTop: 0.5 }}
+        sx={{ marginTop: 0.5, overflowWrap: 'anywhere' }}
       >
         {addressData.fullAddress}
       </Typography>

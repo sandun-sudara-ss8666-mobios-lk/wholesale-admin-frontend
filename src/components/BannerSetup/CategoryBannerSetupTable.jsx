@@ -145,19 +145,29 @@ function CategoryBannerSetupTable({ banners = [], userRole, shopId, isCategory, 
         editingBanner={editingBanner}
         category={selectedCategory}
       />
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
         {/* Label Section */}
-        <Grid item>
+        <Grid item xs={12} sm="auto">
           <Typography variant="h6" color="textPrimary">
             Category Banner Table
           </Typography>
         </Grid>
 
         {/* Dropdown and Button Section */}
-        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
+        <Grid
+          item
+          xs={12}
+          sm="auto"
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: { xs: 1.5, sm: 0 },
+          }}
+        >
           {/* Dropdown */}
           {isCategory && (
-            <Box sx={{ width: '240px', marginRight: 2 }}>
+            <Box sx={{ width: { xs: '100%', sm: '240px' }, marginRight: { xs: 0, sm: 2 } }}>
               <MSearchableDropdown
                 control={control}
                 name="category"
@@ -185,7 +195,7 @@ function CategoryBannerSetupTable({ banners = [], userRole, shopId, isCategory, 
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '120px',
+              width: { xs: '100%', sm: '120px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -197,7 +207,7 @@ function CategoryBannerSetupTable({ banners = [], userRole, shopId, isCategory, 
 
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 600, borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -272,7 +282,7 @@ function CategoryBannerSetupTable({ banners = [], userRole, shopId, isCategory, 
         onChange={(_, newPage) => setPage(newPage)}
         color="primary"
         size="large"
-        sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'} }}
+        sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'}, '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
         />
             )}
     </Box>

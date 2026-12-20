@@ -47,11 +47,14 @@ const BuyNowModal = ({ open, onClose }) => {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: 600,
+            width: { xs: "calc(100vw - 24px)", sm: 600 },
+            maxWidth: "calc(100vw - 24px)",
+            maxHeight: "calc(100vh - 24px)",
+            overflowY: "auto",
             bgcolor: "background.paper",
             borderRadius: 2,
             boxShadow: 24,
-            p: 4,
+            p: { xs: 2.5, sm: 4 },
           }}
         >
           <IconButton

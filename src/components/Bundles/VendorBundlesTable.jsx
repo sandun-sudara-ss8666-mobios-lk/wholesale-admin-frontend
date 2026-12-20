@@ -92,7 +92,7 @@ function VendorBundlesTable({
 
   if (loading || !Array.isArray(packages)) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -101,13 +101,13 @@ function VendorBundlesTable({
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} sm="auto">
           <Typography variant="h6" color="textPrimary">
             Vendor Bundles List
           </Typography>
         </Grid>
-        <Grid item>
+        <Grid item xs={12} sm="auto">
           <MDropDown
             control={control}
             name="subscriptionFilter"
@@ -126,7 +126,7 @@ function VendorBundlesTable({
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 850, borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 15px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -199,6 +199,7 @@ function VendorBundlesTable({
             display: 'flex',
             justifyContent: 'center',
             '&:focus': { outline: 'none' },
+            '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
           }}
         />
       )}

@@ -38,13 +38,13 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ width: '158px', textAlign: 'left' }}
+            sx={{ width: { xs: 120, sm: '158px' }, flexShrink: 0, textAlign: 'left' }}
           >
             <strong>Refund ID</strong>
           </Typography>
           <Typography
             variant="body2"
-            sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+            sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
             color="text.secondary"
           >
             :
@@ -52,7 +52,7 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ marginLeft: 1 }}
+            sx={{ marginLeft: 1, minWidth: 0, overflowWrap: 'anywhere' }}
           >
             {data.refundId}
           </Typography>
@@ -63,13 +63,13 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ width: '158px', textAlign: 'left' }}
+            sx={{ width: { xs: 120, sm: '158px' }, flexShrink: 0, textAlign: 'left' }}
           >
             <strong>Refund Requested Date</strong>
           </Typography>
           <Typography
             variant="body2"
-            sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+            sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
             color="text.secondary"
           >
             :
@@ -77,7 +77,7 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ marginLeft: 1 }}
+            sx={{ marginLeft: 1, minWidth: 0, overflowWrap: 'anywhere' }}
           >
             {data.requestedDate}
           </Typography>
@@ -88,13 +88,13 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ width: '158px', textAlign: 'left' }}
+            sx={{ width: { xs: 120, sm: '158px' }, flexShrink: 0, textAlign: 'left' }}
           >
             <strong>Refund Status</strong>
           </Typography>
           <Typography
             variant="body2"
-            sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+            sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
             color="text.secondary"
           >
             :
@@ -126,13 +126,13 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ width: '158px', textAlign: 'left' }}
+            sx={{ width: { xs: 120, sm: '158px' }, flexShrink: 0, textAlign: 'left' }}
           >
             <strong>Payment Method</strong>
           </Typography>
           <Typography
             variant="body2"
-            sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+            sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
             color="text.secondary"
           >
             :
@@ -140,7 +140,7 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ marginLeft: 1 }}
+            sx={{ marginLeft: 1, minWidth: 0, overflowWrap: 'anywhere' }}
           >
             {data.paymentMethod}
           </Typography>
@@ -151,13 +151,13 @@ function RefundSummary({ data }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ width: '158px', textAlign: 'left' }}
+            sx={{ width: { xs: 120, sm: '158px' }, flexShrink: 0, textAlign: 'left' }}
           >
             <strong>Order Details</strong>
           </Typography>
           <Typography
             variant="body2"
-            sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+            sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
             color="text.secondary"
           >
             :

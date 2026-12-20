@@ -694,7 +694,7 @@ const EditSignupCom = forwardRef(({
                 gap: { xs: 0.4, sm: 0.5 },
               }}
             >
-              <Box sx={{ flex: 1 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Box sx={{ mb: isEditMode ? 1 : 0, mt: isEditMode ? 1 : 0 }}>
                   <EditableText
                     field="firstNameLabel"
@@ -738,7 +738,7 @@ const EditSignupCom = forwardRef(({
                   />
                 )}
               </Box>
-              <Box sx={{ flex: 1 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Box sx={{ mb: isEditMode ? 1 : 0, mt: isEditMode ? 1 : 0 }}>
                   <EditableText
                     field="lastNameLabel"
@@ -800,7 +800,7 @@ const EditSignupCom = forwardRef(({
                 gap: { xs: 0.4, sm: 0.5 },
               }}
             >
-              <Box sx={{ flex: 1 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
                 <EditableText
                   field="emailLabel"
                   value={tempTextContent?.emailLabel}
@@ -846,7 +846,7 @@ const EditSignupCom = forwardRef(({
                   />
                 )}
               </Box>
-              <Box sx={{ flex: 1 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
                 <EditableText
                   field="phoneLabel"
                   value={tempTextContent?.phoneLabel}
@@ -907,7 +907,7 @@ const EditSignupCom = forwardRef(({
                 gap: { xs: 0.4, sm: 0.5 },
               }}
             >
-              <Box sx={{ flex: 1 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
                 <EditableText
                   field="passwordLabel"
                   value={tempTextContent?.passwordLabel}
@@ -953,7 +953,7 @@ const EditSignupCom = forwardRef(({
                   />
                 )}
               </Box>
-              <Box sx={{ flex: 1 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
                 <EditableText
                   field="confirmPasswordLabel"
                   value={tempTextContent?.confirmPasswordLabel}

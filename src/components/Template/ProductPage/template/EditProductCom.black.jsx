@@ -228,7 +228,7 @@ const EditProductComBlack = ({
                                 <Grid item xs={12} md={6}>
                                     <Box sx={{display: "flex", flexDirection: {xs: "column-reverse", sm: "row"}, gap: 2}}>
                                         {tempComponentContent?.showAllImages && (
-                                            <Stack spacing={1.5} direction={{xs: "row", sm: "column"}} sx={{flexShrink: 0}}>
+                                            <Stack spacing={1.5} direction={{xs: "row", sm: "column"}} sx={{flexShrink: 0, overflowX: {xs: "auto", sm: "visible"}, pb: {xs: 0.5, sm: 0}}}>
                                                 {thumbnailImages.map((img, idx) => (
                                                     <Box
                                                         key={img}
@@ -238,6 +238,7 @@ const EditProductComBlack = ({
                                                             borderRadius: 1,
                                                             width: 64,
                                                             height: 64,
+                                                            flexShrink: 0,
                                                             overflow: "hidden",
                                                             cursor: "pointer",
                                                             display: "flex",
@@ -318,7 +319,7 @@ const EditProductComBlack = ({
                                         </Box>
 
                                         {tempComponentContent?.showAvailableStock && (
-                                            <Box sx={{display: "flex", alignItems: "center", gap: 2, mb: 4}}>
+                                            <Box sx={{display: "flex", alignItems: "center", gap: 2, mb: 4, flexWrap: "wrap"}}>
                                                 <Typography sx={{fontSize: 24, fontWeight: 800, color: "#fff"}}>Quantity</Typography>
                                                 <Box sx={{bgcolor: "rgba(255,255,255,0.08)", px: 2, py: 0.8, borderRadius: 999, color: "rgba(255,255,255,0.86)", fontSize: 18, fontWeight: 700}}>
                                                     1800 items
@@ -353,7 +354,7 @@ const EditProductComBlack = ({
                                             </Box>
                                         </Box>
 
-                                        <Box sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2}}>
+                                        <Box sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexWrap: "wrap"}}>
                                             <Box sx={{display: "flex", alignItems: "baseline", gap: 2, flexWrap: "wrap"}}>
                                                 <Typography sx={{fontSize: {xs: 34, md: 42}, fontWeight: 900, color: "#fff"}}>
                                                     RS.7,000

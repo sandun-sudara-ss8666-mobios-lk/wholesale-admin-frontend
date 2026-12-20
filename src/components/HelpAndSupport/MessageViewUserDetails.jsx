@@ -38,9 +38,9 @@ function MessageViewUserDetails({message}) {
 
   return (
     <Grid item xs={12} md={6} sx={{ padding: 0, paddingX: { xs: 2, sm:0 } }} >
-    <Card sx={{ minHeight:'345px'}}>
+    <Card sx={{ minHeight: { xs: 'auto', md: '345px' } }}>
       <CardContent>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
       <Typography variant="h5" gutterBottom >
           User Details
         </Typography>
@@ -59,7 +59,7 @@ function MessageViewUserDetails({message}) {
             </Typography>
             </Grid>
             <Grid item xs={8}  flex={'display'} flexDirection={'column'}>
-            <Typography variant="body2" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
             {message.Name}
             </Typography>
             </Grid>
@@ -85,7 +85,7 @@ function MessageViewUserDetails({message}) {
             </Typography>
             </Grid>
             <Grid item xs={8}  flex={'display'} flexDirection={'column'}>
-            <Typography variant="body2" sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
             {message.ContactInfo}
             </Typography>
             </Grid>

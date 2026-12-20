@@ -157,7 +157,7 @@ function OffersTable({
       />
 
       {/* Table Header Row */}
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
         <Grid item>
           <Typography variant="h6" color="textPrimary">
             Offers Table
@@ -181,7 +181,7 @@ function OffersTable({
 
       {/* Table */}
       <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <table style={{ width: '100%', minWidth: 900, borderCollapse: 'collapse' }}>
           <thead style={{ backgroundColor: '#f4f4f4' }}>
             <tr>
               <th style={headerStyle}>SL</th>
@@ -269,20 +269,21 @@ function OffersTable({
             )}
           </tbody>
         </table>
-
-        {offerList.length > 0 && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={onPageChange}
-              color="primary"
-              showFirstButton
-              showLastButton
-            />
-          </Box>
-        )}
       </Box>
+
+      {offerList.length > 0 && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+          <Pagination
+            count={totalPages}
+            page={currentPage}
+            onChange={onPageChange}
+            color="primary"
+            showFirstButton
+            showLastButton
+            sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
+          />
+        </Box>
+      )}
     </Box>
   );
 }

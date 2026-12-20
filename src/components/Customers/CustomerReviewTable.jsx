@@ -20,7 +20,7 @@ function CustomerReviewTable({ customerReviews }) {
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
       <Box>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '10px', width: '60px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -79,6 +79,7 @@ function CustomerReviewTable({ customerReviews }) {
               color="primary"
               showFirstButton
               showLastButton
+              sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
             />
           </Box>
         )}

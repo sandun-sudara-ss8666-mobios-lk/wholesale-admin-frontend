@@ -27,14 +27,14 @@ const filteredData = data.filter((item) =>
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
-        <Grid item xs={7} sx={{ display: 'flex' }}>
+      <Grid container spacing={{ xs: 1.5, md: 0 }} alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} md={7} sx={{ display: 'flex' }}>
           <Typography variant="h6" color="textPrimary">
           Total Orders
           </Typography>
         </Grid>
         {/* Search Field and Export Button */}
-        <Grid container item xs={3} sx={{ display: 'flex', justifyContent: "flex-end", mt: 1 }}>
+        <Grid container item xs={12} sm={8} md={3} sx={{ display: 'flex', justifyContent: { xs: 'stretch', md: 'flex-end' }, mt: { xs: 0, md: 1 } }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -42,18 +42,18 @@ const filteredData = data.filter((item) =>
             fullWidth
           />
         </Grid>
-        <Grid container display="flex" justifyContent="end" item xs={2}>
+        <Grid container display="flex" justifyContent={{ xs: 'stretch', sm: 'end' }} item xs={12} sm={4} md={2}>
           <Button
             variant="outlined"
             sx={{
-              marginLeft: 2,
-              marginTop: 1,
+              marginLeft: { xs: 0, md: 2 },
+              marginTop: { xs: 0, md: 1 },
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -73,7 +73,7 @@ const filteredData = data.filter((item) =>
 
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 860, borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>SL</th>

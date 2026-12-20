@@ -1077,9 +1077,10 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
           <Box
             sx={{
               display: "flex",
+              flexWrap: "wrap",
               gap: 1,
               justifyContent: "flex-end",
-              padding: 2,
+              padding: { xs: 1, sm: 2 },
             }}
           >
             <Button

@@ -184,7 +184,7 @@ const ProductReportPage = () => {
                     bgcolor: "#f4f4f4",
                 }}
             >
-                <ShoppingBagOutlinedIcon sx={{ fontSize: 40, mr: 1 }} />
+                <ShoppingBagOutlinedIcon sx={{ fontSize: { xs: 28, sm: 40 }, mr: 1 }} />
                 <Typography variant="h4" fontWeight={700}>
                     Product Sales Report
                 </Typography>
@@ -194,7 +194,7 @@ const ProductReportPage = () => {
             <Paper
                 elevation={0}
                 sx={{
-                    m: { xs: 0, sm: 2 },
+                    m: { xs: 1.5, sm: 2 },
                     p: { xs: 2, sm: 4 },
                     borderRadius: 3,
                     bgcolor: "#fff",
@@ -321,14 +321,14 @@ const ProductReportPage = () => {
             <Paper
                 elevation={0}
                 sx={{
-                    m: { xs: 0, sm: 2 },
+                    m: { xs: 1.5, sm: 2 },
                     p: { xs: 1, sm: 2 },
                     borderRadius: 3,
                     bgcolor: "#fff",
                 }}
             >
                 <TableContainer sx={{ overflowX: 'auto' }}>
-                    <Table>
+                    <Table sx={{ minWidth: 650 }}>
                         <TableHead>
                             <TableRow sx={{ bgcolor: "#f4f4f4" }}>
                                 <TableCell sx={{ fontWeight: 700 }}>SL</TableCell>

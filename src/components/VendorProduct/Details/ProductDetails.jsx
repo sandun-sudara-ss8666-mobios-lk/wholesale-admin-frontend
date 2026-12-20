@@ -35,14 +35,14 @@ function ProductDetails({ product }) {
         <Grid item xs={12} md={2}>
           <Avatar
             variant="square"
-            sx={{ width: 200, height: 200, borderRadius: 2 }}
+            sx={{ width: 200, height: 200, maxWidth: '100%', borderRadius: 2 }}
             alt="Product Image"
             src={product.mainImage}
           />
         </Grid>
 
         {/* Product Details */}
-        <Grid item xs={12} md={10} sx={{ paddingLeft: 2 }}>
+        <Grid item xs={12} md={10} sx={{ paddingLeft: { xs: 0, md: 2 }, marginTop: { xs: 2, md: 0 } }}>
           <Box display="flex" flexDirection="column" height="100%">
             {/* Product Name */}
             <Typography variant="h5" sx={{ marginBottom: 1 }}>
@@ -55,7 +55,7 @@ function ProductDetails({ product }) {
                 <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
                   Additional Images:
                 </Typography>
-                <Box display="flex" gap={1}>
+                <Box display="flex" gap={1} flexWrap="wrap">
                   {additionalImages.map((image, index) => (
                     <Avatar
                       key={index}

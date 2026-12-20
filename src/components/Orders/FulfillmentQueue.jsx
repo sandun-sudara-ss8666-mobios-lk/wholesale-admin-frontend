@@ -13,7 +13,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { VisibilityOutlined } from "@mui/icons-material";
+import { Close, VisibilityOutlined } from "@mui/icons-material";
 import PropTypes from "prop-types";
 import { apiGet, apiPost } from "../../api/apiManager";
 import ReusableDrawer from "../Drawer/ReusableDrawer";
@@ -67,7 +67,7 @@ function OrderProgress({ order }) {
 OrderProgress.propTypes = { order: PropTypes.object.isRequired };
 
 function DrawerCard({ children }) {
-  return <Box sx={{ p: 2.5, borderRadius: 3, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>{children}</Box>;
+  return <Box sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>{children}</Box>;
 }
 DrawerCard.propTypes = { children: PropTypes.node };
 
@@ -198,7 +198,7 @@ export default function FulfillmentQueue({ central = false }) {
       </Stack>
       <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} loading={loading} error={error} emptyMessage="No data found" />
 
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}>
         <Typography variant="body2" color="text.secondary">{result.total} orders</Typography>
         <Stack direction="row" spacing={1}>
           <Button variant="outlined" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
@@ -206,60 +206,76 @@ export default function FulfillmentQueue({ central = false }) {
         </Stack>
       </Stack>
 
-      <ReusableDrawer
-        open={Boolean(selectedOrder)}
-        onClose={() => setSelectedOrder(null)}
-        busy={busy}
-        title="Order details"
-        subtitle={selectedOrder?.order_id}
-        width={{ xs: "100%", sm: 520 }}
-        ModalProps={{ BackdropProps: { sx: { bgcolor: "rgba(0, 0, 0, 0.65)" } } }}
-        footer={selectedOrder && (
-          <Stack direction={{ xs: "column-reverse", sm: "row" }} justifyContent="flex-end" spacing={1.25}>
+        <ReusableDrawer
+            open={Boolean(selectedOrder)}
+            onClose={() => setSelectedOrder(null)}
+            busy={busy}
+            title="Order details"
+            subtitle={selectedOrder?.order_id}
+            width={{ xs: "100%", sm: 520 }}
+            ModalProps={{ BackdropProps: { sx: { bgcolor: "rgba(0, 0, 0, 0.65)" } } }}
+            footer={selectedOrder && (
+                <Stack direction={{ xs: "column-reverse", sm: "row" }} justifyContent="flex-end" spacing={1.25}>
+                    {central && selectedOrder.waybill_number && <Button variant="outlined" onClick={() => printWaybill(selectedOrder)}>Print waybill</Button>}
+                    {availableActions.includes("CANCELED") && <Button color="error" variant="outlined" disabled={busy} onClick={() => update(selectedOrder, "CANCELED")}>Cancel</Button>}
+                    {availableActions.includes("CONFIRMED") && <Button variant="contained" disabled={busy} onClick={() => update(selectedOrder, "CONFIRMED")}>Confirm</Button>}
+                    {availableActions.filter((action) => !["CANCELED", "CONFIRMED"].includes(action)).map((action) => <Button key={action} variant="contained" disabled={busy} onClick={() => update(selectedOrder, action)}>{labels[action]}</Button>)}
+                </Stack>
+            )}
+        >
+        {selectedOrder && <>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ p: { xs: 2, sm: 2.5 } }}>
+            <Box sx={{ minWidth: 0 }}><Typography variant="h6" fontWeight={700}>Order details</Typography><Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{selectedOrder.order_id}</Typography></Box>
+            <IconButton aria-label="Close order details" onClick={() => setSelectedOrder(null)} disabled={busy}><Close /></IconButton>
+          </Stack>
+          <Divider />
+          <Box sx={{ flex: 1, overflowY: "auto", p: { xs: 2, sm: 2.5 }, bgcolor: "action.hover" }}>
+            <Stack spacing={2}>
+              <DrawerCard>
+                <Typography variant="h5" fontWeight={700} mb={0.4}>Order summary</Typography>
+                <Typography variant="body2" color="text.secondary" mb={2.5}>{selectedOrder.shop?.name}{selectedOrder.created_datetime ? ` · ${new Date(selectedOrder.created_datetime).toLocaleString()}` : ""}</Typography>
+                <OrderProgress order={selectedOrder} />
+              </DrawerCard>
+
+              <DrawerCard>
+                <Typography variant="subtitle1" fontWeight={700} mb={1.5}>Products</Typography>
+                <Stack spacing={1.5} divider={<Divider flexItem />}>
+                  {(selectedOrder.orderProducts || []).map((item) => <Stack key={item.id} direction="row" alignItems="center" spacing={1.75} sx={{ py: 0.5 }}>
+                    <Box sx={{ width: 64, height: 64, flexShrink: 0, borderRadius: 2, bgcolor: "action.hover", display: "grid", placeItems: "center", color: "text.secondary", typography: "caption" }}>Product</Box>
+                    <Box sx={{ flex: 1, minWidth: 0 }}><Typography variant="body1" fontWeight={700} sx={{ overflowWrap: "anywhere" }}>{item.product?.name || "Product"}</Typography><Typography variant="body2" color="text.secondary">{item.productAttributeCombination?.variation || "Standard"} · Qty {item.qty}</Typography></Box>
+                  </Stack>)}
+                  {!selectedOrder.orderProducts?.length && <Typography variant="body2" color="text.secondary">No product details available.</Typography>}
+                </Stack>
+                <Divider sx={{ my: 2 }} />
+                <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2} flexWrap="wrap" useFlexGap>
+                  <Typography variant="body2" color="text.secondary">Cash on delivery</Typography>
+                  <Typography variant="h5" fontWeight={700}>{selectedOrder.currency} {Number(selectedOrder.total || 0).toLocaleString()}</Typography>
+                </Stack>
+              </DrawerCard>
+
+              <DrawerCard>
+                <Typography variant="subtitle1" fontWeight={700} mb={1.25}>Deliver to</Typography>
+                <Typography variant="body1" fontWeight={700}>{selectedAddress?.contact_name || "Customer"}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35, overflowWrap: "anywhere" }}>{selectedAddressText || "Address not provided"}</Typography>
+                {selectedAddress?.contact_phone && <Typography component="a" href={`tel:${selectedAddress.contact_phone}`} variant="body2" color="primary.main" fontWeight={700} sx={{ display: "inline-block", mt: 1 }}>{selectedAddress.contact_phone}</Typography>}
+              </DrawerCard>
+
+              <DrawerCard>
+                <Typography variant="subtitle1" fontWeight={700} mb={1.25}>Shipping</Typography>
+                <Stack spacing={1.25}>
+                  <Stack direction="row" justifyContent="space-between" gap={2}><Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>Waybill</Typography><Typography variant="body2" fontWeight={700} textAlign="right" sx={{ overflowWrap: "anywhere" }}>{selectedOrder.waybill_number || "Not assigned"}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between" gap={2}><Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>Tracking</Typography><Typography variant="body2" fontWeight={700} textAlign="right" sx={{ overflowWrap: "anywhere" }}>{selectedOrder.tracking_id || "Not assigned"}</Typography></Stack>
+                </Stack>
+              </DrawerCard>
+            </Stack>
+          </Box>
+          <Divider />
+          <Stack direction={{ xs: "column-reverse", sm: "row" }} justifyContent="flex-end" spacing={1.25} sx={{ p: { xs: 2, sm: 2.5 } }}>
             {central && selectedOrder.waybill_number && <Button variant="outlined" onClick={() => printWaybill(selectedOrder)}>Print waybill</Button>}
             {availableActions.includes("CANCELED") && <Button color="error" variant="outlined" disabled={busy} onClick={() => update(selectedOrder, "CANCELED")}>Cancel</Button>}
             {availableActions.includes("CONFIRMED") && <Button variant="contained" disabled={busy} onClick={() => update(selectedOrder, "CONFIRMED")}>Confirm</Button>}
             {availableActions.filter((action) => !["CANCELED", "CONFIRMED"].includes(action)).map((action) => <Button key={action} variant="contained" disabled={busy} onClick={() => update(selectedOrder, action)}>{labels[action]}</Button>)}
           </Stack>
-        )}
-      >
-        {selectedOrder && <>
-          <DrawerCard>
-            <Typography variant="h5" fontWeight={700} mb={0.4}>Order summary</Typography>
-            <Typography variant="body2" color="text.secondary" mb={2.5}>{selectedOrder.shop?.name}{selectedOrder.created_datetime ? ` · ${new Date(selectedOrder.created_datetime).toLocaleString()}` : ""}</Typography>
-            <OrderProgress order={selectedOrder} />
-          </DrawerCard>
-
-          <DrawerCard>
-            <Typography variant="subtitle1" fontWeight={700} mb={1.5}>Products</Typography>
-            <Stack spacing={1.5} divider={<Divider flexItem />}>
-              {(selectedOrder.orderProducts || []).map((item) => <Stack key={item.id} direction="row" alignItems="center" spacing={1.75} sx={{ py: 0.5 }}>
-                <Box sx={{ width: 64, height: 64, flexShrink: 0, borderRadius: 2, bgcolor: "action.hover", display: "grid", placeItems: "center", color: "text.secondary", typography: "caption" }}>Product</Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}><Typography variant="body1" fontWeight={700}>{item.product?.name || "Product"}</Typography><Typography variant="body2" color="text.secondary">{item.productAttributeCombination?.variation || "Standard"} · Qty {item.qty}</Typography></Box>
-              </Stack>)}
-              {!selectedOrder.orderProducts?.length && <Typography variant="body2" color="text.secondary">No product details available.</Typography>}
-            </Stack>
-            <Divider sx={{ my: 2 }} />
-            <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-              <Typography variant="body2" color="text.secondary">Cash on delivery</Typography>
-              <Typography variant="h5" fontWeight={700}>{selectedOrder.currency} {Number(selectedOrder.total || 0).toLocaleString()}</Typography>
-            </Stack>
-          </DrawerCard>
-
-          <DrawerCard>
-            <Typography variant="subtitle1" fontWeight={700} mb={1.25}>Deliver to</Typography>
-            <Typography variant="body1" fontWeight={700}>{selectedAddress?.contact_name || "Customer"}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35 }}>{selectedAddressText || "Address not provided"}</Typography>
-            {selectedAddress?.contact_phone && <Typography component="a" href={`tel:${selectedAddress.contact_phone}`} variant="body2" color="primary.main" fontWeight={700} sx={{ display: "inline-block", mt: 1 }}>{selectedAddress.contact_phone}</Typography>}
-          </DrawerCard>
-
-          <DrawerCard>
-            <Typography variant="subtitle1" fontWeight={700} mb={1.25}>Shipping</Typography>
-            <Stack spacing={1.25}>
-              <Stack direction="row" justifyContent="space-between" gap={2}><Typography variant="body2" color="text.secondary">Waybill</Typography><Typography variant="body2" fontWeight={700} textAlign="right">{selectedOrder.waybill_number || "Not assigned"}</Typography></Stack>
-              <Stack direction="row" justifyContent="space-between" gap={2}><Typography variant="body2" color="text.secondary">Tracking</Typography><Typography variant="body2" fontWeight={700} textAlign="right">{selectedOrder.tracking_id || "Not assigned"}</Typography></Stack>
-            </Stack>
-          </DrawerCard>
         </>}
       </ReusableDrawer>
     </Stack>

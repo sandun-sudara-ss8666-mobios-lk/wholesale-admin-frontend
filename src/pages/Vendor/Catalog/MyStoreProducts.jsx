@@ -219,7 +219,9 @@ export default function MyStoreProducts() {
           <Tabs
             value={tabStatus}
             onChange={(_, val) => setTabStatus(val)}
-            sx={{ "& .MuiTab-root": { textTransform: "none", fontWeight: 700 } }}
+            variant="scrollable"
+            scrollButtons="auto"
+            sx={{ maxWidth: "100%", "& .MuiTab-root": { textTransform: "none", fontWeight: 700 } }}
           >
             <Tab label="All Catalog Listings" value="ALL" />
             <Tab label="Live on Storefront" value="PUBLISHED" />
@@ -528,7 +530,18 @@ export default function MyStoreProducts() {
         onSaved={fetchStoreListings}
       />
 
-      {total > 100 && <Pagination count={Math.ceil(total / 100)} page={page} onChange={(_, n) => setPage(n)} />}
+      {total > 100 && (
+        <Pagination
+          count={Math.ceil(total / 100)}
+          page={page}
+          onChange={(_, n) => setPage(n)}
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            "& .MuiPagination-ul": { flexWrap: "wrap", justifyContent: "center" },
+          }}
+        />
+      )}
     </Box>
   );
 }

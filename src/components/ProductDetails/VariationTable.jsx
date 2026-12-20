@@ -15,7 +15,7 @@ function VariationTable({ productDetails = [], currency }) {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+          <table style={{ width: '100%', minWidth: '480px', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th

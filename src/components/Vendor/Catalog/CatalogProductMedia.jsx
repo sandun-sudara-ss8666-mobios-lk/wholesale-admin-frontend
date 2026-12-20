@@ -326,6 +326,8 @@ export default function CatalogProductMedia() {
                         component="label"
                         size="small"
                         sx={{
+                          minWidth: { xs: 36, sm: 0 },
+                          minHeight: { xs: 36, sm: 0 },
                           bgcolor: "rgba(255,255,255,0.94)",
                           border: "1px solid #E2E8F0",
                           color: "#334155",
@@ -346,6 +348,8 @@ export default function CatalogProductMedia() {
                         size="small"
                         onClick={handleRemoveMain}
                         sx={{
+                          minWidth: { xs: 36, sm: 0 },
+                          minHeight: { xs: 36, sm: 0 },
                           bgcolor: "rgba(255,255,255,0.94)",
                           border: "1px solid #E2E8F0",
                           color: "#475569",
@@ -479,7 +483,9 @@ export default function CatalogProductMedia() {
                           top: 6,
                           right: 6,
                           zIndex: 2,
-                          p: 0.35,
+                          minWidth: { xs: 36, sm: 0 },
+                          minHeight: { xs: 36, sm: 0 },
+                          p: { xs: 0.75, sm: 0.35 },
                           bgcolor: "rgba(255,255,255,0.94)",
                           border: "1px solid #E2E8F0",
                           color: "#475569",
@@ -603,7 +609,9 @@ export default function CatalogProductMedia() {
                         top: 6,
                         right: 6,
                         zIndex: 2,
-                        p: 0.35,
+                        minWidth: { xs: 36, sm: 0 },
+                        minHeight: { xs: 36, sm: 0 },
+                        p: { xs: 0.75, sm: 0.35 },
                         bgcolor: "rgba(255,255,255,0.94)",
                         border: "1px solid #E2E8F0",
                         color: "#475569",
@@ -693,6 +701,9 @@ export default function CatalogProductMedia() {
               direction="row"
               alignItems="center"
               justifyContent="space-between"
+              flexWrap="wrap"
+              useFlexGap
+              spacing={1}
               sx={{ mb: 0.75 }}
             >
               <Stack direction="row" spacing={0.75} alignItems="center">

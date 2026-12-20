@@ -188,7 +188,7 @@ function AdInbox() {
 
   if (userRole !== 'Admin') {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -196,7 +196,7 @@ function AdInbox() {
 
   if (errorCustomers) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)', p: 2 }}>
         <Typography color="error">{errorCustomers}</Typography>
       </Box>
     );
@@ -215,7 +215,7 @@ function AdInbox() {
       {/* Grid Layout */}
       <Grid container spacing={2} style={{ height: '100%' }}>
         {/* Customer List */}
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} md={4} style={{ display: 'flex', flexDirection: 'column' }}>
         <ChattingCustomers
           customers={customers}
           loading={loadingCustomers}
@@ -228,7 +228,7 @@ function AdInbox() {
         </Grid>
 
         {/* Chat Box */}
-        <Grid item xs={8} style={{ display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} md={8} style={{ display: 'flex', flexDirection: 'column' }}>
           <ChatBox
             selectedCustomer={selectedCustomer}
             messages={messages}

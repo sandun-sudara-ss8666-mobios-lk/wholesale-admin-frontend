@@ -136,7 +136,7 @@ export function AdminLoginView() {
       <Grid
         container
         sx={{
-          height: "100vh",
+          minHeight: "100vh",
           p: 2,
           backgroundColor: theme.palette.background.default, // Use background color from theme
         }}
@@ -150,7 +150,7 @@ export function AdminLoginView() {
           md={4}
           sx={{
             backgroundColor: theme.palette.background.paper, // Card background color from the theme
-            p: 4,
+            p: { xs: 2.5, sm: 4 },
             borderRadius: 3, // Increased border radius for more rounded corners
             boxShadow: 3,
           }}
@@ -177,7 +177,7 @@ export function AdminLoginView() {
               mt: -3,
               fontWeight: "bold",
               textAlign: "center",
-              fontSize: theme.typography.h4.fontSize, // Use theme's typography
+              fontSize: { xs: theme.typography.h5.fontSize, sm: theme.typography.h4.fontSize }, // Use theme's typography
               color: theme.palette.text.primary,
             }}
           >
@@ -189,7 +189,7 @@ export function AdminLoginView() {
             variant="body2"
             sx={{
               textAlign: "center",
-              width: "80%",
+              width: { xs: "100%", sm: "80%" },
               ml: "auto",
               mr: "auto",
               mb: 3,

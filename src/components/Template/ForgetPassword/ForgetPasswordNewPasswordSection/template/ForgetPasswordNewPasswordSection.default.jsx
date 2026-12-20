@@ -17,7 +17,7 @@ const ForgetPasswordNewPasswordSectionDefault = ({
   onTextChange,
   onRestoreDefault,
 }) => (
-  <Card sx={{width: 400, borderRadius: 3, boxShadow: 3, margin: "auto", my: 2}}>
+  <Card sx={{width: "100%", maxWidth: 400, borderRadius: 3, boxShadow: 3, margin: "auto", my: 2}}>
     <CardContent sx={{textAlign: "center"}}>
       <ReduxLogo alt="logo" width={60} />
 

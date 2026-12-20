@@ -47,7 +47,7 @@ function VendorInfo({data}) {
           <Typography
             variant="h6"
             color={theme.palette.text.primary}
-            sx={{ marginBottom: 1 }}
+            sx={{ marginBottom: 1, minWidth: 0 }}
           >
             Vendor Info
 
@@ -57,14 +57,14 @@ function VendorInfo({data}) {
             variant="h6"
             fontSize= {theme.typography.caption}
             color={theme.palette.text.primary}
-            sx={{ marginBottom: 1, mt:2 }}
+            sx={{ marginBottom: 1, mt:2, overflowWrap: 'anywhere' }}
           >
            <strong>Shop name :</strong> {data.shopname}
           </Typography>
           <Typography
             fontSize= {theme.typography.caption}
             color={theme.palette.text.primary}
-            sx={{ marginBottom: 1 }}
+            sx={{ marginBottom: 1, overflowWrap: 'anywhere' }}
           >
             <strong>Email :</strong> {maskEmail(data.email)}
           </Typography>
@@ -72,7 +72,7 @@ function VendorInfo({data}) {
             variant="h6"
             fontSize= {theme.typography.caption}
             color={theme.palette.text.primary}
-            sx={{ marginBottom: 2 }}
+            sx={{ marginBottom: 2, overflowWrap: 'anywhere' }}
             
           >
           <strong>Phone number :</strong> {maskPhoneNumber(data.phone)}

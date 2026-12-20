@@ -221,7 +221,7 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -229,7 +229,7 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
 
   if (error) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <Typography color="error">{error}</Typography>
       </Box>
     );
@@ -237,7 +237,7 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
 
   if (isLoadingmediaUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -251,7 +251,8 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
         borderRadius: 2,
         display: 'flex',
         flexDirection: 'column',
-        height: '79vh',
+        height: { xs: '65vh', md: '79vh' },
+        minHeight: { xs: 380, md: 0 },
         overflow: 'hidden',
       }}
     >
@@ -265,12 +266,14 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
             alignItems: 'center',
             color: 'text.secondary',
             opacity: 0.5,
+            px: 2,
+            textAlign: 'center',
           }}
         >
           <img
             src="https://cdn3d.iconscout.com/3d/premium/thumb/no-chat-3d-icon-download-in-png-blend-fbx-gltf-file-formats--messaging-message-communication-alert-empty-states-pack-seo-web-icons-8102460.png?f=webp"
             alt="No chat selected"
-            style={{ width: '185px', height: '180px', marginBottom: '16px' }}
+            style={{ width: '185px', maxWidth: '100%', height: 'auto', marginBottom: '16px' }}
           />
           <Typography variant="h6">Select a chat to view the conversation</Typography>
         </Box>
@@ -298,11 +301,11 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
                 boxShadow: theme.shadows[2],
               }}
             />
-            <Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography
                 variant="h6"
                 color="primary.contrastText"
-                sx={{ fontWeight: 'bold' }}
+                sx={{ fontWeight: 'bold', overflowWrap: 'anywhere' }}
               >
                 {selectedCustomer.chat_type === 'PRODUCT'
                   ? `${customerName} (${selectedCustomer.orderProduct.product.name}${selectedCustomer.orderProduct.productAttributeCombination ? ` - ${selectedCustomer.orderProduct.productAttributeCombination.variation}` : ''})`
@@ -316,7 +319,7 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
               <Typography
                 variant="caption"
                 color="background.default"
-                sx={{ display: 'block', marginTop: -0.5 }}
+                sx={{ display: 'block', marginTop: -0.5, overflowWrap: 'anywhere' }}
               >
                 {selectedCustomer.user.email}
               </Typography>
@@ -411,7 +414,9 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
                             padding: 1.3,
                             marginY: 0.8,
                             boxShadow: theme.shadows[1],
-                            width: 'fit-content'
+                            width: 'fit-content',
+                            maxWidth: { xs: '85%', sm: '75%' },
+                            minWidth: 0,
                           }}
                         >
                           {message.message && (
@@ -511,12 +516,15 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
                       marginBottom: 2,
                       display: 'inline-flex',
                       alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 0.5,
+                      maxWidth: '100%',
                     }}
                   >
                     <Typography variant="body2" component="span" sx={{ color: 'black', marginLeft: 1.5 }}>
                       Selected document:
                     </Typography>
-                    <Typography variant="body2" component="span" sx={{ color: '#800080', ml: 1 }}>
+                    <Typography variant="body2" component="span" sx={{ color: '#800080', ml: 1, overflowWrap: 'anywhere' }}>
                       {imageName}
                     </Typography>
                     <IconButton size="small" onClick={handleRemoveImage} sx={{ ml: 'auto' }}>
@@ -590,6 +598,7 @@ function ChatBox({ selectedCustomer, messages, loading, error, onMessageSent, on
           src={imageToView}
           alt="Preview"
           style={{
+            width: '100%',
             maxWidth: '90vw',
             maxHeight: '90vh',
             objectFit: 'contain',

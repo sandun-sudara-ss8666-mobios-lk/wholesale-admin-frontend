@@ -34,7 +34,7 @@ function BundlesTable({ bundles, loading, error, page, totalPages, setPage, fetc
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <CircularProgress />
       </Box>
     );
@@ -42,7 +42,7 @@ function BundlesTable({ bundles, loading, error, page, totalPages, setPage, fetc
 
   if (error) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
         <Typography variant="h6" color="error">
           {error}
         </Typography>
@@ -52,13 +52,23 @@ function BundlesTable({ bundles, loading, error, page, totalPages, setPage, fetc
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} sm="auto">
           <Typography variant="h6" color="textPrimary">
             Bundles List
           </Typography>
         </Grid>
-        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
+        <Grid
+          item
+          xs={12}
+          sm="auto"
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: { xs: 1.5, sm: 0 },
+          }}
+        >
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -68,13 +78,13 @@ function BundlesTable({ bundles, loading, error, page, totalPages, setPage, fetc
           <Button
             variant="outlined"
             sx={{
-              marginLeft: 2,
+              marginLeft: { xs: 0, sm: 2 },
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -92,7 +102,7 @@ function BundlesTable({ bundles, loading, error, page, totalPages, setPage, fetc
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -165,6 +175,7 @@ function BundlesTable({ bundles, loading, error, page, totalPages, setPage, fetc
             display: 'flex',
             justifyContent: 'center',
             '&:focus': { outline: 'none' },
+            '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
           }}
         />
       )}

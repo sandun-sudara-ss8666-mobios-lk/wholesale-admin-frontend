@@ -714,7 +714,7 @@ export default function SubVendorCatalogEditModal({
             onClick={handleClose}
             disabled={saving}
             size="small"
-            sx={{ color: "#64748B", flexShrink: 0 }}
+            sx={{ color: "#64748B", flexShrink: 0, minWidth: { xs: 36, sm: 0 }, minHeight: { xs: 36, sm: 0 } }}
           >
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -907,6 +907,7 @@ export default function SubVendorCatalogEditModal({
                               )}`
                         }
                         sx={{
+                          maxWidth: "100%",
                           fontWeight: 700,
                           fontSize: "0.73rem",
                           bgcolor:
@@ -957,11 +958,11 @@ export default function SubVendorCatalogEditModal({
                   "&:hover": { bgcolor: "#F8FAFC" },
                 }}
               >
-                <Stack direction="row" spacing={1.25} alignItems="center">
+                <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
                   <EditOutlinedIcon
-                    sx={{ fontSize: 20, color: "#0284C7" }}
+                    sx={{ fontSize: 20, color: "#0284C7", flexShrink: 0 }}
                   />
-                  <Box>
+                  <Box sx={{ minWidth: 0 }}>
                     <Typography
                       variant="subtitle2"
                       sx={{ fontWeight: 700, color: "#0F172A" }}
@@ -1000,12 +1001,21 @@ export default function SubVendorCatalogEditModal({
                       required
                     />
 
-                    <MDescription
-                      control={control}
-                      name="description"
-                      label="Description"
-                      placeholder="Enter Description"
-                    />
+                    <Box
+                      sx={{
+                        width: "100%",
+                        minWidth: 0,
+                        "& .ql-toolbar": { flexWrap: "wrap" },
+                        "& .ql-container": { overflowX: "auto" },
+                      }}
+                    >
+                      <MDescription
+                        control={control}
+                        name="description"
+                        label="Description"
+                        placeholder="Enter Description"
+                      />
+                    </Box>
 
                     <CatalogProductMedia />
                   </Stack>
@@ -1045,11 +1055,11 @@ export default function SubVendorCatalogEditModal({
                   "&:hover": { bgcolor: "#F8FAFC" },
                 }}
               >
-                <Stack direction="row" spacing={1.25} alignItems="center">
+                <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
                   <InfoOutlinedIcon
-                    sx={{ fontSize: 20, color: "#475569" }}
+                    sx={{ fontSize: 20, color: "#475569", flexShrink: 0 }}
                   />
-                  <Box>
+                  <Box sx={{ minWidth: 0 }}>
                     <Typography
                       variant="subtitle2"
                       sx={{ fontWeight: 700, color: "#0F172A" }}
@@ -1422,7 +1432,7 @@ export default function SubVendorCatalogEditModal({
                                 variant="outlined"
                                 sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}
                               >
-                                <Table size="small">
+                                <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
                                   <TableHead sx={{ bgcolor: "#F1F5F9" }}>
                                     <TableRow>
                                       <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
@@ -1487,7 +1497,7 @@ export default function SubVendorCatalogEditModal({
                                 variant="outlined"
                                 sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}
                               >
-                                <Table size="small">
+                                <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
                                   <TableHead sx={{ bgcolor: "#F1F5F9" }}>
                                     <TableRow>
                                       <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
@@ -1544,6 +1554,10 @@ export default function SubVendorCatalogEditModal({
                                   textTransform: "none",
                                   fontWeight: 600,
                                   justifyContent: "flex-start",
+                                  maxWidth: "100%",
+                                  whiteSpace: "normal",
+                                  wordBreak: "break-all",
+                                  textAlign: "left",
                                 }}
                               >
                                 {videoUrl}
@@ -1576,6 +1590,7 @@ export default function SubVendorCatalogEditModal({
           flexWrap: "wrap",
           flexDirection: { xs: "column-reverse", sm: "row" },
           justifyContent: "space-between",
+          "& > :not(style) ~ :not(style)": { ml: { xs: 0, sm: 1 } },
           "& > button, & > div > button": {
             width: { xs: "100%", sm: "auto" },
           },
@@ -1598,6 +1613,7 @@ export default function SubVendorCatalogEditModal({
         <Stack
           direction={{ xs: "column-reverse", sm: "row" }}
           spacing={1}
+          useFlexGap
           sx={{ width: { xs: "100%", sm: "auto" } }}
         >
           {(isNotAdded || isPublished) && (

@@ -175,7 +175,7 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
       PaperProps={{
         sx: {
           borderRadius: "16px",
-          p: 1,
+          p: { xs: 0.5, sm: 1 },
         },
       }}
     >
@@ -399,7 +399,7 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ px: 2, py: 1.5 }}>
+      <DialogActions sx={{ px: 2, py: 1.5, flexWrap: "wrap", gap: 1 }}>
         <Button
           variant="outlined"
           onClick={handleClose}

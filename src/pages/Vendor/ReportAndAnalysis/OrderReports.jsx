@@ -170,7 +170,8 @@ const ProductCellDropdown = ({ products, onExpandRow, isRowExpanded }) => {
                         PaperProps={{
                             sx: {
                                 p: 2,
-                                width: 340,
+                                width: { xs: 'calc(100vw - 32px)', sm: 340 },
+                                maxWidth: 340,
                                 maxHeight: 380,
                                 borderRadius: 2.5,
                                 boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
@@ -417,8 +418,8 @@ const OrderRow = ({ row, idx, page, rowsPerPage }) => {
             <TableRow sx={{ bgcolor: '#f8fafc' }}>
                 <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={11}>
                     <Collapse in={open} timeout="auto" unmountOnExit>
-                        <Box sx={{ py: 2, px: 3, my: 1.5, bgcolor: '#ffffff', borderRadius: 2.5, border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(0,0,0,0.03)' }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5, pb: 1, borderBottom: '1px solid #f1f5f9' }}>
+                        <Box sx={{ py: 2, px: { xs: 1.5, sm: 3 }, my: 1.5, bgcolor: '#ffffff', borderRadius: 2.5, border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(0,0,0,0.03)' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1.5, pb: 1, borderBottom: '1px solid #f1f5f9' }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Inventory2OutlinedIcon sx={{ color: '#2563eb', fontSize: 20 }} />
                                     <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1e293b' }}>
@@ -1163,13 +1164,14 @@ const OrderReports = () => {
                             setSearchTerm(e.target.value);
                             setPage(1);
                         }}
+                        sx={{ width: { xs: "100%", sm: 300 } }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
                                     <SearchOutlinedIcon sx={{ color: "#94a3b8", fontSize: 20 }} />
                                 </InputAdornment>
                             ),
-                            sx: { height: 38, borderRadius: 2, width: { xs: "100%", sm: 300 } },
+                            sx: { height: 38, borderRadius: 2 },
                         }}
                     />
                 </Box>
@@ -1256,7 +1258,7 @@ const OrderReports = () => {
                         {Math.min(page * rowsPerPage, filteredOrders.length)} of {filteredOrders.length} orders
                     </Typography>
 
-                    <Stack direction="row" spacing={2} alignItems="center">
+                    <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                             <Typography variant="body2" color="text.secondary">
                                 Rows per page:

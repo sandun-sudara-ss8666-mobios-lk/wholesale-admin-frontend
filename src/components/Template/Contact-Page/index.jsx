@@ -47,9 +47,10 @@ const renderContactManager = ({
     <Box sx={{mt: 4}}>
         <Box sx={{
             display: "flex",
-            flexDirection: "row",
+            flexDirection: {xs: "column", sm: "row"},
             justifyContent: "space-between",
-            alignItems: "center",
+            alignItems: {xs: "flex-start", sm: "center"},
+            gap: 1.5,
             mb: 2
         }}>
             <Typography variant="h6" fontWeight={600}>
@@ -97,6 +98,7 @@ const renderContactManager = ({
                                             backgroundColor: snapshot.isDragging ? "#f0f0f0" : "#fafafa",
                                             display: "flex",
                                             alignItems: "center",
+                                            flexWrap: {xs: "wrap", sm: "nowrap"},
                                             gap: 1,
                                         }}
                                     >
@@ -111,7 +113,7 @@ const renderContactManager = ({
                                             onChange={(e) =>
                                                 handleContactChange(contact.id, "type", e.target.value)
                                             }
-                                            sx={{width: 150}}
+                                            sx={{flex: {xs: "1 1 140px", sm: "0 0 150px"}, width: {sm: 150}}}
                                         >
                                             <MenuItem value="phone">Phone Number</MenuItem>
                                             <MenuItem value="email">Email</MenuItem>
@@ -126,13 +128,14 @@ const renderContactManager = ({
                                             onChange={(e) =>
                                                 handleContactChange(contact.id, "value", e.target.value)
                                             }
-                                            sx={{flex: 1}}
+                                            sx={{flex: {xs: "1 1 100%", sm: 1}, minWidth: 0, order: {xs: 4, sm: 0}}}
                                         />
 
                                         <IconButton
                                             size="small"
                                             color="error"
                                             onClick={() => handleRemoveContact(contact.id)}
+                                            sx={{order: {xs: 3, sm: 0}}}
                                         >
                                             <Delete/>
                                         </IconButton>

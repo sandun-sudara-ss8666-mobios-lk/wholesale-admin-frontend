@@ -135,7 +135,7 @@ const EditableHeaderMinimalist = ({
                 alt={logoText}
                 sx={{
                   maxHeight: 42,
-                  maxWidth: 160,
+                  maxWidth: { xs: 110, sm: 160 },
                   height: "auto",
                   objectFit: "contain",
                   borderRadius: getLogoRadiusStyle(tempData?.logo),
@@ -164,8 +164,8 @@ const EditableHeaderMinimalist = ({
                   sx={{
                     fontFamily: "'Cinzel', 'Playfair Display', serif, sans-serif",
                     fontWeight: 700,
-                    letterSpacing: "0.15em",
-                    fontSize: { xs: "1.1rem", md: "1.35rem" },
+                    letterSpacing: { xs: "0.08em", sm: "0.15em" },
+                    fontSize: { xs: "0.95rem", sm: "1.1rem", md: "1.35rem" },
                     color: "#FFFFFF",
                     textTransform: "uppercase",
                     textShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
@@ -456,6 +456,7 @@ const EditableHeaderMinimalist = ({
         PaperProps={{
           sx: {
             width: 290,
+            maxWidth: "85vw",
             bgcolor: "#1C1613",
             color: "#FFFFFF",
             p: 3,

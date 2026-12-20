@@ -110,6 +110,7 @@ export default function CatalogProductCard({
           position: "absolute",
           top: 10,
           left: 10,
+          right: 10,
           zIndex: 2,
           display: "flex",
           flexWrap: "wrap",
@@ -201,7 +202,7 @@ export default function CatalogProductCard({
       {/* Body Content */}
       <CardContent sx={{ flexGrow: 1, p: 2 }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-          <Typography variant="caption" color="text.secondary" fontWeight={600} textTransform="uppercase" noWrap>
+          <Typography variant="caption" color="text.secondary" fontWeight={600} textTransform="uppercase" noWrap sx={{ minWidth: 0 }}>
             Master Catalog Item
           </Typography>
           <Typography variant="caption" color="text.secondary" fontWeight={600} noWrap sx={{ flexShrink: 0 }}>
@@ -315,6 +316,7 @@ export default function CatalogProductCard({
               py: 0.6,
               px: 1,
               minWidth: 0,
+              minHeight: { xs: 36, sm: "auto" },
               borderColor: "#CBD5E1",
               color: "#334155",
               "& .MuiButton-startIcon": { mr: 0.5 },
@@ -346,6 +348,7 @@ export default function CatalogProductCard({
             py: 0.6,
             px: 1,
             minWidth: 0,
+            minHeight: { xs: 36, sm: "auto" },
             borderColor: alpha(actionColor, 0.55),
             color: actionColor,
             "& .MuiButton-startIcon": { mr: 0.5 },

@@ -61,7 +61,7 @@ function GenaralInformation({ formData, handleInputChange }) {
           >
             Genaral Information
           </Typography>
-        <Box sx={{ display: "flex", flexDirection: "row", width: "100%", gap: 10 }}>
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, width: "100%", gap: { xs: 3, md: 10 } }}>
           <Box
             sx={{
               display: "flex",
@@ -139,7 +139,8 @@ function GenaralInformation({ formData, handleInputChange }) {
         display: "flex",
         flexDirection: "column",
         width: "100%",
-        justifyContent:"space-between"
+        justifyContent:"space-between",
+        gap: 2
       }}
     >
       <Grid

@@ -41,24 +41,24 @@ function CustomerLoyaltyPointTransactions({ transactions }) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} sm="auto">
           <Typography variant="h6" color="textPrimary">
             Transaction
           </Typography>
         </Grid>
 
-        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
+        <Grid item xs={12} sm="auto" sx={{ display: 'flex', alignItems: 'center' }}>
           <Button
             variant="outlined"
             sx={{
-              marginLeft: 2,
+              marginLeft: { xs: 0, sm: 2 },
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
               '&:focus': { outline: 'none' }
@@ -79,7 +79,7 @@ function CustomerLoyaltyPointTransactions({ transactions }) {
 
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '750px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -136,6 +136,7 @@ function CustomerLoyaltyPointTransactions({ transactions }) {
         page={page}
         onPageChange={handlePageChange}
         onRowsPerPageChange={handleRowsPerPageChange}
+        sx={{ '& .MuiTablePagination-toolbar': { flexWrap: 'wrap', px: { xs: 0, sm: 2 } } }}
       />
       </Box>
     </Box>

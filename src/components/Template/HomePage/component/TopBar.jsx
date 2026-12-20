@@ -24,7 +24,7 @@ function TopBar({headerData}) {
         switch (element.type) {
             case "logo":
                 return (
-                    <Box key="logo" sx={{display: "flex", alignItems: "center", mr: 2}}>
+                    <Box key="logo" sx={{display: "flex", alignItems: "center", mr: {xs: 0, sm: 2}, minWidth: 0}}>
                         <img
                             src={logoSrc}
                             alt="Logo"
@@ -49,9 +49,11 @@ function TopBar({headerData}) {
                         placeholder="Search products..."
                         sx={{
                             flexGrow: 1,
-                            maxWidth: {xs: 250, sm: 400},
-                            mr: 2,
+                            maxWidth: {xs: "100%", sm: 400},
+                            mr: {xs: 0, sm: 2},
                             width: "100%",
+                            order: {xs: 3, sm: 0},
+                            flexBasis: {xs: "100%", sm: "auto"},
                         }}
                         InputProps={{
                             endAdornment: (
@@ -107,6 +109,9 @@ function TopBar({headerData}) {
                     width: "100%",
                     maxWidth: "100%",
                     px: {xs: 2, sm: 3},
+                    py: {xs: 1, sm: 0},
+                    gap: {xs: 1, sm: 0},
+                    flexWrap: {xs: "wrap", sm: "nowrap"},
                     justifyContent: "space-between",
                 }}
             >

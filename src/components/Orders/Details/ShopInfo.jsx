@@ -26,14 +26,14 @@ function ShopInfo({ shopData }) {
 
       <Grid container alignItems="center">
         {/* Shop Logo */}
-        <Grid item xs={3}>
+        <Grid item xs="auto" sm={3}>
           <Avatar
             src={shopData.logo}
             alt={shopData.name}
             variant="square"
             sx={{
-              width: 90,
-              height: 90,
+              width: { xs: 64, sm: 90 },
+              height: { xs: 64, sm: 90 },
               maxWidth: 90,
               borderRadius: 2,
             }}
@@ -41,11 +41,11 @@ function ShopInfo({ shopData }) {
         </Grid>
 
         {/* Shop Details */}
-        <Grid item xs={9}>
+        <Grid item xs sm={9} sx={{ minWidth: 0 }}>
           <Typography
             variant="body1"
             color={theme.palette.text.secondary}
-            sx={{ fontWeight: 'bold', marginBottom: 0.2, marginLeft: 2 }}
+            sx={{ fontWeight: 'bold', marginBottom: 0.2, marginLeft: 2, overflowWrap: 'anywhere' }}
           >
             {shopData.name}
           </Typography>

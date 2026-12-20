@@ -29,16 +29,16 @@ const CAPTCHA_NUMBER_FIELDS = [
 const CaptchaSettingSkeleton = () => (
     <Grid container spacing={2}>
       {[1, 2].map((item) => (
-          <Grid item xs={6} key={item}>
+          <Grid item xs={12} sm={6} key={item}>
             <Skeleton variant="rounded" height={56} />
           </Grid>
       ))}
 
-      <Grid item xs={6}>
+      <Grid item xs={12} sm={6}>
         <Skeleton variant="rounded" height={40} />
       </Grid>
 
-      <Grid item xs={6}>
+      <Grid item xs={12} sm={6}>
         <Skeleton variant="rounded" height={56} />
       </Grid>
 

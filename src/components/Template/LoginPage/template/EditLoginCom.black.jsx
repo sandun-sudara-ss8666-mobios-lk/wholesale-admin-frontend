@@ -21,7 +21,7 @@ const AuthCard = ({
                 position: "relative",
                 width: "100%",
                 maxWidth: 520,
-                p: 5,
+                p: {xs: 2.5, sm: 4, md: 5},
                 backgroundColor: "rgba(30,30,30,0.8)",
                 backdropFilter: "blur(10px)",
                 border: `1px solid ${primaryColor}`,
@@ -296,17 +296,21 @@ const EditLoginComBlack = ({
                         backgroundPosition: "center",
                         position: "relative",
                         py: 4,
+                        px: {xs: 1.5, sm: 3, md: 0},
                     }}
                 >
                     {isEditMode && (
                         <Box
                             sx={{
-                                position: "absolute",
+                                position: {xs: "static", md: "absolute"},
                                 top: 16,
                                 left: 16,
                                 zIndex: 10,
                                 display: "flex",
-                                flexDirection: "column",
+                                flexDirection: {xs: "row", md: "column"},
+                                flexWrap: "wrap",
+                                alignSelf: {xs: "stretch", md: "auto"},
+                                mb: {xs: 2, md: 0},
                                 gap: 1,
                             }}
                         >
@@ -521,6 +525,8 @@ const EditLoginComBlack = ({
                                     display: "flex",
                                     justifyContent: "space-between",
                                     alignItems: "center",
+                                    flexWrap: "wrap",
+                                    gap: 1,
                                     mt: 1,
                                     mb: 1,
                                 }}
@@ -671,7 +677,7 @@ const EditLoginComBlack = ({
                                         variant="caption"
                                         sx={{
                                             fontSize: "12px",
-                                            letterSpacing: "0.3em",
+                                            letterSpacing: {xs: "0.12em", sm: "0.3em"},
                                             color: "#aaaaaa",
                                             cursor: "pointer",
                                             "&:hover": {color: primaryColor},

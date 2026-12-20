@@ -20,7 +20,7 @@ const MessageView = () => {
     const message = messages.find(msg => msg.id === messageIdNumber);
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 2 }}>
         <MessageOutlinedIcon sx={{ fontSize: 30 }} />  {/* Icon for All Orders */}
         <Typography variant="h5" color="textPrimary">

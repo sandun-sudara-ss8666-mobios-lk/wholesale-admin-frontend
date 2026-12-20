@@ -39,7 +39,7 @@ function CustomerInfo({ customerData }) {
         backgroundColor: theme.palette.background.paper,
         boxShadow: 1,
         borderRadius: 2,
-        padding: 2.5,
+        padding: { xs: 2, sm: 2.5 },
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -50,6 +50,8 @@ function CustomerInfo({ customerData }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
           marginBottom: 2,
         }}
       >
@@ -88,7 +90,7 @@ function CustomerInfo({ customerData }) {
 
       <Grid container spacing={2} alignItems="center">
         {/* Customer Avatar / Fallback */}
-        <Grid item xs={3} sm={2.5}>
+        <Grid item xs="auto" sm={2.5}>
           {customerData.image ? (
             <Avatar
               src={customerData.image}
@@ -121,7 +123,7 @@ function CustomerInfo({ customerData }) {
         </Grid>
 
         {/* Customer Details */}
-        <Grid item xs={6} sm={6.5}>
+        <Grid item xs sm={6.5} sx={{ minWidth: 0 }}>
           <Stack spacing={0.6}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap' }}>
               <Typography
@@ -167,8 +169,8 @@ function CustomerInfo({ customerData }) {
             )}
 
             {customerData.email && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                <EmailOutlined sx={{ fontSize: 16, color: 'text.secondary' }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, minWidth: 0 }}>
+                <EmailOutlined sx={{ fontSize: 16, color: 'text.secondary', flexShrink: 0 }} />
                 <Tooltip title={customerData.email}>
                   <Typography
                     component="a"
@@ -180,7 +182,7 @@ function CustomerInfo({ customerData }) {
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
-                      maxWidth: 190,
+                      maxWidth: { xs: '100%', sm: 190 },
                       '&:hover': { color: 'primary.main', textDecoration: 'underline' },
                     }}
                   >
@@ -193,7 +195,7 @@ function CustomerInfo({ customerData }) {
         </Grid>
 
         {/* Orders Count Stat */}
-        <Grid item xs={3} sm={3} container direction="column" alignItems="center" justifyContent="center">
+        <Grid item xs={12} sm={3} container direction="column" alignItems="center" justifyContent="center">
           <Box
             sx={{
               textAlign: 'center',

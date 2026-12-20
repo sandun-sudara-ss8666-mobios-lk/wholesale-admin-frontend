@@ -53,8 +53,8 @@ export default function TemplateTable({
                 border: "1px solid #E2E8F0",
             }}
         >
-            <TableContainer sx={{maxHeight: 680}}>
-                <Table stickyHeader>
+            <TableContainer sx={{maxHeight: 680, overflowX: "auto"}}>
+                <Table stickyHeader sx={{minWidth: 860}}>
                     <TableHead>
                         <TableRow>
                             <TableCell sx={{ ...HEADER_CELL_STYLE, width: 60 }}>
@@ -204,7 +204,7 @@ export default function TemplateTable({
                                         {/* Name */}
                                         <TableCell>
                                             <Box sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
-                                                <Box sx={{display: "flex", alignItems: "center", gap: 1}}>
+                                                <Box sx={{display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap"}}>
                                                     <Typography
                                                         variant="body2"
                                                         sx={{
@@ -287,6 +287,8 @@ export default function TemplateTable({
                                                         color="primary"
                                                         onClick={() => onEdit && onEdit(template)}
                                                         sx={{
+                                                            width: { xs: 36, sm: 32 },
+                                                            height: { xs: 36, sm: 32 },
                                                             backgroundColor: "#F0FDFA",
                                                             color: "#0D9488",
                                                             "&:hover": {
@@ -305,6 +307,8 @@ export default function TemplateTable({
                                                         color="error"
                                                         onClick={() => onDelete && onDelete(template)}
                                                         sx={{
+                                                            width: { xs: 36, sm: 32 },
+                                                            height: { xs: 36, sm: 32 },
                                                             backgroundColor: "#FEF2F2",
                                                             color: "#EF4444",
                                                             "&:hover": {

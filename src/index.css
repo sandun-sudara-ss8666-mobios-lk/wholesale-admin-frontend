@@ -81,3 +81,38 @@ input[type="checkbox"] {
 .swal-high-zindex {
   z-index: 2000 !important;
 }
+
+/* ---- Mobile responsiveness ---- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  /* Prevent iOS Safari from zooming into inputs on focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 2.2em;
+  }
+
+  /* Ensure smooth touch scrolling inside overflow containers */
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .swal2-popup {
+    width: calc(100vw - 24px) !important;
+    max-width: 100% !important;
+  }
+}

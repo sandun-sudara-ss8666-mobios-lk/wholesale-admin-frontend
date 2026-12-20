@@ -163,7 +163,7 @@ const EditableFooterClassic = ({ local }) => {
             {copyright}
           </Typography>
 
-          <Stack direction="row" spacing={3} alignItems="center" flexWrap="wrap">
+          <Stack direction="row" spacing={{ xs: 1.5, sm: 3 }} useFlexGap alignItems="center" justifyContent="center" flexWrap="wrap">
             {["Privacy Notice", "Conditions of Use", "Security Standards", "Interest-Based Ads"].map((item, idx) => (
               <MuiLink
                 key={idx}

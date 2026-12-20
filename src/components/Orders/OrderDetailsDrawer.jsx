@@ -67,6 +67,8 @@ function SectionCard({ title, icon, badge, children, sx }) {
           alignItems="center"
           justifyContent="space-between"
           spacing={1.5}
+          flexWrap="wrap"
+          useFlexGap
           sx={{ mb: 1.75 }}
         >
           <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
@@ -682,7 +684,7 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
                   />
                 }
               >
-                <Stack direction="row" spacing={1.75} alignItems="center">
+                <Stack direction="row" spacing={1.75} alignItems="center" sx={{ flexWrap: { xs: "wrap", sm: "nowrap" } }} useFlexGap>
                   <Avatar
                     src={customer.image || undefined}
                     alt={customerName}
@@ -700,7 +702,7 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
 
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                      <Typography variant="subtitle2" fontWeight={700} color="#0F172A">
+                      <Typography variant="subtitle2" fontWeight={700} color="#0F172A" sx={{ overflowWrap: "anywhere" }}>
                         {customerName}
                       </Typography>
                       {customer.userId && (
@@ -784,7 +786,7 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
 
             {showShop && (
               <SectionCard title="Shop Information" icon={<StorefrontOutlined fontSize="small" />}>
-                <Stack direction="row" spacing={1.75} alignItems="center">
+                <Stack direction="row" spacing={1.75} alignItems="center" sx={{ flexWrap: { xs: "wrap", sm: "nowrap" } }} useFlexGap>
                   <Avatar
                     src={orderData.shopData.logo || undefined}
                     alt={orderData.shopData.name}
@@ -801,7 +803,7 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
                     <StorefrontOutlined color="action" />
                   </Avatar>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="subtitle2" fontWeight={700} color="#0F172A">
+                    <Typography variant="subtitle2" fontWeight={700} color="#0F172A" sx={{ overflowWrap: "anywhere" }}>
                       {orderData.shopData.name}
                     </Typography>
                     <Typography variant="body2" color="#64748B" sx={{ mt: 0.25 }}>

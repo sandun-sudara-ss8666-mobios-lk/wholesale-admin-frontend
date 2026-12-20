@@ -43,14 +43,14 @@ const handleRowsPerPageChange = (event) => {
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
 
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item xs={7} sx={{ display: 'flex' }}>
+      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item xs={12} sm={7} sx={{ display: 'flex' }}>
         <Typography variant="h6" color="textPrimary" justifyContent={"flex-start"}>
           Wallet Bonus Table
         </Typography>
          </Grid>        
         {/* Search Field and Export Button */}
-        <Grid item sx={{ display: 'flex', alignItems: 'end' }}>
+        <Grid item xs={12} sm="auto" sx={{ display: 'flex', alignItems: 'end' }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -64,7 +64,7 @@ const handleRowsPerPageChange = (event) => {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
   <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <table style={{ width: '100%', minWidth: '750px', borderCollapse: 'collapse' }}>
       <thead style={{ backgroundColor: '#f4f4f4' }}>
         <tr>
           <th style={{ padding: '10px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -133,6 +133,7 @@ const handleRowsPerPageChange = (event) => {
         page={page}
         onPageChange={handlePageChange}
         onRowsPerPageChange={handleRowsPerPageChange}
+        sx={{ '& .MuiTablePagination-toolbar': { flexWrap: 'wrap', px: { xs: 0, sm: 2 } } }}
       />
     </Box>
 

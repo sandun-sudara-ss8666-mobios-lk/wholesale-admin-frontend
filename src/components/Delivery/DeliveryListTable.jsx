@@ -69,9 +69,9 @@ function DeliveryListTable({ deliveryList }) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
+      <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
         {/* Search Field and Export Button */}
-        <Grid item xs={6}>
+        <Grid item xs={12} md={6}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -81,24 +81,26 @@ function DeliveryListTable({ deliveryList }) {
 
         </Grid>
         <Grid
-        
-          container
-          display="flex"
-          justifyContent="end"
-          item xs={6}
-          gap={1}
-
-          >           
+          item
+          xs={12}
+          md={6}
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: { xs: 'stretch', md: 'flex-end' },
+            alignItems: 'center',
+            gap: { xs: 1, sm: 2 },
+          }}
+        >           
             <Button
             variant="outlined"
             sx={{
-              marginLeft: 2,
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '130px',
+              width: { xs: '100%', sm: '130px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -116,13 +118,12 @@ function DeliveryListTable({ deliveryList }) {
           <Button
             variant="contained"
             sx={{
-              marginLeft: 2,
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '200px',
+              width: { xs: '100%', sm: '200px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -143,7 +144,7 @@ function DeliveryListTable({ deliveryList }) {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
       <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table style={{ width: "100%", minWidth: "700px", borderCollapse: "collapse" }}>
           <thead style={{ backgroundColor: "#f4f4f4" }}>
             <tr>
               <th
@@ -302,18 +303,20 @@ function DeliveryListTable({ deliveryList }) {
                       borderBottom: "1px solid #f0f0f0",
                     }}
                   >
-                    <IconButton color="primary" sx={{ marginRight: 1, '&:focus': { outline: 'none'} }}>
-                        <EditIcon />
-                        {/*This is the edit button */}
-                      </IconButton>
-                    <IconButton color="primary" sx={{ marginRight: 1, '&:focus': { outline: 'none'} }}>
-                        <ViewIcon />
-                        {/*This is the edit button */}
-                      </IconButton>
-                      <IconButton  color="error" sx={{ marginRight: 1, '&:focus': { outline: 'none'}}}>
-                        {/*This is the delete button */}
-                        <DeleteIcon />
-                      </IconButton>
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap' }}>
+                      <IconButton color="primary" sx={{ '&:focus': { outline: 'none'} }}>
+                          <EditIcon />
+                          {/*This is the edit button */}
+                        </IconButton>
+                      <IconButton color="primary" sx={{ '&:focus': { outline: 'none'} }}>
+                          <ViewIcon />
+                          {/*This is the edit button */}
+                        </IconButton>
+                        <IconButton  color="error" sx={{ '&:focus': { outline: 'none'}}}>
+                          {/*This is the delete button */}
+                          <DeleteIcon />
+                        </IconButton>
+                    </Box>
                   </td>
                 </tr>
               ))

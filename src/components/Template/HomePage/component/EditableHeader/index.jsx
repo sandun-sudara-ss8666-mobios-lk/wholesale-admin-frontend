@@ -64,7 +64,7 @@ const AddNewNavItemModal = ({ open, onClose, handleBtnClick }) => {
 
     return (
         <Modal open={open} onClose={onClose} sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <Paper sx={{ width: { xs: "90%", sm: "400px" }, maxWidth: "400px", p: 3, borderRadius: 2 }}>
+            <Paper sx={{ width: { xs: "90%", sm: "400px" }, maxWidth: "400px", maxHeight: "calc(100vh - 24px)", overflowY: "auto", p: 3, borderRadius: 2 }}>
                 <DialogTitle
                     sx={{
                         p: 0, mb: 2, fontSize: "1.25rem", fontWeight: "bold",
@@ -343,7 +343,7 @@ const EditableHeader = forwardRef(function EditableHeader(
 
             {isEditMode ? (
 
-                <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+                <Paper elevation={3} sx={{ p: { xs: 1.5, sm: 3 }, mb: 2 }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
                         <Typography variant="h6">Edit Header Section</Typography>
                     </Box>
@@ -741,13 +741,13 @@ const EditableHeader = forwardRef(function EditableHeader(
                                                                         <TextField size="small" label="Name"
                                                                             value={item.name}
                                                                             onChange={(e) => handleNavItemChange(item.id, "name", e.target.value)}
-                                                                            sx={{ flex: 1 }} />
+                                                                            sx={{ flex: { xs: "1 1 100%", sm: 1 }, minWidth: 0 }} />
                                                                         <TextField
                                                                             size="small"
                                                                             label="Path"
                                                                             value={item.path}
                                                                             slotProps={{ input: { readOnly: true } }}
-                                                                            sx={{ flex: 1 }}
+                                                                            sx={{ flex: { xs: "1 1 100%", sm: 1 }, minWidth: 0 }}
                                                                         />
                                                                         <FormControlLabel
                                                                             control={<Switch checked={!!item.visible}

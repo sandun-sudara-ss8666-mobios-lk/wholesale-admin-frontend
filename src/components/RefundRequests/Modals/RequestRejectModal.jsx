@@ -26,11 +26,14 @@ const RequestRejectModal = ({
         <Box
           sx={{
             position: "absolute",
-            top: "43%",
+            top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: 500,
+            width: { xs: "calc(100vw - 24px)", sm: 500 },
+            maxWidth: "100%",
             minHeight: 320,
+            maxHeight: "calc(100vh - 24px)",
+            overflowY: "auto",
             bgcolor: "background.paper",
             boxShadow: 24,
             p: 2,

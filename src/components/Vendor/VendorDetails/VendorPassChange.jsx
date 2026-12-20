@@ -75,10 +75,12 @@ const VendorPassChange = ({ vendorInfo }) => {
   return (
     <Box
       sx={{
-        p: 3,
+        p: { xs: 2, sm: 3 },
         borderRadius: "8px",
         backgroundColor: "#ffffff",
         width: "100%",
+        minWidth: 0,
+        boxSizing: "border-box",
       }}
     >
       <Box display="flex" justifyContent="flex-start" alignItems="center" mb={2}>
@@ -92,7 +94,7 @@ const VendorPassChange = ({ vendorInfo }) => {
         sx={{
           bgcolor: alpha(theme.palette.error.main, 0.15),
           color: alpha(theme.palette.error.main, 1),
-          padding: 2,
+          padding: { xs: 1.5, sm: 2 },
           borderRadius: 1,
           fontSize: theme.typography.body2.fontSize,
           fontWeight: 600
@@ -129,7 +131,7 @@ const VendorPassChange = ({ vendorInfo }) => {
             type='submit'
             color="primary"
             disabled={loading}
-            sx={{ width: '30%', position: 'relative' }}
+            sx={{ width: { xs: '100%', sm: '30%' }, position: 'relative', minHeight: 36 }}
           >
             {loading ? (
               <CircularProgress size={24} sx={{ position: 'absolute' }} />

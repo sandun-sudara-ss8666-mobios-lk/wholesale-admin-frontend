@@ -96,7 +96,7 @@ const EditCartComBlack = ({
                 background:
                     "radial-gradient(circle at top, rgba(255,255,255,0.08), rgba(8,8,8,0) 46%)",
                 py: {xs: 6, md: 8},
-                px: 3,
+                px: {xs: 2, sm: 3},
                 textAlign: "center",
             }}
         >
@@ -198,6 +198,7 @@ const EditCartComBlack = ({
                         component={Paper}
                         sx={{
                             mb: 3,
+                            overflowX: "auto",
                             bgcolor: "#0d0d0d",
                             backgroundImage: "none",
                             border: "1px solid rgba(255,255,255,0.12)",
@@ -300,7 +301,7 @@ const EditCartComBlack = ({
                             color: "#f5efe2",
                         }}
                     >
-                        <CardContent sx={{p: 4}}>
+                        <CardContent sx={{p: {xs: 2, sm: 4}}}>
                             <Box sx={{mb: 3}}>
                                 {renderEditableText({
                                     field: "orderSummaryTitle",
@@ -357,7 +358,7 @@ const EditCartComBlack = ({
                                 )}
                             </Stack>
                             <Divider sx={{my: 3, borderColor: alpha(accentColor, 0.35)}}/>
-                            <Box sx={{display: "flex", justifyContent: "space-between", alignItems: "baseline", mb: 3, gap: 2}}>
+                            <Box sx={{display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", mb: 3, gap: 2}}>
                                 {renderEditableText({
                                     field: "totalText",
                                     value: tempTextContent?.totalText,
@@ -371,7 +372,7 @@ const EditCartComBlack = ({
                                     },
                                 })}
                                 {!isEditMode && (
-                                    <Typography sx={{fontFamily: "serif", fontSize: 28, color: accentColor}}>
+                                    <Typography sx={{fontFamily: "serif", fontSize: {xs: 22, sm: 28}, color: accentColor}}>
                                         Rs {total.toFixed(2)}
                                     </Typography>
                                 )}

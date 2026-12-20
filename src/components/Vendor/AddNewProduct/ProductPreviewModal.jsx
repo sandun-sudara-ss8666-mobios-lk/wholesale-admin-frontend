@@ -105,35 +105,47 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          width: 1000,
+          width: { xs: "calc(100vw - 24px)", md: 1000 },
+          maxWidth: "calc(100vw - 24px)",
+          maxHeight: "calc(100vh - 24px)",
+          overflowY: "auto",
           bgcolor: "background.paper",
           borderRadius: 2,
           boxShadow: 24,
-          p: 4,
+          p: { xs: 2, sm: 3, md: 4 },
         }}
       >
         <IconButton
-          sx={{ position: "absolute", top: 8, right: 8 }}
+          sx={{ position: "absolute", top: 8, right: 8, zIndex: 1 }}
           onClick={onClose}
         >
           <CloseIcon />
         </IconButton>
         <Grid container spacing={2}>
           {/* Left: Image Section */}
-          <Grid item xs={4}>
-            <Box sx={{ display: "flex" }}>
+          <Grid item xs={12} md={4}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column-reverse", sm: "row" },
+                gap: { xs: 1.5, sm: 0 },
+              }}
+            >
               {/* Scrollable Thumbnails */}
               {thumbnailImages.length > 0 ? (
                 <Box
                   sx={{
                     display: "flex",
-                    flexDirection: "column",
+                    flexDirection: { xs: "row", sm: "column" },
                     gap: 1,
-                    mr: 2,
-                    height: 300,
-                    overflowY: "auto",
+                    mr: { xs: 0, sm: 2 },
+                    height: { xs: "auto", sm: 300 },
+                    overflowX: { xs: "auto", sm: "visible" },
+                    overflowY: { xs: "visible", sm: "auto" },
+                    pb: { xs: 0.5, sm: 0 },
                     "&::-webkit-scrollbar": {
                       width: "6px",
+                      height: "6px",
                     },
                     "&::-webkit-scrollbar-thumb": {
                       backgroundColor: "#b0b0b0",
@@ -149,6 +161,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                         cursor: "pointer",
                         borderRadius: 1,
                         overflow: "hidden",
+                        flexShrink: 0,
                         border:
                           selectedImage === image
                             ? "2px solid #1976d2"
@@ -185,7 +198,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                     borderRadius: 1,
                     overflow: "hidden",
                     flexGrow: 1,
-                    height: 250,
+                    height: { xs: 200, sm: 250 },
                     width: "100%",
                   }}
                 >
@@ -203,8 +216,12 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
           </Grid>
 
           {/* Middle: Details Section */}
-          <Grid item xs={5}>
-            <Typography variant="h5" gutterBottom>
+          <Grid item xs={12} md={5}>
+            <Typography
+              variant="h5"
+              gutterBottom
+              sx={{ pr: { xs: 4, md: 0 }, overflowWrap: "anywhere" }}
+            >
               {product.productName}
             </Typography>
 
@@ -272,7 +289,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
           </Grid>
 
           {/* Right: Action Buttons */}
-          <Grid item xs={3} sx={{ mt: 25 }}>
+          <Grid item xs={12} md={3} sx={{ mt: { xs: 1, md: 25 } }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               <Button
                 variant="contained"
@@ -333,7 +350,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                 </Typography>
                 {product.specifications && product.specifications.length > 0 ? (
                   <TableContainer>
-                    <Table>
+                    <Table sx={{ minWidth: 320 }}>
                       <TableHead>
                         <TableRow>
                           <TableCell sx={{ fontWeight: "bold" }}>Specification</TableCell>

@@ -237,6 +237,7 @@ const WhatsAppSettingSection = ({
               borderRadius: "50%",
               backgroundColor: alpha(WHATSAPP_GREEN, 0.15),
               color: WHATSAPP_GREEN,
+              flexShrink: 0,
             }}
           >
             <WhatsAppIcon sx={{ fontSize: 24 }} />
@@ -542,6 +543,7 @@ const WhatsAppSettingSection = ({
                       display="flex"
                       alignItems="center"
                       justifyContent="space-between"
+                      gap={1.5}
                     >
                       <Box display="flex" alignItems="center" gap={1.2} minWidth={0}>
                         <Box
@@ -559,11 +561,12 @@ const WhatsAppSettingSection = ({
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
+                            flexShrink: 0,
                           }}
                         >
                           <ShoppingBagOutlinedIcon fontSize="small" />
                         </Box>
-                        <Box>
+                        <Box sx={{ minWidth: 0 }}>
                           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                             Product Inquiries
                           </Typography>

@@ -166,7 +166,7 @@ function FilterOrder({ onFilterSubmit }) {
 
   if (isLoadingUserRole) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
         <CircularProgress />
       </Box>
     );
@@ -239,11 +239,10 @@ function FilterOrder({ onFilterSubmit }) {
           )}
         </Grid>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
           <Button
             variant="outlined"
             sx={{
-              marginRight: 2,
               width: 'fit-content',
               minWidth: '100px',
               '&:focus': { outline: 'none' },

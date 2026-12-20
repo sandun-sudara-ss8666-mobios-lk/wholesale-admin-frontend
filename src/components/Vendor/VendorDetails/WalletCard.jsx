@@ -7,8 +7,8 @@ const WalletCard = ({ amount, label, icon }) => {
     const theme = useTheme();
 
   return (
-    <Card sx={{ display: 'flex', alignItems: 'center', padding: 2, marginBottom: 2, borderRadius: 2, bgcolor: theme.palette.background.default, }}>
-      <Box sx={{ flex: 1 }}>
+    <Card sx={{ display: 'flex', alignItems: 'center', gap: 1.5, padding: 2, marginBottom: 2, borderRadius: 2, bgcolor: theme.palette.background.default, }}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography variant="h6" fontWeight="bold" color="text.secondary">
           {amount}
         </Typography>
@@ -16,7 +16,7 @@ const WalletCard = ({ amount, label, icon }) => {
           {label}
         </Typography>
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 1, backgroundColor: 'rgba(0, 0, 0, 0.05)', borderRadius: '50%' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 1, backgroundColor: 'rgba(0, 0, 0, 0.05)', borderRadius: '50%', flexShrink: 0 }}>
         <img src={icon} alt="Icon" />
       </Box>
     </Card>

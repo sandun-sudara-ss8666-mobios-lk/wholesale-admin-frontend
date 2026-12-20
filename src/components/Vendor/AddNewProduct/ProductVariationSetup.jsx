@@ -529,8 +529,8 @@ function ProductVariationSetup({
             {selectedValues.length > 0 &&
                 Object.values(chipValues).some((chips) => chips.length > 0) &&
                 fields.length > 0 && (
-                    <TableContainer>
-                      <Table>
+                    <TableContainer sx={{ overflowX: "auto" }}>
+                      <Table sx={{ minWidth: 720 }}>
                         <TableHead>
                           <TableRow>
                             <TableCell>SL</TableCell>
@@ -686,7 +686,7 @@ function ProductVariationSetup({
     return (
       <Box>
         {id != null && (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5, px: 1.5, py: 0.75, borderRadius: 1.5, bgcolor: "#F8FAFC", border: "1px solid #E2E8F0" }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 1.5, px: 1.5, py: 0.75, borderRadius: 1.5, bgcolor: "#F8FAFC", border: "1px solid #E2E8F0" }}>
             <Typography variant="body2" fontWeight={600} color="#334155">
               Enable Variation Editing
             </Typography>
@@ -733,13 +733,13 @@ function ProductVariationSetup({
             xs={12}
             sx={{alignItems: "center", marginBottom: 2}}
         >
-          <Grid item xs={3}>
+          <Grid item xs={id != null ? 9 : 12} sm={6} md={3} sx={{ pr: { xs: 1, md: 0 } }}>
             <Typography variant="h6" color="textPrimary">
               Product Variation Setup
             </Typography>
           </Grid>
           {id != null && (
-              <Grid item xs={3}>
+              <Grid item xs={3} sm={6} md={3}>
                 <Controller
                     name="variationedit"
                     control={control}

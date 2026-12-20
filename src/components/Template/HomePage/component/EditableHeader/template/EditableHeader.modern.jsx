@@ -67,10 +67,12 @@ const EditableHeaderModern = ({ tempData, selectedColorPalette }) => {
             disableGutters
             sx={{
               minHeight: { xs: 64, md: 74 },
+              py: { xs: 1, sm: 0 },
               display: "flex",
+              flexWrap: { xs: "wrap", sm: "nowrap" },
               alignItems: "center",
               justifyContent: "space-between",
-              gap: { xs: 1.5, md: 3 },
+              gap: { xs: 1, sm: 1.5, md: 3 },
             }}
           >
             {/* Mobile Hamburger Button */}
@@ -157,8 +159,11 @@ const EditableHeaderModern = ({ tempData, selectedColorPalette }) => {
             <Box
               sx={{
                 flex: 1,
+                order: { xs: 3, sm: 0 },
+                flexBasis: { xs: "100%", sm: "auto" },
+                minWidth: { xs: "100%", sm: 0 },
                 maxWidth: { xs: "100%", md: 480, lg: 560 },
-                mx: { xs: 1, md: 3 },
+                mx: { xs: 0, sm: 1, md: 3 },
               }}
             >
               <TextField
@@ -380,6 +385,7 @@ const EditableHeaderModern = ({ tempData, selectedColorPalette }) => {
         PaperProps={{
           sx: {
             width: 290,
+            maxWidth: "85vw",
             p: 2.5,
             bgcolor: "#FFFFFF",
             boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",

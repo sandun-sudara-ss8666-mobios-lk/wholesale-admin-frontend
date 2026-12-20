@@ -351,16 +351,16 @@ function OrderOverview({ orderData ,invoice_data}) {
       }}
     >
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5, marginBottom: 2 }}>
         <Box sx={{ alignItems: 'center' }}>
-          <Typography variant="h6" color={theme.palette.text.primary} sx={{ lineHeight: '28px' }}>
+          <Typography variant="h6" color={theme.palette.text.primary} sx={{ lineHeight: '28px', overflowWrap: 'anywhere' }}>
             Order ID #{orderData.id}
           </Typography>
           <Typography variant="body2" color={theme.palette.text.secondary} sx={{ lineHeight: '25px', marginBottom: 0 }}>
             {orderData.date}, {orderData.time}
           </Typography>
         </Box>
-        <Button variant="contained" color="primary" sx={{ height: '40px' }} onClick={handlePrintReceipt}>
+        <Button variant="contained" color="primary" sx={{ height: '40px', width: { xs: '100%', sm: 'auto' } }} onClick={handlePrintReceipt}>
           Print Invoice
         </Button>
       </Box>
@@ -379,13 +379,13 @@ function OrderOverview({ orderData ,invoice_data}) {
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ width: '150px', textAlign: 'left' }}
+              sx={{ width: { xs: 115, sm: '150px' }, flexShrink: 0, textAlign: 'left' }}
             >
               <strong>Status</strong>
             </Typography>
             <Typography
               variant="body2"
-              sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+              sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
               color="text.secondary"
             >
               :
@@ -399,13 +399,13 @@ function OrderOverview({ orderData ,invoice_data}) {
               <Typography
                 variant="body2"
                 color="text.secondary"
-                sx={{ width: '150px', textAlign: 'left' }}
+                sx={{ width: { xs: 115, sm: '150px' }, flexShrink: 0, textAlign: 'left' }}
               >
                 <strong>Shipping Method</strong>
               </Typography>
               <Typography
                 variant="body2"
-                sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+                sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
                 color="text.secondary"
               >
                 :
@@ -432,18 +432,18 @@ function OrderOverview({ orderData ,invoice_data}) {
               <Typography
                 variant="body2"
                 color="text.secondary"
-                sx={{ width: '150px', textAlign: 'left' }}
+                sx={{ width: { xs: 115, sm: '150px' }, flexShrink: 0, textAlign: 'left' }}
               >
                 <strong>Tracking ID</strong>
               </Typography>
               <Typography
                 variant="body2"
-                sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+                sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
                 color="text.secondary"
               >
                 :
               </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, marginLeft: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, marginLeft: 1, minWidth: 0 }}>
                 <Typography
                   variant="body2"
                   sx={{
@@ -453,6 +453,7 @@ function OrderOverview({ orderData ,invoice_data}) {
                     px: 1,
                     py: 0.2,
                     borderRadius: 1,
+                    overflowWrap: 'anywhere',
                   }}
                 >
                   {orderData.trackingId}
@@ -480,13 +481,13 @@ function OrderOverview({ orderData ,invoice_data}) {
               <Typography
                 variant="body2"
                 color="text.secondary"
-                sx={{ width: '150px', textAlign: 'left' }}
+                sx={{ width: { xs: 115, sm: '150px' }, flexShrink: 0, textAlign: 'left' }}
               >
                 <strong>Delivery Info</strong>
               </Typography>
               <Typography
                 variant="body2"
-                sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+                sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
                 color="text.secondary"
               >
                 :
@@ -494,7 +495,7 @@ function OrderOverview({ orderData ,invoice_data}) {
               <Typography
                 variant="body2"
                 color="text.secondary"
-                sx={{ marginLeft: 1, fontWeight: 500 }}
+                sx={{ marginLeft: 1, fontWeight: 500, minWidth: 0, overflowWrap: 'anywhere' }}
               >
                 {[orderData.deliveryProvider, orderData.waybill ? `Waybill: ${orderData.waybill}` : null]
                   .filter(Boolean)
@@ -508,13 +509,13 @@ function OrderOverview({ orderData ,invoice_data}) {
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ width: '150px', textAlign: 'left' }} // Consistent width for labels
+              sx={{ width: { xs: 115, sm: '150px' }, flexShrink: 0, textAlign: 'left' }} // Consistent width for labels
             >
               <strong>Payment Method</strong>
             </Typography>
             <Typography
               variant="body2"
-              sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+              sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
               color="text.secondary"
             >
               :
@@ -522,7 +523,7 @@ function OrderOverview({ orderData ,invoice_data}) {
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ marginLeft: 1, fontWeight: 500 }}
+              sx={{ marginLeft: 1, fontWeight: 500, minWidth: 0, overflowWrap: 'anywhere' }}
             >
               {formatPaymentMethod(orderData.paymentMethod)}
             </Typography>
@@ -533,13 +534,13 @@ function OrderOverview({ orderData ,invoice_data}) {
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ width: '150px', textAlign: 'left' }} // Consistent width for labels
+              sx={{ width: { xs: 115, sm: '150px' }, flexShrink: 0, textAlign: 'left' }} // Consistent width for labels
             >
               <strong>Payment Status</strong>
             </Typography>
             <Typography
               variant="body2"
-              sx={{ width: '10px', textAlign: 'center', marginLeft: 1 }}
+              sx={{ width: '10px', flexShrink: 0, textAlign: 'center', marginLeft: 1 }}
               color="text.secondary"
             >
               :
@@ -555,7 +556,7 @@ function OrderOverview({ orderData ,invoice_data}) {
 
       {/* Table Section */}
       <TableContainer sx={{ overflowX: 'auto', borderRadius: 1 }}>
-        <Table>
+        <Table sx={{ minWidth: 680 }}>
           <TableHead>
             <TableRow style={{ backgroundColor: '#f4f4f4' }}>
               <TableCell sx={{ fontSize: theme.typography.body2.fontSize, fontWeight: 'bold', width: '6%' }}>SL</TableCell>

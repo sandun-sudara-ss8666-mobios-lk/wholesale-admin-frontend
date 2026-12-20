@@ -195,7 +195,7 @@ export default function AddCategory({ onCategoryAdded }) {
   
     if (isLoadingUserId) {
       return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
           <CircularProgress />
         </Box>
       );
@@ -210,7 +210,7 @@ export default function AddCategory({ onCategoryAdded }) {
         backgroundColor: "white",
         boxShadow: 1,
         borderRadius: 2,
-        padding: 3,
+        padding: { xs: 2, sm: 3 },
         minWidth: "100%",
       }}
     >
@@ -237,7 +237,7 @@ export default function AddCategory({ onCategoryAdded }) {
       <Box
         sx={{
           display: "flex",
-          flexDirection: "row",
+          flexDirection: { xs: "column", md: "row" },
           gap: 2,
           width: "100%",
         }}
@@ -247,17 +247,19 @@ export default function AddCategory({ onCategoryAdded }) {
             display: "flex",
             flexDirection: "column",
             gap: 1,
-            width: "30%",
+            width: { xs: "100%", md: "30%" },
           }}
         >
           <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", paddingY: 0.5 }}>
-            <img
+            <Box
+              component="img"
               src={imagePreview || "https://placehold.co/800x800/ebe1f5/a0a0a0?text=1:1\\n[Aspect+Ratio]"}
               alt="Category Logo"
-              style={{
+              sx={{
                 width: "100%",
-                height: 300,
-                borderRadius: 8,
+                height: { xs: 200, sm: 260, md: 300 },
+                objectFit: "cover",
+                borderRadius: 1,
               }}
             />
           </Box>
@@ -277,17 +279,19 @@ export default function AddCategory({ onCategoryAdded }) {
             display: "flex",
             flexDirection: "column",
             gap: 1,
-            width: "70%",
+            width: { xs: "100%", md: "70%" },
           }}
         >
           <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", paddingY: 0.5, position: 'relative' }}>
-            <img
+            <Box
+              component="img"
               src={bannerPreview || "https://placehold.co/2560x865/ebe1f5/a0a0a0?text=Category+Banner+Image"}
               alt="Category Banner"
-              style={{
+              sx={{
                 width: "100%",
-                height: 300,
-                borderRadius: 8,
+                height: { xs: 140, sm: 220, md: 300 },
+                objectFit: "cover",
+                borderRadius: 1,
               }}
             />
           </Box>
@@ -302,7 +306,7 @@ export default function AddCategory({ onCategoryAdded }) {
           />
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end'}}>
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
         <Button
           sx={{ minWidth: 100, textTransform: 'uppercase', fontWeight: 'bold' }}
           variant="outlined"

@@ -1,14 +1,8 @@
 import { Box, Container, Grid, Typography } from "@mui/material"
 import { AttachEmailOutlined } from '@mui/icons-material';
 import Email from "../../../components/EmailConfiguration/EmailConfiguration"
-import EmailConfigTable from '../../../components/EmailConfigTable/EmailConfigTable';
-import { useState } from "react";
 
 function EmailConfiguration() {
-  const [products, setProducts] = useState([]);
-    const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [searchTerm, setSearchTerm] = useState('');
   return (
     <Container
       sx={{
@@ -28,17 +22,8 @@ function EmailConfiguration() {
       </Box>
 
       <Grid container spacing={2}>
-      <Email />
-      <Grid item xs={12}>
-          <EmailConfigTable
-            products={products}
-            page={page}
-            totalPages={totalPages}
-            setPage={setPage}
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            // fetchProducts={fetchProducts} 
-          />
+        <Grid item xs={12}>
+          <Email />
         </Grid>
 
       </Grid>

@@ -10,7 +10,7 @@ function PaymentStatistics({ data }) {
         backgroundColor: theme.palette.background.paper,
         boxShadow: 1,
         borderRadius: 2,
-        padding: 3,
+        padding: { xs: 2, sm: 3 },
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -25,7 +25,7 @@ function PaymentStatistics({ data }) {
       {/* Total Payments */}
       <Typography
         variant="h3"
-        sx={{mt:10, fontWeight: 700, color: theme.palette.text.primary }}
+        sx={{ mt: { xs: 3, md: 10 }, fontWeight: 700, color: theme.palette.text.primary }}
       >
         ${data.totalPayments.toFixed(2)}
       </Typography>
@@ -38,7 +38,7 @@ function PaymentStatistics({ data }) {
       </Typography>
 
       {/* Payment Types */}
-      <Grid container direction="column" spacing={2} sx={{ mt:10 , alignItems: 'flex-start' }}>
+      <Grid container direction="column" spacing={2} sx={{ mt: { xs: 3, md: 10 }, alignItems: 'flex-start' }}>
         {data.paymentMethods.map((method, index) => (
           <Grid item key={index} sx={{ display: 'flex', alignItems: 'center' }}>
             <Box

@@ -17,12 +17,12 @@ function AccountInformation({ formData, handleInputChange,handleSubmit,handleRes
         backgroundColor: 'white',
         boxShadow: 1,
         borderRadius: 2,
-        padding: 3,
+        padding: { xs: 2, sm: 3 },
         minWidth: '100%',
       }}
     >
       <Typography sx={{ fontWeight: 600 }}>Account Information</Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'row', gap: 2 }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2 }}>
         <MTextField
           name="email"
           required
@@ -51,7 +51,7 @@ function AccountInformation({ formData, handleInputChange,handleSubmit,handleRes
           onChange={handleInputChange}
         />
       </Box>
-      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
           <Button variant="outlined" sx={{ width: 100 }} onClick={handleReset}>
             Reset
           </Button>

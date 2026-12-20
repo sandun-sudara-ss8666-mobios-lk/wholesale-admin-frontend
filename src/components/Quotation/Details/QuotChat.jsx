@@ -231,12 +231,12 @@ function QuotChat({ quotationProductId, quotationUserId, quotationProduct }) {
 
   return (
     <Box sx={{ backgroundColor: 'background.paper', boxShadow: 2, borderRadius: 2, display: 'flex', flexDirection: 'column', height: '79vh', overflow: 'hidden', width: '100%' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', padding: 2, backgroundColor: theme.palette.primary.light, borderTopLeftRadius: 2, borderTopRightRadius: 2 }}>
-        <Avatar sx={{ width: 40, height: 40, marginRight: 1 }} src={quotationProduct.image} />
-        <Typography variant="h6" color="primary.contrastText">
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, padding: 2, backgroundColor: theme.palette.primary.light, borderTopLeftRadius: 2, borderTopRightRadius: 2 }}>
+        <Avatar sx={{ width: 40, height: 40, flexShrink: 0 }} src={quotationProduct.image} />
+        <Typography variant="h6" color="primary.contrastText" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
           {quotationProduct.variant ? `${quotationProduct.name} (${quotationProduct.variant})` : quotationProduct.name}
         </Typography>
-        <IconButton sx={{ marginLeft: 'auto', color: 'background.default' }} onClick={handleRefresh}>
+        <IconButton sx={{ marginLeft: 'auto', flexShrink: 0, color: 'background.default' }} onClick={handleRefresh}>
           <RefreshIcon />
         </IconButton>
       </Box>
@@ -380,13 +380,15 @@ function QuotChat({ quotationProductId, quotationUserId, quotationProduct }) {
             backgroundColor: '#E6E6FA',
             padding: '8px',
             display: 'inline-flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
+            maxWidth: '100%',
           }}
         >
           <Typography variant="body2" component="span" sx={{ color: 'black', marginLeft: 1.5 }}>
             Selected document:
           </Typography>
-          <Typography variant="body2" component="span" sx={{ color: '#800080', ml: 1 }}>
+          <Typography variant="body2" component="span" sx={{ color: '#800080', ml: 1, wordBreak: 'break-all' }}>
             {file.name}
           </Typography>
         </Box>
@@ -445,8 +447,9 @@ function QuotChat({ quotationProductId, quotationUserId, quotationProduct }) {
             src={imageToView}
             alt="Preview"
             style={{
-              maxWidth: '90vw',
-              maxHeight: '90vh',
+              width: '100%',
+              maxWidth: '100%',
+              maxHeight: '85vh',
               objectFit: 'contain',
             }}
           />

@@ -58,7 +58,7 @@ const PaymentForm = ({
   };
 
   return (
-    <Card sx={{ padding: 3 }}>
+    <Card sx={{ padding: { xs: 1.5, sm: 3 } }}>
       <CardContent>
         <Typography variant="h6" sx={{ marginBottom: 2 }}>Billed To</Typography>
         <MTextField
@@ -140,7 +140,7 @@ const PaymentForm = ({
             </Box>
 
             {file && fileType.startsWith("image") && (
-              <Box sx={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}>
+              <Box sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', position: 'relative' }}>
                 <img
                   src={URL.createObjectURL(file)}
                   alt="Uploaded file preview"
@@ -161,16 +161,17 @@ const PaymentForm = ({
             )}
 
             {file && fileType === "application/pdf" && (
-              <Box sx={{ marginTop: 2 }}>
+              <Box sx={{ marginTop: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                 <Button
                   variant="contained"
                   color="secondary"
                   onClick={() => window.open(URL.createObjectURL(file), "_blank")}
+                  sx={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                 >
                   {file.name}
                 </Button>
                 <IconButton
-                  sx={{ marginLeft: 1, color: "red" }}
+                  sx={{ color: "red" }}
                   onClick={handleFileDelete}
                 >
                   <Delete />
@@ -200,12 +201,12 @@ const PaymentForm = ({
         )}
 
         <Grid container spacing={2} sx={{ marginTop: 3 }}>
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={4}>
             <Button variant="outlined" color="error" fullWidth onClick={handleCancel}>
               Cancel
             </Button>
           </Grid>
-          <Grid item xs={8}>
+          <Grid item xs={12} sm={8}>
             <Button
               variant="contained"
               color="primary"

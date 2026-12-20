@@ -91,7 +91,7 @@ const TermsSectionManager = ({
                 <Card
                     elevation={0}
                     sx={{
-                        p: 4,
+                        p: { xs: 2.5, sm: 4 },
                         textAlign: "center",
                         borderRadius: "14px",
                         border: "2px dashed #E2E8F0",
@@ -142,11 +142,11 @@ const TermsSectionManager = ({
                                     expandIcon={<ExpandMore />}
                                     sx={{
                                         bgcolor: isExpanded ? alpha(primaryColor, 0.06) : "#F9FAFB",
-                                        px: 2.5,
+                                        px: { xs: 1.5, sm: 2.5 },
                                         py: 0.8,
                                     }}
                                 >
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, width: "100%", pr: 1 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, width: "100%", minWidth: 0, pr: 1 }}>
                                         <Box
                                             sx={{
                                                 width: 26,
@@ -170,12 +170,14 @@ const TermsSectionManager = ({
                                                 fontSize: "0.95rem",
                                                 color: isExpanded ? primaryColor : "#1F2937",
                                                 flex: 1,
+                                                minWidth: 0,
+                                                overflowWrap: "anywhere",
                                             }}
                                         >
                                             {topic.title || `Topic ${topicIdx + 1}`}
                                         </Typography>
                                         {subtopics.length > 0 && (
-                                            <Typography variant="caption" sx={{ color: "#6B7280", mr: 1 }}>
+                                            <Typography variant="caption" sx={{ color: "#6B7280", mr: 1, display: { xs: "none", sm: "block" } }}>
                                                 {subtopics.length} {subtopics.length === 1 ? "subtopic" : "subtopics"}
                                             </Typography>
                                         )}
@@ -234,8 +236,10 @@ const TermsSectionManager = ({
                                         <Box
                                             sx={{
                                                 display: "flex",
+                                                flexWrap: "wrap",
                                                 justifyContent: "space-between",
                                                 alignItems: "center",
+                                                gap: 1,
                                                 mb: 1.5,
                                             }}
                                         >
@@ -275,7 +279,7 @@ const TermsSectionManager = ({
                                         </Box>
 
                                         {subtopics.length === 0 ? (
-                                            <Typography variant="caption" sx={{ color: "#9CA3AF", fontStyle: "italic", display: "block", pl: 3 }}>
+                                            <Typography variant="caption" sx={{ color: "#9CA3AF", fontStyle: "italic", display: "block", pl: { xs: 0, sm: 3 } }}>
                                                 No subtopics yet under this topic. (Optional: click &ldquo;Add Subtopic&rdquo; if you want clauses like 1.1, 1.2, etc.)
                                             </Typography>
                                         ) : (

@@ -95,7 +95,7 @@ function PaymentDetails({ paySlip, remark,paymentMethod ="" }) {
       )}
 
       {/* Remark */}
-      <Typography variant="body2" sx={{ marginTop: 2 }}>
+      <Typography variant="body2" sx={{ marginTop: 2, overflowWrap: 'anywhere' }}>
         <strong>Remark :</strong> {remark}
       </Typography>
 
@@ -112,7 +112,7 @@ function PaymentDetails({ paySlip, remark,paymentMethod ="" }) {
             title="PDF Preview"
             width="100%"
             height="600px"
-            style={{ border: 'none' }}
+            style={{ border: 'none', maxHeight: '80vh' }}
           ></iframe>
         ) : (
           <img

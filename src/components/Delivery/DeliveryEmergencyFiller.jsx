@@ -32,7 +32,7 @@ function DeliveryEmergencyFilter({ formData, handleInputChange,handleReset,handl
       </Grid>
 
       
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 2, sm: 6 }}>
           <Grid item xs={12} sm={6}>
             <MTextField
               name="contact_name"
@@ -55,17 +55,16 @@ function DeliveryEmergencyFilter({ formData, handleInputChange,handleReset,handl
           </Grid>
         </Grid>
         {/* Buttons at the bottom-right corner */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop:4}}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'flex-end', gap: 2, marginTop: { xs: 2.5, sm: 4 } }}>
           {/* Filter Button */}
           <Button
             variant="outlined"
             color="primary"
             sx={{
-              width: 'fit-content',
+              width: { xs: '100%', sm: 'fit-content' },
               minWidth: '100px',
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
-              marginRight: 2, // Spacing between buttons
             }}
             onClick={handleReset}
           >
@@ -76,7 +75,7 @@ function DeliveryEmergencyFilter({ formData, handleInputChange,handleReset,handl
           <Button
             variant="contained"
             sx={{
-              width: 'fit-content',
+              width: { xs: '100%', sm: 'fit-content' },
               minWidth: '100px',
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,

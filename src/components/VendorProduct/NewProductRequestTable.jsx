@@ -76,9 +76,9 @@ function NewProductRequestTable({ products, page, totalPages, setPage, searchTer
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+      <Grid container alignItems="center" justifyContent="space-between" spacing={{ xs: 1.5, sm: 0 }} sx={{ marginBottom: 2 }}>
         {/* Search Field */}
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -88,13 +88,17 @@ function NewProductRequestTable({ products, page, totalPages, setPage, searchTer
         </Grid>
         {/* Export Button */}
 
-        <Grid item xs={6} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: { xs: 'stretch', sm: 'flex-end' } }}>
           <LoadingButton
               variant="outlined"
               isLoading={isLoading}
               text={"Export"}
               prefixIcon={DownloadIcon}
               onClick={handleExport}
+              sx={{
+                marginLeft: { xs: 0, sm: 2 },
+                width: { xs: '100%', sm: '130px' },
+              }}
           />
         </Grid>
       </Grid>
@@ -102,7 +106,7 @@ function NewProductRequestTable({ products, page, totalPages, setPage, searchTer
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '720px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -178,7 +182,13 @@ function NewProductRequestTable({ products, page, totalPages, setPage, searchTer
           onChange={(_, newPage) => setPage(newPage)}
           color="primary"
           size="large"
-          sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'} }}
+          sx={{
+            marginTop: 2,
+            display: 'flex',
+            justifyContent: 'center',
+            '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
+            '&:focus': { outline: 'none' },
+          }}
         />
       )}
     </Box>

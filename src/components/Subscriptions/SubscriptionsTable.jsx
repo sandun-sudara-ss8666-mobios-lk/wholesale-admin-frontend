@@ -161,7 +161,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <table style={{ width: "100%", minWidth: "900px", borderCollapse: "collapse" }}>
             <thead style={{ backgroundColor: theme.palette.action.hover }}>
               <tr>
                 <th
@@ -400,6 +400,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
             marginTop: 2,
             display: "flex",
             justifyContent: "center",
+            "& .MuiPagination-ul": { flexWrap: "wrap", justifyContent: "center" },
             "&:focus": { outline: "none" },
           }}
         />

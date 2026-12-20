@@ -83,15 +83,15 @@ function InhouseSalesTable({ InhouseSale }) {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }} flex={'dsplay'} flexDirection={{ sm:'md',md:'row' }}>
+      <Grid container rowSpacing={{ xs: 1.5, sm: 0 }} alignItems="center" justifyContent="flex-start" sx={{ marginBottom: 2 }}>
         {/* Search Field and Export Button */}
 
-        <Grid container item xs={2}>
+        <Grid container item xs={12} sm={2}>
         <Typography variant="body1" color="textPrimary">
         Category
         </Typography>
         </Grid>
-        <Grid container item xs={6} justifyContent={"start"}>
+        <Grid container item xs={12} sm={6} justifyContent={"start"}>
 
               <MDropDown
                 control={control}
@@ -109,20 +109,20 @@ function InhouseSalesTable({ InhouseSale }) {
           container
           display="flex"
           justifyContent="end"
-          item xs={4}
+          item xs={12} sm={4}
           gap={1}
 
           >           
           <Button
             variant="contained"
             sx={{
-              marginLeft: 2,
+              marginLeft: { xs: 0, sm: 2 },
               paddingRight: 2,
               display: 'flex',
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '200px',
+              width: { xs: '100%', sm: '200px' },
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -137,7 +137,7 @@ function InhouseSalesTable({ InhouseSale }) {
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
       <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table style={{ width: "100%", minWidth: 480, borderCollapse: "collapse" }}>
           <thead style={{ backgroundColor: "#f4f4f4" }}>
             <tr>
               <th
@@ -234,6 +234,14 @@ function InhouseSalesTable({ InhouseSale }) {
         page={page}
         onPageChange={handleChangePage}
         onRowsPerPageChange={handleChangeRowsPerPage}
+        sx={{
+          '& .MuiTablePagination-toolbar': {
+            flexWrap: 'wrap',
+            justifyContent: 'flex-end',
+            px: { xs: 1, sm: 2 },
+            gap: 0.5,
+          },
+        }}
       />
     </Box>
     </Box>

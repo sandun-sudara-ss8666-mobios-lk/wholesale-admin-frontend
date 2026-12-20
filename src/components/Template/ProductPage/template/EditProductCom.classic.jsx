@@ -71,7 +71,7 @@ const EditProductComClassic = ({
           <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column-reverse", sm: "row" } }}>
             {/* Thumbnails */}
             {tempComponentContent?.showAllImages !== false && (
-              <Stack direction={{ xs: "row", sm: "column" }} spacing={1.5} sx={{ overflowX: "auto" }}>
+              <Stack direction={{ xs: "row", sm: "column" }} spacing={1.5} sx={{ overflowX: "auto", pb: { xs: 0.5, sm: 0 } }}>
                 {thumbnailImages.map((img, idx) => (
                   <Box
                     key={idx}
@@ -79,6 +79,7 @@ const EditProductComClassic = ({
                     sx={{
                       width: 68,
                       height: 68,
+                      flexShrink: 0,
                       borderRadius: "6px",
                       border: idx === selectedImageIndex ? `2px solid ${primaryColor}` : "1px solid #E2E8F0",
                       p: 0.5,
@@ -101,7 +102,7 @@ const EditProductComClassic = ({
             <Box
               sx={{
                 flex: 1,
-                minHeight: 380,
+                minHeight: { xs: 260, sm: 380 },
                 borderRadius: "8px",
                 border: "1px solid #E2E8F0",
                 bgcolor: "#FFFFFF",
@@ -109,7 +110,7 @@ const EditProductComClassic = ({
                 alignItems: "center",
                 justifyContent: "center",
                 position: "relative",
-                p: 3,
+                p: { xs: 2, sm: 3 },
               }}
             >
               <Box
@@ -162,7 +163,7 @@ const EditProductComClassic = ({
           </Box>
 
           {/* Rating */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2, flexWrap: "wrap" }}>
             <Rating value={4.8} precision={0.1} readOnly size="small" sx={{ color: "#F59E0B" }} />
             <Typography variant="caption" sx={{ fontWeight: 700, color: primaryColor }}>
               4.8 Stars (184 Reviews)
@@ -176,7 +177,7 @@ const EditProductComClassic = ({
           <Divider sx={{ my: 1.5 }} />
 
           {/* Pricing */}
-          <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5, my: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5, my: 2, flexWrap: "wrap" }}>
             <Typography
               variant="h4"
               sx={{

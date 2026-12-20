@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import PropTypes from "prop-types";
 import {Box, Button, Divider, Grid, IconButton, TextField, Typography, useTheme,} from "@mui/material";
-import {createIcon} from "../../utils/IconHelper";
+import {createIcon} from "../../utils/iconHelper";
 import {useSelector} from "react-redux";
 import {selectAllThemeData} from "../../reducers/palletteReducer";
 import {getLogoImageSrc, getLogoRadiusStyle} from "../../utils/logoSettings.js";
@@ -80,7 +80,7 @@ const HeaderPreviewSection = ({ headerData = {}, onHeaderChange }) => {
         border: 1,
         borderColor: theme.palette.primary.main,
         borderRadius: "10px",
-          p: 3,
+          p: { xs: 2, sm: 3 },
           height: "100%",
       }}
     >
@@ -163,6 +163,8 @@ const HeaderPreviewSection = ({ headerData = {}, onHeaderChange }) => {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                flexWrap: "wrap",
+                gap: 1,
                 mb: 2,
               }}
             >

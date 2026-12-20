@@ -97,7 +97,7 @@ const EditableHeaderClassic = ({ tempData, selectedColorPalette }) => {
             </IconButton>
 
             {/* Brand Logo & Name */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: { md: 190 } }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: { xs: 0, md: 190 } }}>
               <Box
                 component="img"
                 src={tempData?.logo?.preview || "/Logo2.png"}
@@ -107,7 +107,7 @@ const EditableHeaderClassic = ({ tempData, selectedColorPalette }) => {
                 }}
                 sx={{
                   maxHeight: 44,
-                  maxWidth: 160,
+                  maxWidth: { xs: 110, sm: 160 },
                   height: "auto",
                   objectFit: "contain",
                   borderRadius: getLogoRadiusStyle(tempData?.logo),
@@ -116,11 +116,12 @@ const EditableHeaderClassic = ({ tempData, selectedColorPalette }) => {
               {!tempData?.logo?.preview && (
                 <Typography
                   variant="h6"
+                  noWrap
                   sx={{
                     fontWeight: 900,
                     letterSpacing: "-0.02em",
                     color: textColor,
-                    fontSize: { xs: "1.15rem", md: "1.35rem" },
+                    fontSize: { xs: "1.05rem", sm: "1.15rem", md: "1.35rem" },
                   }}
                 >
                   {logoText}
@@ -324,7 +325,7 @@ const EditableHeaderClassic = ({ tempData, selectedColorPalette }) => {
           },
         }}
       >
-        <Box sx={{ width: 280, p: 2 }}>
+        <Box sx={{ width: 280, maxWidth: "85vw", p: 2 }}>
           <Typography variant="h6" sx={{ fontWeight: 800, color: primaryColor, mb: 2 }}>
             {logoText}
           </Typography>

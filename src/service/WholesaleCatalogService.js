@@ -93,6 +93,17 @@ export default class WholesaleCatalogService {
   }
 
   /**
+   * Import a product batch; the API returns per-row successes and failures.
+   * POST /wholesale/central/products/bulk
+   */
+  static async createMasterProducts(products) {
+    return apiPost({
+      path: "/wholesale/central/products/bulk",
+      requestBody: { products },
+    });
+  }
+
+  /**
    * §3.3 Update master product (Super Admin or MainVendor)
    * PATCH /wholesale/central/products/:productId
    */

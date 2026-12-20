@@ -63,7 +63,8 @@ const BundleCard = ({ pkg, onAssign }) => {
         bgcolor: getBackgroundColor(),
         borderRadius: '8px',
         position: 'relative',
-        height: '300px', // Set a fixed height for the card
+        minHeight: '300px',
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
       }}

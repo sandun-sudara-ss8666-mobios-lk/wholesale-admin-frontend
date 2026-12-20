@@ -164,7 +164,7 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
       PaperProps={{
         sx: {
           borderRadius: "16px",
-          p: 1,
+          p: { xs: 0.5, sm: 1 },
         },
       }}
     >
@@ -172,12 +172,13 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: "flex-start",
+          gap: 1,
           pb: 1,
           pt: 1.5,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", minWidth: 0 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, color: "#0F172A" }}>
             Edit Template
           </Typography>
@@ -309,8 +310,10 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
           <Box
             sx={{
               display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
               justifyContent: "space-between",
-              alignItems: "center",
+              alignItems: { xs: "flex-start", sm: "center" },
+              gap: 1.5,
               p: 1.5,
               borderRadius: "10px",
               backgroundColor: "#F8FAFC",
@@ -495,7 +498,7 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ px: 2, py: 1.5 }}>
+      <DialogActions sx={{ px: 2, py: 1.5, flexWrap: "wrap", gap: 1 }}>
         <Button
           variant="outlined"
           onClick={handleClose}

@@ -250,7 +250,7 @@ function OrderDetails() {
 
       <Grid container spacing={2} style={{ height: '100%' }}>
         {/* Left Column (OrderOverview and OrderInvoice) */}
-        <Grid item xs={8} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <Grid item xs={12} md={8} style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0 }}>
           <Box sx={{ flex: 1, height: '100%', marginBottom: 2 }}>
             <OrderOverview orderData={orderData.overviewData} invoice_data={orderData.invoiceData} />
           </Box>
@@ -260,7 +260,7 @@ function OrderDetails() {
         </Grid>
 
         {/* Right Column (OrderShipping, OrderPaymentSlip, CustomerInfo, ShippingAddress, BillingAddress, ShopInfo) */}
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <Grid item xs={12} md={4} style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0 }}>
           <Box sx={{ flex: 1, marginBottom: 2 }}>
             <OrderShipping
               order={orderData.overviewData}
@@ -294,7 +294,7 @@ function OrderDetails() {
                   flexDirection: 'column',
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
                   <Typography variant="h6" color="text.primary">
                     Pickup Location
                   </Typography>

@@ -146,7 +146,7 @@ function SubscriptionFeatureManager() {
           <Grid
             item
             xs={12}
-            sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 1 }}
+            sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 1, flexWrap: "wrap" }}
           >
             {feature.id && (
               <Button type="button" onClick={resetForm} disabled={saving}>
@@ -175,7 +175,7 @@ function SubscriptionFeatureManager() {
         )}
         {!loading && !error && features.length > 0 && (
           <Box sx={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table style={{ width: "100%", minWidth: "560px", borderCollapse: "collapse" }}>
               <thead style={{ backgroundColor: "#f4f4f4" }}>
                 <tr>
                   <th style={{ padding: "12px 16px", textAlign: "left" }}>Key</th>

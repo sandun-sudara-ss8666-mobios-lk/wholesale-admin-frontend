@@ -24,6 +24,8 @@ import {
     TextField,
     Tooltip,
     Typography,
+    useMediaQuery,
+    useTheme,
 } from "@mui/material";
 import {
     CloudUpload,
@@ -53,6 +55,8 @@ export const PromotionPopupManager = ({
     isEditMode = false,
 }) => {
     const primaryColor = selectedColorPalette?.primary || "#E91E63";
+    const theme = useTheme();
+    const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
 
     // Tab state for settings controls
     const [currentTab, setCurrentTab] = useState(0);
@@ -191,8 +195,8 @@ export const PromotionPopupManager = ({
                         backgroundColor: "#FFFFFF",
                     }}
                 >
-                    <Box>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Box sx={{ minWidth: 0 }}>
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
                             <Typography variant="h6" fontWeight={700} color="#212121">
                                 Discount &amp; Promotion Popup Manager
                             </Typography>
@@ -250,7 +254,9 @@ export const PromotionPopupManager = ({
                             <Tabs
                                 value={currentTab}
                                 onChange={(e, val) => setCurrentTab(val)}
-                                variant="fullWidth"
+                                variant={isSmDown ? "scrollable" : "fullWidth"}
+                                scrollButtons="auto"
+                                allowScrollButtonsMobile
                                 sx={{
                                     borderBottom: "1px solid #EEE",
                                     "& .MuiTab-root": {
@@ -273,7 +279,7 @@ export const PromotionPopupManager = ({
                                 <Tab icon={<Layers fontSize="small" />} iconPosition="start" label="Form & Content" />
                             </Tabs>
 
-                            <CardContent sx={{ p: 2.5, maxHeight: "calc(100vh - 200px)", overflowY: "auto" }}>
+                            <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, maxHeight: { lg: "calc(100vh - 200px)" }, overflowY: { lg: "auto" } }}>
                                 {/* TAB 0: Layout & Media Controls */}
                                 {currentTab === 0 && (
                                     <Stack spacing={3}>
@@ -427,8 +433,9 @@ export const PromotionPopupManager = ({
                                             <Box
                                                 sx={{
                                                     display: "flex",
-                                                    alignItems: "center",
-                                                    gap: 3,
+                                                    flexDirection: { xs: "column", sm: "row" },
+                                                    alignItems: { xs: "flex-start", sm: "center" },
+                                                    gap: { xs: 2, sm: 3 },
                                                     p: 2,
                                                     backgroundColor: "#F9F9FB",
                                                     borderRadius: 2,
@@ -440,6 +447,7 @@ export const PromotionPopupManager = ({
                                                     sx={{
                                                         width: 70,
                                                         height: 70,
+                                                        flexShrink: 0,
                                                         borderRadius: "50%",
                                                         display: "flex",
                                                         alignItems: "center",
@@ -681,7 +689,7 @@ export const PromotionPopupManager = ({
                         <Box
                             sx={{
                                 p: 1.5,
-                                px: 2.5,
+                                px: { xs: 1.5, sm: 2.5 },
                                 backgroundColor: "#FFFFFF",
                                 borderBottom: "1px solid #E0E0E0",
                                 display: "flex",
@@ -698,7 +706,7 @@ export const PromotionPopupManager = ({
                             </Box>
 
                             {/* Preview Controls */}
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                                 {/* Mode Toggle */}
                                 <Button
                                     size="small"
@@ -767,9 +775,10 @@ export const PromotionPopupManager = ({
                                 p: storefrontDevice ? 0 : { xs: 2, md: 4 },
                                 display: "flex",
                                 alignItems: "center",
-                                justifyContent: "center",
+                                justifyContent: { xs: previewDevice === "mobile" ? "flex-start" : "center", sm: "center" },
                                 position: "relative",
-                                overflow: "hidden",
+                                overflowX: "auto",
+                                overflowY: "hidden",
                                 background:
                                     "radial-gradient(circle at 50% 50%, #ECEFF1 0%, #CFD8DC 100%)",
                             }}
@@ -779,6 +788,7 @@ export const PromotionPopupManager = ({
                                 sx={{
                                     width: previewDevice === "mobile" ? "375px" : "100%",
                                     height: previewDevice === "mobile" ? "640px" : "100%",
+                                    flexShrink: previewDevice === "mobile" ? 0 : 1,
                                     maxWidth: previewDevice === "mobile" ? "375px" : isEditMode ? "100%" : "1080px",
                                     maxHeight: isEditMode ? "620px" : "700px",
                                     borderRadius: previewDevice === "mobile" ? 4 : 2,

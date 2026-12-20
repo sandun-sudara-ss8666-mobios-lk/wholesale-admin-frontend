@@ -95,35 +95,45 @@ const earning = {
       </Box>
 
       {/* Grid Layout */}
-      <Grid container columnSpacing={2} rowSpacing={2} style={{ height: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gridTemplateRows: 'auto auto auto auto' }}>
+      <Grid
+        container
+        columnSpacing={2}
+        rowSpacing={2}
+        sx={{
+          height: '100%',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+          gridTemplateRows: { xs: 'auto', md: 'auto auto auto auto' },
+        }}
+      >
         {/* First Row */}
-        <Grid item xs={12} style={{ gridColumn: 'span 3' }}>
+        <Grid item xs={12} sx={{ gridColumn: { xs: 'span 1', md: 'span 3' } }}>
           <FilterData data={vendorinfo} />
         </Grid>
 
         {/* Second Row */}
-        <Grid item xs={12} style={{ gridRow: 'span 1' }}>
+        <Grid item xs={12} sx={{ gridRow: 'span 1' }}>
           <Products data={Productn} />
         </Grid>
-        <Grid item xs={12} style={{ gridRow: 'span 3', display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} sx={{ gridRow: { xs: 'span 1', md: 'span 3' }, display: 'flex', flexDirection: 'column' }}>
           <OrderStatistics data={OrderStat} />
         </Grid>
-        <Grid item xs={12} style={{ gridRow: 'span 3', display: 'flex', flexDirection: 'column' }}>
+        <Grid item xs={12} sx={{ gridRow: { xs: 'span 1', md: 'span 3' }, display: 'flex', flexDirection: 'column' }}>
           <ShopEarnings data={earning} />
         </Grid>
 
         {/* Third Row */}
-        <Grid item xs={12} style={{ gridRow: 'span 1' }}>
+        <Grid item xs={12} sx={{ gridRow: 'span 1' }}>
           <TotalOrders data={TotalOrd} />
         </Grid>
 
         {/* Fourth Row */}
-        <Grid item xs={12} style={{ gridRow: 'span 1' }}>
+        <Grid item xs={12} sx={{ gridRow: 'span 1' }}>
           <TotalDeliveryman data={TotalDeliverMn} />
         </Grid>
 
         {/* Fifth Row */}
-        <Grid item xs={12} style={{ gridColumn: 'span 3' }}>
+        <Grid item xs={12} sx={{ gridColumn: { xs: 'span 1', md: 'span 3' } }}>
           <TotalVendors data={tabledata} />
         </Grid>
       </Grid>

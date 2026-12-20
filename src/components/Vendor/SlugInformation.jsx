@@ -70,11 +70,11 @@ const SlugInformation = ({control, errors}) => {
             backgroundColor: 'white',
             boxShadow: 1,
             borderRadius: 2,
-            padding: 3,
+            padding: { xs: 2, sm: 3 },
             minWidth: "100%"
         }}>
             <Typography sx={{fontWeight: 600}}>Subdomain Information</Typography>
-            <Box width={'50%'}>
+            <Box width={{xs: '100%', md: '50%'}}>
                 <MTextField
                     control={control}
                     name={"slug"}
@@ -83,7 +83,7 @@ const SlugInformation = ({control, errors}) => {
                     required
                     error={!!slugError || !!errors.slug}
                     helperText={slugError || errors.slug?.message}
-                    sx={{width: '500px'}}
+                    sx={{width: {xs: '100%', md: '500px'}, maxWidth: '100%'}}
                     InputProps={{
                         endAdornment: (
                             <InputAdornment position="end">
@@ -108,11 +108,11 @@ const SlugInformation = ({control, errors}) => {
                     }}
                 />
                 {slugError && !errors.slug && (
-                    <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
+                    <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block', overflowWrap: 'anywhere' }}>
                         {slugError}
                     </Typography>
                 )}
-                <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block', overflowWrap: 'anywhere' }}>
                     Storefront URL: https://{slugValue || 'your-shop-subdomain'}.{hostDomain}
                 </Typography>
             </Box>

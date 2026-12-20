@@ -110,7 +110,7 @@ function AddNewProducts({ control, handleSubmit, setValue, productDetails, id })
       <form onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2} sx={{ marginBottom: 0 }}>
           {/* Select Bundle Dropdown */}
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <MDropDown
               control={control}
               name="bundle"

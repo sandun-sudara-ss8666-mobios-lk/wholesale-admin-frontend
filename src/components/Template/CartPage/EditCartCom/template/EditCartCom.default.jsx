@@ -73,10 +73,10 @@ const EditCartComDefault = ({
             position: "relative",
             overflow: "hidden",
             border: `2px solid ${selectedColorPalette?.primary}`,
-            p: 3,
+            p: {xs: 1.5, sm: 3},
         }}
     >
-        <Box sx={{display: "flex", alignItems: "center", mb: 2, width: "50%"}}>
+        <Box sx={{display: "flex", alignItems: "center", mb: 2, width: {xs: "100%", sm: "50%"}}}>
             {renderEditableText({
                 field: "pageTitle",
                 value: tempTextContent?.pageTitle,
@@ -98,6 +98,7 @@ const EditCartComDefault = ({
                     sx={{
                         mb: 2,
                         display: "flex",
+                        flexDirection: {xs: "column", sm: "row"},
                         justifyContent: "space-between",
                         flexWrap: "wrap",
                         alignItems: "center",
@@ -241,7 +242,7 @@ const EditCartComDefault = ({
                         width: "100%",
                     }}
                 >
-                    <CardContent sx={{p: 3}}>
+                    <CardContent sx={{p: {xs: 2, sm: 3}}}>
                         <Box
                             sx={{
                                 display: "flex",
@@ -256,7 +257,7 @@ const EditCartComDefault = ({
                                 sx: {
                                     fontWeight: "bold",
                                     fontSize: fontSettings.header2.size,
-                                    width: 200,
+                                    width: {xs: "100%", sm: 200},
                                     color: fontSettings.header2.color,
                                     fontFamily: fontSettings.header2.font,
                                     textAlign: "center",
@@ -283,11 +284,11 @@ const EditCartComDefault = ({
                                 label="Display Discount"
                             />
                         )}
-                        <Box sx={{display: "flex", justifyContent: "space-between", mb: 1.5}}>
+                        <Box sx={{display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 1.5}}>
                             {renderEditableText({
                                 field: "subTotalText",
                                 value: tempTextContent?.subTotalText,
-                                sx: {width: 200},
+                                sx: {width: {xs: isEditMode ? "100%" : "auto", sm: 200}},
                             })}
                             {!isEditMode && (
                                 <Typography variant="body1">
@@ -296,11 +297,11 @@ const EditCartComDefault = ({
                             )}
                         </Box>
                         {tempPageSettings?.isShowDiscount !== false && (
-                        <Box sx={{display: "flex", justifyContent: "space-between", mb: 1.5}}>
+                        <Box sx={{display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 1.5}}>
                             {renderEditableText({
                                 field: "discountText",
                                 value: tempTextContent?.discountText,
-                                sx: {width: 200},
+                                sx: {width: {xs: isEditMode ? "100%" : "auto", sm: 200}},
                             })}
                             {!isEditMode && (
                                 <Typography variant="body1">
@@ -310,12 +311,12 @@ const EditCartComDefault = ({
                         </Box>
                         )}
                         <Divider sx={{my: 2}}/>
-                        <Box sx={{display: "flex", justifyContent: "space-between", mb: 3}}>
+                        <Box sx={{display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 3}}>
                             {renderEditableText({
                                 field: "totalText",
                                 value: tempTextContent?.totalText,
                                 variant: "h6",
-                                sx: {width: 200},
+                                sx: {width: {xs: isEditMode ? "100%" : "auto", sm: 200}},
                             })}
                             {!isEditMode && (
                                 <Typography
@@ -334,7 +335,7 @@ const EditCartComDefault = ({
                                 field: "payButtonText",
                                 value: tempTextContent?.payButtonText,
                                 variant: "h6",
-                                sx: {width: 200},
+                                sx: {width: {xs: "100%", sm: 200}},
                             })
                         ) : (
                             <Button

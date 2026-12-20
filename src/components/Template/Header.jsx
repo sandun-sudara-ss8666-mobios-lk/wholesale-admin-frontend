@@ -42,6 +42,8 @@ function Header() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            flexWrap: "wrap",
+            gap: { xs: 1.5, md: 2 },
             minHeight: "56px",
           }}
         >
@@ -67,7 +69,7 @@ function Header() {
           </Button>
 
           {/* Navigation Items */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
+          <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: { xs: 0.5, sm: 1.5, md: 3 } }}>
             {processedNavItems.map((item, index) => (
               <Button
                 key={`nav-item-${index}`}

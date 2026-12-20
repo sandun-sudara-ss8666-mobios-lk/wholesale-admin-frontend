@@ -15,9 +15,9 @@ import {templateProps} from "../ProductCard.type.js";
 const ProductCardDefault = ({ product }) => (
   <Card
     sx={{
-      maxWidth: 250,
+      maxWidth: { xs: "100%", sm: 250 },
       maxHeight: 350,
-      m: 1,
+      m: { xs: 0, sm: 1 },
       position: "relative",
       boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
       transition: "all 0.3s ease-in-out",

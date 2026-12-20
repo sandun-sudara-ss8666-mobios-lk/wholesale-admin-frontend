@@ -154,7 +154,7 @@ function RecycleBinTable({ products, page, totalPages, setPage, searchTerm, setS
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '750px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -213,7 +213,7 @@ function RecycleBinTable({ products, page, totalPages, setPage, searchTerm, setS
                       </IconButton>
                     </td>
                     <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'center' }}>{getStatusChip(product.is_approved)}</td>
-                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center' }}>
+                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center', whiteSpace: 'nowrap' }}>
                       <IconButton color="primary" sx={{ marginRight: 1, '&:focus': { outline: 'none'} }}>
                         <ViewIcon />
                       </IconButton>
@@ -240,7 +240,13 @@ function RecycleBinTable({ products, page, totalPages, setPage, searchTerm, setS
           onChange={(_, newPage) => setPage(newPage)}
           color="primary"
           size="large"
-          sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '&:focus': { outline: 'none'} }}
+          sx={{
+            marginTop: 2,
+            display: 'flex',
+            justifyContent: 'center',
+            '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
+            '&:focus': { outline: 'none' },
+          }}
         />
       )}
     </Box>

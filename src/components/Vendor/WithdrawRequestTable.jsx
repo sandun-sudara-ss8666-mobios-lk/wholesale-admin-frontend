@@ -38,7 +38,9 @@ function WithdrawRequestTable({ WithdrawRequestList }) {
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: { xs: 'stretch', md: 'center' },
+          gap: { xs: 1.5, md: 0 },
         }}
       >
         <Typography
@@ -49,36 +51,41 @@ function WithdrawRequestTable({ WithdrawRequestList }) {
         >
           Withdraw Request Table
         </Typography>
-        <Box sx={{ flex: 1, }} />
-        <MDropDown
-          control={control}
-          label=""
-          name="withdrawType"
-          options={WithdrawTypeOptions}
-          placeholder=""
-        />
-        <Button
-          variant="outlined"
-          sx={{
-            marginLeft: 2,
-            paddingRight: 2,
-            display: 'flex',
-            height: '36px',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '150px',
-            fontWeight: theme.typography.button.fontWeight,
-            fontSize: theme.typography.button.fontSize,
-          }}
-        >
-          <DownloadIcon sx={{ fontSize: '16px', marginRight: 0.5 }} />
-          Export
-        </Button>
+        <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }} />
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: { xs: 1.5, sm: 0 } }}>
+          <Box sx={{ width: { xs: '100%', sm: 'auto' } }}>
+            <MDropDown
+              control={control}
+              label=""
+              name="withdrawType"
+              options={WithdrawTypeOptions}
+              placeholder=""
+              fullWidth
+            />
+          </Box>
+          <Button
+            variant="outlined"
+            sx={{
+              marginLeft: { xs: 0, sm: 2 },
+              paddingRight: 2,
+              display: 'flex',
+              height: '36px',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: { xs: '100%', sm: '150px' },
+              fontWeight: theme.typography.button.fontWeight,
+              fontSize: theme.typography.button.fontSize,
+            }}
+          >
+            <DownloadIcon sx={{ fontSize: '16px', marginRight: 0.5 }} />
+            Export
+          </Button>
+        </Box>
       </Box>
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '700px', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>

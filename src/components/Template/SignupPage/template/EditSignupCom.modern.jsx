@@ -724,7 +724,7 @@ const EditSignupComModern = ({
             }}
           >
             {/* Header: Logo and Store Name */}
-            <Box sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Box sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
               <Box
                 component="img"
                 src={isEditMode ? tempLogoImage?.preview : logoImage?.preview}

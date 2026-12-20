@@ -97,7 +97,7 @@ const EditContactPageComClassic = ({
           <Paper
             elevation={0}
             sx={{
-              p: 3.5,
+              p: { xs: 2, sm: 3.5 },
               borderRadius: "10px",
               bgcolor: "#F8FAFC",
               border: "1px solid #E2E8F0",

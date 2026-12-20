@@ -133,7 +133,7 @@ const EditableSection = forwardRef(
 
     return (
       <Suspense fallback={<Box sx={{minHeight: 200}} />}>
-        <Paper elevation={3} sx={{p: 3, mb: 2}}>
+        <Paper elevation={3} sx={{p: {xs: 1.5, sm: 3}, mb: 2}}>
           <Box sx={{mb: 4}}>
             <Typography variant="h6" sx={{mb: 2}}>
               Edit Sections
@@ -175,7 +175,9 @@ const EditableSection = forwardRef(
                             {...provided.draggableProps}
                             sx={{
                               display: "flex",
+                              flexWrap: {xs: "wrap", sm: "nowrap"},
                               alignItems: "center",
+                              gap: {xs: 1, sm: 0},
                               mb: 1,
                               p: 1,
                               bgcolor: snapshot.isDragging ? "#e0f7fa" : "#fff",
@@ -194,10 +196,10 @@ const EditableSection = forwardRef(
                               }
                               size="small"
                               label="Section Title"
-                              sx={{flex: 1, mx: 1.5}}
+                              sx={{flex: 1, minWidth: {xs: "calc(100% - 44px)", sm: 0}, mx: {xs: 0, sm: 1.5}}}
                             />
 
-                            <FormControl size="small" sx={{minWidth: 110, mr: 1}}>
+                            <FormControl size="small" sx={{minWidth: 110, flex: {xs: 1, sm: "0 0 auto"}, mr: {xs: 0, sm: 1}}}>
                               <InputLabel>Align</InputLabel>
                               <Select
                                 value={section.alignment || "left"}
@@ -228,16 +230,16 @@ const EditableSection = forwardRef(
               </Droppable>
             </DragDropContext>
 
-            <Box sx={{display: "flex", alignItems: "center", mt: 3, gap: 2}}>
+            <Box sx={{display: "flex", flexDirection: {xs: "column", sm: "row"}, alignItems: {xs: "stretch", sm: "center"}, mt: 3, gap: 2}}>
               <TextField
                 label="Section Title"
                 value={newSectionTitle}
                 onChange={(event) => setNewSectionTitle(event.target.value)}
                 size="small"
-                sx={{flex: 2}}
+                sx={{flex: {xs: "none", sm: 2}}}
               />
 
-              <FormControl size="small" sx={{flex: 1}}>
+              <FormControl size="small" sx={{flex: {xs: "none", sm: 1}}}>
                 <InputLabel>Type</InputLabel>
                 <Select
                   value={newSectionType}

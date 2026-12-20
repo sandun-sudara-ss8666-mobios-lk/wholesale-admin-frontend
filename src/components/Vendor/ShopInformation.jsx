@@ -66,11 +66,11 @@ function ShopInformation({control, errors}) {
   };
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 3, columnGap: 3, backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 3, minWidth: "100%" }}>
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 3, columnGap: 3, backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: { xs: 2, sm: 3 }, minWidth: "100%" }}>
         <Typography sx={{fontWeight: 600}}>Shop Information</Typography>
         <Box sx={{display: "flex", flexDirection: "row", gap: 2}}>
-            <Box sx={{display: "flex", flexDirection: "column", gap: 2, width: "100%"}}>
-                <Box sx={{display: "flex", flexDirection: "row", gap: 2}}>
+            <Box sx={{display: "flex", flexDirection: "column", gap: 2, width: "100%", minWidth: 0}}>
+                <Box sx={{display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "repeat(4, minmax(0, 1fr))" }, gap: 2}}>
 
                     <MTextField
                         control={control}
@@ -127,7 +127,7 @@ function ShopInformation({control, errors}) {
 
 
                 </Box>
-                <Box sx={{display: "flex", flexDirection: "row", gap: 2}}>
+                <Box sx={{display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2}}>
                     <MTextField
                         control={control}
                         name="address_line1"
@@ -145,7 +145,7 @@ function ShopInformation({control, errors}) {
                         error={errors.address_line2}
                     />
                 </Box>
-                <Box sx={{display: "flex", flexDirection: "row", gap: 2}}>
+                <Box sx={{display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "repeat(3, minmax(0, 1fr))" }, gap: 2}}>
 
                     <MAutocompleteTextField
                         control={control}
@@ -177,7 +177,7 @@ function ShopInformation({control, errors}) {
                 <Box
                     sx={{
                         display: "flex",
-                        flexDirection: "row",
+                        flexDirection: { xs: "column", md: "row" },
                         gap: 2,
                         width: "100%",
                     }}
@@ -187,17 +187,19 @@ function ShopInformation({control, errors}) {
                             display: "flex",
                             flexDirection: "column",
                             gap: 1,
-                            width: "30%",
+                            width: { xs: "100%", md: "30%" },
+                            minWidth: 0,
                         }}
                     >
                         <Box sx={{display: "flex", flexDirection: "column", alignItems: "center", paddingY: 0.5}}>
-                            <img
+                            <Box
+                                component="img"
                                 src={logoPreview || "https://placehold.co/800x800/ebe1f5/a0a0a0?text=1:1\\n[Aspect+Ratio]"}
                                 alt="Shop Logo"
-                                style={{
+                                sx={{
                                     width: "100%",
-                                    height: 300,
-                                    borderRadius: 8,
+                                    height: { xs: 220, sm: 260, md: 300 },
+                                    borderRadius: "8px",
                                 }}
                             />
                             <Box sx={{flex: 1}}/>
@@ -223,7 +225,8 @@ function ShopInformation({control, errors}) {
                             display: "flex",
                             flexDirection: "column",
                             gap: 1,
-                            width: "70%",
+                            width: { xs: "100%", md: "70%" },
+                            minWidth: 0,
                         }}
                     >
                         <Box sx={{
@@ -233,13 +236,14 @@ function ShopInformation({control, errors}) {
                             paddingY: 0.5,
                             position: 'relative'
                         }}>
-                            <img
+                            <Box
+                                component="img"
                                 src={bannerPreview || "https://placehold.co/2560x865/ebe1f5/a0a0a0?text=Shop+Cover+Image"}
                                 alt="Shop Cover Image"
-                                style={{
+                                sx={{
                                     width: "100%",
-                                    height: 300,
-                                    borderRadius: 8,
+                                    height: { xs: 140, sm: 220, md: 300 },
+                                    borderRadius: "8px",
                                 }}
                             />
                             <Box sx={{flex: 1}}/>

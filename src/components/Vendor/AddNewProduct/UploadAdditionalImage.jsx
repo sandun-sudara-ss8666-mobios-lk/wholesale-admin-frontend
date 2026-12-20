@@ -209,6 +209,8 @@ function UploadAdditionalImage({ setValue, productDetails, id, masterLayout = fa
                       top: 4,
                       right: 4,
                       zIndex: 2,
+                      minWidth: { xs: 36, sm: "auto" },
+                      minHeight: { xs: 36, sm: "auto" },
                       bgcolor: "rgba(255,255,255,0.92)",
                       color: "#DC2626",
                       border: "1px solid #E2E8F0",
@@ -295,13 +297,14 @@ function UploadAdditionalImage({ setValue, productDetails, id, masterLayout = fa
       </Typography>
 
       <Box sx={{ width: "100%", display: "flex", justifyContent: "center" }}>
-        <form
-          style={{
+        <Box
+          component="form"
+          sx={{
             width: "100%",
             display: "flex",
-            flexDirection: "row",
-            alignItems: "flex-start",
-            gap: 2,
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "stretch", sm: "flex-start" },
+            gap: { xs: 2, sm: "2px" },
           }}
         >
           <Box
@@ -318,8 +321,8 @@ function UploadAdditionalImage({ setValue, productDetails, id, masterLayout = fa
               <Paper
                 variant="outlined"
                 sx={{
-                  p: 3,
-                  mr: 1,
+                  p: { xs: 2, sm: 3 },
+                  mr: { xs: 0, sm: 1 },
                   borderStyle: "dashed",
                   borderRadius: 2,
                   cursor: "pointer",
@@ -433,15 +436,15 @@ function UploadAdditionalImage({ setValue, productDetails, id, masterLayout = fa
                     sx={{
                       objectFit: "cover",
                       borderRadius: 1,
-                      maxWidth: "150px",
-                      maxHeight: "150px",
+                      maxWidth: { xs: "120px", sm: "150px" },
+                      maxHeight: { xs: "120px", sm: "150px" },
                     }}
                   />
                 </Box>
               ))}
             </Box>
           )}
-        </form>
+        </Box>
       </Box>
     </Box>
   );

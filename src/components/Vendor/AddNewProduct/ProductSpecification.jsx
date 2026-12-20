@@ -46,7 +46,7 @@ function ProductSpecification({ control, productDetails, id, masterLayout = fals
       <Stack spacing={1.5}>
         {fields.length > 0 ? (
           <Stack spacing={1.25}>
-            <Grid container spacing={1.5} sx={{ px: 0.5 }}>
+            <Grid container spacing={1.5} sx={{ px: 0.5, display: { xs: 'none', sm: 'flex' } }}>
               <Grid item xs={5}>
                 <Typography variant="caption" fontWeight={700} color="#64748B" textTransform="uppercase">
                   Specification
@@ -95,6 +95,8 @@ function ProductSpecification({ control, productDetails, id, masterLayout = fals
                     aria-label="Remove specification"
                     onClick={() => remove(index)}
                     sx={{
+                      minWidth: { xs: 36, sm: 'auto' },
+                      minHeight: { xs: 36, sm: 'auto' },
                       color: '#64748B',
                       '&:hover': { color: '#DC2626', bgcolor: '#FEF2F2' },
                     }}
@@ -135,8 +137,8 @@ function ProductSpecification({ control, productDetails, id, masterLayout = fals
 
 
   return (
-    <Box sx={{ backgroundColor: 'white',border:`1px solid ${theme.palette.primary.main}`, boxShadow: 3, borderRadius: 3, padding: 3 }}>
-      <Typography variant="h6" color="textPrimary" sx={{ marginBottom: 3 }}>
+    <Box sx={{ backgroundColor: 'white', border: `1px solid ${theme.palette.primary.main}`, boxShadow: 3, borderRadius: 3, padding: { xs: 2, sm: 3 } }}>
+      <Typography variant="h6" color="textPrimary" sx={{ marginBottom: { xs: 2, sm: 3 } }}>
         Product Specification
       </Typography>
 
@@ -155,8 +157,8 @@ function ProductSpecification({ control, productDetails, id, masterLayout = fals
 
       {showTable && (
         <>
-          <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2, marginBottom: 3 }}>
-            <Table>
+          <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2, marginBottom: 3, overflowX: 'auto' }}>
+            <Table sx={{ minWidth: 480 }}>
               <TableHead sx={{ backgroundColor: 'primary.light' }}>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 'bold', color: 'white', paddingX: 2 }}>Specification</TableCell>

@@ -203,12 +203,13 @@ function BillingSection() {
       </Box>
 
       {/* Action Buttons */}
-      <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', marginTop: 0 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center', marginTop: 0 }}>
         <Button
           variant="outlined"
           color="primary"
           sx={{
-            width: '150px',
+            width: { xs: 'auto', sm: '150px' },
+            flex: { xs: '1 1 120px', sm: '0 0 auto' },
             '&:focus': { outline: 'none'},
             fontWeight: theme.typography.button.fontWeight,
             fontSize: theme.typography.button.fontSize,
@@ -220,7 +221,8 @@ function BillingSection() {
           variant="contained"
           color="primary"
           sx={{
-            width: '150px',
+            width: { xs: 'auto', sm: '150px' },
+            flex: { xs: '1 1 120px', sm: '0 0 auto' },
             '&:focus': { outline: 'none'},
             fontWeight: theme.typography.button.fontWeight,
             fontSize: theme.typography.button.fontSize,

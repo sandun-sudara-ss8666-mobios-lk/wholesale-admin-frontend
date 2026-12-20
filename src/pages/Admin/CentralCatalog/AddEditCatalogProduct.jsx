@@ -565,7 +565,7 @@ export default function AddEditCatalogProduct() {
           </Box>
         </Stack>
 
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
           <Button
             variant="outlined"
             onClick={() => navigate("/central-catalog/products")}
@@ -597,7 +597,7 @@ export default function AddEditCatalogProduct() {
                 titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
               />
               <Divider />
-              <CardContent sx={{ p: 3 }}>
+              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                 <Grid container spacing={2.5}>
                   <Grid item xs={12}>
                     <TextField
@@ -715,7 +715,7 @@ export default function AddEditCatalogProduct() {
                 titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
               />
               <Divider />
-              <CardContent sx={{ p: 3 }}>
+              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                 <Grid container spacing={2.5}>
                   <Grid item xs={12} sm={6}>
                     <TextField
@@ -837,7 +837,7 @@ export default function AddEditCatalogProduct() {
                 titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
               />
               <Divider />
-              <CardContent sx={{ p: 3 }}>
+              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                 <Stack spacing={2}>
                   {formData.specifications.map((spec, index) => (
                     <Grid container spacing={1.5} key={index} alignItems="center">
@@ -903,7 +903,7 @@ export default function AddEditCatalogProduct() {
                     error={Boolean(errors.centralStockQty)}
                     helperText={errors.centralStockQty || "Actual physical stock available for dropship dispatch."}
                   />
-                  {formData.variants.map((v, i) => <Box key={i} sx={{ display: "flex", gap: 1, mt: 2 }}>
+                  {formData.variants.map((v, i) => <Box key={i} sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1, mt: 2 }}>
                     <TextField label="Variant name" required value={v.name} onChange={e => handleChange("variants",
                       formData.variants.map((row, index) => index === i ? { ...row, name: e.target.value } : row))} />
                     <TextField label="Variant stock" required type="number" inputProps={{ min: 0, step: 1 }} value={v.stock}

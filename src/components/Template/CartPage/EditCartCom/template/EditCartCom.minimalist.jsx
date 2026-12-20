@@ -112,7 +112,7 @@ const EditCartComMinimalist = ({
               borderRadius: "24px",
               border: "1px solid rgba(226, 218, 208, 0.6)",
               bgcolor: "#FFFFFF",
-              overflow: "hidden",
+              overflowX: "auto",
             }}
           >
             <CartTable>
@@ -185,7 +185,7 @@ const EditCartComMinimalist = ({
               borderRadius: "24px",
               bgcolor: "#FFFFFF",
               border: "1px solid rgba(226, 218, 208, 0.6)",
-              p: 3,
+              p: { xs: 2, sm: 3 },
             }}
           >
             <Typography variant="h6" sx={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, mb: 2 }}>

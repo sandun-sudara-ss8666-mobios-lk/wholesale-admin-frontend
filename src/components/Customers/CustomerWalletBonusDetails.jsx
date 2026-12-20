@@ -112,7 +112,7 @@ function CustomerWalletBonusDetails({ control, handleSubmit ,formData}) {
 
         </Grid>
                 {/* Buttons */}
-                <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', padding: 2 }}>
+                <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', flexWrap: 'wrap', py: 2, px: { xs: 0, sm: 2 } }}>
           <Button
             variant="outlined"
             onClick={() => window.location.reload()}
