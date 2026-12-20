@@ -254,7 +254,7 @@ export default function Dashboard() {
             <OrderStatusCard title="Pending" count={orders.pendingCount} icon={Clock} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <OrderStatusCard title="Hand Over" count={orders.handOverCount} icon={CheckCircle} />
+            <OrderStatusCard title="Cash Handed Over" count={orders.handOverCount} icon={CheckCircle} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <OrderStatusCard title="Processing" count={orders.packagingCount} icon={PackageOpen} />

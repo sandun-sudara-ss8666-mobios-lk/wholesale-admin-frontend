@@ -1539,7 +1539,7 @@ function StaffOverview() {
             { status: 'PROCESSING', icon: <Boxes size={16} />, statusDesc: 'Preparing package' },
             { status: 'DISPATCHED', icon: <Truck size={16} />, statusDesc: 'With courier' },
             { status: 'DELIVERED', icon: <PackageCheck size={16} />, statusDesc: 'Delivered to customer' },
-            { status: 'HAND_OVER', icon: <CheckCircle2 size={16} />, statusDesc: 'Cash handed over' },
+            { status: 'HAND_OVER', icon: <CheckCircle2 size={16} />, statusDesc: 'Courier handed over cash' },
           ].map(({ status, icon, statusDesc }) => {
             const { label, count, color, background } = orderStatuses[status];
             const stage = {

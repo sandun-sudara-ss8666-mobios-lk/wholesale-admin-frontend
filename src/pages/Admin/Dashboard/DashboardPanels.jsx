@@ -605,7 +605,7 @@ export function Performance({ stats, result, period, setPeriod }) {
       <State result={result} empty={!stats.count && "No orders for this period."}>
         <div
           className="bd-rates"
-          title="Store health is the share of orders delivered or handed over. Growth compares equal periods."
+          title="Store health is the share of orders delivered or with COD cash handed over. Growth compares equal periods."
         >
           <Ring rate={stats.rate} title="Store Health" green />
           <div className="bd-key">

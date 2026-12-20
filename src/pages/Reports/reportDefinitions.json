@@ -30,7 +30,7 @@
       "type": "dispatch",
       "role": "main",
       "title": "Dispatch & Delivery Operations",
-      "subtitle": "Follow confirmed orders from picking through courier handover and delivery."
+      "subtitle": "Follow confirmed orders from picking through delivery and cash handover."
     },
     {
       "id": "MAIN_STORE_CASH_AND_COURIER_RECONCILIATION",

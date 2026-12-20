@@ -32,7 +32,7 @@ const labels = {
   DELIVERED: "Mark delivered",
   FAILED_TO_DELIVER: "Mark failed",
   DELIVERY_NOT_COMPLETE: "Delivery Not Complete",
-  HAND_OVER: "Hand Over",
+  HAND_OVER: "Record cash handover",
   RETURNED: "Record return",
 };
 

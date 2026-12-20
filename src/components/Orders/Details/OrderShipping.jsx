@@ -35,7 +35,7 @@ const STATUS_ACTIONS = {
   DELIVERY_NOT_COMPLETE: { label: 'Delivery not completed', icon: <ReplayOutlined /> },
   FAILED_TO_DELIVER: { label: 'Mark delivery failed', icon: <CloseOutlined /> },
   RETURNED: { label: 'Mark as returned', icon: <ReplayOutlined /> },
-  HAND_OVER: { label: 'Hand over to customer', icon: <StorefrontOutlined /> },
+  HAND_OVER: { label: 'Record cash handover', icon: <StorefrontOutlined /> },
   CANCELED: { label: 'Cancel order', icon: <CloseOutlined /> },
 };
 
