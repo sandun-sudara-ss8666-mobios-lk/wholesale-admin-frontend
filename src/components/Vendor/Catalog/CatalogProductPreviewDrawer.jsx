@@ -600,7 +600,7 @@ export default function CatalogProductPreviewDrawer({
       }
     >
       {product && (
-        <Stack spacing={2}>
+        <Stack spacing={2} useFlexGap>
           {/* Top Hero Row: Media Gallery (Left) + Core Summary & Pricing (Right) */}
           <Grid container spacing={2} alignItems="stretch">
             {/* Left: Main Media Viewport + Thumbnail / Sub Images / Video Strip */}
