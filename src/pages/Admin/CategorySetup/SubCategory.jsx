@@ -1,8 +1,9 @@
 import {useCallback, useEffect, useState} from 'react';
-import {Container} from '@mui/material';
+import {Container, Typography ,Box} from '@mui/material';
 import SetSubCategory from '../../../components/CategorySetup/SetSubCategory';
 import SubCategoryList from '../../../components/CategorySetup/SubCategoryList';
 import {apiPost} from '../../../api/apiManager';
+import {ListAltOutlined} from "@mui/icons-material";
 
 function SubCategory() {
   const [subCategories, setSubCategories] = useState([]);
@@ -36,6 +37,7 @@ function SubCategory() {
           subCategoryName: item.name,
           categoryName: item.category?.name || '',
           priority: item.priority == null ? '' : String(item.priority),
+          homeStatus: Boolean(item.homeStatus),
           banners: item.banners || [],
           categoryid: item.category?.id,
         }));
@@ -69,6 +71,12 @@ function SubCategory() {
 
   return (
     <Container sx={{ minWidth: '100%', minHeight: '100%', py: 2, px: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+        <ListAltOutlined sx={{ fontSize: 30 }} />
+        <Typography variant="h5" color="textPrimary">
+          Sub-category
+        </Typography>
+      </Box>
       <SubCategoryList
         searchTerm={searchTerm}
         setSearchTerm={(value) => { setPage(1); setSearchTerm(value); }}
@@ -80,6 +88,7 @@ function SubCategory() {
         totalPages={totalPages}
         onAdd={openAddDrawer}
         onEdit={openEditDrawer}
+        onRefresh={() => fetchSubCategories(page, searchTerm)}
       />
       <SetSubCategory
         open={drawerOpen}

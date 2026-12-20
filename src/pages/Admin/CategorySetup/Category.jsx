@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Box, CircularProgress, Container, Typography } from '@mui/material';
+import {Box, Container, Typography} from '@mui/material';
 import AddCategory from '../../../components/CategorySetup/AddCategory';
 import CategoryList from '../../../components/CategorySetup/CategoryList';
 import { apiPost } from '../../../api/apiManager';
+import {CategoryOutlined, ListAltOutlined} from "@mui/icons-material";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -38,7 +39,7 @@ function Category() {
           categoryImage: item.icon ? `${BASE_URL}/media/${item.icon}?type=category` : '',
           name: item.name,
           priority: item.priority == null ? '' : String(item.priority),
-          homeCategoryStatus: item.homeStatus ? 'Active' : 'Inactive',
+          homeStatus: Boolean(item.homeStatus),
           banners: item.banners || [],
         })));
         setTotalPages(result.lastPage || 1);
@@ -75,23 +76,24 @@ function Category() {
 
   return (
     <Container maxWidth={false} sx={{ py: 2, px: { xs: 2, md: 3 } }}>
-      {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
-          <CircularProgress />
-        </Box>
-      ) : error ? (
-        <Typography color="error" textAlign="center">{error}</Typography>
-      ) : (
-        <CategoryList
-          categories={categories}
-          page={page}
-          setPage={setPage}
-          totalPages={totalPages}
-          totalCount={totalCount}
-          onAdd={openAddDrawer}
-          onEdit={openEditDrawer}
-        />
-      )}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+        <CategoryOutlined sx={{ fontSize: 30 }} />
+        <Typography variant="h5" color="textPrimary">
+          Category
+        </Typography>
+      </Box>
+      <CategoryList
+        categories={categories}
+        loading={loading}
+        page={page}
+        setPage={setPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        onAdd={openAddDrawer}
+        onEdit={openEditDrawer}
+        onRefresh={() => fetchCategories(page)}
+      />
+      {error && !loading && categories.length === 0 && <Container><Typography color="error">{error}</Typography></Container>}
       <AddCategory
         open={drawerOpen}
         category={selectedCategory}
