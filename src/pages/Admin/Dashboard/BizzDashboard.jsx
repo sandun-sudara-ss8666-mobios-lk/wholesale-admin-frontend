@@ -3,6 +3,7 @@ import { orderStatuses } from '../../../config/orderStatuses';
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { selectUserData } from "../../../reducers/auth.reducer";
 import {
   Box,
   Container,
@@ -64,13 +65,150 @@ import {
   Sparkles,
   Calendar,
   ShieldCheck,
+  AlertTriangle, Ban, BarChart3, CirclePlus, Headset, Send, TrendingUp,
 } from "lucide-react";
 import { apiPost } from "../../../api/apiManager";
 import {
   useDashboardUserName,
   useOrderShopId,
 } from "../../../hooks/useSpecialData";
-import { useSessionCutoff, useUserId, useVendorId } from "../../../hooks/useUserData";
+import {
+  useIsMainVendor, useIsSuperAdmin, useIsVendorAdmin, useUserId, useVendorId,
+} from "../../../hooks/useUserData";
+import useDashboardData from "./useDashboardData";
+import {
+  Actions, Adoption, Categories, Insights, Invite, Metrics, Notifications, Overview,
+  Partner, Performance, Rankings, Recommendations, Support, Trend,
+} from "./DashboardPanels";
+import { compareOrders, money, number, storeUrl } from "./dashboardMetrics";
+import { dashboardNotices, insightLines, productGrowth, productsForPanels, selectionGrowth, stockSummary } from "./dashboardContent";
+import "./dashboard.css";
+
+export default function BizzDashboard() {
+  const user = useSelector(selectUserData);
+  const admin = useIsSuperAdmin();
+  const mainVendor = useIsMainVendor();
+  const vendor = useIsVendorAdmin();
+  const mode = user?.roleType === "sub-vendor" ? null :
+    admin ? "admin" : mainVendor ? "main" : vendor ? "reseller" : null;
+  const [range, setRange] = useState(30);
+  const [period, setPeriod] = useState(30);
+  const data = useDashboardData(user, mode, range, period);
+
+  if (!user) return <Skeleton height={120} />;
+  if (!mode) return <StaffOverview />;
+  if (!data.enabled) return <Alert severity="warning">No store is linked to this account. Dashboard data cannot be loaded.</Alert>;
+
+  const main = mode !== "reseller";
+  const { orders, listings, sales, today, hasShop, reports } = data;
+  const url = storeUrl(CUSTOMER_URL, user.shop?.slug);
+  const monthly = compareOrders(orders.data?.rows, today);
+  const performance = compareOrders(orders.data?.rows, today, period);
+  const products = productsForPanels(data, range, admin, main);
+  const stock = stockSummary(data, admin, range);
+  const publicStock = main && !admin && !hasShop;
+  const catalogPath = admin ? "/central-catalog/products" : hasShop ? "/catalog/browse" : undefined;
+  const salesPath = reports ? "/sales-report" : undefined;
+  const overviewPath = reports ? admin ? "/business-overview" : "/shop-overview" : undefined;
+  const totalResult = admin ? data.stats : publicStock ? data.selections : data.recent;
+  const periodHint = "Month to date vs. the same dates last month";
+  const metrics = main ? [
+    { label: "Total Products", value: number(stock.total), detail: admin ? "Master Catalogue" : publicStock ? "Public · " + range + " days" : "Visible Catalogue",
+      color: "blue", icon: Package, result: totalResult, to: catalogPath },
+    { label: admin ? "Active Products" : "In Stock", value: number(stock.active), detail: stock.share(stock.active),
+      color: "green", icon: ShoppingBag, result: admin || publicStock || !totalResult.data ? totalResult : data.out, to: catalogPath },
+    { label: "Low Stock", value: number(stock.low), detail: stock.share(stock.low), color: "amber",
+      icon: AlertTriangle, result: publicStock ? totalResult : data.low, to: catalogPath, hint: "1 to 20 units remaining" },
+    { label: "Out of Stock", value: number(stock.out), detail: stock.share(stock.out),
+      color: "red", icon: Ban, result: publicStock ? totalResult : data.out, to: catalogPath },
+  ] : [
+    { label: "Total Products Added", value: number(listings.data?.length), detail: "View Products",
+      color: "blue", icon: ShoppingBag, result: listings, to: "/catalog/my-products",
+      delta: productGrowth(data), hint: "Draft and published listings · growth from this month’s additions" },
+    { label: "Total Sales This Month", value: money(monthly.sales, orders.data?.currency),
+      detail: reports ? "View Report" : "Reports restricted", color: "green", icon: ShoppingCart,
+      result: orders, to: salesPath, delta: monthly.salesGrowth, hint: "Delivered order value · " + periodHint },
+    { label: "Total Orders This Month", value: number(monthly.count), detail: "View Orders", color: "purple",
+      icon: Package, result: orders, to: "/vendor/dropship-orders", delta: monthly.orderGrowth, hint: periodHint },
+    { label: "Your Store Performance", value: performance.rate == null ? "—" : performance.rate + "%",
+      detail: performance.count === 0 ? "No orders in period" : "View Details", color: "amber", icon: TrendingUp,
+      result: orders, to: overviewPath, delta: performance.rateChange, unit: " pp",
+      hint: "Delivery rate · last " + period + " days vs. the preceding period" },
+  ];
+  const actions = main ? [
+    ...(admin ? [
+      { label: "Add Product", icon: CirclePlus, to: "/central-catalog/products/create" },
+      { label: "Send Notification", icon: Send, to: "/notification/send-notifications" },
+    ] : hasShop ? [
+      { label: "Add Products", icon: CirclePlus, to: "/catalog/browse" },
+      { label: "My Listings", icon: Package, to: "/catalog/my-products" },
+    ] : [{ label: "Get Support", icon: Headset, to: "/support-ticket" }]),
+    ...(reports ? [{ label: "View Reports", icon: BarChart3, to: overviewPath }] : []),
+    { label: catalogPath ? "Refresh Stock" : "Refresh", icon: RefreshCw, onClick: catalogPath ? data.reloadStock : data.refresh,
+      hint: "Reload the latest available stock. Catalogue edits already sync automatically." },
+  ] : [
+    { label: "Add Products", icon: CirclePlus, to: "/catalog/browse" },
+    { label: "View Orders", icon: ShoppingCart, to: "/vendor/dropship-orders" },
+    { label: "Check Stock", icon: Package, to: "/catalog/my-products" },
+    { label: "Get Support", icon: Headset, to: "/support-ticket" },
+  ];
+  const rankingResult = admin ? data.popular : main ? data.selections : sales;
+  const rankingCaption = admin ? "By stores · all time" : main ? "Public listings · " + range + " days" : "Net sales · " + range + " days";
+  const trend = <Trend {...{ data, range, main }} onRange={setRange} trending={products.trending} />;
+  const rankings = <Rankings items={main ? products.popular : products.selling} result={rankingResult}
+    caption={rankingCaption} currency={main ? undefined : sales.data?.currency || "LKR"} to={main ? undefined : salesPath} />;
+  const notices = <Notifications main={main} {...dashboardNotices(data, admin, main, stock)} />;
+  const categories = <Categories products={products.categories} main={main}
+    caption={admin ? "Top 20 · share of selections" : main ? "All public listings" : rankingCaption}
+    result={main && !admin ? data.publicCategories : rankingResult} to={admin && reports ? "/dropshipper-performance" : undefined} />;
+
+  return (
+    <Container maxWidth="xl" className="bd-dashboard" key={[mode, user.id, user.shop?.id].join("-")}>
+      <div className="bd-toolbar">
+        <h1>{main ? "Super Vendor Dashboard" : user.shop?.name || "Reseller Dashboard"}</h1>
+        {!main && url && <a href={url} target="_blank" rel="noreferrer">Visit Store <ExternalLink size={13} /></a>}
+        <Tooltip title="Refresh dashboard">
+          <IconButton size="small" aria-label="Refresh dashboard" aria-busy={data.refreshing} onClick={data.refresh}>
+            <RefreshCw size={16} />
+          </IconButton>
+        </Tooltip>
+      </div>
+      {main && !admin && <Alert severity="info">
+        {hasShop ? "Stock and sales reflect your accessible catalogue and shop. " : "Stock covers distinct products listed publicly in the selected period. Sales require a linked shop. "}
+        Selections include public listings only. Master catalogue controls require Super Admin access.
+      </Alert>}
+      {!reports && (admin || hasShop) && <Alert severity="info">This account does not have reporting access.</Alert>}
+      {data.categories.error && <Alert severity="warning">Some category names could not be loaded.</Alert>}
+      {data.selections.error && !main && <Alert severity="warning">Product growth could not be loaded.</Alert>}
+      <Metrics items={metrics} />
+      {main ? <>
+        <div className="bd-row bd-main-top">
+          {trend}
+          <Adoption result={data.adoption} admin={admin} selections={data.stats.data?.adoptions} growth={selectionGrowth(data)} />
+        </div>
+        <div className="bd-row bd-main-middle">{notices}{categories}{rankings}</div>
+        <div className="bd-row bd-main-bottom">
+          <Insights lines={insightLines(data, products.trending[0], admin, stock, range)} loading={data.selections.loading} />
+          <Actions items={actions} />
+          <Partner to={admin ? "/vendors/add-new-vendors" : catalogPath || "/settings/shop-information"} />
+        </div>
+      </> : <>
+        <div className="bd-row bd-store-top">{trend}{rankings}{notices}</div>
+        <div className="bd-row bd-store-middle">
+          <Performance stats={performance} result={orders} period={period} setPeriod={setPeriod} />
+          <Overview result={data.counts} />
+          {categories}
+          <Invite url={url} />
+        </div>
+        <div className="bd-row bd-store-bottom">
+          <Recommendations items={products.recommended} result={data.recommendations} shopId={Number(user.shop.id)} refresh={data.refresh} />
+          <Actions items={actions} />
+          <Support />
+        </div>
+      </>}
+    </Container>
+  );
+}
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const CUSTOMER_URL = import.meta.env.VITE_CUSTOMER_URL;
@@ -116,16 +254,15 @@ const getCustomerInitials = (name) => {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-export default function BizzDashboard() {
+// Existing view for sub-admins and sub-vendors.
+function StaffOverview() {
   const theme = useTheme();
   const navigate = useNavigate();
   const userName = useDashboardUserName();
   const shopId = useOrderShopId();
   const userId = useUserId();
   const vendorId = useVendorId();
-  const { firstLogin } = useSessionCutoff();
-
-  const authUser = useSelector((state) => state.auth?.userData);
+  const authUser = useSelector(selectUserData);
   const shopDetails = authUser?.shop;
 
   // Primary data states
@@ -153,7 +290,12 @@ export default function BizzDashboard() {
 
   // Fetch core count and top statistics
   const fetchDashboardStats = useCallback(
-    async (isManualRefresh = false) => {
+    async (isManualRefresh = false, signal = undefined) => {
+      if (authUser?.role === "vendor" && !shopId) {
+        setFetchError("Your store is not available, so dashboard data cannot be scoped.");
+        setLoading(false);
+        return;
+      }
       if (shopId === null && userId === null) return;
 
       if (isManualRefresh) {
@@ -166,10 +308,12 @@ export default function BizzDashboard() {
       try {
         const [countRes, statsRes] = await Promise.all([
           apiPost({
+            signal,
             path: "/dashboard/count",
             requestBody: { shop_id: shopId },
           }),
           apiPost({
+            signal,
             path: "/dashboard/statistics",
             requestBody: { shop_id: shopId },
           }),
@@ -182,23 +326,27 @@ export default function BizzDashboard() {
           setTopSectionData(statsRes.data.data);
         }
       } catch (err) {
+        if (signal?.aborted) return;
         console.error("Dashboard core fetch error:", err);
         setFetchError("Unable to load dashboard metrics. Please try again.");
       } finally {
-        setLoading(false);
-        setIsRefreshing(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+          setIsRefreshing(false);
+        }
       }
     },
-    [shopId, userId]
+    [authUser?.role, shopId, userId]
   );
 
   // Fetch chart data based on active timeRange
-  const fetchCharts = useCallback(async () => {
-    if (shopId === null) return;
+  const fetchCharts = useCallback(async (signal = undefined) => {
+    if (shopId == null) return;
     setChartLoading(true);
     try {
       const [orderRes, earnRes] = await Promise.all([
         apiPost({
+          signal,
           path: "/dashboard/chart/orders",
           requestBody: {
             type: timeRange.toUpperCase(),
@@ -206,6 +354,7 @@ export default function BizzDashboard() {
           },
         }),
         apiPost({
+          signal,
           path: "/dashboard/chart/earnings",
           requestBody: {
             type: timeRange.toUpperCase(),
@@ -238,18 +387,20 @@ export default function BizzDashboard() {
         setEarningChartData(formattedEarnings);
       }
     } catch (err) {
+      if (signal?.aborted) return;
       console.error("Chart data fetch error:", err);
     } finally {
-      setChartLoading(false);
+      if (!signal?.aborted) setChartLoading(false);
     }
   }, [shopId, timeRange]);
 
   // Fetch recent orders for quick operational view
-  const fetchRecentOrders = useCallback(async () => {
-    if (shopId === null || vendorId === null) return;
+  const fetchRecentOrders = useCallback(async (signal = undefined) => {
+    if (shopId == null || vendorId == null) return;
     setRecentOrdersLoading(true);
     try {
       const response = await apiPost({
+        signal,
         path: "/order/list",
         requestBody: {
           limit: 6,
@@ -279,19 +430,20 @@ export default function BizzDashboard() {
         setRecentOrders(mapped);
       }
     } catch (err) {
-      console.warn("Recent orders fetch notice:", err);
+      if (!signal?.aborted) console.warn("Recent orders fetch notice:", err);
     } finally {
-      setRecentOrdersLoading(false);
+      if (!signal?.aborted) setRecentOrdersLoading(false);
     }
   }, [shopId, vendorId]);
 
   // Fetch pending refunds & low stock alerts
-  const fetchAuxiliaryAlerts = useCallback(async () => {
+  const fetchAuxiliaryAlerts = useCallback(async (signal = undefined) => {
     if (!userId) return;
 
     // Check pending refunds
     try {
       const refundRes = await apiPost({
+        signal,
         path: "/refund-request/list",
         requestBody: {
           status: "PENDING",
@@ -304,12 +456,14 @@ export default function BizzDashboard() {
         setPendingRefundsCount(refundRes.data.data.data.length);
       }
     } catch (err) {
+      if (signal?.aborted) return;
       console.warn("Refund alert fetch notice:", err);
     }
 
     // Check low stock products (<= 5)
     try {
       const productsRes = await apiPost({
+        signal,
         path: "/products/list",
         requestBody: {
           page: "1",
@@ -326,20 +480,24 @@ export default function BizzDashboard() {
         setLowStockProducts(low);
       }
     } catch (err) {
-      console.warn("Product stock fetch notice:", err);
+      if (!signal?.aborted) console.warn("Product stock fetch notice:", err);
     }
   }, [userId]);
 
   // Initial load
   useEffect(() => {
-    fetchDashboardStats();
-    fetchRecentOrders();
-    fetchAuxiliaryAlerts();
+    const controller = new AbortController();
+    fetchDashboardStats(false, controller.signal);
+    fetchRecentOrders(controller.signal);
+    fetchAuxiliaryAlerts(controller.signal);
+    return () => controller.abort();
   }, [fetchDashboardStats, fetchRecentOrders, fetchAuxiliaryAlerts]);
 
   // Chart load on range changes
   useEffect(() => {
-    fetchCharts();
+    const controller = new AbortController();
+    fetchCharts(controller.signal);
+    return () => controller.abort();
   }, [fetchCharts]);
 
   // Aggregate sales calculations from earnings data
@@ -495,11 +653,6 @@ export default function BizzDashboard() {
 
   return (
     <Container maxWidth="xl" sx={{ pt: 3, pb: 6, px: { xs: 2, sm: 3 } }}>
-      {authUser?.role === "vendor" && authUser.roleType !== "sub-vendor" && (
-        <Button sx={{ mb: 2 }} onClick={() => navigate(firstLogin ? "/catalog/browse" : "/catalog/browse?new=true")}>
-          {firstLogin ? "Browse the wholesale catalog" : "View catalog products added since your last login"}
-        </Button>
-      )}
       {/* 1. PROFESSIONAL E-COMMERCE HERO HEADER */}
       <Paper
         elevation={0}

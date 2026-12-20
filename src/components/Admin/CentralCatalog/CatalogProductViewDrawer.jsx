@@ -243,8 +243,8 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
       Array.isArray(activeProduct?.specifications) && activeProduct.specifications.length > 0
         ? activeProduct.specifications
         : Array.isArray(rawDetails.specifications)
-        ? rawDetails.specifications
-        : [];
+          ? rawDetails.specifications
+          : [];
 
     return rawSpecs
       .map((spec) => ({
@@ -358,7 +358,7 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
               }}
             >
               <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                Wholesale Supply Cost
+                Drop Ship Price
               </Typography>
               <Typography variant="h6" fontWeight={800} color="#0284C7" sx={{ mt: 0.5 }}>
                 {formatLKR(wholesale)}
@@ -379,7 +379,14 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
               }}
             >
               <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                Suggested Retail (MSRP)
+                Market Price{" "}
+                <Typography
+                  fontSize="12px"
+                  fontWeight={550}
+                  textTransform="none"
+                >
+                  (Decide your own selling price)
+                </Typography>
               </Typography>
               <Typography variant="h6" fontWeight={800} color="#0F172A" sx={{ mt: 0.5 }}>
                 {formatLKR(msrp)}
