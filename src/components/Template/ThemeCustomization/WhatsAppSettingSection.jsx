@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import { memo, useMemo, useState, useEffect } from "react";
+import { memo, useState, useEffect } from "react";
+import { settingsHeaderSx, settingsSectionSx } from "./settingsStyles.js";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import {
@@ -45,10 +46,10 @@ const WhatsAppSettingSkeleton = () => (
     <Grid item xs={12}>
       <Skeleton variant="rounded" height={80} sx={{ mb: 2 }} />
     </Grid>
-    <Grid item xs={12} sm={6}>
+    <Grid item xs={12}>
       <Skeleton variant="rounded" height={140} />
     </Grid>
-    <Grid item xs={12} sm={6}>
+    <Grid item xs={12}>
       <Skeleton variant="rounded" height={140} />
     </Grid>
   </Grid>
@@ -61,6 +62,7 @@ const PlacementMockup = memo(({ position, isSelected, theme }) => {
     <Box
       sx={{
         width: 54,
+        flexShrink: 0,
         height: 38,
         borderRadius: 1.5,
         border: 1.5,
@@ -182,20 +184,6 @@ const WhatsAppSettingSection = ({
     whatsAppFloatingSettings?.display_on_products ?? true
   );
 
-  const containerSx = useMemo(
-    () => ({
-      border: 1,
-      borderColor: theme.palette.primary.main,
-      borderRadius: "10px",
-      p: 3,
-      height: "100%",
-      minHeight: "300px",
-      display: "flex",
-      flexDirection: "column",
-    }),
-    [theme.palette.primary.main]
-  );
-
   const handleActiveToggle = (event) => {
     const checked = event.target.checked;
     onWhatsAppSettingChange?.("is_active", checked);
@@ -234,15 +222,9 @@ const WhatsAppSettingSection = ({
   ];
 
   return (
-    <Box sx={containerSx}>
+    <Box sx={settingsSectionSx}>
       {/* Header Row */}
-      <Box
-        display="flex"
-        flexDirection="row"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-      >
+      <Box sx={settingsHeaderSx}>
         <Box display="flex" alignItems="center" gap={1.2}>
           <Box
             sx={{
@@ -250,6 +232,7 @@ const WhatsAppSettingSection = ({
               alignItems: "center",
               justifyContent: "center",
               width: 34,
+              flexShrink: 0,
               height: 34,
               borderRadius: "50%",
               backgroundColor: alpha(WHATSAPP_GREEN, 0.15),
@@ -259,7 +242,7 @@ const WhatsAppSettingSection = ({
             <WhatsAppIcon sx={{ fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+            <Typography variant="h6" fontWeight={700}>
               WhatsApp Floating Icon Settings
             </Typography>
           </Box>
@@ -275,6 +258,7 @@ const WhatsAppSettingSection = ({
           <FormControlLabel
             control={
               <Switch
+                inputProps={{ "aria-label": "Enable WhatsApp" }}
                 checked={isActive}
                 onChange={handleActiveToggle}
                 color="primary"
@@ -300,7 +284,7 @@ const WhatsAppSettingSection = ({
             <Card
               elevation={0}
               sx={{
-                p: 2,
+                p: { xs: 1.25, sm: 2 },
                 borderRadius: 2,
                 border: 1,
                 borderColor: theme.palette.divider,
@@ -309,12 +293,13 @@ const WhatsAppSettingSection = ({
             >
               <Box
                 display="flex"
-                alignItems={{ xs: "flex-start", sm: "center" }}
+                alignItems={{ xs: "stretch", sm: "center" }}
+                flexWrap="wrap"
                 justifyContent="space-between"
                 flexDirection={{ xs: "column", sm: "row" }}
                 gap={1.5}
               >
-                <Box display="flex" alignItems="center" gap={1.5}>
+                <Box display="flex" alignItems="center" gap={1.5} minWidth={0}>
                   <Box
                     sx={{
                       p: 1,
@@ -337,6 +322,7 @@ const WhatsAppSettingSection = ({
                       sx={{
                         fontWeight: 700,
                         fontSize: "0.95rem",
+                        overflowWrap: "anywhere",
                         color: resolvedPhoneNumber ? "text.primary" : "text.secondary",
                       }}
                     >
@@ -371,7 +357,14 @@ const WhatsAppSettingSection = ({
               {!resolvedPhoneNumber && !fetchingVendorNumber && (
                 <Alert
                   severity="warning"
-                  sx={{ mt: 1.5, py: 0.5, alignItems: "center" }}
+                  sx={{
+                    mt: 1.5,
+                    py: 0.5,
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    "& .MuiAlert-message": { flex: "1 1 150px" },
+                    "& .MuiAlert-action": { p: 0, mr: 0 },
+                  }}
                   action={
                     <Button
                       color="inherit"
@@ -391,7 +384,7 @@ const WhatsAppSettingSection = ({
             {/* ROW 2: Position & Product-wise Inquiry Settings */}
             <Grid container spacing={2.5}>
               {/* Position Selection */}
-              <Grid item xs={12} md={7}>
+              <Grid item xs={12}>
                 <Typography
                   variant="caption"
                   sx={{
@@ -413,7 +406,7 @@ const WhatsAppSettingSection = ({
                   {positionOptions.map((opt) => {
                     const isSelected = selectedPosition === opt.position;
                     return (
-                      <Grid item xs={12} sm={6} key={opt.position}>
+                      <Grid item xs={12} key={opt.position}>
                         <Card
                           elevation={0}
                           sx={{
@@ -439,7 +432,7 @@ const WhatsAppSettingSection = ({
                             onClick={() => handlePositionSelect(opt.position)}
                             sx={{
                               height: "100%",
-                              p: 2,
+                              p: { xs: 1.25, sm: 2 },
                               display: "flex",
                               flexDirection: "column",
                               alignItems: "flex-start",
@@ -453,7 +446,7 @@ const WhatsAppSettingSection = ({
                               width="100%"
                               mb={1.2}
                             >
-                              <Box display="flex" alignItems="center" gap={1.2}>
+                              <Box display="flex" alignItems="center" gap={1} minWidth={0}>
                                 <PlacementMockup
                                   position={opt.position}
                                   isSelected={isSelected}
@@ -538,7 +531,7 @@ const WhatsAppSettingSection = ({
                         ? alpha(WHATSAPP_GREEN, 0.4)
                         : theme.palette.divider,
                       borderRadius: 2,
-                      p: 2,
+                      p: { xs: 1.25, sm: 2 },
                       backgroundColor: displayOnProducts
                         ? alpha(WHATSAPP_GREEN, 0.03)
                         : "background.paper",
@@ -550,10 +543,11 @@ const WhatsAppSettingSection = ({
                       alignItems="center"
                       justifyContent="space-between"
                     >
-                      <Box display="flex" alignItems="center" gap={1.2}>
+                      <Box display="flex" alignItems="center" gap={1.2} minWidth={0}>
                         <Box
                           sx={{
                             width: 32,
+                            flexShrink: 0,
                             height: 32,
                             borderRadius: 1.5,
                             backgroundColor: displayOnProducts
@@ -582,6 +576,7 @@ const WhatsAppSettingSection = ({
                       <FormControlLabel
                         control={
                           <Switch
+                            inputProps={{ "aria-label": "Include product details" }}
                             checked={displayOnProducts}
                             onChange={handleProductToggle}
                             color="success"
@@ -596,7 +591,7 @@ const WhatsAppSettingSection = ({
               </Grid>
 
               {/* Live Mini Preview Box */}
-              <Grid item xs={12} md={5}>
+              <Grid item xs={12}>
                 <Typography
                   variant="caption"
                   sx={{
@@ -621,7 +616,6 @@ const WhatsAppSettingSection = ({
                     borderColor: theme.palette.divider,
                     borderRadius: 2,
                     p: 2,
-                    height: "calc(100% - 32px)",
                     minHeight: 240,
                     display: "flex",
                     flexDirection: "column",
@@ -637,6 +631,8 @@ const WhatsAppSettingSection = ({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
+                      gap: 1,
+                      flexWrap: "wrap",
                       pb: 1.5,
                       borderBottom: 1,
                       borderColor: theme.palette.divider,
@@ -691,7 +687,7 @@ const WhatsAppSettingSection = ({
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              p: 3,
+              p: 2,
               borderRadius: 2,
               backgroundColor: alpha(theme.palette.grey[500], 0.05),
               border: `1px dashed ${theme.palette.divider}`,

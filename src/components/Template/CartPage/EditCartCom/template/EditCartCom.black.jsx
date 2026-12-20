@@ -12,7 +12,6 @@ import {
     RadioGroup,
     Stack,
     Switch,
-    Table,
     TableBody,
     TableCell,
     TableContainer,
@@ -20,6 +19,7 @@ import {
     TableRow,
     Typography,
 } from "@mui/material";
+import CartTable from "../CartTable.jsx";
 import {alpha} from "@mui/material/styles";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import {Truck} from "lucide-react";
@@ -214,7 +214,7 @@ const EditCartComBlack = ({
                             },
                         }}
                     >
-                        <Table>
+                        <CartTable>
                             <TableHead>
                                 <TableRow>
                                     <TableCell width="50px"/>
@@ -240,7 +240,7 @@ const EditCartComBlack = ({
                                                 }}
                                             />
                                         </TableCell>
-                                        <TableCell sx={{display: "flex", alignItems: "center"}}>
+                                        <TableCell data-product="" sx={{display: "flex", alignItems: "center"}}>
                                             {tempPageSettings?.isShowProductImage && (
                                                 <Box
                                                     component="img"
@@ -265,17 +265,17 @@ const EditCartComBlack = ({
                                                 </Typography>
                                             </Box>
                                         </TableCell>
-                                        <TableCell align="center">
+                                        <TableCell data-label="Price" align="center">
                                             <Typography>RS {product.price}</Typography>
                                         </TableCell>
-                                        <TableCell align="center">
+                                        <TableCell data-label="Quantity" align="center">
                                             <Typography>{product.quantity}</Typography>
                                         </TableCell>
-                                        <TableCell align="center">
+                                        <TableCell data-label="Total" align="center">
                                             <Typography>RS {product.price * product.quantity}</Typography>
                                         </TableCell>
                                         {tempPageSettings?.isShowDeleteButtonEachRow && (
-                                            <TableCell align="center">
+                                            <TableCell data-action="" align="center">
                                                 <Button size="small" sx={{minWidth: 0}}>
                                                     <DeleteOutlinedIcon fontSize="small" sx={{color: accentColor}}/>
                                                 </Button>
@@ -284,7 +284,7 @@ const EditCartComBlack = ({
                                     </TableRow>
                                 ))}
                             </TableBody>
-                        </Table>
+                        </CartTable>
                     </TableContainer>
                 </Grid>
 

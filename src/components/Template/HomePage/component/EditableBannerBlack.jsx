@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { forwardRef, useContext, useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { StorefrontDeviceContext } from "../../ThemeCustomization/StorefrontDeviceContext.js";
 import PropTypes from "prop-types";
 import {
   alpha,
@@ -118,7 +119,9 @@ const EditableBannerBlack = forwardRef(function EditableBannerBlack(
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [previewDevice, setPreviewDevice] = useState("desktop");
-  const [previewView, setPreviewView] = useState("desktop");
+  const storefrontDevice = useContext(StorefrontDeviceContext);
+  const [localView, setPreviewView] = useState("desktop");
+  const previewView = storefrontDevice ?? localView;
   const activeDeviceKey = isEditMode
     ? previewDevice
     : previewView === "all"
@@ -302,7 +305,7 @@ const EditableBannerBlack = forwardRef(function EditableBannerBlack(
 
   return (
     <Box sx={{ width: "100%", position: "relative", my: { xs: 1, md: 1.5 } }}>
-      {!isEditMode && (
+      {!storefrontDevice && !isEditMode && (
         <BannerDisplayPreviewBar
           darkMode
           value={previewView}
@@ -744,7 +747,7 @@ const EditableBannerBlack = forwardRef(function EditableBannerBlack(
             transition: "max-width 0.25s ease",
           }}
         >
-          {!isEditMode && activeDeviceKey !== "desktop" && (
+          {!storefrontDevice && !isEditMode && activeDeviceKey !== "desktop" && (
             <Box
               sx={{
                 display: "flex",

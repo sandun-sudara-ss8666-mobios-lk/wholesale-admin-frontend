@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { StorefrontDeviceContext } from "../../ThemeCustomization/StorefrontDeviceContext.js";
 import PropTypes from "prop-types";
 import { Alert, Box, Button, FormControl, FormControlLabel, InputLabel, MenuItem, Paper, Select, Switch, TextField, Typography } from "@mui/material";
 import TemplateService from "../../../../service/TemplateService.js";
@@ -86,7 +87,9 @@ const EditableBanner = forwardRef(function EditableBanner(
   const fetchVersion = useRef(0);
   const [activeBanner, setActiveBanner] = useState(0);
   const [previewDevice, setPreviewDevice] = useState("desktop");
-  const [previewView, setPreviewView] = useState("desktop");
+  const storefrontDevice = useContext(StorefrontDeviceContext);
+  const [localView, setPreviewView] = useState("desktop");
+  const previewView = storefrontDevice ?? localView;
   const [tempBannerData, setTempBannerData] = useState(() => ({
     ...createDefaultBannerEditorData(),
     autoPlay: bannerData?.autoPlay ?? true,
@@ -415,12 +418,14 @@ const EditableBanner = forwardRef(function EditableBanner(
 
   return (
     <Box sx={{ width: "100%", p: 0, m: 0 }}>
-      <BannerDisplayPreviewBar
-        value={previewView}
-        onChange={setPreviewView}
-        responsiveHeight={resolvedResponsiveHeight}
-        sx={{ mb: 1.5 }}
-      />
+      {!storefrontDevice && (
+        <BannerDisplayPreviewBar
+          value={previewView}
+          onChange={setPreviewView}
+          responsiveHeight={resolvedResponsiveHeight}
+          sx={{ mb: 1.5 }}
+        />
+      )}
 
       {previewView === "all" ? (
         <BannerAllSizesPreview
@@ -448,7 +453,7 @@ const EditableBanner = forwardRef(function EditableBanner(
             transition: "max-width 0.25s ease",
           }}
         >
-          {focusedPreviewDevice !== "desktop" && (
+          {!storefrontDevice && focusedPreviewDevice !== "desktop" && (
             <Box
               sx={{
                 display: "flex",

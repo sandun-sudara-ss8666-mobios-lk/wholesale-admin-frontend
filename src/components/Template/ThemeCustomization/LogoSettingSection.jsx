@@ -3,7 +3,6 @@ import PropTypes from "prop-types";
 import {
     Box,
     Button,
-    ButtonGroup,
     Fade,
     IconButton,
     InputAdornment,
@@ -12,6 +11,7 @@ import {
     TextField,
     Tooltip,
     Typography,
+    useMediaQuery,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import AddPhotoAlternateOutlined from "@mui/icons-material/AddPhotoAlternateOutlined";
@@ -19,6 +19,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import RoundedCornerIcon from "@mui/icons-material/RoundedCorner";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ImageService from "../../../service/ImageService.js";
+import { settingsSectionSx, settingsHeaderSx } from "./settingsStyles.js";
 
 const LOGO_IMAGE_INPUT_ID = "logo-image-input";
 const MAX_RADIUS = 70; // 70px corresponds to a circle on a 140px square preview
@@ -71,6 +72,7 @@ EmptyLogoBox.propTypes = {
 };
 
 const LogoPreview = memo(({ logoSettings, hovered, theme, onDelete, radius }) => {
+    const touchScreen = useMediaQuery("(hover: none)");
     const logoData = logoSettings?.logo;
     const imageSrc = logoData?.file
         ? logoData.url
@@ -95,8 +97,9 @@ const LogoPreview = memo(({ logoSettings, hovered, theme, onDelete, radius }) =>
                 }}
             />
 
-            <Fade in={hovered}>
+            <Fade in={hovered || touchScreen}>
                 <IconButton
+                    aria-label="Remove logo"
                     size="small"
                     sx={{
                         position: "absolute",
@@ -148,21 +151,6 @@ const LogoSettingSection = ({
     );
 
     const safeRadius = Math.max(0, Math.min(MAX_RADIUS, isNaN(currentRadius) ? 8 : currentRadius));
-
-    const containerSx = useMemo(
-        () => ({
-            border: 1,
-            borderColor: theme.palette.primary.main,
-            borderRadius: "10px",
-            p: 3,
-            height: "100%",
-            minHeight: "300px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 2.5,
-        }),
-        [theme.palette.primary.main]
-    );
 
     const logoBoxSx = useMemo(
         () => ({
@@ -241,16 +229,10 @@ const LogoSettingSection = ({
     const hasLogo = Boolean(logoSettings?.logo?.url);
 
     return (
-        <Box sx={containerSx}>
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-            >
-                <Typography variant="h6" fontWeight={700}>
-                    Logo Settings
-                </Typography>
-            </Box>
+        <Box sx={{ ...settingsSectionSx, display: "flex", flexDirection: "column", gap: 2 }}>
+            <Typography variant="h6" fontWeight={700}>
+                Logo Settings
+            </Typography>
 
             {loading ? (
                 <LogoSettingSkeleton />
@@ -303,20 +285,13 @@ const LogoSettingSection = ({
                     {/* Logo Radius Section */}
                     <Box
                         sx={{
-                            p: 2,
+                            p: { xs: 1.25, sm: 2 },
                             borderRadius: 2,
                             bgcolor: alpha(theme.palette.primary.main, 0.04),
                             border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
                         }}
                     >
-                        <Box
-                            sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                mb: 1.5,
-                            }}
-                        >
+                        <Box sx={settingsHeaderSx}>
                             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                                 <RoundedCornerIcon
                                     fontSize="small"
@@ -333,7 +308,7 @@ const LogoSettingSection = ({
                                     size="small"
                                     value={safeRadius}
                                     onChange={(e) => handleRadiusChange(e.target.value)}
-                                    inputProps={{ min: 0, max: MAX_RADIUS }}
+                                    inputProps={{ min: 0, max: MAX_RADIUS, "aria-label": "Logo corner radius" }}
                                     InputProps={{
                                         endAdornment: (
                                             <InputAdornment position="end">
@@ -344,7 +319,7 @@ const LogoSettingSection = ({
                                         ),
                                     }}
                                     sx={{
-                                        width: 120,
+                                        width: 96,
                                         "& .MuiOutlinedInput-root": {
                                             height: 32,
                                             fontSize: "0.85rem",
@@ -369,14 +344,17 @@ const LogoSettingSection = ({
                             </Box>
                         </Box>
 
-                        {/* Presets Button Group */}
-                        <ButtonGroup
-                            size="small"
-                            variant="outlined"
-                            fullWidth
+                        <Box
+                            role="group"
+                            aria-label="Corner radius presets"
                             sx={{
+                                display: "grid",
+                                gridTemplateColumns: { xs: "repeat(3, minmax(0, 1fr))", sm: "repeat(5, minmax(0, 1fr))" },
+                                gap: 0.75,
                                 mb: 2,
                                 "& .MuiButton-root": {
+                                    minWidth: 0,
+                                    px: 0.5,
                                     textTransform: "none",
                                     fontSize: "0.78rem",
                                     fontWeight: 600,
@@ -393,6 +371,8 @@ const LogoSettingSection = ({
                                 return (
                                     <Button
                                         key={preset.label}
+                                        variant="outlined"
+                                        aria-pressed={isSelected}
                                         onClick={() => handleRadiusChange(preset.value)}
                                         sx={{
                                             bgcolor: isSelected
@@ -412,11 +392,12 @@ const LogoSettingSection = ({
                                     </Button>
                                 );
                             })}
-                        </ButtonGroup>
+                        </Box>
 
                         {/* Slider */}
-                        <Box sx={{ px: 1 }}>
+                        <Box sx={{ px: 2 }}>
                             <Slider
+                                aria-label="Logo corner radius"
                                 value={safeRadius}
                                 min={0}
                                 max={MAX_RADIUS}

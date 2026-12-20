@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { StorefrontDeviceContext } from "../ThemeCustomization/StorefrontDeviceContext.js";
 import PropTypes from "prop-types";
 import {
     Box,
@@ -57,7 +58,9 @@ export const PromotionPopupManager = ({
     const [currentTab, setCurrentTab] = useState(0);
 
     // Live preview states
-    const [previewDevice, setPreviewDevice] = useState("desktop"); // "desktop" | "mobile"
+    const storefrontDevice = useContext(StorefrontDeviceContext);
+    const [localDevice, setPreviewDevice] = useState("desktop");
+    const previewDevice = storefrontDevice ?? localDevice;
     const [previewMode, setPreviewMode] = useState("modal"); // "modal" | "floating"
     const [modalOpenInPreview, setModalOpenInPreview] = useState(true);
 
@@ -170,7 +173,7 @@ export const PromotionPopupManager = ({
     };
 
     return (
-        <Box sx={{ width: "100%", height: "100%", p: { xs: 1, md: 2 } }}>
+        <Box sx={{ width: "100%", height: "100%", p: storefrontDevice ? 0 : { xs: 1, md: 2 } }}>
             {/* Header / Actions Bar: Displayed only in Edit Mode */}
             {isEditMode && (
                 <Paper
@@ -671,7 +674,7 @@ export const PromotionPopupManager = ({
                             display: "flex",
                             flexDirection: "column",
                             height: "100%",
-                            minHeight: isEditMode ? 640 : "calc(100vh - 140px)",
+                            minHeight: storefrontDevice ? "100vh" : isEditMode ? 640 : "calc(100vh - 140px)",
                         }}
                     >
                         {/* Live Preview Toolbar */}
@@ -688,7 +691,7 @@ export const PromotionPopupManager = ({
                                 gap: 1,
                             }}
                         >
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                            <Box sx={{ display: storefrontDevice ? "none" : "flex", alignItems: "center", gap: 1.5 }}>
                                 <Typography variant="subtitle2" fontWeight={700} color="#212121">
                                     Interactive Live Preview
                                 </Typography>
@@ -731,27 +734,29 @@ export const PromotionPopupManager = ({
                                     Floating Icon
                                 </Button>
 
-                                <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
-
-                                {/* Device Selector */}
-                                <Tooltip title="Desktop View">
-                                    <IconButton
-                                        size="small"
-                                        onClick={() => setPreviewDevice("desktop")}
-                                        color={previewDevice === "desktop" ? "primary" : "default"}
-                                    >
-                                        <DesktopWindows fontSize="small" />
-                                    </IconButton>
-                                </Tooltip>
-                                <Tooltip title="Mobile View">
-                                    <IconButton
-                                        size="small"
-                                        onClick={() => setPreviewDevice("mobile")}
-                                        color={previewDevice === "mobile" ? "primary" : "default"}
-                                    >
-                                        <PhoneIphone fontSize="small" />
-                                    </IconButton>
-                                </Tooltip>
+                                {!storefrontDevice && (
+                                    <>
+                                        <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
+                                        <Tooltip title="Desktop View">
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => setPreviewDevice("desktop")}
+                                                color={previewDevice === "desktop" ? "primary" : "default"}
+                                            >
+                                                <DesktopWindows fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <Tooltip title="Mobile View">
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => setPreviewDevice("mobile")}
+                                                color={previewDevice === "mobile" ? "primary" : "default"}
+                                            >
+                                                <PhoneIphone fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </>
+                                )}
                             </Stack>
                         </Box>
 
@@ -759,7 +764,7 @@ export const PromotionPopupManager = ({
                         <Box
                             sx={{
                                 flex: 1,
-                                p: { xs: 2, md: 4 },
+                                p: storefrontDevice ? 0 : { xs: 2, md: 4 },
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -787,6 +792,15 @@ export const PromotionPopupManager = ({
                                     overflow: "hidden",
                                     display: "flex",
                                     flexDirection: "column",
+                                    ...(storefrontDevice && {
+                                        width: "100%",
+                                        maxWidth: "100%",
+                                        height: "auto",
+                                        minHeight: "calc(100vh - 56px)",
+                                        maxHeight: "none",
+                                        border: 0,
+                                        borderRadius: 0,
+                                    }),
                                 }}
                             >
                                 {/* Mock Storefront Header Bar */}

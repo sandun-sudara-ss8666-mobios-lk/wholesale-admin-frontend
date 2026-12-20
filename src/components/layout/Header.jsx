@@ -331,6 +331,7 @@ export const Header = ({ onSidebarToggle }) => {
           <IconButton
             edge="end"
             onClick={handleProfileMenuOpen}
+            aria-label={`Account menu for ${userName}`}
             color="inherit"
             sx={{
               "&:focus": {
@@ -339,17 +340,20 @@ export const Header = ({ onSidebarToggle }) => {
               borderRadius: 10,
             }}
           >
-            <ArrowDropDown sx={{ mr: 0.5 }} />
+            <ArrowDropDown sx={{ mr: 0.5, display: { xs: "none", sm: "block" } }} />
             <Box
               sx={{
-                display: "flex",
+                display: { xs: "none", sm: "flex" },
+                maxWidth: "32vw",
                 flexDirection: "column",
                 alignItems: "flex-end",
                 mr: { xs: 0, sm: 1 },
               }}
             >
               <Typography
+                noWrap
                 sx={{
+                  maxWidth: "100%",
                   fontWeight: theme.typography.h2.fontWeight,
                   fontSize: theme.typography.subtitle1.fontSize,
                 }}

@@ -34,6 +34,8 @@ const MODE_META = {
 export default function ReusableDrawer({
   open,
   onClose,
+  anchor = "right",
+  variant = "temporary",
   mode = "view",
   title,
   subtitle,
@@ -161,7 +163,8 @@ export default function ReusableDrawer({
 
   return (
     <Drawer
-      anchor="right"
+      anchor={anchor}
+      variant={variant}
       open={open}
       onClose={handleClose}
       keepMounted={keepMounted}
@@ -314,6 +317,8 @@ export default function ReusableDrawer({
 ReusableDrawer.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
+  anchor: PropTypes.oneOf(["left", "right", "top", "bottom"]),
+  variant: PropTypes.oneOf(["permanent", "persistent", "temporary"]),
   mode: PropTypes.oneOf(["view", "edit", "add"]),
   title: PropTypes.node,
   subtitle: PropTypes.node,

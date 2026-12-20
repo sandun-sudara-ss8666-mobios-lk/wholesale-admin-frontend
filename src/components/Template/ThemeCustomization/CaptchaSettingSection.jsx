@@ -1,4 +1,6 @@
-import React, { memo, useMemo, useState } from "react";
+import { useState } from "react";
+import PropTypes from "prop-types";
+import { settingsHeaderSx, settingsSectionSx } from "./settingsStyles.js";
 import {
   Box,
   Button,
@@ -8,7 +10,6 @@ import {
   Switch,
   TextField,
   Typography,
-  useTheme,
 } from "@mui/material";
 import { apiPost } from "../../../api/apiManager.js";
 
@@ -47,49 +48,12 @@ const CaptchaSettingSkeleton = () => (
     </Grid>
 );
 
-const CaptchaNumberField = memo(({ field, value, onChange }) => (
-    <Grid item xs={6}>
-      <TextField
-          label={field.label}
-          type="number"
-          value={value}
-          onChange={(e) => onChange(field.key, Number(e.target.value))}
-          fullWidth
-          inputProps={field.inputProps}
-      />
-    </Grid>
-));
-
-function CaptchaSettingSection({
-                                 captchaSettings,
-                                 onCaptchaSettingChange,
-                                 loading = false,
-                               }) {
-  const theme = useTheme();
-
+function CaptchaSettingSection({ captchaSettings, onCaptchaSettingChange, loading = false }) {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [captchaData, setCaptchaData] = useState({
     captchaId: "",
     captchaSvg: "",
   });
-
-  const containerSx = useMemo(
-      () => ({
-        border: 1,
-        borderColor: theme.palette.primary.main,
-        borderRadius: "10px",
-        p: 3,
-        height: "100%",
-        minHeight: "300px",
-        display: "flex",
-        flexDirection: "column",
-      }),
-      [theme.palette.primary.main]
-  );
-
-  const handleChange = (field, value) => {
-    onCaptchaSettingChange(field, value);
-  };
 
   const fetchCaptcha = async () => {
     try {
@@ -116,88 +80,73 @@ function CaptchaSettingSection({
   };
 
   return (
-      <Box sx={containerSx}>
-        <Box
-            display="flex"
-            flexDirection="row"
-            justifyContent="space-between"
-            alignItems="center"
-            mb={3}
-        >
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            Captcha Settings
-          </Typography>
-
-          <Button
-              variant="outlined"
-              onClick={fetchCaptcha}
-              disabled={loading || previewLoading}
-          >
-            {previewLoading ? "Loading..." : "Preview"}
-          </Button>
-        </Box>
-
-        {loading ? (
-            <CaptchaSettingSkeleton />
-        ) : (
-            <Grid container spacing={2}>
-              {CAPTCHA_NUMBER_FIELDS.map((field) => (
-                  <CaptchaNumberField
-                      key={field.key}
-                      field={field}
-                      value={captchaSettings[field.key]}
-                      onChange={handleChange}
-                  />
-              ))}
-
-              <Grid
-                  item
-                  xs={6}
-                  display="flex"
-                  justifyContent="center"
-                  alignItems="center"
-              >
-                <FormControlLabel
-                    control={
-                      <Switch
-                          checked={captchaSettings.color}
-                          onChange={(e) =>
-                              handleChange("color", e.target.checked)
-                          }
-                      />
-                    }
-                    label="Enable Colors"
-                />
-              </Grid>
-
-              <Grid item xs={6}>
-                <TextField
-                    label="Ignore Characters"
-                    value={captchaSettings.ignoreChars}
-                    onChange={(e) =>
-                        handleChange("ignoreChars", e.target.value)
-                    }
-                    fullWidth
-                />
-              </Grid>
-
-              <Grid item xs={12} display="flex" justifyContent="center">
-                {previewLoading ? (
-                    <Skeleton variant="rounded" width={220} height={80} />
-                ) : (
-                    captchaData.captchaSvg && (
-                        <div
-                            dangerouslySetInnerHTML={{
-                              __html: captchaData.captchaSvg,
-                            }}
-                        />
-                    )
-                )}
-              </Grid>
-            </Grid>
-        )}
+    <Box sx={settingsSectionSx}>
+      <Box sx={settingsHeaderSx}>
+        <Typography variant="h6" fontWeight={700}>Captcha Settings</Typography>
+        <Button variant="outlined" onClick={fetchCaptcha} disabled={loading || previewLoading}>
+          {previewLoading ? "Loading..." : "Preview"}
+        </Button>
       </Box>
+      {loading ? (
+        <CaptchaSettingSkeleton />
+      ) : (
+        <Grid container spacing={2} alignItems="center">
+          {CAPTCHA_NUMBER_FIELDS.map((field) => (
+            <Grid item xs={6} key={field.key}>
+              <TextField
+                label={field.label}
+                type="number"
+                value={captchaSettings[field.key]}
+                onChange={(e) => onCaptchaSettingChange(field.key, Number(e.target.value))}
+                fullWidth
+                size="small"
+                inputProps={field.inputProps}
+              />
+            </Grid>
+          ))}
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="Ignore Characters"
+              value={captchaSettings.ignoreChars}
+              onChange={(e) => onCaptchaSettingChange("ignoreChars", e.target.value)}
+              fullWidth
+              size="small"
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={captchaSettings.color}
+                  onChange={(e) => onCaptchaSettingChange("color", e.target.checked)}
+                />
+              }
+              label="Enable Colors"
+              sx={{ mr: 0 }}
+            />
+          </Grid>
+          {(previewLoading || captchaData.captchaSvg) && (
+            <Grid item xs={12} display="flex" justifyContent="center">
+              {previewLoading ? (
+                <Skeleton variant="rounded" width={220} height={80} />
+              ) : (
+                <Box
+                  sx={{ maxWidth: "100%", "& svg": { display: "block", maxWidth: "100%", height: "auto" } }}
+                  dangerouslySetInnerHTML={{ __html: captchaData.captchaSvg }}
+                />
+              )}
+            </Grid>
+          )}
+        </Grid>
+      )}
+    </Box>
   );
 }
+
+CaptchaSettingSection.propTypes = {
+  captchaSettings: PropTypes.object.isRequired,
+  onCaptchaSettingChange: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
+};
 
 export default CaptchaSettingSection;

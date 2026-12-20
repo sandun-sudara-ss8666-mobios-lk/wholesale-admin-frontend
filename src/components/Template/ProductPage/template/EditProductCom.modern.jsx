@@ -67,7 +67,7 @@ const EditProductComModern = ({
     >
       {/* Top Banner Tag */}
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-        <Box sx={{ display: "flex", gap: 1 }}>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", minWidth: 0 }}>
           <Chip
             label="Template 04 · Modern View"
             size="small"
@@ -204,7 +204,7 @@ const EditProductComModern = ({
 
             {/* Price Box */}
             <Box sx={{ p: 2, borderRadius: "18px", background: "#F8FAFC", border: "1px solid #E2E8F0", my: 1.5 }}>
-              <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5 }}>
+              <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 1.5 }}>
                 <Typography variant="h4" sx={{ fontWeight: 900, color: primaryColor, letterSpacing: "-0.02em" }}>
                   Rs 250,000.00
                 </Typography>

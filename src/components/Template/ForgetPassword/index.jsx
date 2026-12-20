@@ -226,7 +226,8 @@ const EditForgetPasswordCom = forwardRef(({selectedColorPalette, isEditMode}, re
         isLoading ? <PageSkeleton/> :
             <Suspense fallback={<PageSkeleton/>}>
                 <Box display="flex" gap={2} flexDirection="column" justifyContent="center" alignItems="center"
-                     minHeight="100vh" bgcolor="#111" p={2}>
+                     minHeight="100vh" bgcolor="#111" p={2}
+                     sx={{ "& .MuiCard-root": { maxWidth: "100%" } }}>
                     <Box sx={{width: "100%", border: "2px solid #333", borderRadius: 2, backgroundColor: "#222"}}>
                         <Typography sx={{pl: 2, fontWeight: 800, color: "#ccc"}}>Enter Email Section</Typography>
                         <Divider sx={{borderColor: "#333"}}/>
