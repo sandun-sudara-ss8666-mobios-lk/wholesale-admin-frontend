@@ -30,6 +30,7 @@ import {
   useUserEmail,
   useUserImage,
   useIsSuperAdmin,
+  useShopName,
 } from "../../hooks/useUserData";
 import { useOrderUserId } from "../../hooks/useSpecialData";
 import { apiPost } from "../../api/apiManager";
@@ -73,6 +74,7 @@ export const Header = ({ onSidebarToggle }) => {
   const userEmail = useUserEmail();
   const userId = useOrderUserId();
   const userImage = useUserImage();
+  const shopName = useShopName();
 
   const [obfuscatedEmail, setObfuscatedEmail] = useState("");
 
@@ -283,6 +285,22 @@ export const Header = ({ onSidebarToggle }) => {
           sx={{ width: "auto", height: { xs: 40, sm: 50 }, flexShrink: 0 }}
         />{" "}
         {/* Display the logo */}
+        {(isSuperAdmin || userRole === "Vendor") && (
+          <Typography
+            variant="subtitle1"
+            sx={{
+              ml: { xs: 1, sm: 1.5 },
+              fontWeight: 600,
+              color: "inherit",
+              maxWidth: { xs: 150, sm: 280 },
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {isSuperAdmin ? "A2Z Master Catalog" : shopName}
+          </Typography>
+        )}
         <Box sx={{ flexGrow: 1 }} />
         <Box
           sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 2 }, minWidth: 0 }}

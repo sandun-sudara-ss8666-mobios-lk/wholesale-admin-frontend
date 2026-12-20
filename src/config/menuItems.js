@@ -195,20 +195,7 @@ export const menuItems = [
         title: "BRANDS",
         icon: brandsIcon,
         roles: ["Admin"],
-        children: [
-          {
-            id: "add-new-brand",
-            title: "Add New",
-            icon: "",
-            path: "/brands/add-new-brand",
-          },
-          {
-            id: "brands-list",
-            title: "List",
-            icon: "",
-            path: "/brands/brands-list",
-          },
-        ],
+        path: "/brands/brands-list",
       },
       {
         id: "product-attributes",
