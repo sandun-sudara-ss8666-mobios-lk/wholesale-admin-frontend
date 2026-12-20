@@ -59,7 +59,6 @@ const EditSignupComDefault = ({
         sx={{
           position: "relative",
           overflow: "hidden",
-          border: `2px solid ${selectedColorPalette?.primary}`,
         }}
       >
         <ThemeProvider theme={dynamicTheme}>
