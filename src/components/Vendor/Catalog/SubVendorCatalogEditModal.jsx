@@ -9,13 +9,8 @@ import {
   Chip,
   CircularProgress,
   Collapse,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Divider,
   Grid,
-  IconButton,
   InputAdornment,
   Paper,
   Stack,
@@ -27,11 +22,8 @@ import {
   TableRow,
   Typography,
   alpha,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import {
-  Close as CloseIcon,
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
   LockOutlined as LockIcon,
@@ -49,6 +41,7 @@ import {
 } from "../../../pages/Vendor/AddNewProduct/catalogProductDetails";
 import MTextField from "../../MarketTextField/MTextField";
 import MDescription from "../../MarketDescription/MDescription";
+import ReusableDrawer from "../../Drawer/ReusableDrawer";
 import CatalogProductMedia, { getYouTubeVideoId } from "./CatalogProductMedia";
 import {
   CATALOG_LISTING_STATUS,
@@ -93,21 +86,53 @@ function formatYesNo(val) {
   return "—";
 }
 
+const FONT_SIZE = {
+  sm: "0.75rem",
+  md: "0.875rem",
+  lg: "1.125rem",
+};
+
+const CARD_SX = {
+  p: { xs: 2, sm: 2.25 },
+  borderRadius: 2.5,
+  bgcolor: "#FFFFFF",
+  borderColor: "#E2E8F0",
+};
+
+const TABLE_HEAD_CELL_SX = {
+  fontSize: FONT_SIZE.sm,
+  fontWeight: 600,
+  color: "#64748B",
+  borderBottomColor: "#E2E8F0",
+};
+
+const TABLE_BODY_CELL_SX = {
+  fontSize: FONT_SIZE.md,
+  color: "#0F172A",
+  borderBottomColor: "#F1F5F9",
+};
+
 function DetailItem({ label, value }) {
   return (
     <Box sx={{ minWidth: 0 }}>
       <Typography
-        variant="caption"
-        sx={{ color: "#64748B", fontWeight: 600, display: "block", lineHeight: 1.3 }}
+        sx={{
+          fontSize: FONT_SIZE.sm,
+          color: "#64748B",
+          fontWeight: 600,
+          display: "block",
+          lineHeight: 1.35,
+        }}
       >
         {label}
       </Typography>
       <Typography
-        variant="body2"
         sx={{
+          fontSize: FONT_SIZE.md,
           color: "#0F172A",
           fontWeight: 500,
-          mt: 0.25,
+          lineHeight: 1.45,
+          mt: 0.35,
           wordBreak: "break-word",
         }}
       >
@@ -124,18 +149,15 @@ DetailItem.propTypes = {
 
 function DetailGroup({ title, children }) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2,
-        borderRadius: 2,
-        bgcolor: "#F8FAFC",
-        borderColor: "#E2E8F0",
-      }}
-    >
+    <Paper variant="outlined" sx={CARD_SX}>
       <Typography
-        variant="subtitle2"
-        sx={{ fontWeight: 700, color: "#0F172A", mb: 1.5 }}
+        sx={{
+          fontSize: FONT_SIZE.md,
+          fontWeight: 700,
+          color: "#0F172A",
+          lineHeight: 1.4,
+          mb: 1.5,
+        }}
       >
         {title}
       </Typography>
@@ -156,9 +178,6 @@ export default function SubVendorCatalogEditModal({
   onClose,
   onSaved,
 }) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
   const [source, setSource] = useState(null);
   const [productDetails, setProductDetails] = useState(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
@@ -488,8 +507,6 @@ export default function SubVendorCatalogEditModal({
     }
   };
 
-  if (!product) return null;
-
   // Derived read-only fixed details for "View product details"
   const categoryName =
     fields.category?.label ||
@@ -541,9 +558,9 @@ export default function SubVendorCatalogEditModal({
       ? shippingMethods
           .map((m) =>
             m === "ShippingAvailable"
-              ? "Shipping Available"
+              ? "Shipping available"
               : m === "PickupAvailable"
-              ? "Pickup Available"
+              ? "Pickup available"
               : m
           )
           .join(", ")
@@ -564,8 +581,8 @@ export default function SubVendorCatalogEditModal({
   const taxModel =
     (fields.TaxCalculation ?? productDetails?.tax_model ?? "INCLUDE") ===
     "EXCLUDE"
-      ? "Exclude Tax"
-      : "Include Tax";
+      ? "Exclude tax"
+      : "Include tax";
 
   const processingEnabled = Boolean(
     fields.processingFeeEnabled ?? productDetails?.is_processing_fee
@@ -573,7 +590,7 @@ export default function SubVendorCatalogEditModal({
   const processingFeeName =
     fields.processingFeeName ||
     productDetails?.processing_fee_name ||
-    "Processing Fee";
+    "Processing fee";
   const processingFeeVal =
     fields.processingFee ?? productDetails?.processing_fee;
 
@@ -603,135 +620,201 @@ export default function SubVendorCatalogEditModal({
     productDetails?.video_url || fields.link || fields.youtubeLink || "";
 
   return (
-    <Dialog
+    <ReusableDrawer
       open={open}
       onClose={handleClose}
-      maxWidth="md"
-      fullWidth
-      fullScreen={isMobile}
-      scroll="paper"
-      PaperProps={{
-        sx: {
-          borderRadius: isMobile ? 0 : 2.5,
-          overflow: "hidden",
+      mode="edit"
+      busy={saving}
+      width={{ xs: "100%", sm: 760, md: 900, lg: 1000 }}
+      title={activeData.title || "Edit product"}
+      headerBadge={
+        product ? (
+          <Chip
+            label={isPublished ? "Published" : isDraft ? "Draft" : "Not added"}
+            size="small"
+            sx={{
+              height: 22,
+              fontSize: FONT_SIZE.sm,
+              fontWeight: 600,
+              bgcolor: isPublished
+                ? alpha("#059669", 0.12)
+                : isDraft
+                ? "#E0E7FF"
+                : "#F1F5F9",
+              color: isPublished ? "#059669" : isDraft ? "#3730A3" : "#475569",
+            }}
+          />
+        ) : undefined
+      }
+      subtitle={
+        product && (activeData.sku || loadingDetails) ? (
+          <Box
+            component="span"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}
+          >
+            {activeData.sku && <span>SKU: {activeData.sku}</span>}
+            {loadingDetails && <CircularProgress size={12} />}
+          </Box>
+        ) : undefined
+      }
+      headerActions={
+        product ? (
+          <Box
+            component="img"
+            src={previewImage}
+            alt={activeData.title || "Product"}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "https://placehold.co/80x80?text=Product";
+            }}
+            sx={{
+              width: 44,
+              height: 44,
+              flexShrink: 0,
+              borderRadius: 1.5,
+              objectFit: "cover",
+              border: "1px solid #E2E8F0",
+              bgcolor: "#FFFFFF",
+            }}
+          />
+        ) : undefined
+      }
+      headerSx={{
+        bgcolor: "#FFFFFF",
+        "& .MuiTypography-h6": {
+          fontSize: FONT_SIZE.lg,
+          fontWeight: 700,
+          lineHeight: 1.3,
+        },
+        "& .MuiTypography-body2": {
+          fontSize: FONT_SIZE.sm,
+          lineHeight: 1.4,
         },
       }}
-    >
-      {/* Modal Header: Product Name at the top */}
-      <DialogTitle
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 2,
-          bgcolor: "#FFFFFF",
-          borderBottom: "1px solid #E2E8F0",
-        }}
-      >
-        <Stack
-          direction="row"
-          spacing={1.5}
-          alignItems="center"
-          justifyContent="space-between"
-        >
+      bodySx={{ bgcolor: "#F5F7FA", px: { xs: 2, sm: 3 }, py: 2.5 }}
+      footerSx={{ py: 1.5, bgcolor: "#FFFFFF" }}
+      footer={
+        product ? (
           <Stack
-            direction="row"
-            spacing={1.5}
-            alignItems="center"
-            sx={{ minWidth: 0, flex: 1 }}
+            direction={{ xs: "column-reverse", sm: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "stretch", sm: "center" }}
+            spacing={1}
           >
-            <Box
-              component="img"
-              src={previewImage}
-              alt={activeData.title || "Product"}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = "https://placehold.co/80x80?text=Product";
-              }}
+            <Button
+              variant="outlined"
+              onClick={handleClose}
+              disabled={saving}
               sx={{
-                width: 44,
-                height: 44,
-                flexShrink: 0,
-                borderRadius: 1.5,
-                objectFit: "cover",
-                border: "1px solid #E2E8F0",
-                bgcolor: "#F8FAFC",
+                textTransform: "none",
+                fontSize: FONT_SIZE.md,
+                fontWeight: 600,
+                borderColor: "#CBD5E1",
+                color: "#334155",
+                "&:hover": { borderColor: "#94A3B8", bgcolor: "#F8FAFC" },
               }}
-            />
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: "#0F172A",
-                  fontSize: { xs: "1rem", sm: "1.1rem" },
-                  lineHeight: 1.3,
-                  wordBreak: "break-word",
-                }}
-              >
-                {activeData.title}
-              </Typography>
-              <Stack
-                direction="row"
-                spacing={1}
-                alignItems="center"
-                sx={{ mt: 0.4, flexWrap: "wrap" }}
-              >
-                <Chip
-                  label={
-                    isPublished
-                      ? "Published"
-                      : isDraft
-                      ? "Draft"
-                      : "Not Added"
+            >
+              Cancel
+            </Button>
+
+            <Stack
+              direction={{ xs: "column-reverse", sm: "row" }}
+              spacing={1}
+              useFlexGap
+              sx={{ width: { xs: "100%", sm: "auto" } }}
+            >
+              {(isNotAdded || isPublished) && (
+                <Button
+                  variant="outlined"
+                  onClick={() => handleSave("draft")}
+                  disabled={saving}
+                  startIcon={
+                    savingAction === "draft" ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : null
                   }
-                  size="small"
                   sx={{
-                    height: 20,
-                    fontSize: "0.7rem",
-                    fontWeight: 700,
-                    bgcolor: isPublished
-                      ? alpha("#059669", 0.12)
-                      : isDraft
-                      ? "#E0E7FF"
-                      : "#F1F5F9",
-                    color: isPublished
-                      ? "#059669"
-                      : isDraft
-                      ? "#3730A3"
-                      : "#475569",
+                    textTransform: "none",
+                    fontSize: FONT_SIZE.md,
+                    fontWeight: 600,
+                    borderColor: isPublished ? "#6366F1" : "#CBD5E1",
+                    color: isPublished ? "#4338CA" : "#334155",
+                    px: 2.25,
+                    "&:hover": {
+                      borderColor: isPublished ? "#4F46E5" : "#94A3B8",
+                      bgcolor: isPublished ? "#EEF2FF" : "#F8FAFC",
+                    },
                   }}
-                />
-                {activeData.sku && (
-                  <Typography variant="caption" color="#64748B">
-                    SKU: {activeData.sku}
-                  </Typography>
-                )}
-              </Stack>
-            </Box>
+                >
+                  {savingAction === "draft" ? "Saving Draft..." : "Save as Draft"}
+                </Button>
+              )}
+
+              {(isDraft || isPublished) && (
+                <Button
+                  variant={isPublished ? "contained" : "outlined"}
+                  onClick={() => handleSave("save")}
+                  disabled={saving}
+                  startIcon={
+                    savingAction === "save" ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : null
+                  }
+                  sx={
+                    isPublished
+                      ? {
+                          textTransform: "none",
+                          fontSize: FONT_SIZE.md,
+                          fontWeight: 600,
+                          bgcolor: "#0284C7",
+                          px: 2.5,
+                          "&:hover": { bgcolor: "#0369A1" },
+                        }
+                      : {
+                          textTransform: "none",
+                          fontSize: FONT_SIZE.md,
+                          fontWeight: 600,
+                          borderColor: "#0284C7",
+                          color: "#0284C7",
+                          px: 2.5,
+                          "&:hover": { borderColor: "#0369A1", bgcolor: "#F0F9FF" },
+                        }
+                  }
+                >
+                  {savingAction === "save" ? "Saving..." : "Save Changes"}
+                </Button>
+              )}
+
+              {(isNotAdded || isDraft) && (
+                <Button
+                  variant="contained"
+                  onClick={() => handleSave("publish")}
+                  disabled={saving}
+                  startIcon={
+                    savingAction === "publish" ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : null
+                  }
+                  sx={{
+                    textTransform: "none",
+                    fontSize: FONT_SIZE.md,
+                    fontWeight: 600,
+                    bgcolor: "#059669",
+                    px: 2.5,
+                    "&:hover": { bgcolor: "#047857" },
+                  }}
+                >
+                  {savingAction === "publish" ? "Publishing..." : "Publish Product"}
+                </Button>
+              )}
+            </Stack>
           </Stack>
-
-          <IconButton
-            aria-label="Close"
-            onClick={handleClose}
-            disabled={saving}
-            size="small"
-            sx={{ color: "#64748B", flexShrink: 0, minWidth: { xs: 36, sm: 0 }, minHeight: { xs: 36, sm: 0 } }}
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
-
-      {/* Modal Body */}
-      <DialogContent
-        dividers
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 2.5,
-          bgcolor: "#FFFFFF",
-        }}
-      >
+        ) : null
+      }
+    >
+      {product && (
         <FormProvider {...methods}>
-          <Stack spacing={2.25}>
+          <Stack spacing={2}>
             {submitError && (
               <Alert severity="error" onClose={() => setSubmitError("")}>
                 {submitError}
@@ -743,18 +826,10 @@ export default function SubVendorCatalogEditModal({
             )}
 
             {/* 1. Pricing First */}
-            <Paper
-              variant="outlined"
-              sx={{
-                p: { xs: 2, sm: 2.5 },
-                borderRadius: 2,
-                bgcolor: "#F8FAFC",
-                borderColor: "#E2E8F0",
-              }}
-            >
+            <Paper variant="outlined" sx={CARD_SX}>
               <Stack spacing={2}>
                 {/* Read-only Drop Shipping Price & Recommended Selling Price */}
-                <Grid container spacing={1.5}>
+                <Grid container spacing={1.5} alignItems="stretch">
                   <Grid item xs={12} sm={6}>
                     <Box
                       sx={{
@@ -762,7 +837,7 @@ export default function SubVendorCatalogEditModal({
                         p: 1.5,
                         borderRadius: 1.5,
                         bgcolor: "#FFFFFF",
-                        border: "1px solid #BAE6FD",
+                        border: "1px solid #E2E8F0",
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
@@ -770,31 +845,30 @@ export default function SubVendorCatalogEditModal({
                       }}
                     >
                       <Stack direction="row" spacing={0.6} alignItems="center">
-                        <LockIcon sx={{ fontSize: 14, color: "#0369A1" }} />
+                        <LockIcon sx={{ fontSize: 14, color: "#64748B" }} />
                         <Typography
-                          variant="caption"
                           sx={{
-                            fontWeight: 700,
-                            color: "#0369A1",
-                            textTransform: "uppercase",
-                            letterSpacing: 0.3,
+                            fontSize: FONT_SIZE.sm,
+                            fontWeight: 600,
+                            color: "#64748B",
+                            lineHeight: 1.35,
                           }}
                         >
-                          Drop Shipping Price
+                          Drop shipping price
                         </Typography>
                       </Stack>
                       <Typography
                         sx={{
-                          fontWeight: 800,
+                          fontSize: FONT_SIZE.lg,
+                          fontWeight: 700,
                           color: "#0284C7",
-                          fontSize: "1.15rem",
                           lineHeight: 1.25,
                           fontVariantNumeric: "tabular-nums",
                         }}
                       >
                         {formatMoney(wholesaleCost, currency)}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: "#64748B" }}>
+                      <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
                         Main vendor cost (read-only)
                       </Typography>
                     </Box>
@@ -817,34 +891,35 @@ export default function SubVendorCatalogEditModal({
                       <Stack direction="row" spacing={0.6} alignItems="center">
                         <LockIcon sx={{ fontSize: 14, color: "#64748B" }} />
                         <Typography
-                          variant="caption"
                           sx={{
-                            fontWeight: 700,
-                            color: "#475569",
-                            textTransform: "uppercase",
-                            letterSpacing: 0.3,
+                            fontSize: FONT_SIZE.sm,
+                            fontWeight: 600,
+                            color: "#64748B",
+                            lineHeight: 1.35,
                           }}
                         >
-                          Recommended Selling Price (market price)
+                          Recommended selling price (market price)
                         </Typography>
                       </Stack>
                       <Typography
                         sx={{
-                          fontWeight: 800,
+                          fontSize: FONT_SIZE.lg,
+                          fontWeight: 700,
                           color: "#0F172A",
-                          fontSize: "1.15rem",
                           lineHeight: 1.25,
                           fontVariantNumeric: "tabular-nums",
                         }}
                       >
                         {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: "#64748B" }}>
-                        Recommended Selling Price (market price) (read-only)
+                      <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
+                        Recommended selling price (read-only)
                       </Typography>
                     </Box>
                   </Grid>
                 </Grid>
+
+                <Divider sx={{ borderColor: "#E2E8F0" }} />
 
                 {/* Editable Your Selling Price */}
                 <Box
@@ -858,15 +933,18 @@ export default function SubVendorCatalogEditModal({
                   <MTextField
                     control={control}
                     name="unitPrice"
-                    label="Your Selling Price"
+                    label="Your selling price"
                     placeholder="Enter your selling price"
                     required
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
                           <Typography
-                            variant="body2"
-                            sx={{ fontWeight: 700, color: "#475569" }}
+                            sx={{
+                              fontSize: FONT_SIZE.md,
+                              fontWeight: 600,
+                              color: "#475569",
+                            }}
                           >
                             {currency || "LKR"}
                           </Typography>
@@ -880,9 +958,9 @@ export default function SubVendorCatalogEditModal({
                     justifyContent="space-between"
                     alignItems={{ xs: "flex-start", sm: "center" }}
                     spacing={1}
-                    sx={{ mt: 1 }}
+                    sx={{ mt: 1.25 }}
                   >
-                    <Typography variant="caption" color="#64748B">
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
                       {hasAssignedPrice(activeData.sellingPrice)
                         ? `Current store price: ${formatMoney(
                             activeData.sellingPrice,
@@ -893,11 +971,11 @@ export default function SubVendorCatalogEditModal({
 
                     {hasValidNumericPrice && (
                       <Chip
-                        icon={<TrendingUpIcon style={{ fontSize: 13 }} />}
+                        icon={<TrendingUpIcon style={{ fontSize: 14 }} />}
                         size="small"
                         label={
                           estimatedProfit >= 0
-                            ? `Estimated Profit: +${formatMoney(
+                            ? `Estimated profit: +${formatMoney(
                                 estimatedProfit,
                                 currency
                               )} (${estimatedMargin.toFixed(1)}%)`
@@ -908,13 +986,18 @@ export default function SubVendorCatalogEditModal({
                         }
                         sx={{
                           maxWidth: "100%",
-                          fontWeight: 700,
-                          fontSize: "0.73rem",
+                          fontWeight: 600,
+                          fontSize: FONT_SIZE.sm,
                           bgcolor:
                             estimatedProfit >= 0
-                              ? alpha("#059669", 0.12)
-                              : alpha("#DC2626", 0.12),
+                              ? alpha("#059669", 0.1)
+                              : alpha("#DC2626", 0.1),
                           color: estimatedProfit >= 0 ? "#059669" : "#DC2626",
+                          border: `1px solid ${
+                            estimatedProfit >= 0
+                              ? alpha("#059669", 0.25)
+                              : alpha("#DC2626", 0.25)
+                          }`,
                           "& .MuiChip-icon": {
                             color: estimatedProfit >= 0 ? "#059669" : "#DC2626",
                           },
@@ -930,7 +1013,8 @@ export default function SubVendorCatalogEditModal({
             <Paper
               variant="outlined"
               sx={{
-                borderRadius: 2,
+                borderRadius: 2.5,
+                bgcolor: "#FFFFFF",
                 borderColor: moreEditOpen ? "#0284C7" : "#E2E8F0",
                 overflow: "hidden",
               }}
@@ -947,14 +1031,14 @@ export default function SubVendorCatalogEditModal({
                   }
                 }}
                 sx={{
-                  px: 2,
+                  px: { xs: 2, sm: 2.25 },
                   py: 1.5,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 1.5,
                   cursor: "pointer",
-                  bgcolor: moreEditOpen ? alpha("#0284C7", 0.04) : "#FFFFFF",
+                  bgcolor: "#FFFFFF",
                   "&:hover": { bgcolor: "#F8FAFC" },
                 }}
               >
@@ -964,13 +1048,17 @@ export default function SubVendorCatalogEditModal({
                   />
                   <Box sx={{ minWidth: 0 }}>
                     <Typography
-                      variant="subtitle2"
-                      sx={{ fontWeight: 700, color: "#0F172A" }}
+                      sx={{
+                        fontSize: FONT_SIZE.md,
+                        fontWeight: 700,
+                        color: "#0F172A",
+                        lineHeight: 1.4,
+                      }}
                     >
                       More edit options
                     </Typography>
-                    <Typography variant="caption" color="#64748B">
-                      Name, Short Description, Description, Product Images, and YouTube Video
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B", lineHeight: 1.4 }}>
+                      Name, short description, description, product images, and YouTube video
                     </Typography>
                   </Box>
                 </Stack>
@@ -982,9 +1070,9 @@ export default function SubVendorCatalogEditModal({
               </Box>
 
               <Collapse in={moreEditOpen}>
-                <Divider />
-                <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
-                  <Stack spacing={2.25}>
+                <Divider sx={{ borderColor: "#E2E8F0" }} />
+                <Box sx={{ p: { xs: 2, sm: 2.25 } }}>
+                  <Stack spacing={2}>
                     <MTextField
                       control={control}
                       name="productName"
@@ -996,7 +1084,7 @@ export default function SubVendorCatalogEditModal({
                     <MTextField
                       control={control}
                       name="shortDescription"
-                      label="Short Description"
+                      label="Short description"
                       placeholder="Type here ........"
                       required
                     />
@@ -1027,8 +1115,9 @@ export default function SubVendorCatalogEditModal({
             <Paper
               variant="outlined"
               sx={{
-                borderRadius: 2,
-                borderColor: detailsOpen ? "#475569" : "#E2E8F0",
+                borderRadius: 2.5,
+                bgcolor: "#FFFFFF",
+                borderColor: detailsOpen ? "#94A3B8" : "#E2E8F0",
                 overflow: "hidden",
               }}
             >
@@ -1044,14 +1133,14 @@ export default function SubVendorCatalogEditModal({
                   }
                 }}
                 sx={{
-                  px: 2,
+                  px: { xs: 2, sm: 2.25 },
                   py: 1.5,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 1.5,
                   cursor: "pointer",
-                  bgcolor: detailsOpen ? "#F8FAFC" : "#FFFFFF",
+                  bgcolor: "#FFFFFF",
                   "&:hover": { bgcolor: "#F8FAFC" },
                 }}
               >
@@ -1061,12 +1150,16 @@ export default function SubVendorCatalogEditModal({
                   />
                   <Box sx={{ minWidth: 0 }}>
                     <Typography
-                      variant="subtitle2"
-                      sx={{ fontWeight: 700, color: "#0F172A" }}
+                      sx={{
+                        fontSize: FONT_SIZE.md,
+                        fontWeight: 700,
+                        color: "#0F172A",
+                        lineHeight: 1.4,
+                      }}
                     >
                       View product details
                     </Typography>
-                    <Typography variant="caption" color="#64748B">
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B", lineHeight: 1.4 }}>
                       Fixed details set by the main vendor (read-only)
                     </Typography>
                   </Box>
@@ -1079,8 +1172,8 @@ export default function SubVendorCatalogEditModal({
               </Box>
 
               <Collapse in={detailsOpen}>
-                <Divider />
-                <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+                <Divider sx={{ borderColor: "#E2E8F0" }} />
+                <Box sx={{ p: { xs: 2, sm: 2.25 } }}>
                   {loadingDetails ? (
                     <Stack
                       direction="row"
@@ -1090,24 +1183,24 @@ export default function SubVendorCatalogEditModal({
                       sx={{ py: 3 }}
                     >
                       <CircularProgress size={22} />
-                      <Typography variant="body2" color="#64748B">
+                      <Typography sx={{ fontSize: FONT_SIZE.md, color: "#64748B" }}>
                         Loading fixed product details...
                       </Typography>
                     </Stack>
                   ) : (
                     <Stack spacing={2}>
                       {/* Group 1: Status & Storefront Flags */}
-                      <DetailGroup title="Status & Storefront Settings">
+                      <DetailGroup title="Status & storefront settings">
                         <Grid container spacing={2}>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Product Status"
+                              label="Product status"
                               value={productStatusLabel}
                             />
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Enable Buy Now"
+                              label="Enable buy now"
                               value={formatYesNo(
                                 fields.enableBuyNow ??
                                   productDetails?.is_buy_enabled
@@ -1116,7 +1209,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Show Stock"
+                              label="Show stock"
                               value={formatYesNo(
                                 fields.showStocks ??
                                   productDetails?.is_show_stock
@@ -1125,7 +1218,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Enable Quotation"
+                              label="Enable quotation"
                               value={formatYesNo(
                                 fields.enableQuotation ??
                                   productDetails?.is_quotation_enabled
@@ -1136,14 +1229,14 @@ export default function SubVendorCatalogEditModal({
                       </DetailGroup>
 
                       {/* Group 2: General Setup (Category, Brand, SKU, Tags & Badges) */}
-                      <DetailGroup title="Category, Brand & Identification">
+                      <DetailGroup title="Category, brand & identification">
                         <Grid container spacing={2}>
                           <Grid item xs={6} sm={4}>
                             <DetailItem label="Category" value={categoryName} />
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Sub Category"
+                              label="Sub category"
                               value={subCategoryName}
                             />
                           </Grid>
@@ -1153,7 +1246,7 @@ export default function SubVendorCatalogEditModal({
                           {subSubCategoryName && (
                             <Grid item xs={6} sm={4}>
                               <DetailItem
-                                label="Sub-Sub Category"
+                                label="Sub-sub category"
                                 value={subSubCategoryName}
                               />
                             </Grid>
@@ -1161,7 +1254,7 @@ export default function SubVendorCatalogEditModal({
                           {subSubSubCategoryName && (
                             <Grid item xs={6} sm={4}>
                               <DetailItem
-                                label="Sub-Sub-Sub Category"
+                                label="Sub-sub-sub category"
                                 value={subSubSubCategoryName}
                               />
                             </Grid>
@@ -1185,7 +1278,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="New Product Badge"
+                              label="New product badge"
                               value={
                                 (fields.NewProductBadge ??
                                   productDetails?.is_new_product) === "Y"
@@ -1202,7 +1295,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Is Feature Product"
+                              label="Featured product"
                               value={formatYesNo(
                                 fields.FeatureProduct ??
                                   productDetails?.is_featured
@@ -1211,7 +1304,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Clearance Sale"
+                              label="Clearance sale"
                               value={formatYesNo(
                                 fields.ClearanceSale ??
                                   productDetails?.is_stock_clearance
@@ -1220,15 +1313,15 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={12}>
                             <Typography
-                              variant="caption"
                               sx={{
+                                fontSize: FONT_SIZE.sm,
                                 color: "#64748B",
                                 fontWeight: 600,
                                 display: "block",
-                                mb: 0.5,
+                                mb: 0.75,
                               }}
                             >
-                              Keywords / Search Tags
+                              Keywords / search tags
                             </Typography>
                             {searchTagsList.length > 0 ? (
                               <Stack
@@ -1243,16 +1336,17 @@ export default function SubVendorCatalogEditModal({
                                     label={tag}
                                     size="small"
                                     sx={{
-                                      height: 22,
-                                      fontSize: "0.72rem",
-                                      bgcolor: "#FFFFFF",
+                                      height: 24,
+                                      fontSize: FONT_SIZE.sm,
+                                      bgcolor: "#F8FAFC",
+                                      color: "#334155",
                                       border: "1px solid #E2E8F0",
                                     }}
                                   />
                                 ))}
                               </Stack>
                             ) : (
-                              <Typography variant="body2" color="#0F172A">
+                              <Typography sx={{ fontSize: FONT_SIZE.md, color: "#0F172A" }}>
                                 —
                               </Typography>
                             )}
@@ -1261,11 +1355,11 @@ export default function SubVendorCatalogEditModal({
                       </DetailGroup>
 
                       {/* Group 3: Main Vendor Pricing, Discounts, Tax & Fees */}
-                      <DetailGroup title="Vendor Pricing, Discounts & Tax">
+                      <DetailGroup title="Vendor pricing, discounts & tax">
                         <Grid container spacing={2}>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Product Currency"
+                              label="Product currency"
                               value={
                                 fields.price_currency || "Shop currency (LKR)"
                               }
@@ -1273,13 +1367,13 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Drop Shipping Price"
+                              label="Drop shipping price"
                               value={formatMoney(wholesaleCost, currency)}
                             />
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Recommended Selling Price (market price)"
+                              label="Recommended selling price (market price)"
                               value={
                                 suggestedRetail > 0
                                   ? formatMoney(suggestedRetail, currency)
@@ -1289,7 +1383,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Compare-at Price"
+                              label="Compare-at price"
                               value={
                                 fields.comparePrice
                                   ? formatMoney(fields.comparePrice, currency)
@@ -1311,7 +1405,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={12} sm={6}>
                             <DetailItem
-                              label="Processing Fee"
+                              label="Processing fee"
                               value={
                                 processingEnabled
                                   ? `${processingFeeName}: ${
@@ -1327,11 +1421,11 @@ export default function SubVendorCatalogEditModal({
                       </DetailGroup>
 
                       {/* Group 4: Inventory & Shipping */}
-                      <DetailGroup title="Inventory & Shipping">
+                      <DetailGroup title="Inventory & shipping">
                         <Grid container spacing={2}>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Current Stock Qty"
+                              label="Current stock qty"
                               value={
                                 productDetails?.current_stock ??
                                 activeData.stock ??
@@ -1341,7 +1435,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Minimum Order Qty"
+                              label="Minimum order qty"
                               value={
                                 fields.MinimumOrderQty ??
                                 productDetails?.minimum_order_qty ??
@@ -1351,13 +1445,13 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Shipping Method"
+                              label="Shipping method"
                               value={shippingMethodLabel}
                             />
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Free Shipping"
+                              label="Free shipping"
                               value={formatYesNo(
                                 fields.freeShipping ??
                                   productDetails?.free_shipping
@@ -1366,7 +1460,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Shipping Cost"
+                              label="Shipping cost"
                               value={
                                 fields.freeShipping ||
                                 productDetails?.free_shipping
@@ -1386,7 +1480,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={6} sm={4}>
                             <DetailItem
-                              label="Shipping Days"
+                              label="Shipping days"
                               value={
                                 fields.ShippingDays ||
                                 productDetails?.shipping_days
@@ -1400,7 +1494,7 @@ export default function SubVendorCatalogEditModal({
                           </Grid>
                           <Grid item xs={12} sm={6}>
                             <DetailItem
-                              label="Multiply Shipping Cost with Qty"
+                              label="Multiply shipping cost with qty"
                               value={formatYesNo(
                                 fields.shippingCostMultiply ??
                                   productDetails?.is_multiply_qty
@@ -1411,57 +1505,60 @@ export default function SubVendorCatalogEditModal({
                       </DetailGroup>
 
                       {/* Group 5: Variations, Specifications & Video */}
-                      <DetailGroup title="Variations, Specifications & Video">
+                      <DetailGroup title="Variations, specifications & video">
                         <Stack spacing={2}>
                           {/* Variations */}
                           <Box>
                             <Typography
-                              variant="caption"
                               sx={{
+                                fontSize: FONT_SIZE.sm,
                                 color: "#64748B",
                                 fontWeight: 600,
                                 display: "block",
                                 mb: 0.75,
                               }}
                             >
-                              Product Variations
+                              Product variations
                             </Typography>
                             {variations.length > 0 ? (
                               <TableContainer
                                 component={Paper}
                                 variant="outlined"
-                                sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}
+                                sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0", borderRadius: 2 }}
                               >
                                 <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
-                                  <TableHead sx={{ bgcolor: "#F1F5F9" }}>
+                                  <TableHead sx={{ bgcolor: "#F8FAFC" }}>
                                     <TableRow>
-                                      <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
+                                      <TableCell sx={TABLE_HEAD_CELL_SX}>
                                         Variation
                                       </TableCell>
-                                      <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
+                                      <TableCell sx={TABLE_HEAD_CELL_SX}>
                                         SKU
                                       </TableCell>
-                                      <TableCell align="right" sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
+                                      <TableCell align="right" sx={TABLE_HEAD_CELL_SX}>
                                         Stock
                                       </TableCell>
-                                      <TableCell align="right" sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
+                                      <TableCell align="right" sx={TABLE_HEAD_CELL_SX}>
                                         Price
                                       </TableCell>
                                     </TableRow>
                                   </TableHead>
                                   <TableBody>
                                     {variations.map((v, idx) => (
-                                      <TableRow key={`${v.variation}-${idx}`}>
-                                        <TableCell sx={{ fontSize: "0.8rem" }}>
+                                      <TableRow
+                                        key={`${v.variation}-${idx}`}
+                                        sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                                      >
+                                        <TableCell sx={TABLE_BODY_CELL_SX}>
                                           {v.variation || "—"}
                                         </TableCell>
-                                        <TableCell sx={{ fontSize: "0.8rem", color: "#64748B" }}>
+                                        <TableCell sx={{ ...TABLE_BODY_CELL_SX, color: "#64748B" }}>
                                           {v.sku || "—"}
                                         </TableCell>
-                                        <TableCell align="right" sx={{ fontSize: "0.8rem" }}>
+                                        <TableCell align="right" sx={TABLE_BODY_CELL_SX}>
                                           {v.stock ?? "—"}
                                         </TableCell>
-                                        <TableCell align="right" sx={{ fontSize: "0.8rem" }}>
+                                        <TableCell align="right" sx={TABLE_BODY_CELL_SX}>
                                           {hasAssignedPrice(v.price)
                                             ? formatMoney(v.price, currency)
                                             : "—"}
@@ -1472,7 +1569,7 @@ export default function SubVendorCatalogEditModal({
                                 </Table>
                               </TableContainer>
                             ) : (
-                              <Typography variant="body2" color="#64748B">
+                              <Typography sx={{ fontSize: FONT_SIZE.md, color: "#64748B" }}>
                                 No variations configured.
                               </Typography>
                             )}
@@ -1481,40 +1578,43 @@ export default function SubVendorCatalogEditModal({
                           {/* Specifications */}
                           <Box>
                             <Typography
-                              variant="caption"
                               sx={{
+                                fontSize: FONT_SIZE.sm,
                                 color: "#64748B",
                                 fontWeight: 600,
                                 display: "block",
                                 mb: 0.75,
                               }}
                             >
-                              Product Specifications
+                              Product specifications
                             </Typography>
                             {specifications.length > 0 ? (
                               <TableContainer
                                 component={Paper}
                                 variant="outlined"
-                                sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}
+                                sx={{ bgcolor: "#FFFFFF", borderColor: "#E2E8F0", borderRadius: 2 }}
                               >
                                 <Table size="small" sx={{ minWidth: { xs: 420, sm: "auto" } }}>
-                                  <TableHead sx={{ bgcolor: "#F1F5F9" }}>
+                                  <TableHead sx={{ bgcolor: "#F8FAFC" }}>
                                     <TableRow>
-                                      <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
+                                      <TableCell sx={TABLE_HEAD_CELL_SX}>
                                         Specification
                                       </TableCell>
-                                      <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem" }}>
+                                      <TableCell sx={TABLE_HEAD_CELL_SX}>
                                         Details
                                       </TableCell>
                                     </TableRow>
                                   </TableHead>
                                   <TableBody>
                                     {specifications.map((spec, idx) => (
-                                      <TableRow key={`${spec.name}-${idx}`}>
-                                        <TableCell sx={{ fontSize: "0.8rem", fontWeight: 600 }}>
+                                      <TableRow
+                                        key={`${spec.name}-${idx}`}
+                                        sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                                      >
+                                        <TableCell sx={{ ...TABLE_BODY_CELL_SX, fontWeight: 600 }}>
                                           {spec.name || "—"}
                                         </TableCell>
-                                        <TableCell sx={{ fontSize: "0.8rem" }}>
+                                        <TableCell sx={TABLE_BODY_CELL_SX}>
                                           {spec.value || "—"}
                                         </TableCell>
                                       </TableRow>
@@ -1523,7 +1623,7 @@ export default function SubVendorCatalogEditModal({
                                 </Table>
                               </TableContainer>
                             ) : (
-                              <Typography variant="body2" color="#64748B">
+                              <Typography sx={{ fontSize: FONT_SIZE.md, color: "#64748B" }}>
                                 No specifications provided.
                               </Typography>
                             )}
@@ -1532,15 +1632,15 @@ export default function SubVendorCatalogEditModal({
                           {/* Product Video */}
                           <Box>
                             <Typography
-                              variant="caption"
                               sx={{
+                                fontSize: FONT_SIZE.sm,
                                 color: "#64748B",
                                 fontWeight: 600,
                                 display: "block",
-                                mb: 0.25,
+                                mb: 0.35,
                               }}
                             >
-                              Product Video
+                              Product video
                             </Typography>
                             {videoUrl ? (
                               <Button
@@ -1552,6 +1652,7 @@ export default function SubVendorCatalogEditModal({
                                 sx={{
                                   p: 0,
                                   textTransform: "none",
+                                  fontSize: FONT_SIZE.md,
                                   fontWeight: 600,
                                   justifyContent: "flex-start",
                                   maxWidth: "100%",
@@ -1563,7 +1664,7 @@ export default function SubVendorCatalogEditModal({
                                 {videoUrl}
                               </Button>
                             ) : (
-                              <Typography variant="body2" color="#64748B">
+                              <Typography sx={{ fontSize: FONT_SIZE.md, color: "#64748B" }}>
                                 No product video added.
                               </Typography>
                             )}
@@ -1577,128 +1678,8 @@ export default function SubVendorCatalogEditModal({
             </Paper>
           </Stack>
         </FormProvider>
-      </DialogContent>
-
-      {/* Pinned Modal Footer: Easy to reach on desktop & mobile */}
-      <DialogActions
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 1.75,
-          bgcolor: "#F8FAFC",
-          borderTop: "1px solid #E2E8F0",
-          gap: 1,
-          flexWrap: "wrap",
-          flexDirection: { xs: "column-reverse", sm: "row" },
-          justifyContent: "space-between",
-          "& > :not(style) ~ :not(style)": { ml: { xs: 0, sm: 1 } },
-          "& > button, & > div > button": {
-            width: { xs: "100%", sm: "auto" },
-          },
-        }}
-      >
-        <Button
-          variant="outlined"
-          onClick={handleClose}
-          disabled={saving}
-          sx={{
-            textTransform: "none",
-            fontWeight: 600,
-            borderColor: "#CBD5E1",
-            color: "#334155",
-          }}
-        >
-          Cancel
-        </Button>
-
-        <Stack
-          direction={{ xs: "column-reverse", sm: "row" }}
-          spacing={1}
-          useFlexGap
-          sx={{ width: { xs: "100%", sm: "auto" } }}
-        >
-          {(isNotAdded || isPublished) && (
-            <Button
-              variant="outlined"
-              onClick={() => handleSave("draft")}
-              disabled={saving}
-              startIcon={
-                savingAction === "draft" ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : null
-              }
-              sx={{
-                textTransform: "none",
-                fontWeight: 700,
-                borderColor: isPublished ? "#6366F1" : "#94A3B8",
-                color: isPublished ? "#4338CA" : "#334155",
-                px: 2.25,
-                "&:hover": {
-                  borderColor: isPublished ? "#4F46E5" : "#64748B",
-                  bgcolor: isPublished ? "#EEF2FF" : "#F1F5F9",
-                },
-              }}
-            >
-              {savingAction === "draft" ? "Saving Draft..." : "Save as Draft"}
-            </Button>
-          )}
-
-          {(isDraft || isPublished) && (
-            <Button
-              variant={isPublished ? "contained" : "outlined"}
-              onClick={() => handleSave("save")}
-              disabled={saving}
-              startIcon={
-                savingAction === "save" ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : null
-              }
-              sx={
-                isPublished
-                  ? {
-                      textTransform: "none",
-                      fontWeight: 700,
-                      bgcolor: "#0284C7",
-                      px: 2.5,
-                      "&:hover": { bgcolor: "#0369A1" },
-                    }
-                  : {
-                      textTransform: "none",
-                      fontWeight: 700,
-                      borderColor: "#0284C7",
-                      color: "#0284C7",
-                      px: 2.5,
-                      "&:hover": { borderColor: "#0369A1", bgcolor: "#F0F9FF" },
-                    }
-              }
-            >
-              {savingAction === "save" ? "Saving..." : "Save Changes"}
-            </Button>
-          )}
-
-          {(isNotAdded || isDraft) && (
-            <Button
-              variant="contained"
-              onClick={() => handleSave("publish")}
-              disabled={saving}
-              startIcon={
-                savingAction === "publish" ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : null
-              }
-              sx={{
-                textTransform: "none",
-                fontWeight: 700,
-                bgcolor: "#059669",
-                px: 2.5,
-                "&:hover": { bgcolor: "#047857" },
-              }}
-            >
-              {savingAction === "publish" ? "Publishing..." : "Publish Product"}
-            </Button>
-          )}
-        </Stack>
-      </DialogActions>
-    </Dialog>
+      )}
+    </ReusableDrawer>
   );
 }
 
