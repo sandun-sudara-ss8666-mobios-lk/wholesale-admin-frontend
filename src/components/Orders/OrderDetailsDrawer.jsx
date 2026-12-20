@@ -196,7 +196,14 @@ function getInitials(name) {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
-export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdated }) {
+export default function OrderDetailsDrawer({
+  open,
+  order,
+  onClose,
+  onOrderUpdated,
+  allowedStatusTargets,
+  confirmStatusUpdates = true,
+}) {
   const userId = useOrderUserId();
   const [orderData, setOrderData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -334,6 +341,8 @@ export default function OrderDetailsDrawer({ open, order, onClose, onOrderUpdate
             order={overview}
             total={invoice.total}
             onUpdated={handleOrderUpdated}
+            allowedStatusTargets={allowedStatusTargets}
+            confirmStatusUpdates={confirmStatusUpdates}
             elevation={0}
             sx={{
               width: "100%",
@@ -857,4 +866,6 @@ OrderDetailsDrawer.propTypes = {
   order: PropTypes.object,
   onClose: PropTypes.func.isRequired,
   onOrderUpdated: PropTypes.func,
+  allowedStatusTargets: PropTypes.arrayOf(PropTypes.string),
+  confirmStatusUpdates: PropTypes.bool,
 };

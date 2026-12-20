@@ -71,6 +71,8 @@ function OrderShipping({
   total,
   onUpdated,
   orderId: propOrderId,
+  allowedStatusTargets,
+  confirmStatusUpdates = true,
   elevation = 1,
   sx,
 }) {
@@ -79,7 +81,9 @@ function OrderShipping({
   const user = useSelector((state) => state.auth.userData);
   const [busy, setBusy] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
-  const available = availableStatuses(order.status, user);
+  const available = availableStatuses(order.status, user).filter(
+    (status) => !allowedStatusTargets || allowedStatusTargets.includes(status),
+  );
   const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
   const activeIndex = progressIndex(order.status, history);
   const nextStepIndex = PROGRESS_STEPS.findIndex(
@@ -99,20 +103,22 @@ function OrderShipping({
     setBusy(true);
     setActionsOpen(false);
     try {
-      const result = await confirmDialog({
-        title: payment ? 'Confirm cash received?' : `Change status to ${formatStatus(status)}?`,
-        text: payment
-          ? `Confirm you received the full ${order.currency} ${total.toLocaleString()} for order ${order.id}. This records the COD amount and marks the order paid.`
-          : `Order ${order.id}`,
-        showCancelButton: true,
-        confirmButtonText: payment ? 'Confirm and mark paid' : 'Update status',
-        ...(cancel && {
-          input: 'textarea',
-          inputLabel: 'Cancellation reason',
-          inputAttributes: { maxlength: 2000 },
-          inputValidator: (value) => (value.trim() ? undefined : 'Enter a reason'),
-        }),
-      });
+      const result = confirmStatusUpdates || payment || cancel
+        ? await confirmDialog({
+            title: payment ? 'Confirm cash received?' : `Change status to ${formatStatus(status)}?`,
+            text: payment
+              ? `Confirm you received the full ${order.currency} ${total.toLocaleString()} for order ${order.id}. This records the COD amount and marks the order paid.`
+              : `Order ${order.id}`,
+            showCancelButton: true,
+            confirmButtonText: payment ? 'Confirm and mark paid' : 'Update status',
+            ...(cancel && {
+              input: 'textarea',
+              inputLabel: 'Cancellation reason',
+              inputAttributes: { maxlength: 2000 },
+              inputValidator: (value) => (value.trim() ? undefined : 'Enter a reason'),
+            }),
+          })
+        : { isConfirmed: true };
       if (!result.isConfirmed) return;
       await apiPost({
         path: payment ? '/order/payment/status/update' : '/order/status/update',
@@ -312,6 +318,8 @@ OrderShipping.propTypes = {
   total: PropTypes.number.isRequired,
   onUpdated: PropTypes.func.isRequired,
   orderId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  allowedStatusTargets: PropTypes.arrayOf(PropTypes.string),
+  confirmStatusUpdates: PropTypes.bool,
   elevation: PropTypes.number,
   sx: PropTypes.object,
 };

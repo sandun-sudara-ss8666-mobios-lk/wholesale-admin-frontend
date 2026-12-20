@@ -7,17 +7,22 @@ import {
   Button,
   Divider,
   IconButton,
+  InputAdornment,
   MenuItem,
   Stack,
+  TableCell,
+  TableRow,
   TextField,
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Close, VisibilityOutlined } from "@mui/icons-material";
+import { Close, SearchOutlined, VisibilityOutlined } from "@mui/icons-material";
 import PropTypes from "prop-types";
 import { apiGet, apiPost } from "../../api/apiManager";
 import ReusableDrawer from "../Drawer/ReusableDrawer";
 import ReusableDataTable from "../Tables/ReusableDataTable";
+import CategorySetupTable from "../CategorySetup/CategorySetupTable";
+import OrderDetailsDrawer from "./OrderDetailsDrawer";
 
 const labels = {
   CONFIRMED: "Confirm",
@@ -76,6 +81,7 @@ export default function FulfillmentQueue({ central = false }) {
   const [vendor, setVendor] = useState("");
   const [vendors, setVendors] = useState([]);
   const [status, setStatus] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [result, setResult] = useState({ orders: [], total: 0 });
   const [loading, setLoading] = useState(true);
   const [revision, refresh] = useState(0);
@@ -157,7 +163,7 @@ export default function FulfillmentQueue({ central = false }) {
 
   const columns = useMemo(() => [
     {
-      id: "order", label: "Order", field: "order_id",
+      id: "order", label: "Order", field: "order_id", skeleton: "name",
       render: (value, order) => (
         <Stack spacing={0.35}>
           <Typography variant="body2" fontWeight={700}>{value}</Typography>
@@ -165,16 +171,61 @@ export default function FulfillmentQueue({ central = false }) {
         </Stack>
       ),
     },
-    { id: "shop", label: "Shop", field: "shop.name" },
+    { id: "shop", label: "Shop", field: "shop.name", skeleton: "name" },
     {
-      id: "customer", label: "Customer",
+      id: "customer", label: "Customer", skeleton: "name",
       render: (_, order) => <Stack spacing={0.35}><Typography variant="body2">{order.shippingAddress?.contact_name || "—"}</Typography><Typography variant="caption" color="text.secondary">{order.shippingAddress?.contact_phone || "—"}</Typography></Stack>,
     },
-    { id: "amount", label: "COD amount", align: "right", render: (_, order) => <Typography variant="body2" fontWeight={600}>{order.currency} {Number(order.total || 0).toLocaleString()}</Typography> },
-    { id: "status", label: "Status", render: (_, order) => <OrderStatusChip status={order.status} /> },
-    { id: "tracking", label: "Waybill / Tracking", render: (_, order) => <Stack spacing={0.35}><Typography variant="body2">{order.waybill_number || "—"}</Typography><Typography variant="caption" color="text.secondary">{order.tracking_id || "No tracking yet"}</Typography></Stack> },
-    { id: "actions", label: "Actions", align: "center", render: (_, order) => <Tooltip title="View order"><IconButton aria-label={`View order ${order.order_id}`} color="primary" onClick={() => setSelectedOrder(order)}><VisibilityOutlined /></IconButton></Tooltip> },
+    { id: "amount", label: "COD amount", align: "right", skeleton: "text", render: (_, order) => <Typography variant="body2" fontWeight={600}>{order.currency} {Number(order.total || 0).toLocaleString()}</Typography> },
+    { id: "status", label: "Status", align: "center", skeleton: "text", render: (_, order) => <OrderStatusChip status={order.status} /> },
+    { id: "tracking", label: "Waybill / Tracking", skeleton: "name", render: (_, order) => <Stack spacing={0.35}><Typography variant="body2">{order.waybill_number || "—"}</Typography><Typography variant="caption" color="text.secondary">{order.tracking_id || "No tracking yet"}</Typography></Stack> },
+    { id: "actions", label: "Actions", align: "center", skeleton: "action", headerSx: { width: 80 }, render: (_, order) => <Tooltip title="View order"><IconButton aria-label={`View order ${order.order_id}`} color="primary" onClick={() => setSelectedOrder(order)}><VisibilityOutlined /></IconButton></Tooltip> },
   ], []);
+
+  const visibleOrders = result.orders.filter((order) => {
+    const searchValue = [
+      order.order_id,
+      order.shop?.name,
+      order.shippingAddress?.contact_name,
+      order.shippingAddress?.contact_phone,
+      order.total,
+      order.status,
+      order.waybill_number,
+      order.tracking_id,
+    ].filter(Boolean).join(" ").toLowerCase();
+    return searchValue.includes(searchTerm.trim().toLowerCase());
+  });
+  const totalPages = Math.ceil(result.total / 25);
+  const footerText = searchTerm.trim()
+    ? `Showing ${visibleOrders.length} of ${result.orders.length} orders on this page · ${result.total} total · Page ${page} of ${Math.max(totalPages, 1)}`
+    : `Showing ${result.orders.length} of ${result.total} orders · Page ${page} of ${Math.max(totalPages, 1)}`;
+
+  const vendorToolbar = (
+    <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ width: { xs: "100%", sm: "auto" } }}>
+      <TextField
+        select
+        size="small"
+        label="Status"
+        value={status}
+        onChange={(event) => { setStatus(event.target.value); setPage(1); }}
+        sx={{ width: { xs: "100%", sm: 170 } }}
+      >
+        <MenuItem value="">All statuses</MenuItem>
+        {Object.keys(orderStatuses).map((value) => (
+          <MenuItem key={value} value={value}>{formatStatus(value)}</MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        size="small"
+        value={searchTerm}
+        onChange={(event) => setSearchTerm(event.target.value)}
+        placeholder="Search this page..."
+        inputProps={{ "aria-label": "Search orders on this page" }}
+        InputProps={{ startAdornment: <InputAdornment position="start"><SearchOutlined fontSize="small" /></InputAdornment> }}
+        sx={{ width: { xs: "100%", sm: 220 } }}
+      />
+    </Stack>
+  );
 
   const user = useSelector(state => state.auth.userData);
   const availableActions = availableStatuses(selectedOrder?.status, user);
@@ -183,29 +234,96 @@ export default function FulfillmentQueue({ central = false }) {
 
   return (
     <Stack spacing={2.5} sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-        <Typography variant="h4">Dropship orders</Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} gap={{ xs: 1, sm: 2 }}>
-          {central && <TextField select label="Shop" value={vendor} onChange={(e) => { setVendor(e.target.value); setPage(1); }} sx={{ width: { xs: 120, sm: 180 } }}>
-            <MenuItem value="">All vendors</MenuItem>
-            {vendors.map((v) => <MenuItem value={v.id} key={v.id}>{v.name}</MenuItem>)}
-          </TextField>}
-          <TextField select label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} sx={{ width: { xs: 120, sm: 180 } }}>
-            <MenuItem value="">All statuses</MenuItem>
-            {Object.keys(orderStatuses).map((s) => <MenuItem key={s} value={s}>{formatStatus(s)}</MenuItem>)}
-          </TextField>
-        </Stack>
-      </Stack>
-      <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} loading={loading} error={error} emptyMessage="No data found" />
+      {central ? (
+        <>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+            <Typography variant="h4">Dropship orders</Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} gap={{ xs: 1, sm: 2 }}>
+              <TextField select label="Shop" value={vendor} onChange={(event) => { setVendor(event.target.value); setPage(1); }} sx={{ width: { xs: 120, sm: 180 } }}>
+                <MenuItem value="">All vendors</MenuItem>
+                {vendors.map((item) => <MenuItem value={item.id} key={item.id}>{item.name}</MenuItem>)}
+              </TextField>
+              <TextField select label="Status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} sx={{ width: { xs: 120, sm: 180 } }}>
+                <MenuItem value="">All statuses</MenuItem>
+                {Object.keys(orderStatuses).map((value) => <MenuItem key={value} value={value}>{formatStatus(value)}</MenuItem>)}
+              </TextField>
+            </Stack>
+          </Stack>
+          <ReusableDataTable columns={columns} rows={result.orders} getRowId={(order) => order.id} loading={loading} error={error} emptyMessage="No data found" />
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}>
+            <Typography variant="body2" color="text.secondary">{result.total} orders</Typography>
+            <Stack direction="row" spacing={1}>
+              <Button variant="outlined" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
+              <Button variant="outlined" disabled={page * 25 >= result.total} onClick={() => setPage((current) => current + 1)}>Next</Button>
+            </Stack>
+          </Stack>
+        </>
+      ) : (
+        <CategorySetupTable
+          title="Dropship orders"
+          countLabel={`${result.total} ${result.total === 1 ? "order" : "orders"}`}
+          toolbar={vendorToolbar}
+          columns={columns}
+          loading={loading}
+          skeletonRows={5}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          footerText={footerText}
+        >
+          {error ? (
+            <TableRow>
+              <TableCell colSpan={columns.length} align="center" role="alert" sx={{ py: 5, color: "error.main" }}>
+                {error}
+              </TableCell>
+            </TableRow>
+          ) : visibleOrders.length ? visibleOrders.map((order) => (
+            <TableRow key={order.id} hover sx={{ transition: "background-color 0.15s ease", "&:hover": { bgcolor: "#f7fbfc" } }}>
+              <TableCell>
+                <Stack spacing={0.25}>
+                  <Typography sx={{ fontSize: "inherit", lineHeight: "inherit", fontWeight: 600, color: "#253444" }}>{order.order_id}</Typography>
+                  <Typography sx={{ fontSize: "10px", lineHeight: 1.4, color: "#8993a0" }}>{order.created_datetime ? new Date(order.created_datetime).toLocaleDateString() : ""}</Typography>
+                </Stack>
+              </TableCell>
+              <TableCell>{order.shop?.name || "—"}</TableCell>
+              <TableCell>
+                <Stack spacing={0.25}>
+                  <Typography sx={{ fontSize: "inherit", lineHeight: "inherit" }}>{order.shippingAddress?.contact_name || "—"}</Typography>
+                  <Typography sx={{ fontSize: "10px", lineHeight: 1.4, color: "#8993a0" }}>{order.shippingAddress?.contact_phone || "—"}</Typography>
+                </Stack>
+              </TableCell>
+              <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums", fontWeight: 600, color: "#253444" }}>
+                {order.currency} {Number(order.total || 0).toLocaleString()}
+              </TableCell>
+              <TableCell align="center"><OrderStatusChip status={order.status} /></TableCell>
+              <TableCell>
+                <Stack spacing={0.25}>
+                  <Typography sx={{ fontSize: "inherit", lineHeight: "inherit", fontFamily: "monospace" }}>{order.waybill_number || "—"}</Typography>
+                  <Typography sx={{ fontSize: "10px", lineHeight: 1.4, color: "#8993a0", fontFamily: "monospace" }}>{order.tracking_id || "No tracking yet"}</Typography>
+                </Stack>
+              </TableCell>
+              <TableCell align="center">
+                <Tooltip title="View order">
+                  <IconButton aria-label={`View order ${order.order_id}`} color="primary" size="small" onClick={() => setSelectedOrder(order)}>
+                    <VisibilityOutlined fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </TableCell>
+            </TableRow>
+          )) : (
+            <TableRow>
+              <TableCell colSpan={columns.length} align="center" sx={{ py: 5 }}>
+                <Typography sx={{ fontSize: "14px", fontWeight: 600, color: "#17212e" }}>No orders found</Typography>
+                <Typography sx={{ fontSize: "12px", color: "#8993a0" }}>
+                  {searchTerm ? "Try a different search on this page." : "There are no orders to show here yet."}
+                </Typography>
+              </TableCell>
+            </TableRow>
+          )}
+        </CategorySetupTable>
+      )}
 
-      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}>
-        <Typography variant="body2" color="text.secondary">{result.total} orders</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button variant="outlined" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
-          <Button variant="outlined" disabled={page * 25 >= result.total} onClick={() => setPage((current) => current + 1)}>Next</Button>
-        </Stack>
-      </Stack>
-
+        {central && (
         <ReusableDrawer
             open={Boolean(selectedOrder)}
             onClose={() => setSelectedOrder(null)}
@@ -277,7 +395,27 @@ export default function FulfillmentQueue({ central = false }) {
             {availableActions.filter((action) => !["CANCELED", "CONFIRMED"].includes(action)).map((action) => <Button key={action} variant="contained" disabled={busy} onClick={() => update(selectedOrder, action)}>{labels[action]}</Button>)}
           </Stack>
         </>}
-      </ReusableDrawer>
+        </ReusableDrawer>
+        )}
+        {!central && (
+          <OrderDetailsDrawer
+            open={Boolean(selectedOrder)}
+            order={
+              selectedOrder
+                ? {
+                    id: selectedOrder.id,
+                    orderId: selectedOrder.order_id,
+                    orderDate: selectedOrder.created_datetime,
+                    orderStatus: selectedOrder.status,
+                  }
+                : null
+            }
+            onClose={() => setSelectedOrder(null)}
+            onOrderUpdated={() => refresh((n) => n + 1)}
+            allowedStatusTargets={["CONFIRMED"]}
+            confirmStatusUpdates={false}
+          />
+        )}
     </Stack>
   );
 }
