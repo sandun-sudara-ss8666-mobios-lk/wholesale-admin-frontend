@@ -170,7 +170,7 @@ export default function CentralCatalogList() {
         minHeight: "calc(100vh - 64px)",
       }}
     >
-      <Stack spacing={2.5}>
+      <Stack spacing={2.5} useFlexGap>
         {/* Top Header */}
         <Box
           sx={{
@@ -246,109 +246,111 @@ export default function CentralCatalogList() {
         </Box>
 
         {/* KPI Cards */}
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={4}>
-            <Card
-              elevation={0}
-              sx={{
-                p: 2.2,
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-              }}
-            >
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Box>
-                  <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                    Total Catalog Items
-                  </Typography>
-                  <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ mt: 0.5 }}>
-                    {stats?.totalProducts ?? "—"}
-                  </Typography>
-                </Box>
-                <Box
-                  sx={{
-                    p: 1.2,
-                    borderRadius: 2,
-                    bgcolor: alpha("#0284C7", 0.1),
-                    color: "#0284C7",
-                  }}
-                >
-                  <InventoryIcon fontSize="medium" />
-                </Box>
-              </Stack>
-            </Card>
-          </Grid>
+        <Box>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={4}>
+              <Card
+                elevation={0}
+                sx={{
+                  p: 2.2,
+                  borderRadius: 2.5,
+                  border: "1px solid #E2E8F0",
+                  bgcolor: "#FFFFFF",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+                }}
+              >
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Box>
+                    <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
+                      Total Catalog Items
+                    </Typography>
+                    <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ mt: 0.5 }}>
+                      {stats?.totalProducts ?? "—"}
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      p: 1.2,
+                      borderRadius: 2,
+                      bgcolor: alpha("#0284C7", 0.1),
+                      color: "#0284C7",
+                    }}
+                  >
+                    <InventoryIcon fontSize="medium" />
+                  </Box>
+                </Stack>
+              </Card>
+            </Grid>
 
-          <Grid item xs={12} sm={6} md={4}>
-            <Card
-              elevation={0}
-              sx={{
-                p: 2.2,
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-              }}
-            >
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Box>
-                  <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                    Active Master Products
-                  </Typography>
-                  <Typography variant="h4" fontWeight={800} color="#059669" sx={{ mt: 0.5 }}>
-                    {stats?.activeProducts ?? "—"}
-                  </Typography>
-                </Box>
-                <Box
-                  sx={{
-                    p: 1.2,
-                    borderRadius: 2,
-                    bgcolor: alpha("#059669", 0.1),
-                    color: "#059669",
-                  }}
-                >
-                  <ActiveIcon fontSize="medium" />
-                </Box>
-              </Stack>
-            </Card>
-          </Grid>
+            <Grid item xs={12} sm={6} md={4}>
+              <Card
+                elevation={0}
+                sx={{
+                  p: 2.2,
+                  borderRadius: 2.5,
+                  border: "1px solid #E2E8F0",
+                  bgcolor: "#FFFFFF",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+                }}
+              >
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Box>
+                    <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
+                      Active Master Products
+                    </Typography>
+                    <Typography variant="h4" fontWeight={800} color="#059669" sx={{ mt: 0.5 }}>
+                      {stats?.activeProducts ?? "—"}
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      p: 1.2,
+                      borderRadius: 2,
+                      bgcolor: alpha("#059669", 0.1),
+                      color: "#059669",
+                    }}
+                  >
+                    <ActiveIcon fontSize="medium" />
+                  </Box>
+                </Stack>
+              </Card>
+            </Grid>
 
-          <Grid item xs={12} sm={6} md={4}>
-            <Card
-              elevation={0}
-              sx={{
-                p: 2.2,
-                borderRadius: 2.5,
-                border: "1px solid #E2E8F0",
-                bgcolor: "#FFFFFF",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-              }}
-            >
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Box>
-                  <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
-                    Low / Out of Stock
-                  </Typography>
-                  <Typography variant="h4" fontWeight={800} color="#D97706" sx={{ mt: 0.5 }}>
-                    {stats?.lowOrOutOfStock ?? "—"}
-                  </Typography>
-                </Box>
-                <Box
-                  sx={{
-                    p: 1.2,
-                    borderRadius: 2,
-                    bgcolor: alpha("#D97706", 0.1),
-                    color: "#D97706",
-                  }}
-                >
-                  <WarningIcon fontSize="medium" />
-                </Box>
-              </Stack>
-            </Card>
+            <Grid item xs={12} sm={6} md={4}>
+              <Card
+                elevation={0}
+                sx={{
+                  p: 2.2,
+                  borderRadius: 2.5,
+                  border: "1px solid #E2E8F0",
+                  bgcolor: "#FFFFFF",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+                }}
+              >
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Box>
+                    <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
+                      Low / Out of Stock
+                    </Typography>
+                    <Typography variant="h4" fontWeight={800} color="#D97706" sx={{ mt: 0.5 }}>
+                      {stats?.lowOrOutOfStock ?? "—"}
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      p: 1.2,
+                      borderRadius: 2,
+                      bgcolor: alpha("#D97706", 0.1),
+                      color: "#D97706",
+                    }}
+                  >
+                    <WarningIcon fontSize="medium" />
+                  </Box>
+                </Stack>
+              </Card>
+            </Grid>
           </Grid>
-        </Grid>
+        </Box>
 
         {/* Filter Card */}
         <CatalogFilterCard
