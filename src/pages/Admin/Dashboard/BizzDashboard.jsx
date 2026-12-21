@@ -80,7 +80,8 @@ import {
   Actions, Adoption, Categories, Insights, Invite, Metrics, Notifications, Overview,
   Partner, Performance, Rankings, Recommendations, Support, Trend,
 } from "./DashboardPanels";
-import { compareOrders, money, number, storeUrl } from "./dashboardMetrics";
+import { compareOrders, money, number } from "./dashboardMetrics";
+import { buildCustomerStorefrontUrl } from "../../../utils/customerStorefrontUrl.js";
 import { dashboardNotices, insightLines, productGrowth, productsForPanels, selectionGrowth, stockSummary } from "./dashboardContent";
 import "./dashboard.css";
 
@@ -101,7 +102,7 @@ export default function BizzDashboard() {
 
   const main = mode !== "reseller";
   const { orders, listings, sales, today, hasShop, reports } = data;
-  const url = storeUrl(CUSTOMER_URL, user.shop?.slug);
+  const url = buildCustomerStorefrontUrl(user.shop?.slug);
   const monthly = compareOrders(orders.data?.rows, today);
   const performance = compareOrders(orders.data?.rows, today, period);
   const products = productsForPanels(data, range, admin, main);
@@ -211,7 +212,6 @@ export default function BizzDashboard() {
 }
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
-const CUSTOMER_URL = import.meta.env.VITE_CUSTOMER_URL;
 
 // Helper to format currency in Sri Lankan Rupees (LKR)
 const formatCurrency = (amount) => {
@@ -520,11 +520,8 @@ function StaffOverview() {
   }, [earningChartData, dashboardData]);
 
   const handleOpenStore = () => {
-    if (shopDetails?.slug && CUSTOMER_URL) {
-      window.open(`${CUSTOMER_URL}${shopDetails.slug}`, "_blank");
-    } else if (CUSTOMER_URL) {
-      window.open(CUSTOMER_URL, "_blank");
-    }
+    const storefrontUrl = buildCustomerStorefrontUrl(shopDetails?.slug);
+    if (storefrontUrl) window.open(storefrontUrl, "_blank", "noopener,noreferrer");
   };
 
   const orders = dashboardData?.orders || {
