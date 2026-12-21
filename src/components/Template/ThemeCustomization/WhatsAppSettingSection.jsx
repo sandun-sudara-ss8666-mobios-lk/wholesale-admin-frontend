@@ -232,7 +232,6 @@ const WhatsAppSettingSection = ({
               alignItems: "center",
               justifyContent: "center",
               width: 34,
-              flexShrink: 0,
               height: 34,
               borderRadius: "50%",
               backgroundColor: alpha(WHATSAPP_GREEN, 0.15),
@@ -549,7 +548,6 @@ const WhatsAppSettingSection = ({
                         <Box
                           sx={{
                             width: 32,
-                            flexShrink: 0,
                             height: 32,
                             borderRadius: 1.5,
                             backgroundColor: displayOnProducts

@@ -35,6 +35,7 @@ const CartTable = styled(Table)(({ theme }) => ({
         "& tbody td[data-label]": {
             gridColumn: "1 / -1",
             display: "flex",
+            flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
             "&::before": { content: "attr(data-label)", fontWeight: 500, fontSize: "0.875rem" },
