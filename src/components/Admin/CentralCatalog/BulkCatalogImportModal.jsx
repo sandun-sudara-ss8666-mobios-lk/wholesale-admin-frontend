@@ -7,10 +7,6 @@ import {
   Chip,
   CircularProgress,
   Collapse,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Divider,
   IconButton,
   LinearProgress,
@@ -25,13 +21,10 @@ import {
   Tooltip,
   Typography,
   alpha,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import {
   BrokenImageOutlined as BrokenImageIcon,
   CheckCircleOutline as SuccessIcon,
-  Close as CloseIcon,
   CloudUpload as UploadIcon,
   DeleteOutline as DeleteIcon,
   Download as DownloadIcon,
@@ -40,16 +33,19 @@ import {
   ExpandMore as ExpandMoreIcon,
   HelpOutline as HelpIcon,
   Refresh as RetryIcon,
-  UploadFile as CsvFileIcon,
 } from "@mui/icons-material";
 import { apiGet, apiPost } from "../../../api/apiManager";
+import ReusableDrawer from "../../Drawer/ReusableDrawer";
+import JSZip from "jszip";
+import ImageService from "../../../service/ImageService";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { savedCurrencyOptions } from "../../../utils/exchangeRates";
 import {
   CSV_TEMPLATE_COLUMNS,
   buildAndValidateCatalogRow,
-  generateSampleCsv,
+  generateSampleWorkbook,
   markDuplicateCatalogRows,
+  parseCatalogExcelFile,
   parseCsvText,
 } from "../../../utils/catalogCsvImport";
 import { showAlterToast } from "../../../utils/swalHelper";
@@ -80,8 +76,6 @@ function getRowStatusBadge(row) {
 }
 
 export default function BulkCatalogImportModal({ open, onClose, onImported }) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [metadata, setMetadata] = useState({
@@ -92,6 +86,8 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
   });
 
   const [fileName, setFileName] = useState("");
+  const [imageArchiveName, setImageArchiveName] = useState("");
+  const [archiveImages, setArchiveImages] = useState({});
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState("");
   const [rows, setRows] = useState([]);
@@ -147,19 +143,18 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
           (c) => c.value
         );
 
-        // Preload first category's sub-categories for a realistic downloadable template
         const subCategoriesByCatId = {};
-        if (categories[0]?.id) {
+        await Promise.all(categories.map(async (category) => {
           try {
             const subRes = await apiPost({
               path: "/sub-category/list",
-              requestBody: { category_id: categories[0].id },
+              requestBody: { category_id: category.id },
             });
-            subCategoriesByCatId[String(categories[0].id)] = subRes?.data?.data || [];
+            subCategoriesByCatId[String(category.id)] = subRes?.data?.data || [];
           } catch {
-            subCategoriesByCatId[String(categories[0].id)] = [];
+            subCategoriesByCatId[String(category.id)] = [];
           }
-        }
+        }));
 
         if (active) {
           setExistingProducts(catalogItems || []);
@@ -182,6 +177,8 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
 
   const handleReset = useCallback(() => {
     setFileName("");
+    setImageArchiveName("");
+    setArchiveImages({});
     setParseError("");
     setRows([]);
     setFilterMode("ALL");
@@ -195,15 +192,19 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     onClose();
   };
 
-  const handleDownloadTemplate = () => {
-    const csvContent = generateSampleCsv(metadata);
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const handleDownloadTemplate = async () => {
+    const hasCategories = metadata.categories.some(
+      (category) => (metadata.subCategoriesByCatId[String(category.id)] || []).length > 0
+    );
+    if (!hasCategories || metadata.brands.length === 0) return;
+    const workbook = await generateSampleWorkbook(metadata);
+    const blob = new Blob([workbook], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.download = `central_catalog_bulk_template_${new Date()
       .toISOString()
-      .slice(0, 10)}.csv`;
+      .slice(0, 10)}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -215,8 +216,10 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     if (event.target) event.target.value = "";
     if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith(".csv") && !file.type.includes("csv")) {
-      setParseError("Please upload a valid .csv file.");
+    const isExcel = file.name.toLowerCase().endsWith(".xlsx");
+    const isCsv = file.name.toLowerCase().endsWith(".csv") || file.type.includes("csv");
+    if (!isExcel && !isCsv) {
+      setParseError("Please upload an Excel workbook (.xlsx) or CSV file.");
       return;
     }
 
@@ -227,16 +230,17 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     setBrokenThumbs({});
 
     try {
-      const text = await file.text();
-      const { headers, records } = parseCsvText(text);
+      const { headers, records } = isExcel
+        ? await parseCatalogExcelFile(file)
+        : parseCsvText(await file.text());
 
       if (headers.length === 0 || records.length === 0) {
-        setParseError("The uploaded CSV file has no product rows.");
+        setParseError("The uploaded Products sheet has no product rows.");
         setParsing(false);
         return;
       }
       if (records.length > 500) {
-        setParseError("A CSV upload can contain at most 500 product rows.");
+        setParseError("An upload can contain at most 500 product rows.");
         setParsing(false);
         return;
       }
@@ -364,6 +368,61 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     }
   };
 
+  const handleArchiveSelected = async (event) => {
+    const file = event.target?.files?.[0] || event.dataTransfer?.files?.[0];
+    if (event.target) event.target.value = "";
+    if (!file) return;
+    setParseError("");
+    setArchiveImages({});
+    setImageArchiveName(file.name);
+    try {
+      const zip = await JSZip.loadAsync(file);
+      const entries = Object.values(zip.files).filter((entry) =>
+        !entry.dir && /\.(jpe?g|png|webp)$/i.test(entry.name)
+      );
+      const extracted = {};
+      for (const entry of entries) {
+        const key = entry.name.split("/").pop().toLowerCase();
+        if (extracted[key]) throw new Error(`Duplicate image filename in ZIP: ${key}`);
+        const blob = await entry.async("blob");
+        const mime = /\.png$/i.test(key) ? "image/png" : /\.webp$/i.test(key) ? "image/webp" : "image/jpeg";
+        extracted[key] = new File([blob], key, { type: mime });
+      }
+      setArchiveImages(extracted);
+      if (!entries.length) setParseError("The ZIP archive has no JPG, PNG, or WEBP images.");
+    } catch (err) {
+      setImageArchiveName("");
+      setParseError(err?.message || "Could not read the image ZIP archive.");
+    }
+  };
+
+  const uploadReferencedImages = async (product) => {
+    const detail = product.details || {};
+    const names = [...new Set((product.images || []).filter((name) => !/^https?:\/\//i.test(name)))];
+    const uploadedByName = {};
+    for (const name of names) {
+      const file = archiveImages[String(name).split("/").pop().toLowerCase()];
+      if (!file) {
+        if (Object.keys(archiveImages).length) {
+          throw new Error(`Image "${name}" was not found in the selected ZIP archive.`);
+        }
+        continue;
+      }
+      const uploaded = await ImageService.uploadProductImage({ file, type: "brand", vendorId: "ADMIN" });
+      uploadedByName[name] = uploaded.name;
+    }
+    const replace = (name) => uploadedByName[name] || name;
+    return {
+      ...product,
+      images: (product.images || []).map(replace),
+      details: {
+        ...detail,
+        thumbnail: replace(detail.thumbnail),
+        productImages: (detail.productImages || []).map(replace),
+      },
+    };
+  };
+
   const handleRemoveRow = (rowId) => {
     setRows((prev) =>
       markDuplicateCatalogRows(
@@ -384,6 +443,10 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     });
     return summary;
   }, [rows]);
+
+  const hasTemplateOptions = metadata.categories.some(
+    (category) => (metadata.subCategoriesByCatId[String(category.id)] || []).length > 0
+  ) && metadata.brands.length > 0;
 
   const filteredRows = useMemo(() => {
     if (filterMode === "READY") {
@@ -417,9 +480,9 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     let successCount = 0;
     let failCount = 0;
     try {
-      const response = await WholesaleCatalogService.createMasterProducts(
-        queue.map((row) => row.payload)
-      );
+      const products = [];
+      for (const row of queue) products.push(await uploadReferencedImages(row.payload));
+      const response = await WholesaleCatalogService.createMasterProducts(products);
       const result = response?.data || response;
       const created = Array.isArray(result?.created) ? result.created : [];
       const failed = Array.isArray(result?.failed) ? result.failed : [];
@@ -484,123 +547,118 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     }
   };
 
+  const drawerFooter = (
+    <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} spacing={1}>
+      <Button size="small" onClick={handleReset} disabled={importing || rows.length === 0} sx={{ textTransform: "none", color: "#64748B", alignSelf: { xs: "flex-start", sm: "center" } }}>
+        Clear File
+      </Button>
+      <Stack direction={{ xs: "column-reverse", sm: "row" }} spacing={1}>
+        <Button variant="outlined" onClick={handleCloseModal} disabled={importing} sx={{ textTransform: "none", fontWeight: 600 }}>
+          {counts.imported > 0 && counts.ready === 0 && counts.failed === 0 ? "Done" : "Cancel"}
+        </Button>
+        {counts.failed > 0 && (
+          <Button variant="outlined" color="warning" startIcon={<RetryIcon />} disabled={importing} onClick={() => runBatchImport(["FAILED"])} sx={{ textTransform: "none", fontWeight: 700 }}>
+            Retry Failed ({counts.failed})
+          </Button>
+        )}
+        <Button variant="contained" startIcon={importing ? <CircularProgress size={16} color="inherit" /> : <UploadIcon />} disabled={importing || counts.ready === 0} onClick={() => runBatchImport(["READY"])} sx={{ textTransform: "none", fontWeight: 700, bgcolor: "#0284C7", "&:hover": { bgcolor: "#0369A1" } }}>
+          {importing ? `Importing (${importProgress.done}/${importProgress.total})...` : `Import ${counts.ready} Valid Product${counts.ready === 1 ? "" : "s"}`}
+        </Button>
+      </Stack>
+    </Stack>
+  );
+
   return (
-    <Dialog
+    <ReusableDrawer
       open={open}
       onClose={handleCloseModal}
-      maxWidth="lg"
-      fullWidth
-      fullScreen={isMobile}
-      scroll="paper"
-      PaperProps={{
-        sx: { borderRadius: isMobile ? 0 : 2.5, overflow: "hidden" },
-      }}
+      title="Bulk Import Master Products"
+      subtitle="Upload an Excel workbook or CSV, plus an optional ZIP of product images."
+      size="lg"
+      // width={{ xs: "100vw", sm: 1000, lg: 1280, xl: 1440 }}
+      titleSx={{ fontSize: 19 }}
+      subtitleSx={{ fontSize: 12.5 }}
+      busy={importing}
+      bodySx={{ p: { xs: 2, sm: 3 } }}
+      footer={drawerFooter}
+      headerActions={
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<HelpIcon />}
+          endIcon={guideOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          onClick={() => setGuideOpen((prev) => !prev)}
+          sx={{ textTransform: "none", fontWeight: 600 }}
+        >
+          Column guide
+        </Button>
+      }
     >
-      {/* Header */}
-      <DialogTitle
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 2,
-          bgcolor: "#FFFFFF",
-          borderBottom: "1px solid #E2E8F0",
-        }}
-      >
-        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-          <Stack direction="row" spacing={1.25} alignItems="center">
-            <CsvFileIcon sx={{ color: "#0284C7", fontSize: 26 }} />
-            <Box>
-              <Typography variant="h6" fontWeight={700} color="#0F172A">
-                Bulk Import Master Products (CSV)
-              </Typography>
-              <Typography variant="caption" color="#64748B">
-                Upload a CSV with product details, pricing, stock, variations, and image URLs.
-              </Typography>
-            </Box>
-          </Stack>
-
-          <IconButton onClick={handleCloseModal} disabled={importing} size="small">
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
-
       {/* Body */}
-      <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: 2.5, bgcolor: "#F8FAFC" }}>
-        <Stack spacing={2.5}>
-          {/* Template & Upload Controls */}
+      <Box>
+        <Stack spacing={1.5}>
+          {/* Template */}
           <Paper
             variant="outlined"
-            sx={{ p: 2.25, borderRadius: 2, bgcolor: "#FFFFFF", borderColor: "#E2E8F0" }}
+            sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: 2, bgcolor: "#FFFFFF", borderColor: "#D8E1E8" }}
           >
             <Stack
               direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
-              alignItems={{ xs: "flex-start", sm: "center" }}
+              alignItems={{ xs: "stretch", sm: "center" }}
               spacing={1.5}
-              sx={{ mb: 2 }}
             >
-              <Box>
-                <Typography variant="subtitle2" fontWeight={700} color="#0F172A">
-                  1. Download template &amp; upload CSV file
-                </Typography>
-                <Typography variant="caption" color="#64748B">
-                  Pass image URLs (https://...) in <code>thumbnail_url</code> and pipe-separated URLs in{" "}
-                  <code>additional_image_urls</code>.
-                </Typography>
-              </Box>
-
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  startIcon={<HelpIcon />}
-                  endIcon={guideOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-                  onClick={() => setGuideOpen((prev) => !prev)}
-                  sx={{ textTransform: "none", fontWeight: 600 }}
-                >
-                  Column Guide
-                </Button>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  startIcon={<DownloadIcon />}
-                  disabled={metadataLoading}
-                  onClick={handleDownloadTemplate}
-                  sx={{ textTransform: "none", fontWeight: 600 }}
-                >
-                  Download Sample CSV
-                </Button>
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Chip label="1" size="small" color="primary" sx={{ fontWeight: 700 }} />
+                <Box>
+                  <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ fontSize: 15 }}>
+                    Get the template
+                  </Typography>
+                  <Typography variant="body2" color="#64748B" sx={{ fontSize: 14 }}>
+                    Includes product rows plus live category, subcategory, and brand reference sheets.
+                  </Typography>
+                </Box>
               </Stack>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<DownloadIcon />}
+                disabled={metadataLoading || !hasTemplateOptions}
+                onClick={handleDownloadTemplate}
+                sx={{ textTransform: "none", fontWeight: 600, alignSelf: { xs: "flex-start", sm: "center" } }}
+              >
+                Download Excel template
+              </Button>
             </Stack>
 
-            {/* Collapsible Column & Metadata Guide */}
+            {!metadataLoading && !hasTemplateOptions && (
+              <Alert severity="warning" sx={{ mt: 1.5 }}>
+                A sample CSV needs a category with a subcategory and at least one brand. Add them in catalog setup, then reopen this importer.
+              </Alert>
+            )}
+
             <Collapse in={guideOpen}>
-              <Box
-                sx={{
-                  mb: 2,
-                  p: 1.75,
-                  borderRadius: 1.5,
-                  bgcolor: "#F8FAFC",
-                  border: "1px solid #E2E8F0",
-                }}
-              >
-                <Typography variant="caption" fontWeight={700} color="#0F172A" display="block" sx={{ mb: 1 }}>
-                  Available Categories ({metadata.categories.length}) &amp; Brands ({metadata.brands.length})
+              <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 1.5, bgcolor: "#F8FAFC", border: "1px solid #E2E8F0" }}>
+                <Typography variant="subtitle2" fontWeight={700} color="#0F172A" sx={{ mb: 1 }}>
+                  Existing categories, subcategories, and brands
                 </Typography>
-                <Typography variant="caption" color="#475569" display="block" sx={{ mb: 1.25 }}>
-                  <strong>Categories:</strong>{" "}
-                  {metadata.categories.length > 0
-                    ? metadata.categories.map((c) => c.name).join(", ")
-                    : "Loading..."}
-                  <br />
-                  <strong>Brands:</strong>{" "}
-                  {metadata.brands.length > 0
-                    ? metadata.brands.map((b) => b.name).join(", ")
-                    : "Loading..."}
-                </Typography>
+                <Stack spacing={0.75} sx={{ maxHeight: 140, overflowY: "auto" }}>
+                  {metadata.categories.map((category) => {
+                    const subCategories = metadata.subCategoriesByCatId[String(category.id)] || [];
+                    return (
+                      <Typography key={category.id} variant="body2" color="#475569">
+                        <strong>{category.name}</strong>
+                        {subCategories.length ? ` — ${subCategories.map((item) => item.name).join(", ")}` : " — no subcategories"}
+                      </Typography>
+                    );
+                  })}
+                  <Typography variant="body2" color="#475569" sx={{ fontSize: 13, lineHeight: 1.5 }}>
+                    <strong>Brands:</strong> {metadata.brands.map((brand) => brand.name).join(", ") || "None available"}
+                  </Typography>
+                </Stack>
                 <Divider sx={{ my: 1 }} />
                 <Typography variant="caption" fontWeight={700} color="#0F172A" display="block" sx={{ mb: 0.75 }}>
-                  Supported CSV Columns
+                  Product sheet columns
                 </Typography>
                 <Box
                   sx={{
@@ -613,15 +671,33 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                 >
                   {CSV_TEMPLATE_COLUMNS.map((col) => (
                     <Typography key={col.key} variant="caption" color="#475569">
-                      <code>{col.key}</code>
+                      <code>{col.key.replaceAll("_", " ").toUpperCase()}</code>
                       {col.required ? <strong style={{ color: "#DC2626" }}>*</strong> : ""}: {col.note}
                     </Typography>
                   ))}
                 </Box>
               </Box>
             </Collapse>
+          </Paper>
 
-            {/* File Dropzone */}
+          {/* CSV upload */}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(12, minmax(0, 1fr))" },
+              gap: 1.5,
+              alignItems: "stretch",
+            }}
+          >
+          <Box sx={{ gridColumn: { xs: "1 / -1", md: "span 6" }, minWidth: 0 }}>
+          <Paper variant="outlined" sx={{ height: "100%", p: { xs: 1.5, sm: 1.75 }, borderRadius: 2, bgcolor: "#FFFFFF", borderColor: "#D8E1E8", borderWidth: 1.5 }}>
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1.25 }}>
+              <Chip label="2" size="small" color="primary" sx={{ fontWeight: 700 }} />
+              <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ flex: 1, fontSize: 15 }}>
+                Upload product data
+              </Typography>
+              <Chip label="Required" size="small" sx={{ bgcolor: "#FFF1D6", color: "#975A00", fontWeight: 700 }} />
+            </Stack>
             <Box
               component="label"
               onDragOver={(e) => e.preventDefault()}
@@ -634,11 +710,12 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                p: 3,
+                p: { xs: 2.5, sm: 3 },
+                minHeight: 220,
                 borderRadius: 2,
                 border: "1.5px dashed #94A3B8",
                 bgcolor: "#F8FAFC",
-                cursor: importing || metadataLoading ? "wait" : "pointer",
+                cursor: importing || metadataLoading || parsing ? "wait" : "pointer",
                 textAlign: "center",
                 transition: "border-color 0.15s, background-color 0.15s",
                 "&:hover": {
@@ -650,9 +727,10 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
               <input
                 type="file"
                 hidden
-                accept=".csv,text/csv"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 disabled={importing || metadataLoading || parsing}
                 onChange={handleFileSelected}
+                id="master-catalog-csv-file"
               />
               {metadataLoading || parsing ? (
                 <Stack alignItems="center" spacing={1}>
@@ -664,22 +742,69 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
               ) : (
                 <>
                   <UploadIcon sx={{ fontSize: 34, color: "#0284C7", mb: 0.75 }} />
-                  <Typography variant="subtitle2" fontWeight={700} color="#0F172A">
-                    {fileName ? `Selected: ${fileName} (click or drop to replace)` : "Click to upload or drag & drop your CSV file"}
+                  <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ fontSize: 15, lineHeight: 1.4 }}>
+                    {fileName ? `Selected: ${fileName}` : "Drag and drop your Excel workbook or CSV here"}
                   </Typography>
-                  <Typography variant="caption" color="#64748B" sx={{ mt: 0.25 }}>
-                    UTF-8 CSV with all master catalog fields and direct image URLs
-                  </Typography>
+                  <Button component="span" variant="contained" size="small" sx={{ mt: 1, textTransform: "none", fontWeight: 700 }}>
+                    Choose workbook or CSV
+                  </Button>
                 </>
               )}
             </Box>
+            <Typography variant="caption" color="#64748B" sx={{ display: "block", mt: 1 }}>
+              Excel templates include Products, Categories, Subcategories, and Brands sheets. CSV uploads remain supported.
+            </Typography>
+            {parseError && <Alert severity="error" sx={{ mt: 1.5 }}>{parseError}</Alert>}
+            </Paper>
+          </Box>
 
-            {parseError && (
-              <Alert severity="error" sx={{ mt: 2 }}>
-                {parseError}
-              </Alert>
-            )}
+          {/* Optional images */}
+          <Box sx={{ gridColumn: { xs: "1 / -1", md: "span 6" }, minWidth: 0 }}>
+          <Paper variant="outlined" sx={{ height: "100%", p: { xs: 1.5, sm: 1.75 }, borderRadius: 2, bgcolor: "#FFFFFF", borderColor: "#D8E1E8" }}>
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1 }}>
+              <Chip label="3" size="small" sx={{ bgcolor: "#E8EDF2", color: "#334155", fontWeight: 700 }} />
+              <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ flex: 1, fontSize: 15 }}>Add product images</Typography>
+              <Chip label="Optional" size="small" sx={{ bgcolor: "#EEF2F6", color: "#475569", fontWeight: 600 }} />
+            </Stack>
+            <Box
+              component="label"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (!importing && !parsing) handleArchiveSelected(event);
+              }}
+              sx={{
+                minHeight: 220,
+                p: { xs: 2.5, sm: 3 },
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+                borderRadius: 2,
+                border: "1.5px dashed #94A3B8",
+                bgcolor: "#F8FAFC",
+                cursor: importing || parsing ? "wait" : "pointer",
+                "&:hover": { borderColor: "#0284C7", bgcolor: alpha("#0284C7", 0.04) },
+              }}
+            >
+              <input type="file" hidden accept=".zip,application/zip" disabled={importing || parsing} onChange={handleArchiveSelected} />
+              <UploadIcon sx={{ fontSize: 34, color: "#0284C7", mb: 0.75 }} />
+              <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ fontSize: 15 }}>
+                {imageArchiveName ? `Selected: ${imageArchiveName}` : "Drag and drop your image ZIP here"}
+              </Typography>
+              <Button component="span" variant="contained" size="small" sx={{ mt: 1, textTransform: "none", fontWeight: 700 }}>
+                Choose image ZIP
+              </Button>
+            </Box>
+            <Typography variant="caption" color="#64748B" sx={{ display: "block", mt: 1 }}>
+              {Object.keys(archiveImages).length
+                ? `${Object.keys(archiveImages).length} images ready. JPG, PNG, and WEBP supported.`
+                : <>Image columns accept web URLs or filenames. For ZIP uploads, filenames must match exactly, such as <code>SKU1-main.jpg</code> in both the CSV and ZIP. JPG, PNG, or WEBP; folders inside the ZIP are fine.</>}
+            </Typography>
           </Paper>
+          </Box>
+          </Box>
 
           {/* Progress Bar during Import */}
           {importing && (
@@ -723,26 +848,26 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                 }}
               >
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
-                  <Typography variant="subtitle2" fontWeight={700} color="#0F172A" sx={{ mr: 0.5 }}>
-                    2. Review &amp; Validate ({counts.total})
+                  <Typography variant="subtitle2" fontWeight={700} color="#0F172A" sx={{ mr: 0.5, fontSize: 19, lineHeight: 1.25 }}>
+                    Review &amp; Validate ({counts.total})
                   </Typography>
                   <Chip
                     size="small"
                     label={`Ready: ${counts.ready}`}
-                    sx={{ fontWeight: 700, bgcolor: "#E0F2FE", color: "#0369A1" }}
+                    sx={{ fontWeight: 700, fontSize: 10, height: 22, bgcolor: "#E0F2FE", color: "#0369A1" }}
                   />
                   {counts.duplicate > 0 && (
                     <Chip
                       size="small"
                       label={`Duplicates: ${counts.duplicate}`}
-                      sx={{ fontWeight: 700, bgcolor: "#FFEDD5", color: "#C2410C" }}
+                    sx={{ fontWeight: 700, fontSize: 10, height: 22, bgcolor: "#FFEDD5", color: "#C2410C" }}
                     />
                   )}
                   {counts.invalid > 0 && (
                     <Chip
                       size="small"
                       label={`Invalid: ${counts.invalid}`}
-                      sx={{ fontWeight: 700, bgcolor: "#FEF3C7", color: "#B45309" }}
+                    sx={{ fontWeight: 700, fontSize: 10, height: 22, bgcolor: "#FEF3C7", color: "#B45309" }}
                     />
                   )}
                   {counts.imported > 0 && (
@@ -750,7 +875,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                       size="small"
                       icon={<SuccessIcon style={{ fontSize: 14 }} />}
                       label={`Imported: ${counts.imported}`}
-                      sx={{ fontWeight: 700, bgcolor: "#DCFCE7", color: "#15803D" }}
+                    sx={{ fontWeight: 700, fontSize: 10, height: 22, bgcolor: "#DCFCE7", color: "#15803D" }}
                     />
                   )}
                   {counts.failed > 0 && (
@@ -758,7 +883,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                       size="small"
                       icon={<ErrorIcon style={{ fontSize: 14 }} />}
                       label={`Failed: ${counts.failed}`}
-                      sx={{ fontWeight: 700, bgcolor: "#FEE2E2", color: "#B91C1C" }}
+                    sx={{ fontWeight: 700, fontSize: 10, height: 22, bgcolor: "#FEE2E2", color: "#B91C1C" }}
                     />
                   )}
                 </Stack>
@@ -777,7 +902,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                       onClick={() => setFilterMode(tab.key)}
                       color={filterMode === tab.key ? "primary" : "default"}
                       variant={filterMode === tab.key ? "filled" : "outlined"}
-                      sx={{ fontWeight: 600 }}
+                      sx={{ fontWeight: 600, fontSize: 11, height: 24 }}
                     />
                   ))}
                 </Stack>
@@ -791,29 +916,38 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                 </Alert>
               )}
 
-              <TableContainer sx={{ maxHeight: 380 }}>
-                <Table size="small" stickyHeader>
+              <TableContainer sx={{ maxHeight: 520, overflowX: "auto" }}>
+                <Table
+                  size="small"
+                  stickyHeader
+                  sx={{
+                    minWidth: 980,
+                    "& .MuiTableCell-root": { px: 1.25, py: 1 },
+                    "& .MuiTableCell-head": { fontSize: 11, lineHeight: "16px", fontWeight: 600, color: "#475569" },
+                    "& .MuiTableCell-body": { fontSize: 12.5, lineHeight: "16px" },
+                  }}
+                >
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Row
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Product &amp; Media
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Category / Brand
                       </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell align="right" sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Wholesale / Retail
                       </TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell align="center" sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Stock
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Validation / Status
                       </TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 700, bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                      <TableCell align="center" sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Remove
                       </TableCell>
                     </TableRow>
@@ -834,8 +968,8 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                             <Stack direction="row" spacing={1.25} alignItems="center">
                               <Box
                                 sx={{
-                                  width: 40,
-                                  height: 40,
+                                  width: 36,
+                                  height: 36,
                                   flexShrink: 0,
                                   borderRadius: 1,
                                   border: "1px solid #E2E8F0",
@@ -864,10 +998,10 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                                 )}
                               </Box>
                               <Box sx={{ minWidth: 0 }}>
-                                <Typography variant="body2" fontWeight={600} color="#0F172A" noWrap sx={{ maxWidth: 210 }}>
+                                <Typography variant="body2" fontWeight={600} color="#0F172A" noWrap sx={{ maxWidth: 210, fontSize: { xs: 11, lg: 12.5 }, lineHeight: "16px" }}>
                                   {row.preview.title}
                                 </Typography>
-                                <Typography variant="caption" color="#64748B">
+                                <Typography variant="caption" color="#64748B" sx={{ fontSize: 11, lineHeight: "16px" }}>
                                   SKU: {row.preview.sku}
                                   {row.preview.additionalCount > 0
                                     ? ` · +${row.preview.additionalCount} img`
@@ -877,27 +1011,27 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                             </Stack>
                           </TableCell>
                           <TableCell sx={{ minWidth: 160 }}>
-                            <Typography variant="body2" color="#0F172A" fontWeight={500}>
+                            <Typography variant="body2" color="#0F172A" fontWeight={500} sx={{ fontSize: { xs: 11, lg: 12.5 }, lineHeight: "16px" }}>
                               {row.preview.categoryLabel}
                             </Typography>
-                            <Typography variant="caption" color="#64748B">
+                            <Typography variant="caption" color="#64748B" sx={{ fontSize: 11, lineHeight: "16px" }}>
                               {row.preview.subCategoryLabel} · {row.preview.brandLabel}
                             </Typography>
                           </TableCell>
                           <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                            <Typography variant="body2" fontWeight={600} color="#0F172A">
+                            <Typography variant="body2" fontWeight={600} color="#0F172A" sx={{ fontSize: { xs: 11, lg: 12.5 }, lineHeight: "16px" }}>
                               {formatLKR(row.preview.wholesale)}
                             </Typography>
-                            <Typography variant="caption" color="#64748B">
+                            <Typography variant="caption" color="#64748B" sx={{ fontSize: 11, lineHeight: "16px" }}>
                               MSRP: {formatLKR(row.preview.retail)}
                             </Typography>
                           </TableCell>
                           <TableCell align="center" sx={{ whiteSpace: "nowrap" }}>
-                            <Typography variant="body2" fontWeight={700} color="#334155">
+                            <Typography variant="body2" fontWeight={700} color="#334155" sx={{ fontSize: { xs: 11, lg: 12.5 }, lineHeight: "16px" }}>
                               {row.preview.stock}
                             </Typography>
                             {row.preview.variationCount > 0 && (
-                              <Typography variant="caption" color="#64748B">
+                              <Typography variant="caption" color="#64748B" sx={{ fontSize: 10, lineHeight: "14px" }}>
                                 {row.preview.variationCount} var
                               </Typography>
                             )}
@@ -907,9 +1041,9 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                               label={badge.label}
                               size="small"
                               sx={{
-                                height: 22,
                                 fontWeight: 700,
-                                fontSize: "0.72rem",
+                                fontSize: 10,
+                                height: 20,
                                 bgcolor: badge.bgcolor,
                                 color: badge.color,
                                 mb: messages.length > 0 ? 0.5 : 0,
@@ -919,7 +1053,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                               <Typography
                                 variant="caption"
                                 color="#B91C1C"
-                                sx={{ display: "block", lineHeight: 1.35 }}
+                                sx={{ display: "block", fontSize: 11, lineHeight: "16px" }}
                               >
                                 {messages.slice(0, 3).join(" • ")}
                                 {messages.length > 3
@@ -955,75 +1089,9 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
             </Paper>
           )}
         </Stack>
-      </DialogContent>
+      </Box>
 
-      {/* Footer */}
-      <DialogActions
-        sx={{
-          px: { xs: 2, sm: 3 },
-          py: 1.75,
-          bgcolor: "#FFFFFF",
-          borderTop: "1px solid #E2E8F0",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 1,
-        }}
-      >
-        <Button
-          size="small"
-          onClick={handleReset}
-          disabled={importing || rows.length === 0}
-          sx={{ textTransform: "none", color: "#64748B" }}
-        >
-          Clear File
-        </Button>
-
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Button
-            variant="outlined"
-            onClick={handleCloseModal}
-            disabled={importing}
-            sx={{ textTransform: "none", fontWeight: 600 }}
-          >
-            {counts.imported > 0 && counts.ready === 0 && counts.failed === 0
-              ? "Done"
-              : "Cancel"}
-          </Button>
-
-          {counts.failed > 0 && (
-            <Button
-              variant="outlined"
-              color="warning"
-              startIcon={<RetryIcon />}
-              disabled={importing}
-              onClick={() => runBatchImport(["FAILED"])}
-              sx={{ textTransform: "none", fontWeight: 700 }}
-            >
-              Retry Failed ({counts.failed})
-            </Button>
-          )}
-
-          <Button
-            variant="contained"
-            startIcon={
-              importing ? <CircularProgress size={16} color="inherit" /> : <UploadIcon />
-            }
-            disabled={importing || counts.ready === 0}
-            onClick={() => runBatchImport(["READY"])}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              bgcolor: "#0284C7",
-              "&:hover": { bgcolor: "#0369A1" },
-            }}
-          >
-            {importing
-              ? `Importing (${importProgress.done}/${importProgress.total})...`
-              : `Import ${counts.ready} Valid Product${counts.ready === 1 ? "" : "s"}`}
-          </Button>
-        </Stack>
-      </DialogActions>
-    </Dialog>
+    </ReusableDrawer>
   );
 }
 

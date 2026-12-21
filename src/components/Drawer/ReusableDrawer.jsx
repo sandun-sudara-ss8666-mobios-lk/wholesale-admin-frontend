@@ -38,7 +38,9 @@ export default function ReusableDrawer({
   variant = "temporary",
   mode = "view",
   title,
+  titleSx,
   subtitle,
+  subtitleSx,
   headerBadge,
   headerActions,
   showModeBadge = false,
@@ -237,7 +239,7 @@ export default function ReusableDrawer({
                 variant="h6"
                 fontWeight={700}
                 color="#0F172A"
-                sx={{ lineHeight: 1.3, wordBreak: "break-word" }}
+                sx={{ fontSize: 20, lineHeight: 1.3, wordBreak: "break-word", ...titleSx }}
               >
                 {title}
               </Typography>
@@ -249,7 +251,7 @@ export default function ReusableDrawer({
             <Typography
               variant="body2"
               color="#64748B"
-              sx={{ mt: 0.4, wordBreak: "break-word" }}
+              sx={{ mt: 0.4, lineHeight: 1.45, wordBreak: "break-word", ...subtitleSx }}
             >
               {subtitle}
             </Typography>
@@ -321,7 +323,9 @@ ReusableDrawer.propTypes = {
   variant: PropTypes.oneOf(["permanent", "persistent", "temporary"]),
   mode: PropTypes.oneOf(["view", "edit", "add"]),
   title: PropTypes.node,
+  titleSx: PropTypes.object,
   subtitle: PropTypes.node,
+  subtitleSx: PropTypes.object,
   headerBadge: PropTypes.node,
   headerActions: PropTypes.node,
   showModeBadge: PropTypes.bool,

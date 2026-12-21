@@ -1,6 +1,7 @@
 import { combinedProductSchema } from "../schema/AddProduct/combinedProductSchema";
 import { masterProductChanges } from "../pages/Vendor/AddNewProduct/catalogProductDetails";
 import ImageService from "../service/ImageService";
+import ExcelJS from "exceljs";
 
 const VALID_UNITS = new Set([
   "piece",
@@ -191,113 +192,142 @@ function escapeCsvCell(value) {
 }
 
 export function generateSampleCsv({ categories = [], subCategoriesByCatId = {}, brands = [] } = {}) {
-  const firstCat = categories[0];
-  const firstSub = firstCat ? (subCategoriesByCatId[String(firstCat.id)] || [])[0] : null;
-  const firstBrand = brands[0];
+  const headers = CSV_TEMPLATE_COLUMNS.map((c) => c.key.replaceAll("_", " ").toUpperCase());
+  const validPairs = categories.flatMap((category) =>
+    (subCategoriesByCatId[String(category.id)] || []).map((subCategory) => ({ category, subCategory }))
+  );
+  if (!validPairs.length || !brands.length) {
+    return `\uFEFF${headers.map(escapeCsvCell).join(",")}`;
+  }
 
-  const catVal = firstCat?.name || "Electronics";
-  const subCatVal = firstSub?.name || "Audio";
-  const brandVal = firstBrand?.name || "General";
-
-  const headers = CSV_TEMPLATE_COLUMNS.map((c) => c.key);
-
-  const sampleRow1 = {
-    product_name: "Wireless Noise-Cancelling Headphones",
-    short_description: "Over-ear Bluetooth 5.3 headphones with 40h battery life",
-    description: "Premium wireless headphones with active noise cancellation, USB-C fast charging, and foldable carry case.",
-    status: "Active",
-    category: catVal,
-    sub_category: subCatVal,
-    sub_sub_category: "",
-    sub_sub_sub_category: "",
-    brand: brandVal,
-    sku: "AZ-CAT-HD01",
-    unit: "piece",
-    search_tags: "headphones|wireless|bluetooth|audio",
-    new_product_badge: "Y",
-    badge_label: "NEW",
-    feature_product: "Y",
-    clearance_sale: "N",
-    price_currency: "",
-    wholesale_price: "8500",
-    unit_price: "12500",
-    compare_price: "14900",
-    discount_type: "NONE",
-    discount_amount: "",
-    minimum_order_qty: "1",
-    current_stock_qty: "120",
-    tax_calculation: "INCLUDE",
-    tax_amount: "0",
-    shipping_methods: "ShippingAvailable|PickupAvailable",
-    free_shipping: "false",
-    shipping_cost_multiply: "false",
-    shipping_cost: "350",
-    shipping_days: "3",
-    processing_fee_enabled: "true",
-    processing_fee_name: "Processing Fee",
-    processing_fee: "50",
-    enable_buy_now: "true",
-    show_stocks: "true",
-    enable_quotation: "false",
-    thumbnail_url: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
-    additional_image_urls: "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=800",
-    video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    specifications: "Battery Life:40 Hours|Connectivity:Bluetooth 5.3|Weight:240g",
-    variations: "",
-  };
-
-  const sampleRow2 = {
-    product_name: "Insulated Stainless Water Bottle 750ml",
-    short_description: "Double-wall vacuum insulated flask keeps drinks cold 24h",
-    description: "Food-grade 18/8 stainless steel water bottle with leak-proof cap.",
-    status: "Active",
-    category: catVal,
-    sub_category: subCatVal,
-    sub_sub_category: "",
-    sub_sub_sub_category: "",
-    brand: brandVal,
-    sku: "AZ-CAT-WB02",
-    unit: "bottle",
-    search_tags: "bottle|insulated|stainless|outdoor",
-    new_product_badge: "N",
-    badge_label: "",
-    feature_product: "N",
-    clearance_sale: "N",
-    price_currency: "",
-    wholesale_price: "2200",
-    unit_price: "3490",
-    compare_price: "",
-    discount_type: "PERCENT",
-    discount_amount: "10",
-    minimum_order_qty: "2",
-    current_stock_qty: "80",
-    tax_calculation: "INCLUDE",
-    tax_amount: "0",
-    shipping_methods: "ShippingAvailable",
-    free_shipping: "true",
-    shipping_cost_multiply: "false",
-    shipping_cost: "0",
-    shipping_days: "2",
-    processing_fee_enabled: "false",
-    processing_fee_name: "",
-    processing_fee: "",
-    enable_buy_now: "true",
-    show_stocks: "true",
-    enable_quotation: "false",
-    thumbnail_url: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800",
-    additional_image_urls: "",
-    video_url: "",
-    specifications: "Capacity:750ml|Material:18/8 Stainless Steel",
-    variations: "Matte Black:stock=40:price=3490:sku=WB02-BLK:image=https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800|Ocean Blue:stock=40:price=3490:sku=WB02-BLU:image=https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800",
-  };
+  const products = [
+    ["Wireless Headphones", "Over-ear Bluetooth headphones", "piece", "12500", "8500", "120", "headphones|wireless|audio", "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800"],
+    ["Insulated Water Bottle", "Stainless steel bottle for hot and cold drinks", "bottle", "3490", "2200", "80", "bottle|insulated|stainless", "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800"],
+    ["Ceramic Coffee Mug", "Everyday ceramic mug with a comfortable handle", "piece", "1800", "1100", "60", "mug|ceramic|kitchen", "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=800"],
+    ["Travel Backpack", "Compact backpack with a front storage pocket", "piece", "8900", "6200", "25", "backpack|travel|bag", "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800"],
+    ["Wireless Computer Mouse", "Wireless mouse for home or office", "piece", "2750", "1800", "55", "mouse|wireless|computer", "https://images.unsplash.com/photo-1527814050087-3793815479db?w=800"],
+  ];
+  const sampleRows = products.map((product, index) => {
+    const [product_name, short_description, unit, unit_price, wholesale_price, current_stock_qty, search_tags, thumbnail_url] = product;
+    const { category, subCategory } = validPairs[index % validPairs.length];
+    return {
+      product_name,
+      short_description,
+      description: short_description,
+      status: "Active",
+      category: category.name,
+      sub_category: subCategory.name,
+      sub_sub_category: "",
+      sub_sub_sub_category: "",
+      brand: brands[index % brands.length].name,
+      sku: `AZ-SAMPLE-${String(index + 1).padStart(3, "0")}`,
+      unit,
+      search_tags,
+      new_product_badge: "N",
+      badge_label: "",
+      feature_product: "N",
+      clearance_sale: "N",
+      price_currency: "",
+      wholesale_price,
+      unit_price,
+      compare_price: "",
+      discount_type: "NONE",
+      discount_amount: "",
+      minimum_order_qty: "1",
+      current_stock_qty,
+      tax_calculation: "INCLUDE",
+      tax_amount: "0",
+      shipping_methods: "ShippingAvailable",
+      free_shipping: "true",
+      shipping_cost_multiply: "false",
+      shipping_cost: "0",
+      shipping_days: "3",
+      processing_fee_enabled: "false",
+      processing_fee_name: "",
+      processing_fee: "",
+      enable_buy_now: "true",
+      show_stocks: "true",
+      enable_quotation: "false",
+      thumbnail_url,
+      additional_image_urls: "",
+      video_url: "",
+      specifications: "",
+      variations: "",
+    };
+  });
 
   const lines = [
     headers.map(escapeCsvCell).join(","),
-    headers.map((h) => escapeCsvCell(sampleRow1[h])).join(","),
-    headers.map((h) => escapeCsvCell(sampleRow2[h])).join(","),
+    ...sampleRows.map((row) =>
+      CSV_TEMPLATE_COLUMNS.map((column) => escapeCsvCell(row[column.key])).join(",")
+    ),
   ];
 
   return `\uFEFF${lines.join("\r\n")}`;
+}
+
+export async function generateSampleWorkbook(metadata = {}) {
+  const csv = generateSampleCsv(metadata);
+  const { records } = parseCsvText(csv);
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Master Catalog";
+
+  const productsSheet = workbook.addWorksheet("Products", { views: [{ state: "frozen", ySplit: 1 }] });
+  const productHeaders = CSV_TEMPLATE_COLUMNS.map((column) => column.key.replaceAll("_", " ").toUpperCase());
+  productsSheet.addRow(productHeaders);
+  records.forEach(({ raw }) => productsSheet.addRow(CSV_TEMPLATE_COLUMNS.map((column) => raw[column.key] || "")));
+
+  const categoriesSheet = workbook.addWorksheet("Categories", { views: [{ state: "frozen", ySplit: 1 }] });
+  categoriesSheet.addRow(["CATEGORY ID", "CATEGORY"]);
+  metadata.categories.forEach((category) => categoriesSheet.addRow([category.id, category.name]));
+
+  const subCategoriesSheet = workbook.addWorksheet("Subcategories", { views: [{ state: "frozen", ySplit: 1 }] });
+  subCategoriesSheet.addRow(["SUBCATEGORY ID", "SUBCATEGORY", "CATEGORY ID", "CATEGORY"]);
+  metadata.categories.forEach((category) => {
+    (metadata.subCategoriesByCatId?.[String(category.id)] || []).forEach((subCategory) => {
+      subCategoriesSheet.addRow([subCategory.id, subCategory.name, category.id, category.name]);
+    });
+  });
+
+  const brandsSheet = workbook.addWorksheet("Brands", { views: [{ state: "frozen", ySplit: 1 }] });
+  brandsSheet.addRow(["BRAND ID", "BRAND"]);
+  metadata.brands.forEach((brand) => brandsSheet.addRow([brand.id, brand.name]));
+
+  workbook.worksheets.forEach((sheet) => {
+    sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0E7187" } };
+    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sheet.columnCount } };
+    sheet.columns.forEach((column) => {
+      const maxLength = Math.max(12, ...column.values.map((value) => String(value ?? "").length));
+      column.width = Math.min(maxLength + 2, 48);
+    });
+  });
+
+  return workbook.xlsx.writeBuffer();
+}
+
+export async function parseCatalogExcelFile(file) {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(await file.arrayBuffer());
+  const sheet = workbook.getWorksheet("Products") || workbook.worksheets[0];
+  if (!sheet) return { headers: [], records: [] };
+
+  const headerCells = sheet.getRow(1).values.slice(1);
+  const headers = headerCells.map((value) => normalizeCsvHeader(String(value ?? "")));
+  const records = [];
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const raw = {};
+    headers.forEach((header, index) => {
+      const cellValue = row.getCell(index + 1).value;
+      const value = cellValue && typeof cellValue === "object" && "text" in cellValue
+        ? cellValue.text
+        : cellValue;
+      if (header) raw[header] = String(value ?? "").trim();
+    });
+    if (Object.values(raw).some((value) => value !== "")) records.push({ rowNumber, raw });
+  });
+  return { headers, records };
 }
 
 function parseBool(value, defaultValue = false) {
