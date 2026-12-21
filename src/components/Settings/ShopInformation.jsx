@@ -18,6 +18,7 @@ import {useMediaUserId} from "../../hooks/useSpecialData";
 import MultipleValuesCheckmarksDropDown from "../MarketDropDown/MultipleValuesCheckmarksDropDown";
 import vendorService from "../../service/VendorService.js";
 import {showAlterToast} from "../../utils/swalHelper.js";
+import {buildCustomerStorefrontUrl} from "../../utils/customerStorefrontUrl.js";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -691,13 +692,7 @@ function ShopInformation() {
 
                                       <Typography
                                           component="a"
-                                          href={`https://${initialData.slug}.${(() => {
-                                            try {
-                                              return new URL(import.meta.env.VITE_CUSTOMER_URL).host;
-                                            } catch {
-                                              return "dev.shop.bizbuddy.lk";
-                                            }
-                                          })()}`}
+                                          href={buildCustomerStorefrontUrl(initialData.slug)}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           variant="body2"
@@ -713,13 +708,7 @@ function ShopInformation() {
                                             },
                                           }}
                                       >
-                                        {`https://${initialData.slug}.${(() => {
-                                          try {
-                                            return new URL(import.meta.env.VITE_CUSTOMER_URL).host;
-                                          } catch {
-                                            return "dev.shop.bizbuddy.lk";
-                                          }
-                                        })()}`}
+                                        {buildCustomerStorefrontUrl(initialData.slug)}
                                         <icon name="external-link" size="xs" />
                                       </Typography>
                                     </Box>

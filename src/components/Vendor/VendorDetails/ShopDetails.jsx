@@ -20,6 +20,7 @@ import MTextField from "../../MarketTextField/MTextField";
 import CertificateStatus from "./CertificateStatus";
 import {useUserType} from "../../../hooks/useUserData";
 import {Verified, VerifiedUser} from "@mui/icons-material";
+import {buildCustomerStorefrontUrl} from "../../../utils/customerStorefrontUrl.js";
 
 function ShopDetails({ showInformationSection = false, vendorInfo }) {
   const theme = useTheme();
@@ -80,16 +81,8 @@ function ShopDetails({ showInformationSection = false, vendorInfo }) {
 
   const handleViewLiveClick = () => {
     const slug = vendorInfo?.shop?.slug || "";
-    if (!slug) return;
-    const customerUrl = import.meta.env.VITE_CUSTOMER_URL || "https://dev.shop.bizbuddy.lk/";
-    let externalUrl;
-    try {
-      const url = new URL(customerUrl);
-      externalUrl = `${url.protocol}//${slug}.${url.host}`;
-    } catch {
-      externalUrl = `https://${slug}.dev.shop.bizbuddy.lk`;
-    }
-    window.open(externalUrl, "_blank");
+    const externalUrl = buildCustomerStorefrontUrl(slug);
+    if (externalUrl) window.open(externalUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleStatusChange = async (data) => {
