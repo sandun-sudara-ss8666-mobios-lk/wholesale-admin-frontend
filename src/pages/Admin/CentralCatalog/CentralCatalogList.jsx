@@ -50,6 +50,11 @@ import CentralCatalogService from "../../../service/CentralCatalogService";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import CatalogProductViewDrawer from "../../../components/Admin/CentralCatalog/CatalogProductViewDrawer";
+import {
+  formatCatalogDate,
+  formatUpdatedFullTimestamp,
+  getCatalogItemUpdatedAt,
+} from "../../../utils/catalogDateSections";
 import { showAlterToast, confirmDialog } from "../../../utils/swalHelper";
 
 function formatLKR(amount) {
@@ -609,29 +614,29 @@ export default function CentralCatalogList() {
           overflow: "hidden",
         }}
       >
-        <TableContainer sx={{ overflowX: { xs: "auto", md: "hidden" } }}>
+        <TableContainer sx={{ overflowX: "auto" }}>
           <Table
             sx={{
               width: "100%",
               tableLayout: "fixed",
-              minWidth: { xs: 840, md: "100%" },
+              minWidth: { xs: 1060, xl: "100%" },
             }}
           >
             <TableHead sx={{ bgcolor: "#F8FAFC" }}>
               <TableRow>
-                <TableCell align="left" sx={{ ...HEAD_CELL_SX, pl: 2, width: "19.5%" }}>
+                <TableCell align="left" sx={{ ...HEAD_CELL_SX, pl: 2, width: "18%" }}>
                   Product
                 </TableCell>
-                <TableCell align="left" sx={{ ...HEAD_CELL_SX, width: "9%" }}>
+                <TableCell align="left" sx={{ ...HEAD_CELL_SX, width: "8%" }}>
                   SKU
                 </TableCell>
-                <TableCell align="left" sx={{ ...HEAD_CELL_SX, width: "9.5%" }}>
+                <TableCell align="left" sx={{ ...HEAD_CELL_SX, width: "8.5%" }}>
                   Category
                 </TableCell>
-                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "5.5%" }}>
+                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "5%" }}>
                   Stock
                 </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
                     <span>Drop Shipping Price</span>
                     <Tooltip title="Price charged to resellers for dropshipping">
@@ -639,7 +644,7 @@ export default function CentralCatalogList() {
                     </Tooltip>
                   </Stack>
                 </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "11.5%" }}>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "12.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
                     <span>Recommended Price</span>
                     <Tooltip title="Recommended Selling Price (market price)">
@@ -647,7 +652,7 @@ export default function CentralCatalogList() {
                     </Tooltip>
                   </Stack>
                 </TableCell>
-                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "9.5%" }}>
+                <TableCell align="right" sx={{ ...HEAD_CELL_SX, width: "8.5%" }}>
                   <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="flex-end">
                     <span>Margin</span>
                     <Tooltip title="Estimated profit margin (Recommended Selling Price − Drop Shipping Price)">
@@ -656,6 +661,9 @@ export default function CentralCatalogList() {
                   </Stack>
                 </TableCell>
                 <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "9.5%" }}>
+                  Updated Date
+                </TableCell>
+                <TableCell align="center" sx={{ ...HEAD_CELL_SX, width: "9%" }}>
                   Status
                 </TableCell>
                 <TableCell align="center" sx={{ ...HEAD_CELL_SX, pr: 2, width: "8.5%" }}>
@@ -667,7 +675,7 @@ export default function CentralCatalogList() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={36} sx={{ color: "#0284C7" }} />
                     <Typography variant="body2" color="#64748B" sx={{ mt: 1.5 }}>
                       Loading Central Master Catalog...
@@ -676,7 +684,7 @@ export default function CentralCatalogList() {
                 </TableRow>
               ) : products.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
                     <InventoryIcon sx={{ fontSize: 48, color: "#CBD5E1", mb: 1 }} />
                     <Typography variant="subtitle1" fontWeight={600} color="#475569">
                       No products found
@@ -699,6 +707,9 @@ export default function CentralCatalogList() {
                   const skuText = item.sku || `AZ-CAT-${item.id}`;
                   const categoryText = item.category ||
                     categories.find(({ id }) => id === item.categoryId)?.name || "General";
+                  const updatedAt = getCatalogItemUpdatedAt(item);
+                  const updatedDateLabel = formatCatalogDate(updatedAt, "—");
+                  const updatedFullLabel = formatUpdatedFullTimestamp(updatedAt);
 
                   return (
                     <TableRow
@@ -916,6 +927,30 @@ export default function CentralCatalogList() {
                               +{formatLKR(profit)}
                             </Typography>
                           </Box>
+                        </Tooltip>
+                      </TableCell>
+
+                      {/* Updated Date */}
+                      <TableCell align="center" sx={{ ...BODY_CELL_SX, whiteSpace: "nowrap" }}>
+                        <Tooltip
+                          title={
+                            updatedDateLabel !== "—"
+                              ? `Updated ${updatedFullLabel}`
+                              : updatedFullLabel
+                          }
+                        >
+                          <Typography
+                            variant="body2"
+                            noWrap
+                            sx={{
+                              fontWeight: 500,
+                              color: "#475569",
+                              fontSize: "0.78rem",
+                              fontVariantNumeric: "tabular-nums",
+                            }}
+                          >
+                            {updatedDateLabel}
+                          </Typography>
                         </Tooltip>
                       </TableCell>
 

@@ -14,19 +14,19 @@ import {
   alpha,
 } from "@mui/material";
 import {
-  AccessTimeOutlined as TimeIcon,
   AddCircleOutline as AddIcon,
   CheckCircle as CheckIcon,
   EditOutlined as EditIcon,
   Inventory2Outlined as StockIcon,
   TrendingUp as TrendingUpIcon,
+  UpdateOutlined as UpdateIcon,
   VisibilityOutlined as ViewIcon,
 } from "@mui/icons-material";
 import {
   CATALOG_LISTING_STATUS,
-  formatAddedFullTimestamp,
-  formatAddedTime,
-  getCatalogItemAddedAt,
+  formatCatalogDate,
+  formatUpdatedFullTimestamp,
+  getCatalogItemUpdatedAt,
   getCatalogListingStatus,
 } from "../../../utils/catalogDateSections";
 
@@ -57,9 +57,9 @@ export default function CatalogProductCard({
   const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
   const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
 
-  const addedAt = getCatalogItemAddedAt(item);
-  const addedTimeLabel = formatAddedTime(addedAt);
-  const addedFullLabel = formatAddedFullTimestamp(addedAt);
+  const updatedAt = getCatalogItemUpdatedAt(item);
+  const updatedDateLabel = formatCatalogDate(updatedAt);
+  const updatedFullLabel = formatUpdatedFullTimestamp(updatedAt);
 
   const primaryImageSrc = item.images?.[0] || "/no-image.png";
   const [imgSrc, setImgSrc] = useState(primaryImageSrc);
@@ -218,7 +218,7 @@ export default function CatalogProductCard({
             color="#0F172A"
             sx={{
               mt: 0.5,
-              mb: addedTimeLabel ? 0.5 : 1.5,
+              mb: updatedDateLabel ? 0.5 : 1.5,
               display: "-webkit-box",
               WebkitLineClamp: 2,
               WebkitBoxOrient: "vertical",
@@ -230,12 +230,12 @@ export default function CatalogProductCard({
           </Typography>
         </Tooltip>
 
-        {addedTimeLabel && (
-          <Tooltip title={addedFullLabel}>
+        {updatedDateLabel && (
+          <Tooltip title={`Updated ${updatedFullLabel}`}>
             <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mb: 1.25, color: "#64748B" }}>
-              <TimeIcon sx={{ fontSize: 13 }} />
+              <UpdateIcon sx={{ fontSize: 13 }} />
               <Typography variant="caption" fontWeight={500} color="#64748B">
-                Added {addedTimeLabel}
+                Updated {updatedDateLabel}
               </Typography>
             </Stack>
           </Tooltip>
@@ -377,6 +377,10 @@ CatalogProductCard.propTypes = {
     published: PropTypes.bool,
     isNew: PropTypes.bool,
     listingId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    createdAt: PropTypes.string,
+    created_at: PropTypes.string,
+    updatedAt: PropTypes.string,
+    updated_at: PropTypes.string,
   }).isRequired,
   isHighlighted: PropTypes.bool,
   onView: PropTypes.func.isRequired,
