@@ -6,6 +6,7 @@ export default function MasterProductSectionCard({
   subtitle,
   icon,
   headerAction,
+  sx,
   children,
 }) {
   return (
@@ -17,6 +18,7 @@ export default function MasterProductSectionCard({
         bgcolor: "#FFFFFF",
         overflow: "hidden",
         boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
+        ...sx,
       }}
     >
       <Box
@@ -30,6 +32,7 @@ export default function MasterProductSectionCard({
           justifyContent: "space-between",
           gap: 1.5,
           flexWrap: "wrap",
+          flexShrink: 0,
         }}
       >
         <Stack direction="row" spacing={1.2} alignItems="center">
@@ -65,7 +68,7 @@ export default function MasterProductSectionCard({
         )}
       </Box>
 
-      <Box sx={{ p: { xs: 2, sm: 2.5 } }}>{children}</Box>
+      <Box sx={{ p: { xs: 2, sm: 2.5 }, flex: 1 }}>{children}</Box>
     </Card>
   );
 }
@@ -75,6 +78,7 @@ MasterProductSectionCard.propTypes = {
   subtitle: PropTypes.string,
   icon: PropTypes.node,
   headerAction: PropTypes.node,
+  sx: PropTypes.object,
   children: PropTypes.node.isRequired,
 };
 

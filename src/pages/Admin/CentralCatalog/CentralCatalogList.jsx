@@ -20,6 +20,7 @@ import CentralCatalogService from "../../../service/CentralCatalogService";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import BulkCatalogImportModal from "../../../components/Admin/CentralCatalog/BulkCatalogImportModal";
 import CatalogFilterCard from "../../../components/Admin/CentralCatalog/CatalogFilterCard";
+import CatalogProductEditDrawer from "../../../components/Admin/CentralCatalog/CatalogProductEditDrawer";
 import CatalogProductTable from "../../../components/Admin/CentralCatalog/CatalogProductTable";
 import CatalogProductViewDrawer from "../../../components/Admin/CentralCatalog/CatalogProductViewDrawer";
 import { showAlterToast, confirmDialog } from "../../../utils/swalHelper";
@@ -51,6 +52,7 @@ export default function CentralCatalogList() {
   // Modals & Drawers
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [viewProduct, setViewProduct] = useState(null);
+  const [editProduct, setEditProduct] = useState(null);
 
   // Load KPI Stats
   const loadStats = useCallback(async () => {
@@ -381,7 +383,7 @@ export default function CentralCatalogList() {
           }}
           onExport={() => showAlterToast({ icon: "info", title: "Catalog export started (CSV)" })}
           onViewProduct={setViewProduct}
-          onEditProduct={(item) => navigate(`/central-catalog/products/edit/${item.id}`)}
+          onEditProduct={setEditProduct}
           onToggleStatus={handleToggleStatus}
           onDeleteProduct={handleDeleteProduct}
         />
@@ -402,6 +404,17 @@ export default function CentralCatalogList() {
         open={Boolean(viewProduct)}
         product={viewProduct}
         onClose={() => setViewProduct(null)}
+      />
+
+      {/* Product Edit Drawer */}
+      <CatalogProductEditDrawer
+        open={Boolean(editProduct)}
+        product={editProduct}
+        onClose={() => setEditProduct(null)}
+        onSaved={() => {
+          fetchProducts();
+          loadStats();
+        }}
       />
     </Box>
   );
