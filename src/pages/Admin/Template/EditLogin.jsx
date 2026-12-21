@@ -31,6 +31,13 @@ import { showAlterToast } from "../../../utils/swalHelper.js";
 import TemplateService from "../../../service/TemplateService.js";
 import { DEFAULT_PAGES } from "./templatePageRegistry.js";
 
+// Admin actions stay legible even when a storefront uses a very light palette.
+const primaryActionSx = {
+    bgcolor: "#1D4ED8",
+    color: "#FFFFFF",
+    "&:hover": { bgcolor: "#1E40AF" },
+};
+
 function EditLogin() {
     const theme = useTheme();
     const { templateId } = useParams();
@@ -907,10 +914,9 @@ function EditLogin() {
             {/* Header Section */}
             <Grid
                 container
-                spacing={2}
                 sx={{
-                    pt: 2,
-                    pb: 0,
+                    mx: -2,
+                    width: "calc(100% + 32px)",
                     backgroundColor: "white",
                 }}
             >
@@ -924,45 +930,45 @@ function EditLogin() {
                         justifyContent: "space-between",
                         alignItems: { xs: "stretch", sm: "center" },
                         gap: { xs: 1.5, md: 2 },
-                        py: 1,
-                        px: { xs: 1, md: 2 },
+                        py: 1.5,
+                        px: 2,
                     }}
                 >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, flexWrap: "wrap" }}>
                         {createIcon("grommet-icons:select", { fontSize: 28 })()}
                         <Typography variant="h5" sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                            Template {tempId}/
-                            <Typography
-                                component="span"
-                                variant="h5"
-                            // sx={{ color: tempColor }}
-                            >
-                                {" "}
-                                {selectedTheme}
-                            </Typography>
+                            Template {tempId || templateId}{selectedTheme && ` / ${selectedTheme}`}
                         </Typography>
                     </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", justifyContent: { xs: "flex-start", sm: "flex-end" } }}>
-                        {/* Rectangular Edit / Save / Cancel buttons to match Publish styling */}
+                    <Box
+                        role="group"
+                        aria-label="Template actions"
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            flexWrap: "wrap",
+                            justifyContent: { xs: "flex-start", sm: "flex-end" },
+                            "& > button, & > span": { flex: { xs: "1 1 45%", sm: "0 0 auto" } },
+                            "& .MuiButton-root": {
+                                minHeight: 40,
+                                boxShadow: "none",
+                                "&.Mui-focusVisible": { outline: "2px solid #0F172A", outlineOffset: 2 },
+                                "&.Mui-disabled": {
+                                    bgcolor: "#E2E8F0",
+                                    borderColor: "#E2E8F0",
+                                    color: "#475569",
+                                },
+                            },
+                        }}
+                    >
                         {!isEditMode ? (
                             <Tooltip title="Edit Content">
                                 <Button
                                     onClick={handleEditMode}
                                     startIcon={<Edit />}
                                     variant="contained"
-                                    sx={{
-                                        borderRadius: 1,
-                                        backgroundColor: selectedColorPalette?.primary || "#4EC25C",
-                                        color: "white",
-                                        boxShadow: "none",
-                                        textTransform: "none",
-                                        "&:hover": {
-                                            backgroundColor:
-                                                selectedColorPalette?.primary || "#4EC25C",
-                                            opacity: 0.9,
-                                            boxShadow: "none",
-                                        },
-                                    }}
+                                    sx={primaryActionSx}
                                 >
                                     Edit
                                 </Button>
@@ -975,16 +981,9 @@ function EditLogin() {
                                         startIcon={<Save />}
                                         variant="contained"
                                         sx={{
-                                            borderRadius: 1,
-                                            backgroundColor:
-                                                selectedColorPalette?.primary || "#4CAF50",
-                                            color: "white",
-                                            boxShadow: "none",
-                                            textTransform: "none",
-                                            "&:hover": {
-                                                backgroundColor: selectedColorPalette?.primary || "#45a049",
-                                                boxShadow: "none",
-                                            },
+                                            bgcolor: "#047857",
+                                            color: "#FFFFFF",
+                                            "&:hover": { bgcolor: "#065F46" },
                                         }}
                                     >
                                         Save
@@ -994,18 +993,11 @@ function EditLogin() {
                                     <Button
                                         onClick={handleCancelChanges}
                                         startIcon={<Cancel />}
-                                        variant="outlined"
+                                        variant="contained"
                                         sx={{
-                                            borderRadius: 1,
-                                            color: "#fff",
-                                            backgroundColor: "#f44336",
-                                            borderColor: "#f44336",
-                                            textTransform: "none",
-                                            boxShadow: "none",
-                                            "&:hover": {
-                                                backgroundColor: "#d32f2f",
-                                                boxShadow: "none",
-                                            },
+                                            bgcolor: "#B91C1C",
+                                            color: "#FFFFFF",
+                                            "&:hover": { bgcolor: "#991B1B" },
                                         }}
                                     >
                                         Cancel
@@ -1014,58 +1006,32 @@ function EditLogin() {
                             </>
                         )}
 
-                        {/* Highlighted Publish button without shadows */}
                         <Button
                             onClick={saveTemplate}
                             variant="contained"
-                            sx={{
-                                borderRadius: 1,
-                                backgroundColor: selectedColorPalette?.primary || "#4EC25C",
-                                color: "white",
-                                boxShadow: "none",
-                                textTransform: "none",
-                                ml: { xs: 0, md: 1 },
-                                "&:hover": {
-                                    backgroundColor: selectedColorPalette?.primary || "#4EC25C",
-                                    boxShadow: "none",
-                                    opacity: 0.95,
-                                },
-                            }}
+                            sx={primaryActionSx}
                             disabled={isPublishing || isEditMode}
                             startIcon={isPublishing ? <CircularProgress color="inherit" size={20} /> : null}
                         >
                             {isPublishing ? "Publishing..." : "Publish"}
                         </Button>
-                        <Tooltip
-                            title={isEditMode
-                                ? ""
-                                : "Switch to Edit Mode to add a new page."}
-                            // Only enable the tooltip when the button is disabled
-                            disableHoverListener={isEditMode}
-                            // Ensure the disabled button is hoverable for the tooltip to work
-                            sx={{ pointerEvents: 'auto' }}
-                        >
-                            <span>
+                        <Tooltip title={isEditMode ? "" : "Switch to Edit Mode to add a new page."}>
+                            <Box component="span" sx={{ display: "flex" }}>
                                 <Button
                                     onClick={handleAddPage}
                                     variant="outlined"
-                                    disabled={!isEditMode} // Disable logic remains the same
+                                    disabled={!isEditMode}
+                                    fullWidth
                                     sx={{
-                                        borderRadius: 1,
-                                        color: selectedColorPalette?.primary || "#4EC25C",
-                                        borderColor: selectedColorPalette?.primary || "#4EC25C",
-                                        textTransform: "none",
-                                        ml: { xs: 0, md: 1 },
-                                        // Ensure the disabled button still occupies space and allows hover
-                                        pointerEvents: 'auto',
-                                        "&:disabled": {
-                                            pointerEvents: 'none', // Disable pointer events on the button itself when disabled
-                                        },
+                                        bgcolor: "#FFFFFF",
+                                        color: "#1D4ED8",
+                                        borderColor: "#1D4ED8",
+                                        "&:hover": { bgcolor: "#EFF6FF", borderColor: "#1E40AF" },
                                     }}
                                 >
                                     Add Page
                                 </Button>
-                            </span>
+                            </Box>
                         </Tooltip>
                     </Box>
                 </Grid>

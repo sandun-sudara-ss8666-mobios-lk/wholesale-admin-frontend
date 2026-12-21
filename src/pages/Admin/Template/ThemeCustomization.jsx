@@ -226,8 +226,10 @@ function ThemeCustomization() {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const narrowScreen = useMediaQuery((theme) => theme.breakpoints.down("md"));
     const shortScreen = useMediaQuery("(max-height: 500px)");
-    const sideNavigation = shortScreen ? "@container editor (min-width: 440px)" : WIDE_PREVIEW;
-    const toolbarHeight = shortScreen ? 44 : 60;
+    const compactNavigation = useMediaQuery("(max-height: 680px)");
+    const compactDrawer = shortScreen || narrowScreen;
+    const sideNavigation = compactNavigation ? "@container editor (min-width: 440px)" : WIDE_PREVIEW;
+    const toolbarHeight = compactNavigation ? 44 : 60;
     const [deviceChoice, setDeviceChoice] = useState(null);
     const previewDevice = deviceChoice ?? (narrowScreen ? "mobile" : "desktop");
     const [selectedPreviewPage, setSelectedPreviewPage] = useState(DEFAULT_PAGES[0]);
@@ -821,7 +823,7 @@ function ThemeCustomization() {
                             gridTemplateColumns: "minmax(0, 1fr)",
                             gridTemplateRows: "auto minmax(0, 1fr)",
                             [sideNavigation]: {
-                                gridTemplateColumns: shortScreen ? "140px minmax(0, 1fr)" : "190px minmax(0, 1fr)",
+                                gridTemplateColumns: compactNavigation ? "140px minmax(0, 1fr)" : "190px minmax(0, 1fr)",
                                 gridTemplateRows: "minmax(0, 1fr)",
                             },
                             gap: 1.5,
@@ -879,7 +881,7 @@ function ThemeCustomization() {
                                                 bgcolor: isSelected ? "action.selected" : "background.paper",
                                             }}
                                         >
-                                            {!shortScreen && (
+                                            {!compactNavigation && (
                                                 <StorefrontPreview title={`${page.name} thumbnail`} thumbnail>
                                                     <Suspense fallback={null}>
                                                         {renderPagePreview(page)}
@@ -936,7 +938,7 @@ function ThemeCustomization() {
                                     <Typography variant="subtitle2" fontWeight={700} noWrap>
                                         {selectedPreviewPage?.name || "Storefront preview"}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" display={shortScreen ? "none" : "block"}>
+                                    <Typography variant="caption" color="text.secondary" display={compactNavigation ? "none" : "block"}>
                                         Live preview
                                     </Typography>
                                 </Box>
@@ -1020,20 +1022,25 @@ function ThemeCustomization() {
                 variant="persistent"
                 mode="edit"
                 title="Theme settings"
-                subtitle={shortScreen ? null : "Changes update the preview immediately."}
+                subtitle={compactDrawer ? null : "Changes update the preview immediately."}
                 width={narrowScreen ? "100%" : DRAWER_WIDTH}
                 busy={isSaving}
                 keepMounted
                 paperSx={{
-                    height: narrowScreen ? "55dvh" : "100dvh",
+                    height: narrowScreen ? (shortScreen ? "calc(100dvh - 56px)" : "55dvh") : "100dvh",
                     overflow: "hidden",
                     ...(narrowScreen ? { borderLeft: 0, borderTop: "1px solid", borderColor: "divider" } : {}),
                 }}
-                headerSx={{ alignItems: "center", py: shortScreen ? 1 : 2 }}
+                headerSx={{ alignItems: "center", py: compactDrawer ? 1 : 2 }}
                 bodySx={{ minHeight: 0, overscrollBehavior: "contain" }}
                 footerSx={{
-                    pt: shortScreen ? 1 : 2,
-                    pb: `max(${shortScreen ? 8 : 16}px, env(safe-area-inset-bottom))`,
+                    pt: compactDrawer ? 1 : 2,
+                    pb: `max(${compactDrawer ? 8 : 16}px, env(safe-area-inset-bottom))`,
+                    ...(narrowScreen && {
+                        "&&": { flexDirection: "row" },
+                        gap: 1,
+                        "&& > button": { m: 0, flex: 1 },
+                    }),
                 }}
                 secondaryAction={{ label: "Reset", onClick: handleResetChanges, disabled: loading }}
                 primaryAction={{
