@@ -30,6 +30,14 @@ export function getCatalogItemAddedAt(item) {
 }
 
 /**
+ * Extracts the timestamp when the catalog product was last updated, falling back
+ * to its creation timestamp when older records do not carry an update date.
+ */
+export function getCatalogItemUpdatedAt(item) {
+  return item?.updatedAt ?? item?.updated_at ?? item?.createdAt ?? item?.created_at ?? null;
+}
+
+/**
  * Formats a product's added time for card metadata (e.g. "10:30 AM").
  */
 export function formatAddedTime(value) {
@@ -39,12 +47,35 @@ export function formatAddedTime(value) {
 }
 
 /**
+ * Formats a catalog product date for cards and list tables (e.g. "Dec 21, 2026").
+ */
+export function formatCatalogDate(value, fallback = "") {
+  if (!value) return fallback;
+  const parsed = dayjs(value);
+  return parsed.isValid() ? parsed.format("MMM D, YYYY") : fallback;
+}
+
+/**
+ * Formats a full catalog date-and-time timestamp for tooltips.
+ */
+export function formatCatalogFullTimestamp(value, fallback = "Date unavailable") {
+  if (!value) return fallback;
+  const parsed = dayjs(value);
+  return parsed.isValid() ? parsed.format("MMM D, YYYY [at] h:mm A") : fallback;
+}
+
+/**
  * Formats a product's full added date and time for tooltips.
  */
 export function formatAddedFullTimestamp(value) {
-  if (!value) return "Added date unavailable";
-  const parsed = dayjs(value);
-  return parsed.isValid() ? parsed.format("MMM D, YYYY [at] h:mm A") : "Added date unavailable";
+  return formatCatalogFullTimestamp(value, "Added date unavailable");
+}
+
+/**
+ * Formats a product's full updated date and time for tooltips.
+ */
+export function formatUpdatedFullTimestamp(value) {
+  return formatCatalogFullTimestamp(value, "Updated date unavailable");
 }
 
 /**

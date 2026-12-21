@@ -5,6 +5,7 @@ import {debounce} from "lodash";
 import VendorService from "../../service/VendorService.js";
 import PropTypes from 'prop-types';
 import {useWatch} from 'react-hook-form';
+import {buildCustomerStorefrontUrl} from "../../utils/customerStorefrontUrl.js";
 
 const SlugInformation = ({control, errors}) => {
     const [slugError, setSlugError] = useState("");
@@ -53,13 +54,7 @@ const SlugInformation = ({control, errors}) => {
         }
     }
 
-    const hostDomain = (() => {
-        try {
-            return new URL(import.meta.env.VITE_CUSTOMER_URL).host;
-        } catch {
-            return "dev.shop.bizbuddy.lk";
-        }
-    })();
+    const storefrontUrl = buildCustomerStorefrontUrl(slugValue || 'your-shop-subdomain');
 
     return (
         <Container sx={{
@@ -113,7 +108,7 @@ const SlugInformation = ({control, errors}) => {
                     </Typography>
                 )}
                 <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block', overflowWrap: 'anywhere' }}>
-                    Storefront URL: https://{slugValue || 'your-shop-subdomain'}.{hostDomain}
+                    {storefrontUrl ? `Storefront URL: ${storefrontUrl}` : "Customer storefront URL is not configured"}
                 </Typography>
             </Box>
         </Container>

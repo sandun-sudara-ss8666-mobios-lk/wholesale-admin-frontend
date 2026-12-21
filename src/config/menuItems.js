@@ -145,7 +145,7 @@ export const menuItems = [
         children: [
           {
             id: "browse-catalog",
-            title: "Browse Central Catalog",
+            title: "A2Z Master Catalog",
             icon: "",
             path: "/catalog/browse",
           },

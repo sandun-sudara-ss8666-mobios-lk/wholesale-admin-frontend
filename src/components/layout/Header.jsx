@@ -307,7 +307,7 @@ export const Header = ({ onSidebarToggle }) => {
         >
           {/* Removed empty Tooltip (was causing children undefined warning). Re-enable by uncommenting IconButton */}
           <Tooltip
-            title="Go to shop.bizbuddy.lk"
+            title="Customer storefront"
             placement="bottom"
             disableHoverListener
             disableFocusListener

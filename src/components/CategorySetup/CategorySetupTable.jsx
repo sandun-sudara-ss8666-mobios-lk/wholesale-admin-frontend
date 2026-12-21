@@ -1,9 +1,77 @@
 import PropTypes from 'prop-types';
-import { Box, Paper, Skeleton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import {
+  Box,
+  MenuItem,
+  Paper,
+  Select,
+  Skeleton,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 
-function CategorySetupTable({ title, countLabel, toolbar, columns, loading, skeletonRows = 5, children, page, totalPages, onPageChange, footerText }) {
+const ROUNDED_PAGINATION_SX = {
+  '& .MuiPagination-ul': {
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 0.5,
+  },
+  '& .MuiPaginationItem-root': {
+    fontSize: '11px',
+    fontWeight: 600,
+    minWidth: 28,
+    height: 28,
+    borderRadius: 1,
+    color: '#536172',
+    '&:hover': {
+      bgcolor: '#eff8fa',
+      color: '#17212e',
+    },
+    '&.Mui-selected': {
+      color: 'primary.contrastText',
+    },
+  },
+  '& .MuiPaginationItem-previousNext': {
+    bgcolor: '#eff8fa',
+    color: '#2592a3',
+    '&:hover': {
+      bgcolor: '#e1f2f5',
+    },
+    '&.Mui-disabled': {
+      opacity: 0.45,
+      bgcolor: '#eff8fa',
+    },
+  },
+};
+
+function CategorySetupTable({
+  title,
+  countLabel,
+  toolbar,
+  columns,
+  loading,
+  skeletonRows = 5,
+  children,
+  page,
+  totalPages,
+  onPageChange,
+  footerText,
+  tableMinWidth = 720,
+  cellPx = 2,
+  rowsPerPage,
+  rowsPerPageOptions = [10, 25, 50, 100],
+  onRowsPerPageChange,
+  rowsPerPageId = 'table-rows-per-page',
+  roundedPagination = false,
+}) {
   const renderSkeleton = (column) => {
+    if (typeof column.renderSkeleton === 'function') return column.renderSkeleton();
     if (column.skeleton === 'logo') return <Skeleton variant="circular" width={36} height={36} />;
     if (column.skeleton === 'banner') return <Skeleton variant="rounded" width={72} height={36} />;
     if (column.skeleton === 'switch') return <Skeleton variant="rounded" width={42} height={22} />;
@@ -16,33 +84,120 @@ function CategorySetupTable({ title, countLabel, toolbar, columns, loading, skel
       <Box sx={{ px: 2.5, py: 1.75, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, '@container (max-width: 680px)': { flexDirection: 'column', alignItems: 'stretch', gap: 1.5 } }}>
         <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap">
           <Typography component="h2" sx={{ fontSize: '19px', fontWeight: 700, color: '#17212e', m: 0, lineHeight: 1.3 }}>{title}</Typography>
-          <Box component="span" sx={{ display: 'inline-block', borderRadius: '20px', fontSize: '10px', px: 1, py: 0.5, lineHeight: '15px', fontWeight: 600, whiteSpace: 'nowrap', bgcolor: '#fff7e9', color: '#b7720d' }}>{countLabel}</Box>
+          {countLabel ? (
+            <Box component="span" sx={{ display: 'inline-block', borderRadius: '20px', fontSize: '10px', px: 1, py: 0.5, lineHeight: '15px', fontWeight: 600, whiteSpace: 'nowrap', bgcolor: '#fff7e9', color: '#b7720d' }}>{countLabel}</Box>
+          ) : null}
         </Stack>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.25, flexShrink: 0, '@container (max-width: 680px)': { width: '100%', flexWrap: 'wrap', justifyContent: 'stretch' } }}>{toolbar}</Box>
       </Box>
 
       <TableContainer sx={{ overflowX: 'auto', scrollbarColor: '#bfc6cd #f4f5f7', scrollbarWidth: 'thin' }}>
-        <Table sx={{ minWidth: 720, tableLayout: 'auto', '& .MuiTableBody-root .MuiTableCell-root': { py: '7px', px: 2, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' } } }}>
+        <Table sx={{ minWidth: tableMinWidth, tableLayout: 'auto', '& .MuiTableBody-root .MuiTableCell-root': { py: '7px', px: cellPx, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' } } }}>
           <TableHead>
             <TableRow sx={{ bgcolor: '#f8fafc' }}>
               {columns.map((column) => (
-                <TableCell key={column.id} align={column.align || 'left'} sx={{ py: '10px', px: 2, fontWeight: 600, fontSize: '11px', letterSpacing: '0.15px', lineHeight: '16px', color: '#596575', bgcolor: '#f8fafc', whiteSpace: 'nowrap', borderTop: '1px solid #f0f2f5', borderBottom: '1px solid #e1e6ec', '@container (min-width: 961px)': { fontSize: '12px' }, ...column.sx }}>{column.label}</TableCell>
+                <TableCell key={column.id} align={column.align || 'left'} sx={{ py: '10px', px: cellPx, fontWeight: 600, fontSize: '11px', letterSpacing: '0.15px', lineHeight: '16px', color: '#596575', bgcolor: '#f8fafc', whiteSpace: 'nowrap', borderTop: '1px solid #f0f2f5', borderBottom: '1px solid #e1e6ec', '@container (min-width: 961px)': { fontSize: '12px' }, ...column.sx }}>{column.label}</TableCell>
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? Array.from({ length: skeletonRows }, (_, rowIndex) => (
               <TableRow key={`skeleton-${rowIndex}`}>
-                {columns.map((column) => <TableCell key={column.id} align={column.align || 'left'} sx={{ py: '7px', px: 2, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' } }}>{renderSkeleton(column)}</TableCell>)}
+                {columns.map((column) => <TableCell key={column.id} align={column.align || 'left'} sx={{ py: '7px', px: cellPx, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' }, ...column.cellSx }}>{renderSkeleton(column)}</TableCell>)}
               </TableRow>
             )) : children}
           </TableBody>
         </Table>
       </TableContainer>
 
-      <Box sx={{ px: 2.5, py: 1.375, bgcolor: '#fbfcfe', color: '#8993a0', fontSize: '11px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, borderTop: '1px solid #f0f2f5' }}>
-        <Typography sx={{ color: '#8993a0', fontSize: '11px' }}>{footerText}</Typography>
-        <Pagination count={Math.max(totalPages, 1)} page={page} onChange={(_, nextPage) => onPageChange(nextPage)} color="primary" size="small" />
+      <Box
+        sx={{
+          px: 2.5,
+          py: 1.375,
+          bgcolor: '#fbfcfe',
+          color: '#8993a0',
+          fontSize: '11px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          flexDirection: { xs: 'column', sm: 'row' },
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 1.5,
+          borderTop: '1px solid #f0f2f5',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            flexWrap: 'wrap',
+            justifyContent: { xs: 'center', sm: 'flex-start' },
+          }}
+        >
+          {rowsPerPage !== undefined && onRowsPerPageChange ? (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography
+                component="label"
+                htmlFor={rowsPerPageId}
+                sx={{ color: '#8993a0', fontSize: '11px', fontWeight: 500, whiteSpace: 'nowrap' }}
+              >
+                Rows per page:
+              </Typography>
+              <Select
+                id={rowsPerPageId}
+                value={rowsPerPage}
+                onChange={(event) => onRowsPerPageChange(Number(event.target.value))}
+                size="small"
+                sx={{
+                  height: 30,
+                  minWidth: 64,
+                  borderRadius: '14px',
+                  bgcolor: '#FFFFFF',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: '#536172',
+                  '& .MuiSelect-select': {
+                    py: 0.625,
+                    pl: 1.5,
+                    pr: '28px !important',
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#dce1e6',
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#9ba6b2',
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'primary.main',
+                    borderWidth: '1.5px',
+                  },
+                }}
+              >
+                {rowsPerPageOptions.map((option) => (
+                  <MenuItem key={option} value={option} sx={{ fontSize: '12px' }}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </Select>
+            </Stack>
+          ) : null}
+          <Typography
+            component="span"
+            sx={{ color: '#8993a0', fontSize: '11px', textAlign: { xs: 'center', sm: 'left' } }}
+          >
+            {footerText}
+          </Typography>
+        </Box>
+        <Pagination
+          count={Math.max(totalPages, 1)}
+          page={page}
+          onChange={(_, nextPage) => onPageChange(nextPage)}
+          color="primary"
+          size="small"
+          shape={roundedPagination ? 'rounded' : 'circular'}
+          sx={roundedPagination ? ROUNDED_PAGINATION_SX : undefined}
+        />
       </Box>
     </Paper>
   );
@@ -50,9 +205,19 @@ function CategorySetupTable({ title, countLabel, toolbar, columns, loading, skel
 
 CategorySetupTable.propTypes = {
   title: PropTypes.string.isRequired,
-  countLabel: PropTypes.string.isRequired,
+  countLabel: PropTypes.string,
   toolbar: PropTypes.node.isRequired,
-  columns: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, label: PropTypes.string.isRequired, align: PropTypes.string, skeleton: PropTypes.string, sx: PropTypes.object })).isRequired,
+  columns: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      label: PropTypes.node.isRequired,
+      align: PropTypes.string,
+      skeleton: PropTypes.string,
+      renderSkeleton: PropTypes.func,
+      sx: PropTypes.object,
+      cellSx: PropTypes.object,
+    }),
+  ).isRequired,
   loading: PropTypes.bool,
   skeletonRows: PropTypes.number,
   children: PropTypes.node,
@@ -60,6 +225,13 @@ CategorySetupTable.propTypes = {
   totalPages: PropTypes.number.isRequired,
   onPageChange: PropTypes.func.isRequired,
   footerText: PropTypes.string.isRequired,
+  tableMinWidth: PropTypes.number,
+  cellPx: PropTypes.oneOfType([PropTypes.number, PropTypes.string, PropTypes.object]),
+  rowsPerPage: PropTypes.number,
+  rowsPerPageOptions: PropTypes.arrayOf(PropTypes.number),
+  onRowsPerPageChange: PropTypes.func,
+  rowsPerPageId: PropTypes.string,
+  roundedPagination: PropTypes.bool,
 };
 
 export default CategorySetupTable;

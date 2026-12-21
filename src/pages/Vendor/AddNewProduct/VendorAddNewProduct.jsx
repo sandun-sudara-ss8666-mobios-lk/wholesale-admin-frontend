@@ -1,18 +1,16 @@
 import PropTypes from "prop-types";
 import { catalogListingChanges, catalogProductDetails, masterProductChanges } from "./catalogProductDetails";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Box,
-  Breadcrumbs,
   Button,
   Chip,
   CircularProgress,
   Container,
   Divider,
   Grid,
-  Link as MuiLink,
   Stack,
   Typography,
 } from "@mui/material";
@@ -54,19 +52,61 @@ import { showAlterToast } from "../../../utils/swalHelper.js";
 
 // brands/list
 
-function VendorAddNewProduct({ masterCatalog = false }) {
-  const { catalogId, id } = useParams();
-  return <StoreProductForm key={catalogId || id || String(masterCatalog)} id={catalogId || id}
-    masterCatalog={masterCatalog} catalogListing={Boolean(catalogId)} />;
+function VendorAddNewProduct({
+  masterCatalog = false,
+  productId,
+  drawerMode = false,
+  formId,
+  onClose,
+  onSaved,
+  onStateChange,
+}) {
+  const { catalogId, id: routeId } = useParams();
+  const resolvedId =
+    productId !== undefined && productId !== null
+      ? String(productId)
+      : catalogId || routeId;
+
+  return (
+    <StoreProductForm
+      key={resolvedId || String(masterCatalog)}
+      id={resolvedId}
+      masterCatalog={masterCatalog}
+      catalogListing={Boolean(catalogId)}
+      drawerMode={drawerMode}
+      formId={formId}
+      onClose={onClose}
+      onSaved={onSaved}
+      onStateChange={onStateChange}
+    />
+  );
 }
 
-VendorAddNewProduct.propTypes = { masterCatalog: PropTypes.bool };
+VendorAddNewProduct.propTypes = {
+  masterCatalog: PropTypes.bool,
+  productId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  drawerMode: PropTypes.bool,
+  formId: PropTypes.string,
+  onClose: PropTypes.func,
+  onSaved: PropTypes.func,
+  onStateChange: PropTypes.func,
+};
 
-function StoreProductForm({ id, masterCatalog, catalogListing }) {
+function StoreProductForm({
+  id,
+  masterCatalog,
+  catalogListing,
+  drawerMode = false,
+  formId,
+  onClose,
+  onSaved,
+  onStateChange,
+}) {
   const catalogMode = masterCatalog || catalogListing;
   const vendorShopId = useShopId();
   const [source, setSource] = useState(null);
   const [loadError, setLoadError] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
   const shopId = useOrderShopId();
   const navigate = useNavigate();
   const userRole = useUserRole();
@@ -203,6 +243,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
   useEffect(() => {
     if (!catalogMode || !id || (catalogListing && !vendorShopId)) return;
     let active = true;
+    setLoadError("");
     const request = masterCatalog ? WholesaleCatalogService.getMasterProductById(id)
       : WholesaleCatalogService.getVendorCatalogProductById(vendorShopId, id);
     request.then(({ data }) => {
@@ -247,7 +288,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
       setProductDetails(details);
     }).catch(() => { if (active) setLoadError("Could not load the catalog product."); });
     return () => { active = false; };
-  }, [catalogMode, catalogListing, id, masterCatalog, vendorShopId, reset, methods]);
+  }, [catalogMode, catalogListing, id, masterCatalog, vendorShopId, reset, methods, retryTick]);
 
   const handleFormSubmit = async (data) => {
     if (catalogMode) {
@@ -259,7 +300,16 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
         } else {
           await WholesaleCatalogService.updateShopListing(vendorShopId, id, { ...catalogListingChanges(data), published: true });
         }
-        navigate(masterCatalog ? "/central-catalog/products" : "/catalog/my-products");
+        if (drawerMode) {
+          showAlterToast({
+            icon: "success",
+            title: id ? "Master product updated successfully." : "Master product created successfully.",
+          });
+          onSaved?.();
+          onClose?.();
+        } else {
+          navigate(masterCatalog ? "/central-catalog/products" : "/catalog/my-products");
+        }
       } catch (error) {
         showAlterToast({ icon: "error", title: error.response?.data?.message || "Could not save the catalog product." });
       }
@@ -557,13 +607,27 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     }
   };
 
-  const handlePreview = () => {
+  const handlePreview = useCallback(() => {
     setIsPreviewOpen(true);
-  };
+  }, []);
 
   const handleClosePreview = () => {
     setIsPreviewOpen(false);
   };
+
+  const isLoadingCatalogProduct = Boolean(id && catalogMode && !source && !loadError);
+
+  useEffect(() => {
+    if (!drawerMode || !onStateChange) return;
+    onStateChange({
+      loading: isLoadingCatalogProduct,
+      loadError,
+      isSubmitting,
+      productTitle: source?.title || productDetails?.name || "",
+      sku: source?.details?.productSKU || (id ? `AZ-CAT-${id}` : ""),
+      onPreview: handlePreview,
+    });
+  }, [drawerMode, onStateChange, isLoadingCatalogProduct, loadError, isSubmitting, source, productDetails, id, handlePreview]);
 
   useEffect(() => {
     // Set default values for required fields if they're empty
@@ -579,357 +643,385 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
     }
   }, [setValue, methods]);
 
-  if (loadError) return <Alert severity="error">{loadError}</Alert>;
-  if (id && catalogMode && !source) return <CircularProgress aria-label="Loading catalog product" />;
+  if (loadError) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          drawerMode ? (
+            <Button color="inherit" size="small" onClick={() => setRetryTick((n) => n + 1)}>
+              Retry
+            </Button>
+          ) : undefined
+        }
+      >
+        {loadError}
+      </Alert>
+    );
+  }
+  if (isLoadingCatalogProduct) {
+    if (drawerMode) {
+      return (
+        <Stack
+          alignItems="center"
+          justifyContent="center"
+          spacing={1.5}
+          sx={{ minHeight: 280, py: 6 }}
+        >
+          <CircularProgress size={36} sx={{ color: "primary.main" }} aria-label="Loading catalog product" />
+          <Typography variant="body2" color="#64748B">
+            Loading master product details...
+          </Typography>
+        </Stack>
+      );
+    }
+    return <CircularProgress aria-label="Loading catalog product" />;
+  }
   const locked = catalogListing ? { inert: "", "aria-disabled": true } : {};
 
   if (masterCatalog) {
     const errorCount = Object.keys(errors).length;
+    const masterFormContent = (
+      <>
+        {errorCount > 0 && (
+          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+            Please complete all required fields highlighted below before saving ({errorCount}{" "}
+            {errorCount === 1 ? "field requires" : "fields require"} attention).
+          </Alert>
+        )}
 
-    return (
-      <FormProvider {...methods}>
-        <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 3, px: { xs: 2, md: 3 } }}>
-          <Container maxWidth="xl" disableGutters>
-            {/* Top Breadcrumb & Header */}
-            {/* <Breadcrumbs sx={{ mb: 1.25, fontSize: "0.82rem", color: "#64748B" }}>
-              <MuiLink
-                component="button"
-                type="button"
-                underline="hover"
-                color="#64748B"
-                onClick={() => navigate("/central-catalog/products")}
-                sx={{ fontWeight: 500, cursor: "pointer" }}
-              >
-                Central Catalog
-              </MuiLink>
-              <Typography color="#0F172A" fontSize="0.82rem" fontWeight={600}>
-                {id ? "Edit Master Product" : "Add Master Product"}
-              </Typography>
-            </Breadcrumbs> */}
+        <Box component="form" id={formId} onSubmit={handleSubmit(handleFormSubmit)}>
+          <Grid container spacing={2.5} alignItems="stretch">
+            {/* Left Column: Basic Information, Variations, Specifications, Publishing */}
+            <Grid item xs={12} lg={7} sx={{ display: "flex" }}>
+              <Stack spacing={2.5} useFlexGap sx={{ width: "100%", flex: 1 }}>
+                <MasterProductSectionCard
+                  title="Basic Information"
+                  icon={<CubeIcon sx={{ fontSize: 20 }} />}
+                >
+                  <AddNewProducts
+                    catalogMode={catalogMode}
+                    catalogListing={catalogListing}
+                    masterLayout
+                    control={control}
+                    handleSubmit={handleSubmit}
 
+                    setValue={setValue}
+                    productDetails={productDetails}
+                    id={id}
+                  />
+
+                  <Divider sx={{ my: 2.5 }} />
+
+                  <Typography
+                    variant="caption"
+                    fontWeight={700}
+                    color="#64748B"
+                    textTransform="uppercase"
+                    sx={{ display: "block", mb: 1.5 }}
+                  >
+                    Classification &amp; Catalog Attributes
+                  </Typography>
+
+                  <GeneralSetup
+                    catalogMode={catalogMode}
+                    masterLayout
+                    control={control}
+                    setValue={setValue}
+
+                    productDetails={productDetails}
+                    id={id}
+                  />
+                </MasterProductSectionCard>
+
+                <MasterProductSectionCard
+                  title="Product Variations"
+                  subtitle="Optional attribute combinations"
+                  icon={<VariationIcon sx={{ fontSize: 20 }} />}
+                >
+                  <ProductVariationSetup
+                    masterLayout
+                    control={control}
+                    setValue={setValue}
+                    setVariationStock={setHasVariationStock}
+                    productDetails={productDetails}
+                    id={id}
+                  />
+                </MasterProductSectionCard>
+
+                <MasterProductSectionCard
+                  title="Specifications"
+                  icon={<SpecIcon sx={{ fontSize: 20 }} />}
+                >
+                  <ProductSpecification
+                    masterLayout
+                    control={control}
+                    setValue={setValue}
+                    productDetails={productDetails}
+                    id={id}
+                  />
+                </MasterProductSectionCard>
+
+                <MasterProductSectionCard
+                  title="Publishing"
+                  icon={<PublishIcon sx={{ fontSize: 20 }} />}
+                  sx={{ flex: 1, display: "flex", flexDirection: "column" }}
+                >
+                  <Status
+                    masterLayout
+                    control={control}
+                    productDetails={productDetails}
+                    setValue={setValue}
+                  />
+                </MasterProductSectionCard>
+              </Stack>
+            </Grid>
+
+            {/* Right Column: Product Media, Pricing & Inventory */}
+            <Grid item xs={12} lg={5} sx={{ display: "flex" }}>
+              <Stack spacing={2.5} useFlexGap sx={{ width: "100%", flex: 1 }}>
+                <MasterProductSectionCard
+                  title="Product Media"
+                  subtitle="Add product images and video."
+                  icon={<MediaIcon sx={{ fontSize: 20 }} />}
+                >
+                  <Grid container spacing={2} alignItems="flex-start">
+                    <Grid item xs={12} sm={6}>
+                      <ProductThumbnail
+                        masterLayout
+                        control={control}
+                        setValue={setValue}
+                        productDetails={productDetails}
+                        id={id}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <UploadAdditionalImage
+                        masterLayout
+                        control={control}
+                        setValue={setValue}
+                        productDetails={productDetails}
+                        id={id}
+                      />
+                    </Grid>
+                  </Grid>
+
+                  <Divider sx={{ my: 2 }} />
+
+                  <ProductVideo
+                    masterLayout
+                    control={control}
+                    setValue={setValue}
+                    productDetails={productDetails}
+                    id={id}
+                  />
+                </MasterProductSectionCard>
+
+                <MasterProductSectionCard
+                  title="Pricing & Inventory"
+                  icon={<PricingIcon sx={{ fontSize: 20 }} />}
+                  sx={{ flex: 1, display: "flex", flexDirection: "column" }}
+                >
+                  <PricingAndOthers
+                    catalogListing={catalogListing}
+                    masterLayout
+                    control={control}
+                    setValue={setValue}
+                    hasVariationStock={hasVariationStock}
+
+                    productDetails={productDetails}
+                    id={id}
+                  />
+                </MasterProductSectionCard>
+              </Stack>
+            </Grid>
+          </Grid>
+
+          {/* Action Footer Bar (standalone page only; drawer pins actions in drawer footer) */}
+          {!drawerMode && (
             <Box
               sx={{
                 display: "flex",
-                alignItems: { xs: "flex-start", md: "center" },
-                justifyContent: "space-between",
                 flexWrap: "wrap",
-                gap: 2,
-                mb: 3,
+                justifyContent: "flex-end",
+                gap: 1.25,
+                mt: 2.5,
               }}
             >
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <Box
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 2,
-                    bgcolor: "#EFF6FF",
-                    border: "1px solid #DBEAFE",
-                    color: "#1D4ED8",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <CubeIcon sx={{ fontSize: 24 }} />
-                </Box>
-                <Box>
-                  <Typography variant="h5" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.2 }}>
-                    {id ? "Edit Master Product" : "Add Master Product"}
-                  </Typography>
-                  <Typography variant="body2" color="#64748B" sx={{ mt: 0.3 }}>
-                    Create a new product or update an existing one in the master product list.
-                  </Typography>
-                </Box>
-              </Stack>
+              <Button
+                variant="outlined"
+                onClick={() => navigate("/central-catalog/products")}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  borderRadius: 1.5,
+                  bgcolor: "#FFFFFF",
+                  borderColor: "#CBD5E1",
+                  color: "#334155",
+                  px: 2.25,
+                }}
+              >
+                Cancel
+              </Button>
 
-              <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap">
-                <Chip
-                  icon={<EditBadgeIcon sx={{ fontSize: 15 }} />}
-                  label={id ? "Editing Product" : "New Master Product"}
-                  size="small"
-                  sx={{
-                    height: 30,
-                    fontWeight: 600,
-                    bgcolor: "#EFF6FF",
-                    color: "#1D4ED8",
-                    border: "1px solid #BFDBFE",
-                    "& .MuiChip-icon": { color: "#1D4ED8" },
-                  }}
-                />
-                {id && (
+              <Button
+                variant="outlined"
+                startIcon={<ResetIcon fontSize="small" />}
+                onClick={() => window.location.reload()}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  borderRadius: 1.5,
+                  bgcolor: "#FFFFFF",
+                  borderColor: "#CBD5E1",
+                  color: "#334155",
+                }}
+              >
+                Reset
+              </Button>
+
+              <Button
+                variant="outlined"
+                startIcon={<PreviewIcon fontSize="small" />}
+                onClick={handlePreview}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  borderRadius: 1.5,
+                  bgcolor: "#FFFFFF",
+                  borderColor: "#0284C7",
+                  color: "#0284C7",
+                }}
+              >
+                Preview
+              </Button>
+
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={isSubmitting}
+                startIcon={
+                  isSubmitting ? (
+                    <CircularProgress size={16} sx={{ color: "#FFFFFF" }} />
+                  ) : (
+                    <SaveIcon fontSize="small" />
+                  )
+                }
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: 1.5,
+                  bgcolor: "#1D4ED8",
+                  px: 3,
+                  boxShadow: "0 2px 8px rgba(29, 78, 216, 0.25)",
+                  "&:hover": { bgcolor: "#1E40AF" },
+                }}
+              >
+                {isSubmitting ? "Saving..." : "Save Product"}
+              </Button>
+            </Box>
+          )}
+        </Box>
+      </>
+    );
+
+    return (
+      <FormProvider {...methods}>
+        {drawerMode ? (
+          masterFormContent
+        ) : (
+          <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 3, px: { xs: 2, md: 3 } }}>
+            <Container maxWidth="xl" disableGutters>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: { xs: "flex-start", md: "center" },
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: 2,
+                  mb: 3,
+                }}
+              >
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <Box
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 2,
+                      bgcolor: "#EFF6FF",
+                      border: "1px solid #DBEAFE",
+                      color: "#1D4ED8",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <CubeIcon sx={{ fontSize: 24 }} />
+                  </Box>
+                  <Box>
+                    <Typography variant="h5" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.2 }}>
+                      {id ? "Edit Master Product" : "Add Master Product"}
+                    </Typography>
+                    <Typography variant="body2" color="#64748B" sx={{ mt: 0.3 }}>
+                      Create a new product or update an existing one in the master product list.
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap">
                   <Chip
-                    label={`Product ID: ${id}`}
+                    icon={<EditBadgeIcon sx={{ fontSize: 15 }} />}
+                    label={id ? "Editing Product" : "New Master Product"}
                     size="small"
                     sx={{
                       height: 30,
                       fontWeight: 600,
-                      bgcolor: "#FFFFFF",
-                      color: "#334155",
-                      border: "1px solid #CBD5E1",
+                      bgcolor: "#EFF6FF",
+                      color: "#1D4ED8",
+                      border: "1px solid #BFDBFE",
+                      "& .MuiChip-icon": { color: "#1D4ED8" },
                     }}
                   />
-                )}
-                {!id && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<ImportCsvIcon />}
-                    onClick={() => setBulkImportOpen(true)}
-                    sx={{
-                      textTransform: "none",
-                      fontWeight: 600,
-                      borderRadius: 1.5,
-                      bgcolor: "#FFFFFF",
-                      borderColor: "#CBD5E1",
-                      color: "#0F172A",
-                      "&:hover": { borderColor: "#0284C7", color: "#0284C7", bgcolor: "#F0F9FF" },
-                    }}
-                  >
-                    Bulk Upload (CSV)
-                  </Button>
-                )}
-              </Stack>
-            </Box>
-
-            {errorCount > 0 && (
-              <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
-                Please complete all required fields highlighted below before saving ({errorCount}{" "}
-                {errorCount === 1 ? "field requires" : "fields require"} attention).
-              </Alert>
-            )}
-
-            <Box component="form" onSubmit={handleSubmit(handleFormSubmit)}>
-              <Grid container spacing={2.5} alignItems="flex-start">
-                {/* Left Column: Basic Information, Variations, Specifications */}
-                <Grid item xs={12} lg={7}>
-                  <Stack spacing={2.5}>
-                    <MasterProductSectionCard
-                      title="Basic Information"
-                      icon={<CubeIcon sx={{ fontSize: 20 }} />}
-                    >
-                      <AddNewProducts
-                        catalogMode={catalogMode}
-                        catalogListing={catalogListing}
-                        masterLayout
-                        control={control}
-                        handleSubmit={handleSubmit}
-
-                        setValue={setValue}
-                        productDetails={productDetails}
-                        id={id}
-                      />
-
-                      <Divider sx={{ my: 2.5 }} />
-
-                      <Typography
-                        variant="caption"
-                        fontWeight={700}
-                        color="#64748B"
-                        textTransform="uppercase"
-                        sx={{ display: "block", mb: 1.5 }}
-                      >
-                        Classification &amp; Catalog Attributes
-                      </Typography>
-
-                      <GeneralSetup
-                        catalogMode={catalogMode}
-                        masterLayout
-                        control={control}
-                        setValue={setValue}
-
-                        productDetails={productDetails}
-                        id={id}
-                      />
-                    </MasterProductSectionCard>
-
-                    <MasterProductSectionCard
-                      title="Product Variations"
-                      subtitle="Optional attribute combinations"
-                      icon={<VariationIcon sx={{ fontSize: 20 }} />}
-                    >
-                      <ProductVariationSetup
-                        masterLayout
-                        control={control}
-                        setValue={setValue}
-                        setVariationStock={setHasVariationStock}
-                        productDetails={productDetails}
-                        id={id}
-                      />
-                    </MasterProductSectionCard>
-
-                    <MasterProductSectionCard
-                      title="Specifications"
-                      icon={<SpecIcon sx={{ fontSize: 20 }} />}
-                    >
-                      <ProductSpecification
-                        masterLayout
-                        control={control}
-                        setValue={setValue}
-                        productDetails={productDetails}
-                        id={id}
-                      />
-                    </MasterProductSectionCard>
-                  </Stack>
-                </Grid>
-
-                {/* Right Column: Product Media, Pricing & Inventory, Publishing, Actions */}
-                <Grid item xs={12} lg={5}>
-                  <Stack spacing={2.5}>
-                    <MasterProductSectionCard
-                      title="Product Media"
-                      subtitle="Add product images and video."
-                      icon={<MediaIcon sx={{ fontSize: 20 }} />}
-                    >
-                      <Grid container spacing={2} alignItems="flex-start">
-                        <Grid item xs={12} sm={6}>
-                          <ProductThumbnail
-                            masterLayout
-                            control={control}
-                            setValue={setValue}
-                            productDetails={productDetails}
-                            id={id}
-                          />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <UploadAdditionalImage
-                            masterLayout
-                            control={control}
-                            setValue={setValue}
-                            productDetails={productDetails}
-                            id={id}
-                          />
-                        </Grid>
-                      </Grid>
-
-                      <Divider sx={{ my: 2 }} />
-
-                      <ProductVideo
-                        masterLayout
-                        control={control}
-                        setValue={setValue}
-                        productDetails={productDetails}
-                        id={id}
-                      />
-                    </MasterProductSectionCard>
-
-                    <MasterProductSectionCard
-                      title="Pricing & Inventory"
-                      icon={<PricingIcon sx={{ fontSize: 20 }} />}
-                    >
-                      <PricingAndOthers
-                        catalogListing={catalogListing}
-                        masterLayout
-                        control={control}
-                        setValue={setValue}
-                        hasVariationStock={hasVariationStock}
-
-                        productDetails={productDetails}
-                        id={id}
-                      />
-                    </MasterProductSectionCard>
-
-                    <MasterProductSectionCard
-                      title="Publishing"
-                      icon={<PublishIcon sx={{ fontSize: 20 }} />}
-                    >
-                      <Status
-                        masterLayout
-                        control={control}
-                        productDetails={productDetails}
-                        setValue={setValue}
-                      />
-                    </MasterProductSectionCard>
-
-                    {/* Action Footer Bar */}
-                    <Box
+                  {id && (
+                    <Chip
+                      label={`Product ID: ${id}`}
+                      size="small"
                       sx={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        justifyContent: "flex-end",
-                        gap: 1.25,
-                        pt: 0.5,
+                        height: 30,
+                        fontWeight: 600,
+                        bgcolor: "#FFFFFF",
+                        color: "#334155",
+                        border: "1px solid #CBD5E1",
+                      }}
+                    />
+                  )}
+                  {!id && (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      startIcon={<ImportCsvIcon />}
+                      onClick={() => setBulkImportOpen(true)}
+                      sx={{
+                        textTransform: "none",
+                        fontWeight: 600,
+                        borderRadius: 1.5,
+                        bgcolor: "#FFFFFF",
+                        borderColor: "#CBD5E1",
+                        color: "#0F172A",
+                        "&:hover": { borderColor: "#0284C7", color: "#0284C7", bgcolor: "#F0F9FF" },
                       }}
                     >
-                      <Button
-                        variant="outlined"
-                        onClick={() => navigate("/central-catalog/products")}
-                        sx={{
-                          textTransform: "none",
-                          fontWeight: 600,
-                          borderRadius: 1.5,
-                          bgcolor: "#FFFFFF",
-                          borderColor: "#CBD5E1",
-                          color: "#334155",
-                          px: 2.25,
-                        }}
-                      >
-                        Cancel
-                      </Button>
+                      Bulk Upload (CSV)
+                    </Button>
+                  )}
+                </Stack>
+              </Box>
 
-                      <Button
-                        variant="outlined"
-                        startIcon={<ResetIcon fontSize="small" />}
-                        onClick={() => window.location.reload()}
-                        sx={{
-                          textTransform: "none",
-                          fontWeight: 600,
-                          borderRadius: 1.5,
-                          bgcolor: "#FFFFFF",
-                          borderColor: "#CBD5E1",
-                          color: "#334155",
-                        }}
-                      >
-                        Reset
-                      </Button>
-
-                      <Button
-                        variant="outlined"
-                        startIcon={<PreviewIcon fontSize="small" />}
-                        onClick={handlePreview}
-                        sx={{
-                          textTransform: "none",
-                          fontWeight: 600,
-                          borderRadius: 1.5,
-                          bgcolor: "#FFFFFF",
-                          borderColor: "#0284C7",
-                          color: "#0284C7",
-                        }}
-                      >
-                        Preview
-                      </Button>
-
-                      <Button
-                        type="submit"
-                        variant="contained"
-                        disabled={isSubmitting}
-                        startIcon={
-                          isSubmitting ? (
-                            <CircularProgress size={16} sx={{ color: "#FFFFFF" }} />
-                          ) : (
-                            <SaveIcon fontSize="small" />
-                          )
-                        }
-                        sx={{
-                          textTransform: "none",
-                          fontWeight: 700,
-                          borderRadius: 1.5,
-                          bgcolor: "#1D4ED8",
-                          px: 3,
-                          boxShadow: "0 2px 8px rgba(29, 78, 216, 0.25)",
-                          "&:hover": { bgcolor: "#1E40AF" },
-                        }}
-                      >
-                        {isSubmitting ? "Saving..." : "Save Product"}
-                      </Button>
-                    </Box>
-                  </Stack>
-                </Grid>
-              </Grid>
-            </Box>
-          </Container>
-        </Box>
+              {masterFormContent}
+            </Container>
+          </Box>
+        )}
 
         <ProductPreviewModal
           open={isPreviewOpen}
@@ -937,7 +1029,7 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
           product={methods.getValues()}
         />
 
-        {!id && (
+        {!id && !drawerMode && (
           <BulkCatalogImportModal
             open={bulkImportOpen}
             onClose={() => {
@@ -1157,6 +1249,15 @@ function StoreProductForm({ id, masterCatalog, catalogListing }) {
   );
 }
 
-StoreProductForm.propTypes = { id: PropTypes.string, masterCatalog: PropTypes.bool.isRequired, catalogListing: PropTypes.bool.isRequired };
+StoreProductForm.propTypes = {
+  id: PropTypes.string,
+  masterCatalog: PropTypes.bool.isRequired,
+  catalogListing: PropTypes.bool.isRequired,
+  drawerMode: PropTypes.bool,
+  formId: PropTypes.string,
+  onClose: PropTypes.func,
+  onSaved: PropTypes.func,
+  onStateChange: PropTypes.func,
+};
 
 export default VendorAddNewProduct;

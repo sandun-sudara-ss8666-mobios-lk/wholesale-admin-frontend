@@ -8,6 +8,7 @@
  * Only a public Meta App ID (`VITE_META_APP_ID` or `VITE_FACEBOOK_APP_ID`) is read
  * from Vite environment variables when configured.
  */
+import { buildCustomerStorefrontUrl } from "../utils/customerStorefrontUrl.js";
 
 const GRAPH_API_VERSION = "v21.0";
 const GRAPH_API_BASE = `https://graph.facebook.com/${GRAPH_API_VERSION}`;
@@ -90,24 +91,19 @@ export function buildProductShareUrl({ product, shopSlug }) {
 
   if (!effectiveShopSlug) return "";
 
-  const customerUrl = import.meta.env.VITE_CUSTOMER_URL || "https://shopbuddy.lk/";
-  let protocol = "https:";
-  let host = "shopbuddy.lk";
-  try {
-    const parsed = new URL(customerUrl);
-    protocol = parsed.protocol || "https:";
-    host = parsed.host || "shopbuddy.lk";
-  } catch {
-    // Keep safe defaults if VITE_CUSTOMER_URL is malformed
-  }
-
   if (productSlug && productId) {
-    return `${protocol}//${effectiveShopSlug}.${host}/products/${encodeURIComponent(productSlug)}/${encodeURIComponent(productId)}`;
+    return buildCustomerStorefrontUrl(
+      effectiveShopSlug,
+      `products/${encodeURIComponent(productSlug)}/${encodeURIComponent(productId)}`
+    );
   }
   if (productId) {
-    return `${protocol}//${effectiveShopSlug}.${host}/products/${encodeURIComponent(productId)}`;
+    return buildCustomerStorefrontUrl(
+      effectiveShopSlug,
+      `products/${encodeURIComponent(productId)}`
+    );
   }
-  return `${protocol}//${effectiveShopSlug}.${host}`;
+  return buildCustomerStorefrontUrl(effectiveShopSlug);
 }
 
 export function buildShareContent({

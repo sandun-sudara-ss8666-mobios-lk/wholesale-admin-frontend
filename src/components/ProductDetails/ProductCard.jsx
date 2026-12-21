@@ -1,6 +1,7 @@
 import {Avatar, Box, Button, Card, CardContent, Divider, Grid, Skeleton, Tooltip, Typography,} from "@mui/material";
 import PropTypes from "prop-types";
 import {showAlterToast} from "../../utils/swalHelper.js";
+import {buildCustomerStorefrontUrl} from "../../utils/customerStorefrontUrl.js";
 
 import { formatProductMoney, getProductCurrency, getShopCurrency } from "../../utils/productCurrency.js";
 
@@ -42,15 +43,11 @@ const ProductCard = ({ productDetails, isLoading = false }) => {
 
   const handleViewLive = () => {
     if (slug && id && shop?.slug) {
-      const customerUrl = import.meta.env.VITE_CUSTOMER_URL || "https://dev.shop.bizbuddy.lk/";
-      let externalUrl;
-      try {
-        const url = new URL(customerUrl);
-        externalUrl = `${url.protocol}//${shop.slug}.${url.host}/products/${slug}/${id}`;
-      } catch {
-        externalUrl = `https://${shop.slug}.dev.shop.bizbuddy.lk/products/${slug}/${id}`;
-      }
-      window.open(externalUrl, "_blank");
+      const externalUrl = buildCustomerStorefrontUrl(
+        shop.slug,
+        `products/${encodeURIComponent(slug)}/${encodeURIComponent(id)}`
+      );
+      if (externalUrl) window.open(externalUrl, "_blank", "noopener,noreferrer");
     } else {
       showAlterToast(
           {
