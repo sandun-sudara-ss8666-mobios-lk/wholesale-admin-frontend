@@ -10,18 +10,18 @@ import {
   CircularProgress,
   Collapse,
   Divider,
-  FormControlLabel,
   Grid,
+  IconButton,
   InputAdornment,
   Paper,
   Stack,
-  Switch,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tooltip,
   Typography,
   alpha,
 } from "@mui/material";
@@ -984,59 +984,17 @@ export default function SubVendorCatalogEditModal({
                     }}
                   >
                     <Box>
-                      <Stack
-                        direction="row"
-                        alignItems="center"
-                        justifyContent="space-between"
-                        flexWrap="wrap"
-                        useFlexGap
-                        spacing={1}
-                        sx={{ mb: 1 }}
+                      <Typography
+                        variant="subtitle2"
+                        fontWeight={600}
+                        color="#0F172A"
+                        sx={{ fontSize: FONT_SIZE.md, mb: 1 }}
                       >
-                        <Typography
-                          variant="subtitle2"
-                          fontWeight={600}
-                          color="#0F172A"
-                          sx={{ fontSize: FONT_SIZE.md }}
-                        >
-                          Your selling price{" "}
-                          <Typography component="span" color="error">
-                            *
-                          </Typography>
+                        Your selling price{" "}
+                        <Typography component="span" color="error">
+                          *
                         </Typography>
-
-                        <FormControlLabel
-                          control={
-                            <Switch
-                              size="small"
-                              checked={sellingPriceEditable}
-                              onChange={(e) =>
-                                setSellingPriceEditable(e.target.checked)
-                              }
-                              color="primary"
-                              inputProps={{ "aria-label": "Edit selling price" }}
-                            />
-                          }
-                          label={
-                            <Typography
-                              sx={{
-                                fontSize: FONT_SIZE.sm,
-                                fontWeight: 600,
-                                color: sellingPriceEditable
-                                  ? "#0284C7"
-                                  : "#64748B",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {sellingPriceEditable
-                                ? "Editing enabled"
-                                : "Enable editing"}
-                            </Typography>
-                          }
-                          labelPlacement="start"
-                          sx={{ m: 0, gap: 0.75 }}
-                        />
-                      </Stack>
+                      </Typography>
 
                       <Box
                         onKeyDown={(e) => {
@@ -1141,6 +1099,48 @@ export default function SubVendorCatalogEditModal({
                                 >
                                   {currency || "LKR"}
                                 </Typography>
+                              </InputAdornment>
+                            ),
+                            endAdornment: (
+                              <InputAdornment
+                                position="end"
+                                sx={{ pointerEvents: "auto" }}
+                              >
+                                <Tooltip
+                                  title={
+                                    sellingPriceEditable
+                                      ? "Editing enabled"
+                                      : "Edit selling price"
+                                  }
+                                >
+                                  <IconButton
+                                    size="small"
+                                    edge="end"
+                                    aria-label="Edit selling price"
+                                    aria-pressed={sellingPriceEditable}
+                                    onClick={() =>
+                                      setSellingPriceEditable(true)
+                                    }
+                                    sx={{
+                                      width: 35,
+                                      height: 35,
+                                      borderRadius: 1,
+                                      pointerEvents: "auto",
+                                      color: sellingPriceEditable
+                                        ? "#0284C7"
+                                        : "#475569",
+                                      bgcolor: sellingPriceEditable
+                                        ? alpha("#0284C7", 0.1)
+                                        : "transparent",
+                                      "&:hover": {
+                                        bgcolor: alpha("#0284C7", 0.12),
+                                        color: "#0284C7",
+                                      },
+                                    }}
+                                  >
+                                    <EditOutlinedIcon sx={{ fontSize: 20 }} />
+                                  </IconButton>
+                                </Tooltip>
                               </InputAdornment>
                             ),
                           }}
