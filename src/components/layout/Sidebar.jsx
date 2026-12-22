@@ -107,6 +107,8 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
   };
 
   const isItemActive = (item) => {
+    // Only the top-level shortcut should mark this page as current.
+    if (item.shortcut) return false;
     if (item.path && (item.path === location.pathname || location.pathname.startsWith(`${item.path}/details/`))) return true;
     if (item.reportMenu && item.path) {
       return item.path === currentReportPath;
@@ -119,6 +121,7 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
 
   const filteredMenuItems = useMemo(() => {
     const hasSectionPermissions = Object.keys(sideProperty).length > 0;
+    const shortcuts = [];
 
     function canViewByRole(item) {
       if (item.id === "central-catalog") return isSuperAdmin;
@@ -141,13 +144,19 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
         const children = item.children.map((child) => filterItem(child, enabled)).filter(Boolean);
         return children.length ? { ...item, children } : null;
       }
-      return enabled ? item : null;
+      if (!enabled) return null;
+      if (item.shortcut) shortcuts.push({ ...item.shortcut, path: item.path });
+      return item;
     }
 
-    return items.map((item) => {
+    const visibleItems = items.map((item) => {
       const sectionEnabled = !hasSectionPermissions || sideProperty[item.permission] === "Y";
       return filterItem(item, sectionEnabled);
     }).filter(Boolean);
+
+    const dashboardIndex = visibleItems.findIndex((item) => item.id === "dashboard");
+    visibleItems.splice(dashboardIndex + 1, 0, ...shortcuts);
+    return visibleItems;
   }, [items, reportsRole, sideProperty, userRole, isSuperAdmin, isWholesaleManager, isVendorAdmin, isSubVendor]);
 
   const { filteredItems, searchExpanded } = useMemo(() => {

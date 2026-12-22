@@ -1,5 +1,6 @@
 import { orderPages } from './orderStatuses';
 import dashboardIcon from "@mui/icons-material/DashboardOutlined";
+import MenuBookOutlined from "@mui/icons-material/MenuBookOutlined";
 import ordersIcon from "@mui/icons-material/ShoppingCartOutlined";
 import refundRequestsIcon from "@mui/icons-material/AutorenewOutlined";
 import TemplateIcon from "@mui/icons-material/BackupTableOutlined";
@@ -23,8 +24,13 @@ import BundlesIcon from "@mui/icons-material/CategoryOutlined";
 import inboxIcon from "@mui/icons-material/ArchiveOutlined";
 // import refundRequestsIcon from '../assets/icons/refundRequests.png';
 import businessSetupIcon from "@mui/icons-material/SettingsOutlined";
-import Language from '@mui/icons-material/Language';
 import { reportMenuItems } from "./reportNavigation";
+
+const masterCatalogShortcut = {
+  id: "master-catalog",
+  title: "MASTER CATALOG",
+  icon: MenuBookOutlined,
+};
 
 export const menuItems = [
   // Dashboard
@@ -148,6 +154,7 @@ export const menuItems = [
             title: "A2Z Master Catalog",
             icon: "",
             path: "/catalog/browse",
+            shortcut: masterCatalogShortcut,
           },
           {
             id: "my-store-products",
@@ -215,6 +222,7 @@ export const menuItems = [
             title: "Master Catalog",
             icon: "",
             path: "/central-catalog/products",
+            shortcut: masterCatalogShortcut,
           },
           {
             id: "reseller-catalog",
