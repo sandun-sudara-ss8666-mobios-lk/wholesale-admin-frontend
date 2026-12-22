@@ -10,10 +10,12 @@ import {
   CircularProgress,
   Collapse,
   Divider,
+  FormControlLabel,
   Grid,
   InputAdornment,
   Paper,
   Stack,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -78,6 +80,15 @@ function formatMoney(amount, currency = "LKR") {
 
 function hasAssignedPrice(value) {
   return value !== null && value !== undefined && value !== "";
+}
+
+function sanitizeDecimalInput(raw) {
+  const cleaned = String(raw ?? "").replace(/[^\d.]/g, "");
+  const dotIndex = cleaned.indexOf(".");
+  if (dotIndex === -1) return cleaned;
+  const integerPart = cleaned.slice(0, dotIndex);
+  const decimalPart = cleaned.slice(dotIndex + 1).replace(/\./g, "");
+  return `${integerPart}.${decimalPart}`;
 }
 
 function formatYesNo(val) {
@@ -188,6 +199,7 @@ export default function SubVendorCatalogEditModal({
 
   const [moreEditOpen, setMoreEditOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [sellingPriceEditable, setSellingPriceEditable] = useState(false);
 
   const methods = useForm({
     defaultValues: {
@@ -207,6 +219,7 @@ export default function SubVendorCatalogEditModal({
     reset,
     setError,
     clearErrors,
+    setValue,
     getValues,
     formState: { dirtyFields },
   } = methods;
@@ -231,6 +244,7 @@ export default function SubVendorCatalogEditModal({
 
     setMoreEditOpen(false);
     setDetailsOpen(false);
+    setSellingPriceEditable(false);
     setSubmitError("");
     setLoadError("");
     setSource(null);
@@ -347,10 +361,14 @@ export default function SubVendorCatalogEditModal({
   const activeData = source || product || {};
   const fields = activeData.details || {};
   const currency = fields.price_currency || "LKR";
-  const wholesaleCost = Number(activeData.wholesale) || 0;
-  const suggestedRetail = Number(
+  const wholesaleCostRaw = Number(activeData.wholesale);
+  const wholesaleCost = Number.isFinite(wholesaleCostRaw) ? wholesaleCostRaw : 0;
+  const suggestedRetailRaw = Number(
     activeData.suggestedRetail ?? activeData.retail ?? 0
   );
+  const suggestedRetail = Number.isFinite(suggestedRetailRaw)
+    ? suggestedRetailRaw
+    : 0;
   const listingStatus = getCatalogListingStatus(activeData);
   const isPublished = listingStatus === CATALOG_LISTING_STATUS.PUBLISHED;
   const isDraft = listingStatus === CATALOG_LISTING_STATUS.DRAFT;
@@ -367,19 +385,21 @@ export default function SubVendorCatalogEditModal({
     );
   }, [activeData.images, product?.images]);
 
-  const parsedSellingPrice = Number(
-    String(watchedUnitPrice || "").replaceAll(",", "")
-  );
+  const normalizedUnitPrice = String(watchedUnitPrice ?? "")
+    .replaceAll(",", "")
+    .trim();
+  const parsedSellingPrice = Number(normalizedUnitPrice);
   const hasValidNumericPrice =
-    String(watchedUnitPrice || "").trim() !== "" &&
-    !Number.isNaN(parsedSellingPrice);
+    normalizedUnitPrice !== "" && Number.isFinite(parsedSellingPrice);
   const estimatedProfit = hasValidNumericPrice
     ? parsedSellingPrice - wholesaleCost
     : null;
   const estimatedMargin =
-    hasValidNumericPrice && parsedSellingPrice > 0
+    hasValidNumericPrice && parsedSellingPrice > 0 && estimatedProfit !== null
       ? (estimatedProfit / parsedSellingPrice) * 100
       : null;
+  const hasValidNumericMargin =
+    estimatedMargin !== null && Number.isFinite(estimatedMargin);
 
   const moreFieldsDirty = Boolean(
     dirtyFields.productName ||
@@ -393,6 +413,7 @@ export default function SubVendorCatalogEditModal({
   const handleClose = () => {
     if (saving) return;
     reset();
+    setSellingPriceEditable(false);
     setSubmitError("");
     onClose();
   };
@@ -826,141 +847,314 @@ export default function SubVendorCatalogEditModal({
             )}
 
             {/* 1. Pricing First */}
-            <Paper variant="outlined" sx={CARD_SX}>
-              <Stack spacing={2}>
+            <Paper
+              variant="outlined"
+              sx={{
+                ...CARD_SX,
+                overflow: "hidden",
+              }}
+            >
+              <Stack spacing={2.25}>
                 {/* Read-only Drop Shipping Price & Recommended Selling Price */}
-                <Grid container spacing={1.5} alignItems="stretch">
-                  <Grid item xs={12} sm={6}>
-                    <Box
-                      sx={{
-                        height: "100%",
-                        p: 1.5,
-                        borderRadius: 1.5,
-                        bgcolor: "#FFFFFF",
-                        border: "1px solid #E2E8F0",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        gap: 0.75,
-                      }}
-                    >
-                      <Stack direction="row" spacing={0.6} alignItems="center">
-                        <LockIcon sx={{ fontSize: 14, color: "#64748B" }} />
-                        <Typography
-                          sx={{
-                            fontSize: FONT_SIZE.sm,
-                            fontWeight: 600,
-                            color: "#64748B",
-                            lineHeight: 1.35,
-                          }}
-                        >
-                          Drop shipping price
-                        </Typography>
-                      </Stack>
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                      xs: "1fr",
+                      sm: "minmax(0, 1.1fr) minmax(0, 0.9fr)",
+                    },
+                    gap: 1.5,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      p: { xs: 1.75, sm: 2 },
+                      borderRadius: 2,
+                      bgcolor: "#F8FAFC",
+                      border: "1px solid #E2E8F0",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: 0.75,
+                      minWidth: 0,
+                    }}
+                  >
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                      <LockIcon sx={{ fontSize: 14, color: "#64748B", flexShrink: 0 }} />
                       <Typography
                         sx={{
-                          fontSize: FONT_SIZE.lg,
-                          fontWeight: 700,
-                          color: "#0284C7",
-                          lineHeight: 1.25,
-                          fontVariantNumeric: "tabular-nums",
+                          fontSize: FONT_SIZE.sm,
+                          fontWeight: 600,
+                          color: "#475569",
+                          lineHeight: 1.35,
                         }}
                       >
-                        {formatMoney(wholesaleCost, currency)}
+                        Drop shipping price
                       </Typography>
-                      <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
-                        Main vendor cost (read-only)
-                      </Typography>
-                    </Box>
-                  </Grid>
+                    </Stack>
+                    <Typography
+                      sx={{
+                        fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                        fontWeight: 700,
+                        color: "#0284C7",
+                        lineHeight: 1.25,
+                        fontVariantNumeric: "tabular-nums",
+                        letterSpacing: "-0.01em",
+                      }}
+                    >
+                      {formatMoney(wholesaleCost, currency)}
+                    </Typography>
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
+                      Main vendor cost (read-only)
+                    </Typography>
+                  </Box>
 
-                  <Grid item xs={12} sm={6}>
-                    <Box
-                      sx={{
-                        height: "100%",
-                        p: 1.5,
-                        borderRadius: 1.5,
-                        bgcolor: "#FFFFFF",
-                        border: "1px solid #E2E8F0",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        gap: 0.75,
-                      }}
-                    >
-                      <Stack direction="row" spacing={0.6} alignItems="center">
-                        <LockIcon sx={{ fontSize: 14, color: "#64748B" }} />
-                        <Typography
-                          sx={{
-                            fontSize: FONT_SIZE.sm,
-                            fontWeight: 600,
-                            color: "#64748B",
-                            lineHeight: 1.35,
-                          }}
-                        >
-                          Recommended selling price (market price)
-                        </Typography>
-                      </Stack>
+                  <Box
+                    sx={{
+                      p: { xs: 1.75, sm: 2 },
+                      borderRadius: 2,
+                      bgcolor: "#F8FAFC",
+                      border: "1px solid #E2E8F0",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: 0.75,
+                      minWidth: 0,
+                    }}
+                  >
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                      <LockIcon sx={{ fontSize: 14, color: "#64748B", flexShrink: 0 }} />
                       <Typography
                         sx={{
-                          fontSize: FONT_SIZE.lg,
-                          fontWeight: 700,
-                          color: "#0F172A",
-                          lineHeight: 1.25,
-                          fontVariantNumeric: "tabular-nums",
+                          fontSize: FONT_SIZE.sm,
+                          fontWeight: 600,
+                          color: "#475569",
+                          lineHeight: 1.35,
                         }}
                       >
-                        {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
+                        Recommended selling price (market price)
                       </Typography>
-                      <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
-                        Recommended selling price (read-only)
-                      </Typography>
-                    </Box>
-                  </Grid>
-                </Grid>
+                    </Stack>
+                    <Typography
+                      sx={{
+                        fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                        fontWeight: 700,
+                        color: "#0F172A",
+                        lineHeight: 1.25,
+                        fontVariantNumeric: "tabular-nums",
+                        letterSpacing: "-0.01em",
+                      }}
+                    >
+                      {suggestedRetail > 0 ? formatMoney(suggestedRetail, currency) : "—"}
+                    </Typography>
+                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
+                      Market reference price (read-only)
+                    </Typography>
+                  </Box>
+                </Box>
 
                 <Divider sx={{ borderColor: "#E2E8F0" }} />
 
-                {/* Editable Your Selling Price */}
+                {/* Editable Your Selling Price + Profit Summary */}
                 <Box
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+                    if (e.key === "Enter" && sellingPriceEditable) {
                       e.preventDefault();
                       handleSave(isNotAdded ? "draft" : "save");
                     }
                   }}
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                      xs: "1fr",
+                      sm: "minmax(0, 1.1fr) minmax(0, 0.9fr)",
+                    },
+                    gap: 1.5,
+                    alignItems: "stretch",
+                  }}
                 >
-                  <MTextField
-                    control={control}
-                    name="unitPrice"
-                    label="Your selling price"
-                    placeholder="Enter your selling price"
-                    required
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <Typography
-                            sx={{
-                              fontSize: FONT_SIZE.md,
-                              fontWeight: 600,
-                              color: "#475569",
-                            }}
-                          >
-                            {currency || "LKR"}
-                          </Typography>
-                        </InputAdornment>
-                      ),
+                  {/* Left: Selling Price Input & Toggle */}
+                  <Box
+                    sx={{
+                      minWidth: 0,
+                      width: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
                     }}
-                  />
-
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    spacing={1}
-                    sx={{ mt: 1.25 }}
                   >
-                    <Typography sx={{ fontSize: FONT_SIZE.sm, color: "#64748B" }}>
+                    <Box>
+                      <Stack
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        flexWrap="wrap"
+                        useFlexGap
+                        spacing={1}
+                        sx={{ mb: 1 }}
+                      >
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight={600}
+                          color="#0F172A"
+                          sx={{ fontSize: FONT_SIZE.md }}
+                        >
+                          Your selling price{" "}
+                          <Typography component="span" color="error">
+                            *
+                          </Typography>
+                        </Typography>
+
+                        <FormControlLabel
+                          control={
+                            <Switch
+                              size="small"
+                              checked={sellingPriceEditable}
+                              onChange={(e) =>
+                                setSellingPriceEditable(e.target.checked)
+                              }
+                              color="primary"
+                              inputProps={{ "aria-label": "Edit selling price" }}
+                            />
+                          }
+                          label={
+                            <Typography
+                              sx={{
+                                fontSize: FONT_SIZE.sm,
+                                fontWeight: 600,
+                                color: sellingPriceEditable
+                                  ? "#0284C7"
+                                  : "#64748B",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {sellingPriceEditable
+                                ? "Editing enabled"
+                                : "Enable editing"}
+                            </Typography>
+                          }
+                          labelPlacement="start"
+                          sx={{ m: 0, gap: 0.75 }}
+                        />
+                      </Stack>
+
+                      <Box
+                        onKeyDown={(e) => {
+                          if (!sellingPriceEditable) return;
+                          if (e.ctrlKey || e.metaKey || e.altKey) return;
+                          const allowedKeys = [
+                            "Backspace",
+                            "Delete",
+                            "Tab",
+                            "Enter",
+                            "Escape",
+                            "ArrowLeft",
+                            "ArrowRight",
+                            "ArrowUp",
+                            "ArrowDown",
+                            "Home",
+                            "End",
+                          ];
+                          if (allowedKeys.includes(e.key)) return;
+                          if (e.key === ".") {
+                            if (String(e.target?.value ?? "").includes(".")) {
+                              e.preventDefault();
+                            }
+                            return;
+                          }
+                          if (!/^\d$/.test(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        sx={{
+                          "& .MuiTextField-root .MuiOutlinedInput-root, & .MuiTextField-root .MuiOutlinedInput-root.Mui-disabled": {
+                            height: "44px",
+                            minHeight: "44px",
+                            fontSize: "1.1rem",
+                            borderRadius: 1.5,
+                            bgcolor: sellingPriceEditable ? "#FFFFFF" : "#F8FAFC",
+                            transition: "background-color 0.15s ease, box-shadow 0.15s ease",
+                            "& .MuiOutlinedInput-notchedOutline": {
+                              borderColor: sellingPriceEditable
+                                ? "#CBD5E1"
+                                : "#E2E8F0",
+                            },
+                            "&:hover .MuiOutlinedInput-notchedOutline": {
+                              borderColor: sellingPriceEditable
+                                ? "#0284C7"
+                                : "#E2E8F0",
+                            },
+                            "&.Mui-focused": {
+                              boxShadow: sellingPriceEditable
+                                ? `0 0 0 3px ${alpha("#0284C7", 0.12)}`
+                                : "none",
+                            },
+                            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                              borderColor: "#0284C7",
+                              borderWidth: "1.5px",
+                            },
+                          },
+                          "& .MuiTextField-root .MuiInputBase-input, & .MuiTextField-root .MuiInputBase-input.Mui-disabled": {
+                            height: "44px",
+                            boxSizing: "border-box",
+                            py: 0,
+                            fontSize: "1.1rem",
+                            lineHeight: 1.4,
+                            fontWeight: 600,
+                            fontVariantNumeric: "tabular-nums",
+                            color: sellingPriceEditable ? "#0F172A" : "#64748B",
+                            WebkitTextFillColor: sellingPriceEditable
+                              ? "#0F172A"
+                              : "#64748B",
+                          },
+                        }}
+                      >
+                        <MTextField
+                          control={control}
+                          name="unitPrice"
+                          placeholder="Enter your selling price"
+                          disabled={!sellingPriceEditable}
+                          onChange={(e) => {
+                            const sanitized = sanitizeDecimalInput(e.target.value);
+                            if (sanitized !== e.target.value) {
+                              setValue("unitPrice", sanitized, {
+                                shouldDirty: true,
+                                shouldValidate: true,
+                              });
+                            }
+                          }}
+                          InputProps={{
+                            inputProps: {
+                              inputMode: "decimal",
+                            },
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <Typography
+                                  sx={{
+                                    fontSize: FONT_SIZE.md,
+                                    fontWeight: 700,
+                                    color: sellingPriceEditable
+                                      ? "#334155"
+                                      : "#94A3B8",
+                                    letterSpacing: "0.02em",
+                                  }}
+                                >
+                                  {currency || "LKR"}
+                                </Typography>
+                              </InputAdornment>
+                            ),
+                          }}
+                        />
+                      </Box>
+                    </Box>
+
+                    <Typography
+                      sx={{
+                        fontSize: FONT_SIZE.sm,
+                        color: "#64748B",
+                        mt: 1,
+                      }}
+                    >
                       {hasAssignedPrice(activeData.sellingPrice)
                         ? `Current store price: ${formatMoney(
                             activeData.sellingPrice,
@@ -968,43 +1162,121 @@ export default function SubVendorCatalogEditModal({
                           )}`
                         : "No custom selling price set yet."}
                     </Typography>
+                  </Box>
 
-                    {hasValidNumericPrice && (
-                      <Chip
-                        icon={<TrendingUpIcon style={{ fontSize: 14 }} />}
-                        size="small"
-                        label={
-                          estimatedProfit >= 0
-                            ? `Estimated profit: +${formatMoney(
-                                estimatedProfit,
-                                currency
-                              )} (${estimatedMargin.toFixed(1)}%)`
-                            : `Below wholesale by ${formatMoney(
-                                Math.abs(estimatedProfit),
-                                currency
-                              )}`
-                        }
-                        sx={{
-                          maxWidth: "100%",
-                          fontWeight: 600,
-                          fontSize: FONT_SIZE.sm,
-                          bgcolor:
-                            estimatedProfit >= 0
-                              ? alpha("#059669", 0.1)
-                              : alpha("#DC2626", 0.1),
-                          color: estimatedProfit >= 0 ? "#059669" : "#DC2626",
-                          border: `1px solid ${
-                            estimatedProfit >= 0
-                              ? alpha("#059669", 0.25)
-                              : alpha("#DC2626", 0.25)
-                          }`,
-                          "& .MuiChip-icon": {
-                            color: estimatedProfit >= 0 ? "#059669" : "#DC2626",
-                          },
-                        }}
-                      />
-                    )}
-                  </Stack>
+                  {/* Right: Estimated Profit Summary Tile */}
+                  <Box
+                    sx={{
+                      p: { xs: 1.75, sm: 2 },
+                      borderRadius: 2,
+                      bgcolor: !hasValidNumericPrice
+                        ? "#F8FAFC"
+                        : estimatedProfit >= 0
+                        ? alpha("#059669", 0.06)
+                        : alpha("#DC2626", 0.06),
+                      border: `1px solid ${
+                        !hasValidNumericPrice
+                          ? "#E2E8F0"
+                          : estimatedProfit >= 0
+                          ? alpha("#059669", 0.22)
+                          : alpha("#DC2626", 0.22)
+                      }`,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "center",
+                      gap: 0.75,
+                      minWidth: 0,
+                    }}
+                  >
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      spacing={1}
+                    >
+                      <Stack direction="row" spacing={0.75} alignItems="center">
+                        <TrendingUpIcon
+                          sx={{
+                            fontSize: 16,
+                            color: !hasValidNumericPrice
+                              ? "#64748B"
+                              : estimatedProfit >= 0
+                              ? "#059669"
+                              : "#DC2626",
+                          }}
+                        />
+                        <Typography
+                          sx={{
+                            fontSize: FONT_SIZE.sm,
+                            fontWeight: 600,
+                            color: !hasValidNumericPrice
+                              ? "#475569"
+                              : estimatedProfit >= 0
+                              ? "#047857"
+                              : "#B91C1C",
+                          }}
+                        >
+                          {!hasValidNumericPrice
+                            ? "Estimated profit"
+                            : estimatedProfit >= 0
+                            ? "Estimated profit"
+                            : "Below wholesale"}
+                        </Typography>
+                      </Stack>
+
+                      {hasValidNumericMargin && (
+                        <Chip
+                          size="small"
+                          label={`${estimatedMargin.toFixed(1)}% margin`}
+                          sx={{
+                            height: 22,
+                            fontSize: "0.7rem",
+                            fontWeight: 700,
+                            bgcolor:
+                              estimatedProfit >= 0
+                                ? alpha("#059669", 0.14)
+                                : alpha("#DC2626", 0.14),
+                            color:
+                              estimatedProfit >= 0 ? "#047857" : "#B91C1C",
+                          }}
+                        />
+                      )}
+                    </Stack>
+
+                    <Typography
+                      sx={{
+                        fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                        fontWeight: 700,
+                        lineHeight: 1.25,
+                        fontVariantNumeric: "tabular-nums",
+                        letterSpacing: "-0.01em",
+                        color: !hasValidNumericPrice
+                          ? "#94A3B8"
+                          : estimatedProfit >= 0
+                          ? "#059669"
+                          : "#DC2626",
+                      }}
+                    >
+                      {!hasValidNumericPrice
+                        ? "—"
+                        : estimatedProfit >= 0
+                        ? `+${formatMoney(estimatedProfit, currency)}`
+                        : `-${formatMoney(Math.abs(estimatedProfit), currency)}`}
+                    </Typography>
+
+                    <Typography
+                      sx={{
+                        fontSize: FONT_SIZE.sm,
+                        color: "#64748B",
+                      }}
+                    >
+                      {!hasValidNumericPrice
+                        ? "Enter a selling price to preview your margin."
+                        : estimatedProfit >= 0
+                        ? "Based on drop shipping price."
+                        : "Selling price is below drop shipping cost."}
+                    </Typography>
+                  </Box>
                 </Box>
               </Stack>
             </Paper>
