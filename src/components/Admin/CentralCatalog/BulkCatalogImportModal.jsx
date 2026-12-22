@@ -32,6 +32,7 @@ import {
   ExpandLess as ExpandLessIcon,
   ExpandMore as ExpandMoreIcon,
   HelpOutline as HelpIcon,
+  InfoOutlined as InfoIcon,
   Refresh as RetryIcon,
 } from "@mui/icons-material";
 import { apiGet, apiPost } from "../../../api/apiManager";
@@ -78,6 +79,7 @@ function getRowStatusBadge(row) {
 export default function BulkCatalogImportModal({ open, onClose, onImported }) {
 
   const [metadataLoading, setMetadataLoading] = useState(false);
+  const [metadataReady, setMetadataReady] = useState(false);
   const [metadata, setMetadata] = useState({
     categories: [],
     subCategoriesByCatId: {},
@@ -99,11 +101,19 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
 
+  useEffect(() => () => {
+    Object.values(archiveImages).forEach((image) => URL.revokeObjectURL(image.previewUrl));
+  }, [archiveImages]);
+
   // Load categories, brands, saved currencies & existing master products when opened
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setMetadataReady(false);
+      return;
+    }
 
     let active = true;
+    setMetadataReady(false);
     setMetadataLoading(true);
     setParseError("");
 
@@ -167,7 +177,10 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
         }
       })
       .finally(() => {
-        if (active) setMetadataLoading(false);
+        if (active) {
+          setMetadataLoading(false);
+          setMetadataReady(true);
+        }
       });
 
     return () => {
@@ -386,7 +399,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
         if (extracted[key]) throw new Error(`Duplicate image filename in ZIP: ${key}`);
         const blob = await entry.async("blob");
         const mime = /\.png$/i.test(key) ? "image/png" : /\.webp$/i.test(key) ? "image/webp" : "image/jpeg";
-        extracted[key] = new File([blob], key, { type: mime });
+        extracted[key] = { file: new File([blob], key, { type: mime }), previewUrl: URL.createObjectURL(blob) };
       }
       setArchiveImages(extracted);
       if (!entries.length) setParseError("The ZIP archive has no JPG, PNG, or WEBP images.");
@@ -396,20 +409,25 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     }
   };
 
-  const uploadReferencedImages = async (product) => {
+  const uploadReferencedImages = async (product, onImageUploaded) => {
     const detail = product.details || {};
-    const names = [...new Set((product.images || []).filter((name) => !/^https?:\/\//i.test(name)))];
+    const names = [...new Set([
+      ...(product.images || []),
+      detail.thumbnail,
+      ...(detail.productImages || []),
+    ].filter((name) => name && !/^https?:\/\//i.test(name)))];
     const uploadedByName = {};
     for (const name of names) {
-      const file = archiveImages[String(name).split("/").pop().toLowerCase()];
-      if (!file) {
+      const image = archiveImages[String(name).split("/").pop().toLowerCase()];
+      if (!image) {
         if (Object.keys(archiveImages).length) {
           throw new Error(`Image "${name}" was not found in the selected ZIP archive.`);
         }
         continue;
       }
-      const uploaded = await ImageService.uploadProductImage({ file, type: "brand", vendorId: "ADMIN" });
+      const uploaded = await ImageService.uploadProductImage({ file: image.file, type: "brand", vendorId: "ADMIN" });
       uploadedByName[name] = uploaded.name;
+      onImageUploaded?.();
     }
     const replace = (name) => uploadedByName[name] || name;
     return {
@@ -481,8 +499,19 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
     let failCount = 0;
     try {
       const products = [];
-      for (const row of queue) products.push(await uploadReferencedImages(row.payload));
+      const totalImageUploads = queue.reduce((total, row) => total + new Set(
+        [ ...(row.payload.images || []), row.payload.details?.thumbnail, ...(row.payload.details?.productImages || []) ]
+          .filter((name) => name && !/^https?:\/\//i.test(name) && archiveImages[String(name).split("/").pop().toLowerCase()])
+      ).size, 0);
+      const totalProgressSteps = totalImageUploads + 1;
+      setImportProgress({ done: 0, total: totalProgressSteps });
+      for (const row of queue) {
+        products.push(await uploadReferencedImages(row.payload, () => {
+          setImportProgress((prev) => ({ ...prev, done: prev.done + 1 }));
+        }));
+      }
       const response = await WholesaleCatalogService.createMasterProducts(products);
+      setImportProgress({ done: totalProgressSteps, total: totalProgressSteps });
       const result = response?.data || response;
       const created = Array.isArray(result?.created) ? result.created : [];
       const failed = Array.isArray(result?.failed) ? result.failed : [];
@@ -623,11 +652,11 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                 size="small"
                 variant="outlined"
                 startIcon={<DownloadIcon />}
-                disabled={metadataLoading || !hasTemplateOptions}
+                disabled={!metadataReady || metadataLoading || !hasTemplateOptions}
                 onClick={handleDownloadTemplate}
                 sx={{ textTransform: "none", fontWeight: 600, alignSelf: { xs: "flex-start", sm: "center" } }}
               >
-                Download Excel template
+                Download Excel Template
               </Button>
             </Stack>
 
@@ -743,7 +772,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                 <>
                   <UploadIcon sx={{ fontSize: 34, color: "#0284C7", mb: 0.75 }} />
                   <Typography variant="subtitle1" fontWeight={700} color="#0F172A" sx={{ fontSize: 15, lineHeight: 1.4 }}>
-                    {fileName ? `Selected: ${fileName}` : "Drag and drop your Excel workbook or CSV here"}
+                    {fileName ? `Selected: ${fileName}` : "Drag and drop your Excel or CSV here"}
                   </Typography>
                   <Button component="span" variant="contained" size="small" sx={{ mt: 1, textTransform: "none", fontWeight: 700 }}>
                     Choose workbook or CSV
@@ -921,7 +950,7 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                   size="small"
                   stickyHeader
                   sx={{
-                    minWidth: 980,
+                    minWidth: 1060,
                     "& .MuiTableCell-root": { px: 1.25, py: 1 },
                     "& .MuiTableCell-head": { fontSize: 11, lineHeight: "16px", fontWeight: 600, color: "#475569" },
                     "& .MuiTableCell-body": { fontSize: 12.5, lineHeight: "16px" },
@@ -934,6 +963,9 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                       </TableCell>
                       <TableCell sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Product &amp; Media
+                      </TableCell>
+                      <TableCell align="center" sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
+                        Image
                       </TableCell>
                       <TableCell sx={{ bgcolor: "#F8FAFC", whiteSpace: "nowrap" }}>
                         Category / Brand
@@ -956,8 +988,25 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                     {filteredRows.map((row) => {
                       const badge = getRowStatusBadge(row);
                       const messages = row.apiError ? [row.apiError] : row.errors;
-                      const thumbBroken =
-                        brokenThumbs[row.id] || !row.preview.thumbnailSrc;
+                      const imageNames = [
+                        ...(row.payload?.images || []),
+                        row.payload?.details?.thumbnail,
+                        ...(row.payload?.details?.productImages || []),
+                      ].filter((name) => name && !/^https?:\/\//i.test(name));
+                      const hasRemoteImage = [
+                        ...(row.payload?.images || []),
+                        row.payload?.details?.thumbnail,
+                        ...(row.payload?.details?.productImages || []),
+                      ].some((name) => typeof name === "string" && /^https?:\/\//i.test(name));
+                      const archiveMatches = imageNames
+                        .map((name) => archiveImages[String(name).split("/").pop().toLowerCase()])
+                        .filter(Boolean);
+                      const primaryImageName = row.payload?.details?.thumbnail || row.payload?.images?.[0];
+                      const archiveImage = primaryImageName && !/^https?:\/\//i.test(primaryImageName)
+                        ? archiveImages[String(primaryImageName).split("/").pop().toLowerCase()] || archiveMatches[0]
+                        : archiveMatches[0];
+                      const thumbSrc = archiveImage?.previewUrl || row.preview.thumbnailSrc;
+                      const thumbBroken = brokenThumbs[row.id] === thumbSrc || !thumbSrc;
 
                       return (
                         <TableRow key={row.id} hover>
@@ -985,12 +1034,12 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                                 ) : (
                                   <Box
                                     component="img"
-                                    src={row.preview.thumbnailSrc}
+                                    src={thumbSrc}
                                     alt={row.preview.title}
                                     onError={() =>
                                       setBrokenThumbs((prev) => ({
                                         ...prev,
-                                        [row.id]: true,
+                                        [row.id]: thumbSrc,
                                       }))
                                     }
                                     sx={{ width: "100%", height: "100%", objectFit: "cover" }}
@@ -1009,6 +1058,18 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                                 </Typography>
                               </Box>
                             </Stack>
+                          </TableCell>
+                          <TableCell align="center" sx={{ minWidth: 100, whiteSpace: "nowrap" }}>
+                            {imageArchiveName ? (
+                              <Chip
+                                label={archiveMatches.length ? "Found" : imageNames.length ? "Missing" : hasRemoteImage ? "URL" : "None"}
+                                size="small"
+                                color={archiveMatches.length ? "success" : hasRemoteImage ? "info" : "default"}
+                                sx={{ height: 20, fontSize: 10, fontWeight: 600 }}
+                              />
+                            ) : (
+                              <Typography variant="caption" color="#94A3B8">—</Typography>
+                            )}
                           </TableCell>
                           <TableCell sx={{ minWidth: 160 }}>
                             <Typography variant="body2" color="#0F172A" fontWeight={500} sx={{ fontSize: { xs: 11, lg: 12.5 }, lineHeight: "16px" }}>
@@ -1036,31 +1097,49 @@ export default function BulkCatalogImportModal({ open, onClose, onImported }) {
                               </Typography>
                             )}
                           </TableCell>
-                          <TableCell sx={{ minWidth: 220 }}>
-                            <Chip
-                              label={badge.label}
-                              size="small"
-                              sx={{
-                                fontWeight: 700,
-                                fontSize: 10,
-                                height: 20,
-                                bgcolor: badge.bgcolor,
-                                color: badge.color,
-                                mb: messages.length > 0 ? 0.5 : 0,
-                              }}
-                            />
-                            {messages.length > 0 && (
-                              <Typography
-                                variant="caption"
-                                color="#B91C1C"
-                                sx={{ display: "block", fontSize: 11, lineHeight: "16px" }}
-                              >
-                                {messages.slice(0, 3).join(" • ")}
-                                {messages.length > 3
-                                  ? ` (+${messages.length - 3} more)`
-                                  : ""}
-                              </Typography>
-                            )}
+                          <TableCell sx={{ width: 140, minWidth: 140, maxWidth: 140 }}>
+                            <Stack direction="row" spacing={0.5} alignItems="center">
+                              <Chip
+                                label={badge.label}
+                                size="small"
+                                sx={{
+                                  fontWeight: 700,
+                                  fontSize: 10,
+                                  height: 20,
+                                  bgcolor: badge.bgcolor,
+                                  color: badge.color,
+                                }}
+                              />
+                              {messages.length > 0 && (
+                                <Tooltip
+                                  arrow
+                                  placement="top-start"
+                                  title={
+                                    <Box sx={{ maxWidth: 360, py: 0.25 }}>
+                                      {messages.map((message, index) => (
+                                        <Typography
+                                          key={`${row.id}-error-${index}`}
+                                          variant="caption"
+                                          component="div"
+                                          sx={{ color: "inherit", lineHeight: 1.5 }}
+                                        >
+                                          • {message}
+                                        </Typography>
+                                      ))}
+                                    </Box>
+                                  }
+                                  slotProps={{ tooltip: { sx: { maxWidth: 400, bgcolor: "#1E293B" } } }}
+                                >
+                                  <IconButton
+                                    size="small"
+                                    aria-label={`Show ${badge.label.toLowerCase()} details for ${row.preview.title}`}
+                                    sx={{ p: 0.25, color: badge.color }}
+                                  >
+                                    <InfoIcon sx={{ fontSize: 16 }} />
+                                  </IconButton>
+                                </Tooltip>
+                              )}
+                            </Stack>
                           </TableCell>
                           <TableCell align="center">
                             <Tooltip title="Remove row from batch">

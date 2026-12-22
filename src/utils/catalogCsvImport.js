@@ -175,7 +175,7 @@ export function parseCsvText(rawText) {
       }
     });
     return {
-      rowNumber: idx + 2, // 1-based CSV file line (header = 1)
+      rowNumber: idx + 1,
       raw: obj,
     };
   });
@@ -315,6 +315,7 @@ export async function parseCatalogExcelFile(file) {
   const headerCells = sheet.getRow(1).values.slice(1);
   const headers = headerCells.map((value) => normalizeCsvHeader(String(value ?? "")));
   const records = [];
+  let productIndex = 0;
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return;
     const raw = {};
@@ -325,7 +326,10 @@ export async function parseCatalogExcelFile(file) {
         : cellValue;
       if (header) raw[header] = String(value ?? "").trim();
     });
-    if (Object.values(raw).some((value) => value !== "")) records.push({ rowNumber, raw });
+    if (Object.values(raw).some((value) => value !== "")) {
+      productIndex += 1;
+      records.push({ rowNumber: productIndex, raw });
+    }
   });
   return { headers, records };
 }

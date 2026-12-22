@@ -392,6 +392,7 @@ export default function CentralCatalogList() {
       {/* Bulk CSV Import Modal */}
       <BulkCatalogImportModal
         open={bulkImportOpen}
+        centralCatalog
         onClose={() => setBulkImportOpen(false)}
         onImported={() => {
           fetchProducts();
