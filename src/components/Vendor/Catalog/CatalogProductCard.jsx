@@ -29,6 +29,7 @@ import {
   getCatalogItemUpdatedAt,
   getCatalogListingStatus,
 } from "../../../utils/catalogDateSections";
+import { formatPortalUnitsSold } from "../../../utils/catalogSales";
 
 function formatLKR(amount) {
   const num = Number(amount) || 0;
@@ -201,9 +202,13 @@ export default function CatalogProductCard({
 
       {/* Body Content */}
       <CardContent sx={{ flexGrow: 1, p: 2 }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-          <Typography variant="caption" color="text.secondary" fontWeight={600} textTransform="uppercase" noWrap sx={{ minWidth: 0 }}>
-            Master Catalog Item
+        <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" useFlexGap spacing={0.5}>
+          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+            Units sold:{" "}
+            <Box component="strong" sx={{ color: "#0F172A", fontVariantNumeric: "tabular-nums" }}>
+              {formatPortalUnitsSold(item)}
+            </Box>{" "}
+            across A2Z
           </Typography>
           <Typography variant="caption" color="text.secondary" fontWeight={600} noWrap sx={{ flexShrink: 0 }}>
             <StockIcon sx={{ fontSize: 13, verticalAlign: "middle", mr: 0.3 }} />
@@ -247,7 +252,7 @@ export default function CatalogProductCard({
         <Stack spacing={0.8} sx={{ mb: 1.5 }}>
           <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              Drop Shipping Price (Read-Only):
+              Drop Shipping Price :
             </Typography>
             <Typography variant="caption" fontWeight={700} color="#0284C7" sx={{ whiteSpace: "nowrap" }}>
               {formatLKR(wholesaleCost)}
@@ -371,6 +376,7 @@ CatalogProductCard.propTypes = {
     title: PropTypes.string,
     images: PropTypes.arrayOf(PropTypes.string),
     stock: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    portalUnitsSold: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     wholesale: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     suggestedRetail: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     sellingPrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
