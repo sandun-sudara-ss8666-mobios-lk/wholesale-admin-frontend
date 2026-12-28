@@ -6,11 +6,11 @@
 export const DEFAULT_COLOR_PALETTE = {
   id: 2,
   name: "Green",
-  primary: "#4EC25C",
-  secondary: "#B7E1BC",
-  accent: "#000000",
+  primary: "#7CE08A",
+  secondary: "#DCF5DF",
+  accent: "#212529",
   background: "#FFFFFF",
-  colors: ["#4EC25C", "#B7E1BC", "#000000", "#FFFFFF"],
+  colors: ["#7CE08A", "#DCF5DF", "#212529", "#FFFFFF"],
 };
 
 /**
