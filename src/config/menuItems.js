@@ -414,6 +414,14 @@ export const menuItems = [
 
   // User Management
   {
+    id: 'customer-segmentation',
+    title: 'CUSTOMER SEGMENTATION',
+    icon: customerIcon,
+    path: '/customers/segments',
+    roles: ['VendorAdmin', 'MainVendor'],
+    permission: 'is_user_management',
+  },
+  {
     id: "user-management-title",
     title: "USER MANAGEMENT",
     icon: customerIcon,

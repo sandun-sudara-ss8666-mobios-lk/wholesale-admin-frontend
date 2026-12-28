@@ -86,6 +86,7 @@ const CustomerReviews = lazy(() => import('../pages/Admin/Customers/CustomerRevi
 const CustomerWallet = lazy(() => import('../pages/Admin/Customers/CustomerWallet'));
 const CustomerWalletBonusSetup = lazy(() => import('../pages/Admin/Customers/CustomerWalletBonusSetup'));
 const CustomerLoyaltyPointReport = lazy(() => import('../pages/Admin/Customers/CustomerLoyaltyPointReport'));
+const CustomerSegmentation = lazy(() => import('../pages/Vendor/Customers/CustomerSegmentation'));
 
 // DELIVERY
 const AddNewDeliveryMan = lazy(() => import('../pages/Admin/Delivery/AddNewDeliveryMan'));
@@ -503,6 +504,10 @@ export default function Sections() {
         {
           path: 'customers/customer-list',
           element: <ProtectedRoute><CustomerList /></ProtectedRoute>,
+        },
+        {
+          path: 'customers/segments',
+          element: <ProtectedRoute roles={['VendorAdmin', 'MainVendor']}><CustomerSegmentation /></ProtectedRoute>,
         },
         {
           path: 'customers/customer-reviews',
