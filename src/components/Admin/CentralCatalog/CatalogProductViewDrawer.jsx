@@ -27,6 +27,15 @@ import {
 import CentralCatalogService from "../../../service/CentralCatalogService";
 import ReusableDrawer from "../../Drawer/ReusableDrawer";
 
+const fallbackImage = "/no-image.png";
+
+/** @param {import("react").SyntheticEvent<HTMLImageElement>} event */
+function handleImageError({ currentTarget }) {
+  if (currentTarget.getAttribute("src") !== fallbackImage) {
+    currentTarget.src = fallbackImage;
+  }
+}
+
 function formatLKR(amount) {
   const num = Number(amount) || 0;
   return `LKR ${num.toLocaleString("en-US", {
@@ -381,11 +390,13 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
               <Typography variant="caption" fontWeight={600} color="#64748B" textTransform="uppercase">
                 Market Price{" "}
                 <Typography
-                  fontSize="12px"
-                  fontWeight={550}
+                  component="span"
+                  display="block"
+                  fontSize="10px"
+                  fontWeight={400}
                   textTransform="none"
                 >
-                  (Decide your own selling price)
+                  (decide your own selling price)
                 </Typography>
               </Typography>
               <Typography variant="h6" fontWeight={800} color="#0F172A" sx={{ mt: 0.5 }}>
@@ -427,11 +438,9 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
           <SectionCard title="Product Media">
             <Box
               component="img"
-              src={selectedImage || "/no-image.png"}
+              src={selectedImage || fallbackImage}
               alt={activeProduct.title || "Product"}
-              onError={(e) => {
-                e.currentTarget.src = "/no-image.png";
-              }}
+              onError={handleImageError}
               sx={{
                 width: "100%",
                 height: 260,
@@ -453,9 +462,7 @@ export default function CatalogProductViewDrawer({ open, product, onClose }) {
                       src={img}
                       alt={`Gallery ${idx + 1}`}
                       onClick={() => setSelectedImage(img)}
-                      onError={(e) => {
-                        e.currentTarget.src = "/no-image.png";
-                      }}
+                      onError={handleImageError}
                       sx={{
                         width: 60,
                         height: 60,

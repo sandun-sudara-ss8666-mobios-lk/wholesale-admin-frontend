@@ -32,6 +32,7 @@ import {
 } from '@mui/icons-material';
 import NoData from '../../../assets/images/nodata.png';
 import CategorySetupTable from '../../CategorySetup/CategorySetupTable';
+import { formatPortalUnitsSold } from '../../../utils/catalogSales';
 import {
   formatCatalogDate,
   formatUpdatedFullTimestamp,
@@ -140,6 +141,19 @@ const CATALOG_COLUMNS = [
     label: 'Stock',
     align: 'center',
     renderSkeleton: () => <Skeleton width={28} sx={{ mx: 'auto' }} />,
+  },
+  {
+    id: 'portalUnitsSold',
+    label: (
+      <Tooltip title="Total units sold across all A2Z shops">
+        <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="center">
+          <span>Units sold</span>
+          <InfoOutlinedIcon sx={{ fontSize: 13, color: '#94A3B8', cursor: 'help' }} />
+        </Stack>
+      </Tooltip>
+    ),
+    align: 'center',
+    renderSkeleton: () => <Skeleton width={36} sx={{ mx: 'auto' }} />,
   },
   {
     id: 'wholesalePrice',
@@ -381,7 +395,7 @@ function CatalogProductTable({
       page={page}
       totalPages={safeTotalPages}
       onPageChange={onPageChange}
-      tableMinWidth={820}
+      tableMinWidth={900}
       cellPx={{ xs: 1, lg: 0.625, xl: 1.5 }}
       rowsPerPage={limit}
       rowsPerPageOptions={[10, 25, 50, 100]}
@@ -559,6 +573,10 @@ function CatalogProductTable({
                     {stock}
                   </Typography>
                 </Tooltip>
+              </TableCell>
+
+              <TableCell align="center" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                {formatPortalUnitsSold(item)}
               </TableCell>
 
               {/* Drop Shipping Price */}

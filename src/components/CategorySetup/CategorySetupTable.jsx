@@ -63,7 +63,7 @@ function CategorySetupTable({
   onPageChange,
   footerText,
   tableMinWidth = 720,
-  cellPx = 2,
+  cellPx = /** @type {import('@mui/system').ResponsiveStyleValue<number | string>} */ (2),
   rowsPerPage,
   rowsPerPageOptions = [10, 25, 50, 100],
   onRowsPerPageChange,

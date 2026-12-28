@@ -37,7 +37,6 @@ import {
 } from "@mui/icons-material";
 import { apiGet, apiPost } from "../../../api/apiManager";
 import ReusableDrawer from "../../Drawer/ReusableDrawer";
-import JSZip from "jszip";
 import ImageService from "../../../service/ImageService";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
 import { savedCurrencyOptions } from "../../../utils/exchangeRates";
@@ -50,6 +49,7 @@ import {
   parseCsvText,
 } from "../../../utils/catalogCsvImport";
 import { showAlterToast } from "../../../utils/swalHelper";
+import JSZip from "jszip";
 
 function formatLKR(amount) {
   const num = Number(amount) || 0;
