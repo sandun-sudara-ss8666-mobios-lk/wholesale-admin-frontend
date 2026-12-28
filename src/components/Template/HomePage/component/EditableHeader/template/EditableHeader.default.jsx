@@ -130,83 +130,53 @@ const EditableHeaderDefault = ({ tempData, selectedColorPalette }) => {
       }}
     >
       {tempData?.showTopBar && (
-        <Toolbar
-          sx={{
-            width: "100%",
-            maxWidth: "100%",
-            px: { xs: 2, sm: 3 },
-            py: { xs: 1, sm: 0 },
-            gap: { xs: 1, sm: 0 },
-            flexWrap: { xs: "wrap", sm: "nowrap" },
-            justifyContent: "space-between",
-          }}
-        >
-          {elementsOrder.filter((el) => el.visible).map(renderElement)}
-        </Toolbar>
+        <Box sx={{ width: "100%", minHeight: 28, px: 2, display: "flex", alignItems: "center", justifyContent: "center", bgcolor: primaryColor, color: primaryContrast, fontSize: 12 }}>
+          Welcome to your store · Everything you need, all in one place
+        </Box>
       )}
 
-      {tempData?.showNavigation ? (
-        <Box sx={{ borderBottom: "none", boxShadow: "none" }}>
-          <Box
-            sx={{
-              width: "100%",
-              maxWidth: "100%",
-              px: { xs: 2, sm: 3 },
-              py: 2,
-              display: "flex",
-              flexWrap: "wrap",
-              gap: { xs: 1.5, sm: 2 },
-              justifyContent: "space-between",
-              alignItems: "center",
-              minHeight: "56px",
-              flexDirection:
-                tempData?.navLayout === "categories-right" ? "row-reverse" : "row",
-            }}
-          >
-            {tempData?.showAllCategories && (
-              <Button
-                variant="contained"
-                startIcon={<Menu sx={{ color: primaryContrast }} />}
-                sx={{
-                  backgroundColor: primaryColor,
-                  color: primaryContrast,
-                  px: 3,
-                  py: 0.8,
-                  textTransform: "none",
-                  fontWeight: 600,
-                  "&:hover": {
-                    backgroundColor: primaryColor,
-                    opacity: 0.9,
-                  },
-                }}
-              >
-                {allCategoriesText}
-              </Button>
-            )}
-            <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: { xs: 1, sm: 3 } }}>
-              {(tempData?.navItems || [])
-                .filter((item) => item.visible)
-                .map((item) => (
-                  <Button
-                    key={`nav-${item.id}`}
-                    color="inherit"
-                    sx={{
-                      textTransform: "none",
-                      fontWeight: "normal",
-                      color: "#333",
-                      transition: "color 0.2s ease",
-                      "&:hover": {
-                        color: primaryColor,
-                      },
-                    }}
-                  >
-                    {item.name}
-                  </Button>
-                ))}
-            </Box>
+      <Toolbar
+        disableGutters
+        sx={{
+          width: "100%",
+          minHeight: "76px !important",
+          px: { xs: 1, sm: 2 },
+          gap: { xs: 1, md: 2 },
+          flexWrap: "nowrap",
+        }}
+      >
+        {elementsOrder.some((element) => element.type === "logo" && element.visible) && (
+          <Box sx={{ height: 60, minWidth: 60, px: 1, display: "flex", alignItems: "center", justifyContent: "center", bgcolor: "background.paper", borderRadius: 2 }}>
+            {renderElement({ type: "logo", visible: true })}
           </Box>
+        )}
+
+        {tempData?.showNavigation && (
+          <Box sx={{ height: 60, px: 1, display: "flex", alignItems: "center", gap: 1, border: 1, borderColor: primaryColor, bgcolor: "background.paper", borderRadius: 2, flexShrink: 0 }}>
+            {(tempData?.navItems || []).filter((item) => item.visible).slice(0, 3).map((item) => (
+              <Button key={`nav-${item.id}`} color="inherit" sx={{ height: "100%", textTransform: "none", fontWeight: "medium", color: "#333", whiteSpace: "nowrap", "&:hover": { color: primaryColor } }}>
+                {item.name}
+              </Button>
+            ))}
+            {(tempData?.navItems || []).filter((item) => item.visible).length > 3 && (
+              <Button color="inherit" sx={{ textTransform: "none", color: "#333" }}>More</Button>
+            )}
+          </Box>
+        )}
+
+        <Box sx={{ height: 60, flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", border: 1, borderColor: primaryColor, bgcolor: "background.paper", borderRadius: 2, overflow: "hidden" }}>
+          {tempData?.showAllCategories && (
+            <Button startIcon={<Menu />} sx={{ height: "100%", minWidth: 150, px: 2, borderRadius: 0, borderRight: 1, borderColor: "divider", color: "text.primary", textTransform: "none", whiteSpace: "nowrap" }}>
+              {allCategoriesText}
+            </Button>
+          )}
+          <TextField variant="standard" placeholder="I'm Shopping for . . ." InputProps={{ disableUnderline: true, endAdornment: <InputAdornment position="end"><Search sx={{ color: primaryColor }} /></InputAdornment> }} sx={{ flex: 1, minWidth: 0, px: 2, "& .MuiInputBase-root": { height: 58 } }} />
         </Box>
-      ) : null}
+
+        <Box sx={{ height: 60, px: 1, display: "flex", alignItems: "center", gap: 0.5, border: 1, borderColor: primaryColor, bgcolor: "background.paper", borderRadius: 2, flexShrink: 0 }}>
+          {elementsOrder.filter((element) => ["cart", "login"].includes(element.type) && element.visible).map(renderElement)}
+        </Box>
+      </Toolbar>
     </AppBar>
   );
 };
