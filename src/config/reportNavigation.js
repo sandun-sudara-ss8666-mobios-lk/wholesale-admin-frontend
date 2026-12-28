@@ -62,7 +62,7 @@ export const reportMenuItems = [
     isTitle: true,
     permission: "is_reports_and_analysis",
     reportMenu: true,
-    children: reports.map((report) => ({
+    children: reports.filter((report) => report.id !== "DROPSHIPPER_PRODUCT_REPORT").map((report) => ({
       id: report.id,
       title: report.title,
       icon: icons[report.type],

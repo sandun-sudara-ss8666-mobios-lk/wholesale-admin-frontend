@@ -32,6 +32,7 @@ import {
   useReportQuery,
 } from "./reportUtils";
 import { OrderDetails, PayoutDetails, ReportAction } from "./ReportDetails";
+import ProductReportDrawer from "./ProductReportDrawer";
 import "./prototype.css";
 import "./reports.css";
 
@@ -128,6 +129,7 @@ function Filters({ report, draft, shops, onChange, onApply, onReset, error }) {
             </button>
           </div>
         </div>
+        {error && <p className="report-error" role="alert">{error}</p>}
       </form>
     </section>
   );
@@ -300,6 +302,7 @@ function ReportView({ report, reports, user }) {
   const [limit, setLimit] = useState(10);
   const [sort, setSort] = useState(null);
   const [expanded, setExpanded] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [revision, setRevision] = useState(0);
   const [filterError, setFilterError] = useState("");
   const [exportError, setExportError] = useState("");
@@ -339,6 +342,7 @@ function ReportView({ report, reports, user }) {
       setApplied((previous) => ({ ...previous, search: search.trim() }));
       setPage(1);
       setExpanded(null);
+      setSelectedProduct(null);
     }, 300);
     return () => clearTimeout(timer);
   }, [search, applied.search]);
@@ -360,6 +364,7 @@ function ReportView({ report, reports, user }) {
       setApplied(filters);
       setPage(1);
       setExpanded(null);
+      setSelectedProduct(null);
       refresh();
     } catch (error) {
       setFilterError(error.message);
@@ -688,6 +693,13 @@ function ReportView({ report, reports, user }) {
                           >
                             {type === "status" && row[field] != null ? (
                               <span className={`badge ${tone}`}>{value}</span>
+                            ) : field === "product" && report.type === "sales" ? (
+                              <button
+                                type="button"
+                                className="product-detail-trigger"
+                                onClick={() => setSelectedProduct(row)}
+                                aria-label={`View details for ${value}`}
+                              >{value}</button>
                             ) : field === "product" ? (
                               <span className="product-name">{value}</span>
                             ) : type === "money" ? (
@@ -798,6 +810,15 @@ function ReportView({ report, reports, user }) {
           </div>
         </div>
       </section>
+      {selectedProduct && (
+        <ProductReportDrawer
+          row={selectedProduct}
+          report={report}
+          request={request}
+          reportCurrency={currency}
+          onClose={() => setSelectedProduct(null)}
+        />
+      )}
       <footer className="page-footer">
         <span>Shops Reports · {report.prototype}</span>
         <span>{currency}</span>

@@ -40,8 +40,10 @@ export function currentMonthInColombo(now = new Date()) {
   return { start: `${year}-${month}-01`, end: `${year}-${month}-${lastDay}` };
 }
 
-export function reportFields({ type, role }) {
-  const options = allowed[type] ?? Object.keys(statuses);
+export function reportFields({ id, type, role }) {
+  const options = id === "DROPSHIPPER_PRODUCT_REPORT"
+    ? Object.keys(statuses)
+    : allowed[type] ?? Object.keys(statuses);
   return {
     options,
     shop: role === "main" && type !== "inventory",

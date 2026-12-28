@@ -64,6 +64,24 @@ export async function getReportOrder(id, signal) {
   return data;
 }
 
+export async function getProductReportDetail(requestBody, signal) {
+  let data;
+  try {
+    ({ data } = await apiPost({
+      path: "/reports/products/detail",
+      requestBody,
+      signal,
+    }));
+  } catch (error) {
+    if (error.response?.status === 404)
+      throw new Error("Order counts and customer details are unavailable.");
+    throw error;
+  }
+  if (data?.product_key !== requestBody.product_key || !Array.isArray(data.orders))
+    throw new Error("The product detail response was incomplete.");
+  return data;
+}
+
 export async function listReportShops(signal) {
   const shops = new Map();
   let pages = 1;

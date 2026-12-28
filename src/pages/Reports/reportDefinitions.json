@@ -145,6 +145,14 @@
       "subtitle": "Product performance, units retained, discounts, refunds and margins."
     },
     {
+      "id": "DROPSHIPPER_PRODUCT_REPORT",
+      "prototype": "DS-04",
+      "type": "sales",
+      "role": "drop",
+      "title": "Product Report",
+      "subtitle": "Product sales behaviour, order outcomes and customers from your shop."
+    },
+    {
       "id": "DROPSHIPPER_ORDER_EARNINGS",
       "prototype": "SH-03-D",
       "type": "financial",
