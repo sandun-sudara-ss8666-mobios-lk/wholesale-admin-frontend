@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, Container, Divider, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Container, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { DownloadOutlined, GroupsOutlined, WorkspacePremiumOutlined } from '@mui/icons-material';
 import { CustomerSegmentsService } from '../../../service/CustomerSegmentsService';
 import ReusableDrawer from '../../../components/Drawer/ReusableDrawer';
 import { showAlterToast } from '../../../utils/swalHelper';
 import SegmentRuleEditor from './SegmentRuleEditor';
 import SegmentCustomerTable from './SegmentCustomerTable';
+import CustomerDetailsDrawer from './CustomerDetailsDrawer';
+import AttractionsIcon from '@mui/icons-material/Attractions';
 
 const names = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM'];
 const defaultRanges = { BRONZE: [1, 2], SILVER: [3, 5], GOLD: [6, 10], PLATINUM: [10, null] };
@@ -46,6 +48,8 @@ export default function CustomerSegmentation() {
   const [detailId, setDetailId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState('');
+  const [detailLoading, setDetailLoading] = useState(false);
+  const detailRequest = useRef(0);
   const rulesLoaded = useRef(false);
 
   useEffect(() => {
@@ -108,13 +112,31 @@ export default function CustomerSegmentation() {
     }
   };
 
-  const openCustomer = useCallback(async (id) => {
-    setDetailId(id);
+  const loadCustomer = useCallback(async (id) => {
+    const request = ++detailRequest.current;
     setDetail(null);
     setDetailError('');
-    try { setDetail(await CustomerSegmentsService.customer(id)); }
-    catch (cause) { setDetailError(cause.response?.data?.message || 'Could not load customer details.'); }
+    setDetailLoading(true);
+    try {
+      const result = await CustomerSegmentsService.customer(id);
+      if (request === detailRequest.current) setDetail(result);
+    } catch (cause) {
+      if (request === detailRequest.current) setDetailError(cause.response?.data?.message || 'Could not load customer details.');
+    } finally {
+      if (request === detailRequest.current) setDetailLoading(false);
+    }
   }, []);
+  const openCustomer = (id) => {
+    setDetailId(id);
+    loadCustomer(id);
+  };
+  const closeCustomer = () => {
+    detailRequest.current += 1;
+    setDetailId(null);
+    setDetail(null);
+    setDetailLoading(false);
+    setDetailError('');
+  };
 
   const download = async (selectedSegment = segment) => {
     try {
@@ -163,7 +185,7 @@ export default function CustomerSegmentation() {
     <Container maxWidth={false} sx={{ py: 3, px: { xs: 2, md: 3 }, bgcolor: 'background.default', minHeight: '100vh' }}>
       <Box sx={{ mb: 3 }}>
         <Stack direction="row" alignItems="center" gap={1.5}>
-          <GroupsOutlined color="primary" sx={{ fontSize: 34 }} aria-hidden="true" />
+          <AttractionsIcon color="primary" sx={{ fontSize: 34 }} aria-hidden="true" />
           <Typography variant="h4" component="h1" sx={{ fontWeight: 700, color: 'text.primary' }}>Customer segmentation</Typography>
         </Stack>
         <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1.5} sx={{ mt: 0.5 }}>
@@ -216,35 +238,15 @@ export default function CustomerSegmentation() {
         <SegmentRuleEditor rule={ruleDraft} onChange={changeRule} />
       </ReusableDrawer>
 
-      <ReusableDrawer open={detailId !== null} onClose={() => setDetailId(null)} title="Customer details" size="sm" loading={!detail && !detailError} error={detailError} hideFooter bodySx={{ bgcolor: 'background.default' }}>
-          {detail && <>
-            <Typography variant="h6" color="text.primary">{detail.customer.name || detail.customer.email || 'Guest customer'}</Typography>
-            <Typography color="text.secondary">#{detail.customer.id} · {detail.customer.user_type}</Typography>
-            <Typography color="text.primary" sx={{ mt: 1 }}>{detail.customer.email || 'No email'} · {detail.customer.phone || 'No phone'}</Typography>
-            <Chip label={detail.customer.segment === 'UNSEGMENTED' ? 'Unsegmented' : detail.customer.segment} sx={{ mt: 2, fontWeight: 700, bgcolor: colors[detail.customer.segment]?.surface || '#f2f3f6', color: colors[detail.customer.segment]?.ink || '#51586a', border: `1px solid ${colors[detail.customer.segment]?.border || '#c9ced8'}` }} />
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} sx={{ mt: 2 }}>
-              <Paper variant="outlined" sx={{ p: 1.5, flex: 1, bgcolor: 'background.paper', borderColor: 'divider' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>THIS MONTH</Typography>
-                <Typography color="text.primary" sx={{ fontWeight: 700 }}>{detail.customer.monthCount} fulfilled orders</Typography>
-                <Typography variant="body2" color="text.primary">{data?.currency || 'LKR'} {Number(detail.customer.monthSpend).toFixed(2)} spent</Typography>
-              </Paper>
-              <Paper variant="outlined" sx={{ p: 1.5, flex: 1, bgcolor: 'background.paper', borderColor: 'divider' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>ALL TIME</Typography>
-                <Typography color="text.primary" sx={{ fontWeight: 700 }}>{detail.customer.allCount} fulfilled orders</Typography>
-                <Typography variant="body2" color="text.primary">{data?.currency || 'LKR'} {Number(detail.customer.allSpend).toFixed(2)} spent</Typography>
-              </Paper>
-            </Stack>
-            <Divider sx={{ my: 2 }} />
-            <Typography component="h3" variant="subtitle1" color="text.primary" sx={{ fontWeight: 700 }}>Recent orders</Typography>
-            {detail.orders.length === 0 && <Typography color="text.secondary">No orders in this shop.</Typography>}
-            <Stack gap={1} sx={{ mt: 1 }}>
-              {detail.orders.map((order) => <Paper key={order.id} variant="outlined" sx={{ p: 1.5 }}>
-                <Stack direction="row" justifyContent="space-between" gap={1}><Typography color="text.primary" sx={{ fontWeight: 600 }}>{order.order_id}</Typography><Typography variant="body2" color="text.primary">{order.status}</Typography></Stack>
-                <Typography variant="body2" color="text.secondary">{order.currency} {Number(order.total).toFixed(2)} · {new Date(order.created_datetime).toLocaleString()}</Typography>
-              </Paper>)}
-            </Stack>
-          </>}
-      </ReusableDrawer>
+      <CustomerDetailsDrawer
+        open={detailId !== null}
+        onClose={closeCustomer}
+        loading={detailLoading}
+        error={detailError}
+        onRetry={() => loadCustomer(detailId)}
+        detail={detail}
+        currency={data?.currency || 'LKR'}
+      />
     </Container>
   );
 }

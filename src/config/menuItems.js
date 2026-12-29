@@ -22,6 +22,7 @@ import vendorsIcon from "@mui/icons-material/CategoryOutlined";
 import CrownIcon from "@mui/icons-material/CategoryOutlined";
 import BundlesIcon from "@mui/icons-material/CategoryOutlined";
 import inboxIcon from "@mui/icons-material/ArchiveOutlined";
+import AttractionsIcon from '@mui/icons-material/Attractions';
 // import refundRequestsIcon from '../assets/icons/refundRequests.png';
 import businessSetupIcon from "@mui/icons-material/SettingsOutlined";
 import { reportMenuItems } from "./reportNavigation";
@@ -76,7 +77,15 @@ export const menuItems = [
     path: "/templates-management",
     roles: ["Admin"],
   },
-
+  // User Management
+  {
+    id: 'customer-segmentation',
+    title: 'CUSTOMER SEGMENTATION',
+    icon: AttractionsIcon,
+    path: '/customers/segments',
+    roles: ['VendorAdmin', 'MainVendor'],
+    permission: 'is_user_management',
+  },
   // Order Management
   {
     id: "order-management-title",
@@ -410,16 +419,6 @@ export const menuItems = [
       //   roles: ['Admin'],
       // },
     ],
-  },
-
-  // User Management
-  {
-    id: 'customer-segmentation',
-    title: 'CUSTOMER SEGMENTATION',
-    icon: customerIcon,
-    path: '/customers/segments',
-    roles: ['VendorAdmin', 'MainVendor'],
-    permission: 'is_user_management',
   },
   {
     id: "user-management-title",
