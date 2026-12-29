@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import { useId } from "react";
 import {
   Alert,
   Box,
@@ -66,6 +67,7 @@ export default function ReusableDrawer({
 }) {
   const resolvedWidth = width ?? SIZE_WIDTHS[size] ?? SIZE_WIDTHS.md;
   const modeMeta = MODE_META[mode] || MODE_META.view;
+  const titleId = useId();
 
   const handleClose = () => {
     if (busy) return;
@@ -173,6 +175,9 @@ export default function ReusableDrawer({
       ModalProps={ModalProps}
       sx={{ zIndex: (theme) => theme.zIndex.modal }}
       PaperProps={{
+        role: variant === "temporary" ? "dialog" : undefined,
+        "aria-modal": variant === "temporary" ? true : undefined,
+        "aria-labelledby": title ? titleId : undefined,
         sx: {
           width: resolvedWidth,
           maxWidth: "100vw",
@@ -192,7 +197,7 @@ export default function ReusableDrawer({
       {/* Header */}
       <Stack
         direction="row"
-        alignItems="flex-start"
+        alignItems="center"
         spacing={1.5}
         sx={{
           px: { xs: 2, sm: 3 },
@@ -206,12 +211,12 @@ export default function ReusableDrawer({
           aria-label="Close drawer"
           onClick={handleClose}
           disabled={busy}
-          size="small"
           sx={{
             flexShrink: 0,
-            mt: 0.15,
-            color: "#64748B",
-            border: "1px solid #E2E8F0",
+            width: 40,
+            height: 40,
+            color: "#334155",
+            border: "1px solid #94A3B8",
             bgcolor: "#FFFFFF",
             "&:hover": { bgcolor: "#F8FAFC", color: "#0F172A" },
           }}
@@ -236,6 +241,8 @@ export default function ReusableDrawer({
             )}
             {title && (
               <Typography
+                id={titleId}
+                component="h2"
                 variant="h6"
                 fontWeight={700}
                 color="#0F172A"

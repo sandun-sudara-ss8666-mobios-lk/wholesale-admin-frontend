@@ -2,11 +2,12 @@ import PropTypes from 'prop-types';
 import { Box, Button, Chip, MenuItem, Stack, TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { DownloadOutlined, SearchOutlined } from '@mui/icons-material';
 import CategorySetupTable from '../../../components/CategorySetup/CategorySetupTable';
+import { formatOrderMoney } from '../../../components/Orders/Details/orderDetailsUtils';
 
 const columns = [
   { id: 'customer', label: 'Customer / ID', skeleton: 'name' },
-  { id: 'orders', label: 'Orders this month' },
-  { id: 'spend', label: 'Spend this month' },
+  { id: 'orders', label: 'Orders last 30 days' },
+  { id: 'spend', label: 'Spend last 30 days' },
   { id: 'total', label: 'All time spend' },
   { id: 'segment', label: 'Segment' },
   { id: 'active', label: 'Last active' },
@@ -24,7 +25,7 @@ export default function SegmentCustomerTable({ data, loading, search, onSearch, 
   const customers = data?.customers ?? [];
   const total = data?.total ?? 0;
   const currency = data?.currency || 'LKR';
-  const money = (value) => `${currency} ${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const money = (value) => formatOrderMoney(value, currency);
   const toolbar = (
     <Stack direction="row" gap={1} flexWrap="wrap" useFlexGap sx={{ width: '100%' }}>
       <TextField size="small" type="search" label="Search customers" placeholder="Name, email, phone, or ID" value={search} onChange={(event) => onSearch(event.target.value)} InputProps={{ startAdornment: <SearchOutlined fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> }} sx={{ flex: '1 1 210px', minWidth: 180 }} />
@@ -51,8 +52,8 @@ export default function SegmentCustomerTable({ data, loading, search, onSearch, 
       {!loading && customers.map((customer) => (
         <TableRow hover key={customer.id}>
           <TableCell><Box sx={{ fontWeight: 600, color: '#17212e' }}>{customer.name || customer.email || 'Guest customer'}</Box><Box sx={{ color: '#697586' }}>#{customer.id} · {customer.phone || customer.email || customer.user_type}</Box></TableCell>
-          <TableCell>{customer.monthCount}</TableCell>
-          <TableCell>{money(customer.monthSpend)}</TableCell>
+          <TableCell>{customer.last30Count}</TableCell>
+          <TableCell>{money(customer.last30Spend)}</TableCell>
           <TableCell>{money(customer.allSpend)}</TableCell>
           <TableCell><Chip size="small" label={customer.segment === 'UNSEGMENTED' ? 'Unsegmented' : customer.segment} variant="outlined" sx={{ fontWeight: 700, ...segmentColors[customer.segment] }} /></TableCell>
           <TableCell>{customer.lastActive ? new Date(customer.lastActive).toLocaleString() : '—'}</TableCell>

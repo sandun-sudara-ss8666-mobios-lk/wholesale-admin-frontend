@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { Box, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
 
 const periodOptions = [
-  { value: 'MONTH', label: 'Current calendar month' },
+  { value: 'LAST_30_DAYS', label: 'Last 30 days' },
   { value: 'ALL_TIME', label: 'All time' },
 ];
 

@@ -1,11 +1,25 @@
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
-export function formatOrderMoney(amount, currency = "LKR") {
+export function formatOrderAmount(amount) {
   const num = Number(amount) || 0;
-  return `${currency} ${num.toLocaleString(undefined, {
+  return num.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
+}
+
+export function formatOrderMoney(amount, currency = "LKR") {
+  return `${currency} ${formatOrderAmount(amount)}`;
+}
+
+export function formatOrderDateTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric",
+    hour: "numeric", minute: "2-digit", hour12: true,
+  }).format(date).replace(/\b(am|pm)\b/gi, (part) => part.toUpperCase());
 }
 
 export function formatPaymentMethod(method) {

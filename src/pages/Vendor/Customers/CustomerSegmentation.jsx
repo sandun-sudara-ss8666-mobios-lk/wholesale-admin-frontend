@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, Container, Divider, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Container, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { DownloadOutlined, GroupsOutlined, WorkspacePremiumOutlined } from '@mui/icons-material';
 import { CustomerSegmentsService } from '../../../service/CustomerSegmentsService';
 import ReusableDrawer from '../../../components/Drawer/ReusableDrawer';
 import { showAlterToast } from '../../../utils/swalHelper';
 import SegmentRuleEditor from './SegmentRuleEditor';
 import SegmentCustomerTable from './SegmentCustomerTable';
+import CustomerDetailsDrawer from './CustomerDetailsDrawer';
+import AttractionsIcon from '@mui/icons-material/Attractions';
 
-const names = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM'];
+const names = ['UNSEGMENTED', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM'];
 const defaultRanges = { BRONZE: [1, 2], SILVER: [3, 5], GOLD: [6, 10], PLATINUM: [10, null] };
 const colors = {
+  UNSEGMENTED: { border: '#8a94a6', surface: '#f2f3f6', ink: '#384357' },
   BRONZE: { border: '#a95129', surface: '#fff0e7', ink: '#793514' },
   SILVER: { border: '#56748a', surface: '#eaf4f8', ink: '#31546b' },
   GOLD: { border: '#b87907', surface: '#fff5d6', ink: '#805406' },
@@ -21,9 +24,9 @@ const ruleLabel = (rule) => {
   const parts = [];
   if (rule.frequencyMin !== null || rule.frequencyMax !== null) {
     const range = rule.frequencyMax === null ? `${rule.frequencyMin ?? 0}+` : `${rule.frequencyMin ?? 0}–${rule.frequencyMax}`;
-    parts.push(`${range} orders ${rule.frequencyPeriod === 'MONTH' ? 'this month' : 'all time'}`);
+    parts.push(`${range} orders ${rule.frequencyPeriod === 'LAST_30_DAYS' ? 'in the last 30 days' : 'all time'}`);
   }
-  if (rule.spendMin !== null) parts.push(`spend ≥ ${Number(rule.spendMin).toLocaleString()} ${rule.spendPeriod === 'MONTH' ? 'this month' : 'all time'}`);
+  if (rule.spendMin !== null) parts.push(`spend ≥ ${Number(rule.spendMin).toLocaleString()} ${rule.spendPeriod === 'LAST_30_DAYS' ? 'in the last 30 days' : 'all time'}`);
   return parts.join(' · ');
 };
 
@@ -46,6 +49,8 @@ export default function CustomerSegmentation() {
   const [detailId, setDetailId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState('');
+  const [detailLoading, setDetailLoading] = useState(false);
+  const detailRequest = useRef(0);
   const rulesLoaded = useRef(false);
 
   useEffect(() => {
@@ -108,13 +113,31 @@ export default function CustomerSegmentation() {
     }
   };
 
-  const openCustomer = useCallback(async (id) => {
-    setDetailId(id);
+  const loadCustomer = useCallback(async (id) => {
+    const request = ++detailRequest.current;
     setDetail(null);
     setDetailError('');
-    try { setDetail(await CustomerSegmentsService.customer(id)); }
-    catch (cause) { setDetailError(cause.response?.data?.message || 'Could not load customer details.'); }
+    setDetailLoading(true);
+    try {
+      const result = await CustomerSegmentsService.customer(id);
+      if (request === detailRequest.current) setDetail(result);
+    } catch (cause) {
+      if (request === detailRequest.current) setDetailError(cause.response?.data?.message || 'Could not load customer details.');
+    } finally {
+      if (request === detailRequest.current) setDetailLoading(false);
+    }
   }, []);
+  const openCustomer = (id) => {
+    setDetailId(id);
+    loadCustomer(id);
+  };
+  const closeCustomer = () => {
+    detailRequest.current += 1;
+    setDetailId(null);
+    setDetail(null);
+    setDetailLoading(false);
+    setDetailError('');
+  };
 
   const download = async (selectedSegment = segment) => {
     try {
@@ -155,7 +178,7 @@ export default function CustomerSegmentation() {
   };
   const resetRule = () => {
     const [frequencyMin, frequencyMax] = defaultRanges[selectedRule];
-    setRuleDraft((current) => ({ ...current, frequencyMin, frequencyMax, frequencyPeriod: 'MONTH', spendMin: null, spendPeriod: 'MONTH' }));
+    setRuleDraft((current) => ({ ...current, frequencyMin, frequencyMax, frequencyPeriod: 'LAST_30_DAYS', spendMin: null, spendPeriod: 'LAST_30_DAYS' }));
     setDirty(true);
     setRuleError('');
   };
@@ -163,36 +186,31 @@ export default function CustomerSegmentation() {
     <Container maxWidth={false} sx={{ py: 3, px: { xs: 2, md: 3 }, bgcolor: 'background.default', minHeight: '100vh' }}>
       <Box sx={{ mb: 3 }}>
         <Stack direction="row" alignItems="center" gap={1.5}>
-          <GroupsOutlined color="primary" sx={{ fontSize: 34 }} aria-hidden="true" />
+          <AttractionsIcon color="primary" sx={{ fontSize: 34 }} aria-hidden="true" />
           <Typography variant="h4" component="h1" sx={{ fontWeight: 700, color: 'text.primary' }}>Customer segmentation</Typography>
         </Stack>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1.5} sx={{ mt: 0.5 }}>
-          <Typography color="text.secondary">Manage your shop customers by fulfilled orders and spend.</Typography>
-          <Chip size="small" variant="outlined" label={`${(data?.counts?.UNSEGMENTED ?? 0).toLocaleString()} Unsegmented`} onClick={() => changeSegment('UNSEGMENTED')} sx={{ alignSelf: 'flex-start', color: 'text.primary', borderColor: 'divider' }} />
-        </Stack>
+        <Typography color="text.secondary" sx={{ mt: 0.5 }}>Manage your shop customers by fulfilled orders and spend.</Typography>
       </Box>
       {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={() => setRefreshKey((value) => value + 1)}>Retry</Button>}>{error}</Alert>}
 
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(5, minmax(0, 1fr))' }, gap: 2, mb: 3 }}>
         {names.map((name) => {
           const rule = data?.rules?.find((item) => item.segment === name);
-          return <Grid item xs={12} sm={6} xl={3} key={name}>
-            <Paper variant="outlined" sx={{ height: '100%', p: 2, borderColor: colors[name].border, borderTop: `5px solid ${colors[name].border}`, bgcolor: colors[name].surface, borderRadius: 2, display: 'flex', flexDirection: 'column' }}>
+          return <Paper key={name} variant="outlined" sx={{ p: 2, borderColor: colors[name].border, borderTop: `5px solid ${colors[name].border}`, bgcolor: colors[name].surface, borderRadius: 2, display: 'flex', flexDirection: 'column' }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 700, color: colors[name].ink }}>{name.charAt(0) + name.slice(1).toLowerCase()}</Typography>
-                <WorkspacePremiumOutlined sx={{ color: colors[name].border }} aria-hidden="true" />
+                {name === 'UNSEGMENTED' ? <GroupsOutlined sx={{ color: colors[name].border }} aria-hidden="true" /> : <WorkspacePremiumOutlined sx={{ color: colors[name].border }} aria-hidden="true" />}
               </Stack>
               <Typography variant="h4" sx={{ fontWeight: 700, my: 1, color: colors[name].ink }}>{loading && !data ? <Skeleton width={90} /> : (data?.counts?.[name] ?? 0).toLocaleString()}</Typography>
-              <Typography variant="body2" sx={{ minHeight: 40, color: colors[name].ink }}>{ruleLabel(rule) || 'Loading criteria…'}</Typography>
+              <Typography variant="body2" sx={{ minHeight: 40, color: colors[name].ink }}>{name === 'UNSEGMENTED' ? 'Customers who match no segment rule' : ruleLabel(rule) || 'Loading criteria…'}</Typography>
               <Stack direction="row" gap={1} sx={{ mt: 'auto', pt: 2, flexWrap: 'wrap' }}>
                 <Button size="small" variant="contained" sx={{ bgcolor: colors[name].border, '&:hover': { bgcolor: colors[name].ink } }} onClick={() => changeSegment(name)}>View</Button>
-                <Button size="small" variant="outlined" sx={{ color: colors[name].ink, borderColor: colors[name].border }} onClick={() => openEditor(name)} disabled={!rules.some((item) => item.segment === name)}>Edit rule</Button>
-                <Button size="small" sx={{ color: colors[name].ink }} aria-label={`Download ${name} customers`} onClick={() => download(name)}><DownloadOutlined fontSize="small" /></Button>
+                {name !== 'UNSEGMENTED' && <Button size="small" variant="outlined" sx={{ color: colors[name].ink, borderColor: colors[name].border }} onClick={() => openEditor(name)} disabled={!rules.some((item) => item.segment === name)}>Edit rule</Button>}
+                <Button size="small" sx={{ ml: 'auto', color: colors[name].ink }} aria-label={`Download ${name} customers`} onClick={() => download(name)}><DownloadOutlined fontSize="small" /></Button>
               </Stack>
-            </Paper>
-          </Grid>;
+            </Paper>;
         })}
-      </Grid>
+      </Box>
 
       <Box sx={{ mt: 3 }}>
         <SegmentCustomerTable data={data} loading={loading} search={search} onSearch={setSearch} segment={segment} onSegment={changeSegment} page={page} onPage={setPage} onExport={() => download()} onView={openCustomer} />
@@ -216,35 +234,15 @@ export default function CustomerSegmentation() {
         <SegmentRuleEditor rule={ruleDraft} onChange={changeRule} />
       </ReusableDrawer>
 
-      <ReusableDrawer open={detailId !== null} onClose={() => setDetailId(null)} title="Customer details" size="sm" loading={!detail && !detailError} error={detailError} hideFooter bodySx={{ bgcolor: 'background.default' }}>
-          {detail && <>
-            <Typography variant="h6" color="text.primary">{detail.customer.name || detail.customer.email || 'Guest customer'}</Typography>
-            <Typography color="text.secondary">#{detail.customer.id} · {detail.customer.user_type}</Typography>
-            <Typography color="text.primary" sx={{ mt: 1 }}>{detail.customer.email || 'No email'} · {detail.customer.phone || 'No phone'}</Typography>
-            <Chip label={detail.customer.segment === 'UNSEGMENTED' ? 'Unsegmented' : detail.customer.segment} sx={{ mt: 2, fontWeight: 700, bgcolor: colors[detail.customer.segment]?.surface || '#f2f3f6', color: colors[detail.customer.segment]?.ink || '#51586a', border: `1px solid ${colors[detail.customer.segment]?.border || '#c9ced8'}` }} />
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} sx={{ mt: 2 }}>
-              <Paper variant="outlined" sx={{ p: 1.5, flex: 1, bgcolor: 'background.paper', borderColor: 'divider' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>THIS MONTH</Typography>
-                <Typography color="text.primary" sx={{ fontWeight: 700 }}>{detail.customer.monthCount} fulfilled orders</Typography>
-                <Typography variant="body2" color="text.primary">{data?.currency || 'LKR'} {Number(detail.customer.monthSpend).toFixed(2)} spent</Typography>
-              </Paper>
-              <Paper variant="outlined" sx={{ p: 1.5, flex: 1, bgcolor: 'background.paper', borderColor: 'divider' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>ALL TIME</Typography>
-                <Typography color="text.primary" sx={{ fontWeight: 700 }}>{detail.customer.allCount} fulfilled orders</Typography>
-                <Typography variant="body2" color="text.primary">{data?.currency || 'LKR'} {Number(detail.customer.allSpend).toFixed(2)} spent</Typography>
-              </Paper>
-            </Stack>
-            <Divider sx={{ my: 2 }} />
-            <Typography component="h3" variant="subtitle1" color="text.primary" sx={{ fontWeight: 700 }}>Recent orders</Typography>
-            {detail.orders.length === 0 && <Typography color="text.secondary">No orders in this shop.</Typography>}
-            <Stack gap={1} sx={{ mt: 1 }}>
-              {detail.orders.map((order) => <Paper key={order.id} variant="outlined" sx={{ p: 1.5 }}>
-                <Stack direction="row" justifyContent="space-between" gap={1}><Typography color="text.primary" sx={{ fontWeight: 600 }}>{order.order_id}</Typography><Typography variant="body2" color="text.primary">{order.status}</Typography></Stack>
-                <Typography variant="body2" color="text.secondary">{order.currency} {Number(order.total).toFixed(2)} · {new Date(order.created_datetime).toLocaleString()}</Typography>
-              </Paper>)}
-            </Stack>
-          </>}
-      </ReusableDrawer>
+      <CustomerDetailsDrawer
+        open={detailId !== null}
+        onClose={closeCustomer}
+        loading={detailLoading}
+        error={detailError}
+        onRetry={() => loadCustomer(detailId)}
+        detail={detail}
+        currency={data?.currency || 'LKR'}
+      />
     </Container>
   );
 }
