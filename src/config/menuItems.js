@@ -83,7 +83,7 @@ export const menuItems = [
     title: 'CUSTOMER SEGMENTATION',
     icon: AttractionsIcon,
     path: '/customers/segments',
-    roles: ['VendorAdmin', 'MainVendor'],
+    roles: ['Vendor'],
     permission: 'is_user_management',
   },
   // Order Management

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, Container, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Container, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { DownloadOutlined, GroupsOutlined, WorkspacePremiumOutlined } from '@mui/icons-material';
 import { CustomerSegmentsService } from '../../../service/CustomerSegmentsService';
 import ReusableDrawer from '../../../components/Drawer/ReusableDrawer';
@@ -9,9 +9,10 @@ import SegmentCustomerTable from './SegmentCustomerTable';
 import CustomerDetailsDrawer from './CustomerDetailsDrawer';
 import AttractionsIcon from '@mui/icons-material/Attractions';
 
-const names = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM'];
+const names = ['UNSEGMENTED', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM'];
 const defaultRanges = { BRONZE: [1, 2], SILVER: [3, 5], GOLD: [6, 10], PLATINUM: [10, null] };
 const colors = {
+  UNSEGMENTED: { border: '#8a94a6', surface: '#f2f3f6', ink: '#384357' },
   BRONZE: { border: '#a95129', surface: '#fff0e7', ink: '#793514' },
   SILVER: { border: '#56748a', surface: '#eaf4f8', ink: '#31546b' },
   GOLD: { border: '#b87907', surface: '#fff5d6', ink: '#805406' },
@@ -23,9 +24,9 @@ const ruleLabel = (rule) => {
   const parts = [];
   if (rule.frequencyMin !== null || rule.frequencyMax !== null) {
     const range = rule.frequencyMax === null ? `${rule.frequencyMin ?? 0}+` : `${rule.frequencyMin ?? 0}–${rule.frequencyMax}`;
-    parts.push(`${range} orders ${rule.frequencyPeriod === 'MONTH' ? 'this month' : 'all time'}`);
+    parts.push(`${range} orders ${rule.frequencyPeriod === 'LAST_30_DAYS' ? 'in the last 30 days' : 'all time'}`);
   }
-  if (rule.spendMin !== null) parts.push(`spend ≥ ${Number(rule.spendMin).toLocaleString()} ${rule.spendPeriod === 'MONTH' ? 'this month' : 'all time'}`);
+  if (rule.spendMin !== null) parts.push(`spend ≥ ${Number(rule.spendMin).toLocaleString()} ${rule.spendPeriod === 'LAST_30_DAYS' ? 'in the last 30 days' : 'all time'}`);
   return parts.join(' · ');
 };
 
@@ -177,7 +178,7 @@ export default function CustomerSegmentation() {
   };
   const resetRule = () => {
     const [frequencyMin, frequencyMax] = defaultRanges[selectedRule];
-    setRuleDraft((current) => ({ ...current, frequencyMin, frequencyMax, frequencyPeriod: 'MONTH', spendMin: null, spendPeriod: 'MONTH' }));
+    setRuleDraft((current) => ({ ...current, frequencyMin, frequencyMax, frequencyPeriod: 'LAST_30_DAYS', spendMin: null, spendPeriod: 'LAST_30_DAYS' }));
     setDirty(true);
     setRuleError('');
   };
@@ -188,33 +189,28 @@ export default function CustomerSegmentation() {
           <AttractionsIcon color="primary" sx={{ fontSize: 34 }} aria-hidden="true" />
           <Typography variant="h4" component="h1" sx={{ fontWeight: 700, color: 'text.primary' }}>Customer segmentation</Typography>
         </Stack>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1.5} sx={{ mt: 0.5 }}>
-          <Typography color="text.secondary">Manage your shop customers by fulfilled orders and spend.</Typography>
-          <Chip size="small" variant="outlined" label={`${(data?.counts?.UNSEGMENTED ?? 0).toLocaleString()} Unsegmented`} onClick={() => changeSegment('UNSEGMENTED')} sx={{ alignSelf: 'flex-start', color: 'text.primary', borderColor: 'divider' }} />
-        </Stack>
+        <Typography color="text.secondary" sx={{ mt: 0.5 }}>Manage your shop customers by fulfilled orders and spend.</Typography>
       </Box>
       {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={() => setRefreshKey((value) => value + 1)}>Retry</Button>}>{error}</Alert>}
 
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(5, minmax(0, 1fr))' }, gap: 2, mb: 3 }}>
         {names.map((name) => {
           const rule = data?.rules?.find((item) => item.segment === name);
-          return <Grid item xs={12} sm={6} xl={3} key={name}>
-            <Paper variant="outlined" sx={{ height: '100%', p: 2, borderColor: colors[name].border, borderTop: `5px solid ${colors[name].border}`, bgcolor: colors[name].surface, borderRadius: 2, display: 'flex', flexDirection: 'column' }}>
+          return <Paper key={name} variant="outlined" sx={{ p: 2, borderColor: colors[name].border, borderTop: `5px solid ${colors[name].border}`, bgcolor: colors[name].surface, borderRadius: 2, display: 'flex', flexDirection: 'column' }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 700, color: colors[name].ink }}>{name.charAt(0) + name.slice(1).toLowerCase()}</Typography>
-                <WorkspacePremiumOutlined sx={{ color: colors[name].border }} aria-hidden="true" />
+                {name === 'UNSEGMENTED' ? <GroupsOutlined sx={{ color: colors[name].border }} aria-hidden="true" /> : <WorkspacePremiumOutlined sx={{ color: colors[name].border }} aria-hidden="true" />}
               </Stack>
               <Typography variant="h4" sx={{ fontWeight: 700, my: 1, color: colors[name].ink }}>{loading && !data ? <Skeleton width={90} /> : (data?.counts?.[name] ?? 0).toLocaleString()}</Typography>
-              <Typography variant="body2" sx={{ minHeight: 40, color: colors[name].ink }}>{ruleLabel(rule) || 'Loading criteria…'}</Typography>
+              <Typography variant="body2" sx={{ minHeight: 40, color: colors[name].ink }}>{name === 'UNSEGMENTED' ? 'Customers who match no segment rule' : ruleLabel(rule) || 'Loading criteria…'}</Typography>
               <Stack direction="row" gap={1} sx={{ mt: 'auto', pt: 2, flexWrap: 'wrap' }}>
                 <Button size="small" variant="contained" sx={{ bgcolor: colors[name].border, '&:hover': { bgcolor: colors[name].ink } }} onClick={() => changeSegment(name)}>View</Button>
-                <Button size="small" variant="outlined" sx={{ color: colors[name].ink, borderColor: colors[name].border }} onClick={() => openEditor(name)} disabled={!rules.some((item) => item.segment === name)}>Edit rule</Button>
-                <Button size="small" sx={{ color: colors[name].ink }} aria-label={`Download ${name} customers`} onClick={() => download(name)}><DownloadOutlined fontSize="small" /></Button>
+                {name !== 'UNSEGMENTED' && <Button size="small" variant="outlined" sx={{ color: colors[name].ink, borderColor: colors[name].border }} onClick={() => openEditor(name)} disabled={!rules.some((item) => item.segment === name)}>Edit rule</Button>}
+                <Button size="small" sx={{ ml: 'auto', color: colors[name].ink }} aria-label={`Download ${name} customers`} onClick={() => download(name)}><DownloadOutlined fontSize="small" /></Button>
               </Stack>
-            </Paper>
-          </Grid>;
+            </Paper>;
         })}
-      </Grid>
+      </Box>
 
       <Box sx={{ mt: 3 }}>
         <SegmentCustomerTable data={data} loading={loading} search={search} onSearch={setSearch} segment={segment} onSegment={changeSegment} page={page} onPage={setPage} onExport={() => download()} onView={openCustomer} />

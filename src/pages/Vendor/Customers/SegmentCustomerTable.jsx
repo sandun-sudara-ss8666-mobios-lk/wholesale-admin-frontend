@@ -6,8 +6,8 @@ import { formatOrderMoney } from '../../../components/Orders/Details/orderDetail
 
 const columns = [
   { id: 'customer', label: 'Customer / ID', skeleton: 'name' },
-  { id: 'orders', label: 'Orders this month' },
-  { id: 'spend', label: 'Spend this month' },
+  { id: 'orders', label: 'Orders last 30 days' },
+  { id: 'spend', label: 'Spend last 30 days' },
   { id: 'total', label: 'All time spend' },
   { id: 'segment', label: 'Segment' },
   { id: 'active', label: 'Last active' },
@@ -52,8 +52,8 @@ export default function SegmentCustomerTable({ data, loading, search, onSearch, 
       {!loading && customers.map((customer) => (
         <TableRow hover key={customer.id}>
           <TableCell><Box sx={{ fontWeight: 600, color: '#17212e' }}>{customer.name || customer.email || 'Guest customer'}</Box><Box sx={{ color: '#697586' }}>#{customer.id} · {customer.phone || customer.email || customer.user_type}</Box></TableCell>
-          <TableCell>{customer.monthCount}</TableCell>
-          <TableCell>{money(customer.monthSpend)}</TableCell>
+          <TableCell>{customer.last30Count}</TableCell>
+          <TableCell>{money(customer.last30Spend)}</TableCell>
           <TableCell>{money(customer.allSpend)}</TableCell>
           <TableCell><Chip size="small" label={customer.segment === 'UNSEGMENTED' ? 'Unsegmented' : customer.segment} variant="outlined" sx={{ fontWeight: 700, ...segmentColors[customer.segment] }} /></TableCell>
           <TableCell>{customer.lastActive ? new Date(customer.lastActive).toLocaleString() : '—'}</TableCell>

@@ -58,19 +58,19 @@ function CustomerSummary({ customer, currency }) {
           <TableHead>
             <TableRow>
               <TableCell sx={{ width: '42%' }} />
-              <TableCell align="right" sx={headingSx}>This month</TableCell>
+              <TableCell align="right" sx={headingSx}>Last 30 days</TableCell>
               <TableCell align="right" sx={headingSx}>All time</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             <TableRow>
               <TableCell component="th" scope="row" sx={contactLabelSx}>Fulfilled orders</TableCell>
-              <TableCell align="right">{customer.monthCount ?? 0}</TableCell>
+              <TableCell align="right">{customer.last30Count ?? 0}</TableCell>
               <TableCell align="right">{customer.allCount ?? 0}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell component="th" scope="row" sx={contactLabelSx}>Spend ({currency})</TableCell>
-              <TableCell align="right">{formatOrderAmount(customer.monthSpend)}</TableCell>
+              <TableCell align="right">{formatOrderAmount(customer.last30Spend)}</TableCell>
               <TableCell align="right">{formatOrderAmount(customer.allSpend)}</TableCell>
             </TableRow>
           </TableBody>
