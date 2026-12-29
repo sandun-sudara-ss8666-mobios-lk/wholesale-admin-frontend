@@ -23,6 +23,7 @@ function AddBundle({ onBundleCreated }) {
     ProductCount: '',
     BannerCount: '',
     FeatureProductCount: '',
+    SmsCreditCount: '',
     isQuotationEnabled: false,
     isSearchPriorityEnabled: false,
   };
@@ -53,6 +54,9 @@ function AddBundle({ onBundleCreated }) {
       name: 'FeatureProductCount',
       label: 'Feature Product Count',
       inputType: 'number',
+    },
+    sms_credit_count: {
+      type: 'text', name: 'SmsCreditCount', label: 'SMS Credits', inputType: 'number',
     },
   };
 
@@ -85,6 +89,9 @@ function AddBundle({ onBundleCreated }) {
 
     if (data.BannerCount !== null && data.BannerCount !== '') {
       requestBody.banner_count = parseInt(data.BannerCount, 10);
+    }
+    if (data.SmsCreditCount !== null && data.SmsCreditCount !== '') {
+      requestBody.sms_credit_count = parseInt(data.SmsCreditCount, 10);
     }
 
     console.log('Request Body:', requestBody);
@@ -188,6 +195,7 @@ function AddBundle({ onBundleCreated }) {
                 { value: 'product_count', label: 'Product Count' },
                 { value: 'banner_count', label: 'Banner Count' },
                 { value: 'feature_product_count', label: 'Feature Product Count' },
+                { value: 'sms_credit_count', label: 'SMS Credits' },
               ]}
               placeholder="Select Bundle Options"
               fullWidth

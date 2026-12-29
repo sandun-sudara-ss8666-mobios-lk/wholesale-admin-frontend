@@ -84,6 +84,8 @@ import { compareOrders, money, number } from "./dashboardMetrics";
 import { buildCustomerStorefrontUrl } from "../../../utils/customerStorefrontUrl.js";
 import { dashboardNotices, insightLines, productGrowth, productsForPanels, selectionGrowth, stockSummary } from "./dashboardContent";
 import "./dashboard.css";
+import PlatformBillingOverview from "./PlatformBillingOverview";
+import "./platformBilling.css";
 
 export default function BizzDashboard() {
   const user = useSelector(selectUserData);
@@ -194,7 +196,8 @@ export default function BizzDashboard() {
           <Partner to={admin ? "/vendors/add-new-vendors" : catalogPath || "/settings/shop-information"} />
         </div>
       </> : <>
-        <div className="bd-row bd-store-top">{trend}{rankings}{notices}</div>
+        <div className="bd-store-billing-row"><PlatformBillingOverview user={user} /><div className="bd-billing-notices">{notices}</div></div>
+        <div className="bd-row bd-store-top">{trend}{rankings}</div>
         <div className="bd-row bd-store-middle">
           <Performance stats={performance} result={orders} period={period} setPeriod={setPeriod} />
           <Overview result={data.counts} />

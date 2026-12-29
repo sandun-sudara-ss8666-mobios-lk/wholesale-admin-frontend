@@ -1,133 +1,30 @@
-import {
-    Box,
-    Card,
-    Typography,
-    List,
-    ListItem,
-    ListItemIcon,
-    ListItemText,
-    useTheme,
-  } from '@mui/material';
-  import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-  import FolderIcon from '@mui/icons-material/Folder';
-  import PropTypes from 'prop-types';
-  import {
-    getSubscriptionPriceLabels,
-    getVisiblePlanFeatures,
-  } from '../Settings/BundlesAndSubscriptions/subscriptionPlanDisplay';
+import { Box, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
+import { CheckCircleOutline, Inventory2Outlined, Schedule } from '@mui/icons-material';
+import PropTypes from 'prop-types';
+import { purchaseDetails, formatPurchasePrice } from '../../utils/purchaseDetails';
 
-  const PlanSummary = ({ subscription }) => {
-    const theme = useTheme();
-
-    if (!subscription) {
-      return (
-        <Box
-          sx={{
-            minHeight: { xs: 240, md: '90vh' },
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Typography variant="h5" color="textSecondary">
-            No subscription selected.
-          </Typography>
-        </Box>
-      );
-    }
-  
-    const features = getVisiblePlanFeatures(subscription.features);
-    const priceLabels = getSubscriptionPriceLabels(subscription);
-      
-      
-    return (
-      <Box
-        sx={{
-          minHeight: { xs: 'auto', md: '90vh' },
-          bgcolor: (theme) => `${theme.palette.primary.light}40`,
-          border: `2px solid ${theme.palette.primary.main}`,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          pt: { xs: 4, md: 8 },
-          pb: { xs: 4, md: 2 },
-          px: 2,
-          borderRadius: 2,
-        }}
-      >
-        <Typography variant="h4" color="black" align="center" sx={{ mb: 4 }}>
-          Subscribe and start saving
-          <br />
-          your money today!
-        </Typography>
-  
-        <Card
-          sx={{
-            maxWidth: 400,
-            width: '100%',
-            borderRadius: 3,
-            p: 2,
-            mb: 2,
-            bgcolor: 'white',
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            <Box
-              component="div"
-              sx={{
-                bgcolor: '#ff7f50',
-                width: 40,
-                height: 40,
-                borderRadius: 1,
-                mr: 2,
-                flexShrink: 0,
-              }}
-            >
-              <FolderIcon sx={{ color: 'white', fontSize: 24, m: 1 }} />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="subtitle3" sx={{ fontWeight: 'medium' }}>
-                {subscription.title}
-              </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                {priceLabels.monthly}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {priceLabels.setup}
-              </Typography>
-            </Box>
-          </Box>
-        </Card>
-  
-        <List sx={{ width: '100%', maxWidth: 400 }}>
-          {features.map((feature, index) => (
-            <ListItem key={`${feature}-${index}`}>
-              <ListItemIcon>
-                <CheckCircleIcon sx={{ color: '#4CAF50', fontSize: 20 }} />
-              </ListItemIcon>
-              <ListItemText
-                primary={feature}
-                sx={{
-                  color: 'black',
-                  '.MuiListItemText-primary': {
-                    color: 'black',
-                  },
-                }}
-              />
-            </ListItem>
-          ))}
-        </List>
+export default function PlanSummary({ subscription, kind = 'subscription' }) {
+  if (!subscription) return null;
+  const details = purchaseDetails(subscription, kind);
+  return <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 3, bgcolor: 'background.paper' }}>
+    <Stack spacing={2.5}>
+      <Stack direction="row" spacing={1.5} alignItems="center">
+        <Box sx={{ p: 1.25, borderRadius: 2, bgcolor: 'action.hover', color: 'primary.main', display: 'flex' }}><Inventory2Outlined /></Box>
+        <Box><Typography variant="overline" color="text.secondary">Order summary</Typography><Typography variant="h6" fontWeight={700}>{details.title}</Typography></Box>
+      </Stack>
+      <Box><Typography variant="h4" fontWeight={800}>{details.priceLabel}</Typography><Typography variant="body2" color="text.secondary">{kind === 'bundle' ? 'One-time bundle payment' : 'Subscription fee per term'}</Typography></Box>
+      <Chip icon={<Schedule />} label={'Valid for ' + details.durationLabel} variant="outlined" sx={{ alignSelf: 'flex-start' }} />
+      <Divider />
+      <Box><Typography variant="subtitle2" sx={{ mb: 1.5 }}>What is included</Typography>
+        <Stack spacing={1.25}>{details.benefits.length ? details.benefits.map((benefit, index) =>
+          <Stack key={index} direction="row" spacing={1} alignItems="flex-start"><CheckCircleOutline color="success" sx={{ fontSize: 18, mt: 0.25 }} /><Typography variant="body2">{benefit}</Typography></Stack>
+        ) : <Typography variant="body2" color="text.secondary">Access and limits included in your selected plan.</Typography>}</Stack>
       </Box>
-    );
-  };
-
-  export default PlanSummary;
-
-  PlanSummary.propTypes = {
-    subscription: PropTypes.shape({
-      title: PropTypes.string.isRequired,
-      monthly_price: PropTypes.number,
-      setup_price: PropTypes.number,
-      features: PropTypes.arrayOf(PropTypes.object),
-    }).isRequired,
-  };
+      <Divider />
+      <Stack direction="row" justifyContent="space-between"><Typography variant="subtitle2">Total due</Typography><Typography fontWeight={800}>{details.priceLabel}</Typography></Stack>
+      {kind !== 'bundle' && details.setupPrice > 0 && <Typography variant="caption" color="text.secondary">Plan setup fee: {formatPurchasePrice(details.setupPrice)} (not included in this payment).</Typography>}
+      <Typography variant="caption" color="text.secondary">Bank transfer purchases are activated after payment verification. Bundle validity starts on approval.</Typography>
+    </Stack>
+  </Paper>;
+}
+PlanSummary.propTypes = { subscription: PropTypes.object, kind: PropTypes.oneOf(['subscription', 'bundle']) };

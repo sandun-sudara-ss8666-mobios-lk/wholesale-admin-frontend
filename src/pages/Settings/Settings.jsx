@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import PropTypes from "prop-types";
 import { Container, Box, Typography, Tabs, Tab, useMediaQuery } from "@mui/material";
@@ -52,7 +51,7 @@ function Settings() {
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate();
   const location = useLocation();
-  const [value, setValue] = useState(() => {
+  const value = (() => {
     const path = location.pathname;
     if (path.includes("basic-information")) return 0;
     if (path.includes("password")) return 1;
@@ -61,10 +60,9 @@ function Settings() {
     if (path.includes("my-subscription")) return 4;
     if (path.includes("my-bundle")) return 5;
     return 0;
-  });
+  })();
 
   const handleChange = (event, newValue) => {
-    setValue(newValue);
     switch (newValue) {
       case 0:
         navigate("/settings/basic-information");
@@ -237,24 +235,12 @@ function Settings() {
               fontWeight: theme.typography.h6.fontWeight,
             }}
           />
-          {/*<Tab*/}
-          {/*  icon={<SubscriptionsIcon />}*/}
-          {/*  label="My Bundles"*/}
-          {/*  {...a11yProps(5)}*/}
-          {/*  sx={{*/}
-          {/*    display: "flex",*/}
-          {/*    flexDirection: "row",*/}
-          {/*    alignItems: "center",*/}
-          {/*    justifyContent: "left",*/}
-          {/*    gap: 1,*/}
-          {/*    bgcolor: theme.palette.background.paper,*/}
-          {/*    borderRadius: 1,*/}
-          {/*    color: theme.palette.text.primary,*/}
-          {/*    mt: 1,*/}
-          {/*    fontSize: theme.typography.body1.fontSize,*/}
-          {/*    fontWeight: theme.typography.h6.fontWeight,*/}
-          {/*  }}*/}
-          {/*/>*/}
+          <Tab icon={<SubscriptionsIcon />} label="My Bundles" {...a11yProps(5)}
+            sx={{ display: "flex", flexDirection: "row", alignItems: "center",
+              justifyContent: "left", gap: 1, bgcolor: theme.palette.background.paper,
+              borderRadius: 1, color: theme.palette.text.primary, mt: 1,
+              fontSize: theme.typography.body1.fontSize, fontWeight: theme.typography.h6.fontWeight }}
+          />
         </Tabs>
         <Box
           sx={{
@@ -282,9 +268,9 @@ function Settings() {
           <TabPanel value={value} index={4}>
             <MySubscription />
           </TabPanel>
-          {/*<TabPanel value={value} index={5}>*/}
-          {/*  <MyBundle />*/}
-          {/*</TabPanel>*/}
+          <TabPanel value={value} index={5}>
+            <MyBundle />
+          </TabPanel>
         </Box>
       </Box>
     </Container>

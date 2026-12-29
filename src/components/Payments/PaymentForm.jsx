@@ -1,243 +1,68 @@
-import { useState } from 'react';
-import { Card, CardContent, Typography, Box, IconButton, Button, Grid, CardActionArea, CircularProgress } from '@mui/material';
-import { CreditCard, AttachMoney, Delete } from '@mui/icons-material';
+import { useEffect, useState } from 'react';
+import { Alert, Box, Button, CircularProgress, FormControlLabel, Paper, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
+import { UploadFile, DeleteOutline } from '@mui/icons-material';
 import { useDropzone } from 'react-dropzone';
-import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
-import MTextField from '../MarketTextField/MTextField';
 import PropTypes from 'prop-types';
 import { useUserName } from '../../hooks/useUserData';
 
-const PaymentForm = ({
-  paymentMethod,
-  setPaymentMethod,
-  file,
-  setFile,
-  fileType,
-  setFileType,
-  remarks,
-  setRemarks,
-  handleSubmit,
-  isSubmitting,
-}) => {
-  const { control } = useForm();
-  const userName = useUserName();
-  const [errorMessage, setErrorMessage] = useState('');
-  const navigate = useNavigate(); // Initialize navigate function
-
-  const handlePaymentMethodChange = (method) => {
-    setPaymentMethod(method);
-    setErrorMessage(''); // Clear error message when changing payment method
-  };
-
-  const handleFileDelete = () => {
-    setFile(null);
-    setFileType('');
-  };
-
-  const { getRootProps, getInputProps } = useDropzone({
-    accept: "image/*,application/pdf",
-    onDrop: (acceptedFiles) => {
-      const uploadedFile = acceptedFiles[0];
-      setFile(uploadedFile);
-      setFileType(uploadedFile.type);
-      setErrorMessage(''); // Clear error message when a file is uploaded
+export default function PaymentForm({ paymentMethod, setPaymentMethod, file, setFile, setFileType, remarks, setRemarks,
+  handleSubmit, isSubmitting, cancel, onlineDisabled = false, kind = 'subscription' }) {
+  const name = useUserName();
+  const [error, setError] = useState('');
+  const [preview, setPreview] = useState('');
+  useEffect(() => {
+    if (!file) { setPreview(''); return; }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const dropzone = useDropzone({ multiple: false, maxSize: 5 * 1024 * 1024, disabled: isSubmitting,
+    accept: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'application/pdf': ['.pdf'] },
+    onDrop: (accepted, rejected) => {
+      if (rejected.length) { setError('Choose a JPG, PNG or PDF receipt no larger than 5 MB.'); return; }
+      if (accepted[0]) { setFile(accepted[0]); setFileType(accepted[0].type); setError(''); }
     },
   });
-
-  const validateAndSubmit = () => {
-    if (paymentMethod === 'cash' && !file) {
-      setErrorMessage('File upload is required for cash payments.');
-    } else {
-      handleSubmit();
-    }
-  };
-
-  const handleCancel = () => {
-    navigate('/settings/my-subscription'); // Navigate to the desired route
-  };
-
-  return (
-    <Card sx={{ padding: { xs: 1.5, sm: 3 } }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ marginBottom: 2 }}>Billed To</Typography>
-        <MTextField
-          name="name"
-          control={control}
-          variant="outlined"
-          margin="normal"
-          disabled
-          value={userName || ''}
-        />
-
-        <Typography variant="h6" sx={{ marginTop: 2 }}>Payment Method</Typography>
-
-        {/* Payment Method Options with Cards */}
-        <Grid container spacing={2} sx={{ marginTop: 2 }}>
-          <Grid item xs={6}>
-            <Card
-              sx={{
-                border: paymentMethod === 'card' ? '2px solid #3f51b5' : '2px solid #ccc',
-                cursor: 'pointer',
-                transition: '0.3s',
-                '&:hover': {
-                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-                },
-              }}
-              onClick={() => handlePaymentMethodChange('card')}
-            >
-              <CardActionArea>
-                <CardContent sx={{ textAlign: 'center' }}>
-                  <CreditCard sx={{ fontSize: 40, color: '#3f51b5' }} />
-                  <Typography variant="body1" sx={{ marginTop: 1 }}>Card</Typography>
-                </CardContent>
-              </CardActionArea>
-            </Card>
-          </Grid>
-          <Grid item xs={6}>
-            <Card
-              sx={{
-                border: paymentMethod === 'cash' ? '2px solid #3f51b5' : '2px solid #ccc',
-                cursor: 'pointer',
-                transition: '0.3s',
-                '&:hover': {
-                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-                },
-              }}
-              onClick={() => handlePaymentMethodChange('cash')}
-            >
-              <CardActionArea>
-                <CardContent sx={{ textAlign: 'center' }}>
-                  <AttachMoney sx={{ fontSize: 40, color: '#3f51b5' }} />
-                  <Typography variant="body1" sx={{ marginTop: 1 }}>Cash</Typography>
-                </CardContent>
-              </CardActionArea>
-            </Card>
-          </Grid>
-        </Grid>
-
-        {/* Show Upload Area for Cash payment */}
-        {paymentMethod === 'cash' && (
-          <Box sx={{ marginTop: 3 }}>
-            <Typography variant="body2" color="textSecondary">
-              Upload Pay Slip (Image or PDF)
-            </Typography>
-            <Box
-              {...getRootProps()}
-              sx={{
-                border: "2px dashed #3f51b5",
-                padding: 2,
-                textAlign: "center",
-                cursor: "pointer",
-                borderRadius: 1,
-                backgroundColor: "#f9f9f9",
-              }}
-            >
-              <input {...getInputProps()} />
-              <Typography variant="body2" color="textSecondary">
-                Drag & drop your pay slip here, or click to select a file
-              </Typography>
-            </Box>
-
-            {file && fileType.startsWith("image") && (
-              <Box sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', position: 'relative' }}>
-                <img
-                  src={URL.createObjectURL(file)}
-                  alt="Uploaded file preview"
-                  style={{ maxWidth: "100%", maxHeight: 200 }}
-                />
-                <IconButton
-                  sx={{
-                    position: "absolute",
-                    top: 0,
-                    right: 0,
-                    color: "red",
-                  }}
-                  onClick={handleFileDelete}
-                >
-                  <Delete />
-                </IconButton>
-              </Box>
-            )}
-
-            {file && fileType === "application/pdf" && (
-              <Box sx={{ marginTop: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  onClick={() => window.open(URL.createObjectURL(file), "_blank")}
-                  sx={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                >
-                  {file.name}
-                </Button>
-                <IconButton
-                  sx={{ color: "red" }}
-                  onClick={handleFileDelete}
-                >
-                  <Delete />
-                </IconButton>
-              </Box>
-            )}
-
-            <MTextField
-              name="remarks"
-              control={control}
-              label="Remarks"
-              variant="outlined"
-              fullWidth
-              multiline
-              rows={4}
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              placeholder="Optional comments or additional information"
-            />
-
-            {errorMessage && (
-              <Typography variant="body2" color="error" sx={{ marginTop: 2 }}>
-                {errorMessage}
-              </Typography>
-            )}
-          </Box>
-        )}
-
-        <Grid container spacing={2} sx={{ marginTop: 3 }}>
-          <Grid item xs={12} sm={4}>
-            <Button variant="outlined" color="error" fullWidth onClick={handleCancel}>
-              Cancel
-            </Button>
-          </Grid>
-          <Grid item xs={12} sm={8}>
-            <Button
-              variant="contained"
-              color="primary"
-              fullWidth
-              onClick={validateAndSubmit}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <CircularProgress size={24} color="inherit" />
-              ) : (
-                'Subscribe'
-              )}
-            </Button>
-          </Grid>
-        </Grid>
-      </CardContent>
-    </Card>
-  );
-};
-
-PaymentForm.propTypes = {
-  paymentMethod: PropTypes.string.isRequired,
-  setPaymentMethod: PropTypes.func.isRequired,
-  file: PropTypes.object,
-  setFile: PropTypes.func.isRequired,
-  fileType: PropTypes.string,
-  setFileType: PropTypes.func.isRequired,
-  remarks: PropTypes.string,
-  setRemarks: PropTypes.func.isRequired,
-  handleSubmit: PropTypes.func.isRequired,
-  isSubmitting: PropTypes.bool,
-};
-
-export default PaymentForm;
+  function submit(event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    if (paymentMethod === 'bank_transfer' && !file) { setError('Upload the bank transfer receipt to continue.'); return; }
+    setError('');
+    handleSubmit();
+  }
+  return <Paper component="form" onSubmit={submit} variant="outlined" sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 3 }}>
+    <Stack spacing={2.5}>
+      <Box><Typography variant="h6" fontWeight={700}>Payment details</Typography><Typography variant="body2" color="text.secondary">Review your package and submit your payment securely.</Typography></Box>
+      <TextField label="Billed to" value={name || 'Your reseller account'} size="small" fullWidth InputProps={{ readOnly: true }} />
+      <Box><Typography variant="subtitle2" sx={{ mb: 1 }}>Payment method</Typography>
+        <RadioGroup value={paymentMethod} onChange={event => { setPaymentMethod(event.target.value); setError(''); }}>
+          <FormControlLabel value="bank_transfer" control={<Radio />} label="Bank transfer" disabled={isSubmitting} />
+          <FormControlLabel value="card" control={<Radio />} label={onlineDisabled ? 'Online payment — unavailable' : 'Online card payment'} disabled={onlineDisabled || isSubmitting} />
+        </RadioGroup>
+      </Box>
+      {paymentMethod === 'bank_transfer' && <>
+        <Alert severity="info">Use the platform bank details provided by your administrator. Upload your transfer receipt below. Your purchase stays pending until the payment is verified.</Alert>
+        <Box {...dropzone.getRootProps()} sx={{ p: 2.5, border: '1px dashed', borderColor: 'primary.main', borderRadius: 2, textAlign: 'center', bgcolor: 'action.hover', cursor: 'pointer' }}>
+          <input {...dropzone.getInputProps({ 'aria-label': 'Upload payment receipt' })} /><UploadFile color="primary" />
+          <Typography variant="body2" fontWeight={600}>Click or drop your transfer receipt</Typography><Typography variant="caption" color="text.secondary">JPG, PNG or PDF · up to 5 MB</Typography>
+        </Box>
+        {file && <Stack spacing={1}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{file.name}</Typography><Button size="small" disabled={isSubmitting} startIcon={<DeleteOutline />} onClick={() => { setFile(null); setFileType(''); }}>Remove</Button></Stack>
+          {file.type.startsWith('image/') ? <Box component="img" src={preview} alt="Payment receipt preview" sx={{ maxWidth: '100%', maxHeight: 160, objectFit: 'contain' }} /> : <Button href={preview} target="_blank" rel="noreferrer">Preview receipt</Button>}
+        </Stack>}
+      </>}
+      <TextField label="Transfer reference / notes" value={remarks} onChange={event => setRemarks(event.target.value)} inputProps={{ maxLength: 500 }} fullWidth multiline minRows={2} disabled={isSubmitting} helperText="Optional reference or details to help verify your payment." />
+      {error && <Alert severity="error">{error}</Alert>}
+      <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5}>
+        <Button variant="outlined" onClick={cancel} disabled={isSubmitting}>Back to {kind === 'bundle' ? 'bundles' : 'plans'}</Button>
+        <Button variant="contained" type="submit" disabled={isSubmitting} sx={{ flex: 1 }} startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : undefined}>
+          {isSubmitting ? 'Submitting…' : paymentMethod === 'card' ? 'Continue to payment' : 'Submit for verification'}
+        </Button>
+      </Stack>
+    </Stack>
+  </Paper>;
+}
+PaymentForm.propTypes = { paymentMethod: PropTypes.string.isRequired, setPaymentMethod: PropTypes.func.isRequired,
+  file: PropTypes.object, setFile: PropTypes.func.isRequired, setFileType: PropTypes.func.isRequired,
+  remarks: PropTypes.string, setRemarks: PropTypes.func.isRequired, handleSubmit: PropTypes.func.isRequired,
+  isSubmitting: PropTypes.bool, cancel: PropTypes.func.isRequired, onlineDisabled: PropTypes.bool, kind: PropTypes.string };

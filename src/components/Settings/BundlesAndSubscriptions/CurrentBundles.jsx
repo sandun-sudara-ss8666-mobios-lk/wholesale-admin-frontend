@@ -1,85 +1,30 @@
-import { Box, Grid } from "@mui/material";
+import { useEffect, useState } from 'react';
+import { Alert, Box, Grid, Skeleton, Typography } from '@mui/material';
 import BundleCard from './BundleCard';
 import { useUserId } from '../../../hooks/useUserData';
 import { apiPost } from '../../../api/apiManager';
-import { useEffect, useState } from 'react';
 
-function CurrentBundles() {
-    const [loading, setLoading] = useState(true);
-    const [packages, setPackages] = useState([]);
-    const vendorId = useUserId();
-
-    useEffect(() => {
-        if (vendorId) {
-            const fetchSubscriptionData = async () => {
-                try {
-                    const response = await apiPost({
-                        path: '/vendor/bundle/view',
-                        requestBody: { vendor_id: vendorId }
-                    });
-                    if (response.status === 201) {
-                        const subscriptionData = response.data.data;
-
-                        const mappedPackages = subscriptionData
-                            .filter(item => item.bundlePackage.is_hidden === "N") 
-                            .map((item) => {
-                                const { bundlePackage } = item;
-                                const { created_datetime, bundle_package_days } = bundlePackage;
-
-                                // Convert the created_datetime to a Date object
-                                const createdDate = new Date(created_datetime);
-
-                                // Calculate the expireDate by adding bundle_package_days to created_datetime
-                                createdDate.setDate(createdDate.getDate() + bundle_package_days);
-
-                                // Format the expireDate to DD/MM/YYYY
-                                const day = String(createdDate.getDate()).padStart(2, '0');
-                                const month = String(createdDate.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
-                                const year = createdDate.getFullYear();
-                                const formattedExpireDate = `${day}/${month}/${year}`;
-
-                                return {
-                                    title: bundlePackage.bundle_package_name,
-                                    price: bundlePackage.price,
-                                    product_count: bundlePackage.product_count,
-                                    banner_count: bundlePackage.banner_count,
-                                    package_color: bundlePackage.package_color,
-                                    is_quotation_enabled: bundlePackage.is_quotation_enabled,
-                                    is_search_priority_enabled: bundlePackage.is_search_priority_enabled,
-                                    isBestValue: false,
-                                    isActive: true,
-                                    expireDate: formattedExpireDate, // Set formatted expireDate
-                                };
-                            });
-
-                        setPackages(mappedPackages);
-                    }
-                } catch (error) {
-                    console.error('Error fetching subscription data:', error);
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            fetchSubscriptionData();
-        }
-    }, [vendorId]);
-
-    return (
-        <Box>
-            <Grid container spacing={3} justifyContent="center">
-                {loading ? (
-                    <div>Loading...</div>
-                ) : (
-                    packages.map((pkg, index) => (
-                        <Grid item key={index} xs={12} sm={6} md={4}>
-                            <BundleCard pkg={pkg} />
-                        </Grid>
-                    ))
-                )}
-            </Grid>
-        </Box>
-    );
+export default function CurrentBundles() {
+  const vendorId = useUserId();
+  const [state, setState] = useState({ loading: true, rows: [], error: '' });
+  useEffect(() => {
+    if (!vendorId) return;
+    const controller = new AbortController();
+    apiPost({ path: '/vendor/bundle/view', requestBody: { vendor_id: vendorId }, signal: controller.signal })
+      .then(response => {
+        const result = response.data?.data;
+        if (!Array.isArray(result)) throw new Error('Unable to load your purchased bundles.');
+        const rows = result.filter(item => item.bundlePackage?.is_hidden === 'N' && (!item.expire_date || new Date(item.expire_date) > new Date()))
+          .map(item => ({ ...item.bundlePackage, title: item.bundlePackage.bundle_package_name, isActive: true,
+            expireDate: item.expire_date ? new Date(item.expire_date).toLocaleDateString('en-GB') : undefined }));
+        if (!controller.signal.aborted) setState({ loading: false, rows, error: '' });
+      }).catch(error => { if (!controller.signal.aborted) setState({ loading: false, rows: [], error: error.message }); });
+    return () => controller.abort();
+  }, [vendorId]);
+  return <Box>
+    <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}>Your active bundles</Typography>
+    {state.loading ? <Skeleton variant="rounded" height={100} /> : state.error ? <Alert severity="error">{state.error}</Alert> :
+      state.rows.length ? <Grid container spacing={2.5}>{state.rows.map((pkg, index) => <Grid item xs={12} md={6} xl={4} key={index}><BundleCard pkg={pkg} /></Grid>)}</Grid> :
+      <Alert severity="info">No active bundles yet. Browse the available bundles below.</Alert>}
+  </Box>;
 }
-
-export default CurrentBundles;

@@ -1,74 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Container, Grid, Typography, CircularProgress, Alert } from '@mui/material';
+import { Box, Grid, Typography, Skeleton, Alert, Pagination } from '@mui/material';
 import BundleCard from './BundleCard';
 import { apiPost } from '../../../api/apiManager';
 
-const BundlePlans = () => {
-    const [packages, setPackages] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        const fetchBundles = async () => {
-            try {
-                const response = await apiPost({
-                    path: '/bundle-package/list',
-                    requestBody: { page: 1, limit: 10 },
-                });
-                if (Array.isArray(response.data?.data?.data)) {
-                    const filteredPackages = response.data.data.data.filter(pkg => pkg.is_hidden === "N");
-                    setPackages(filteredPackages);
-                } else {
-                    throw new Error('Invalid response format: Expected an array');
-                }
-            } catch (err) {
-                setError(err.message || 'Failed to load bundles');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchBundles();
-    }, []);
-
-    return (
-        <Container maxWidth="md" sx={{ mt: 4 }}>
-            <Typography variant="h4" gutterBottom align="center">
-                Bundle Packages
-            </Typography>
-            <Typography variant="body1" align="center" paragraph>
-                Choose from a variety of bundle plans designed to fit your needs.
-            </Typography>
-
-            {loading && <CircularProgress sx={{ display: 'block', margin: 'auto' }} />}
-            {error && <Alert severity="error">{error}</Alert>}
-
-            <Grid container spacing={3} justifyContent="center">
-                {!loading && !error && packages.length > 0 && packages.map((pkg, index) => (
-                    <Grid item key={index} xs={12} sm={6} md={4}>
-                        <BundleCard pkg={
-                            {
-                                id: pkg.id,
-                                title: pkg.bundle_package_name,
-                                price: pkg.price,
-                                package_color: pkg.package_color,
-                                product_count: pkg.product_count,
-                                feature_product_count: pkg.feature_product_count,
-                                banner_count: pkg.banner_count,
-                                isActive: pkg.isActive,
-                            }
-                        } />
-                    </Grid>
-                ))}
-                {/* Display if no packages are available */}
-                {!loading && !error && packages.length === 0 && (
-                    <Grid item xs={12}>
-                        <Alert severity="info">No bundles available at the moment.</Alert>
-                    </Grid>
-                )}
-            </Grid>
-        </Container>
-    );
-};
-
-export default BundlePlans;
+export default function BundlePlans() {
+  const [state, setState] = useState({ loading: true, error: '', packages: [], totalPages: 1 });
+  const [page, setPage] = useState(1);
+  useEffect(() => {
+    const controller = new AbortController();
+    setState(value => ({ ...value, loading: true, error: '' }));
+    apiPost({ path: '/bundle-package/list', requestBody: { page, limit: 12 }, signal: controller.signal })
+      .then(response => {
+        const result = response.data?.data;
+        if (!Array.isArray(result?.data)) throw new Error('Unable to load bundles.');
+        if (!controller.signal.aborted) setState({ loading: false, error: '', packages: result.data.filter(pkg => pkg.is_hidden === 'N'), totalPages: result.totalPages || 1 });
+      }).catch(error => { if (!controller.signal.aborted) setState(value => ({ ...value, loading: false, error: error.message })); });
+    return () => controller.abort();
+  }, [page]);
+  return <Box sx={{ mt: 3 }}>
+    <Typography variant="h5" fontWeight={700} gutterBottom>Grow your store with bundles</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>Add product capacity, banners or SMS credits with a one-time purchase. Each bundle has its own validity.</Typography>
+    {state.error ? <Alert severity="error">{state.error}</Alert> : <Grid container spacing={2.5} alignItems="stretch">
+      {state.loading ? [0, 1].map(index => <Grid item xs={12} md={6} key={index}><Skeleton variant="rounded" height={240} /></Grid>) :
+        state.packages.map(pkg => <Grid item key={pkg.id} xs={12} md={6} xl={4}><BundleCard pkg={{ ...pkg, title: pkg.bundle_package_name }} /></Grid>)}
+      {!state.loading && !state.packages.length && <Grid item xs={12}><Alert severity="info">No bundles available on this page.</Alert></Grid>}
+    </Grid>}
+    {state.totalPages > 1 && <Pagination sx={{ mt: 2 }} count={state.totalPages} page={page} onChange={(_, next) => setPage(next)} disabled={state.loading} />}
+  </Box>;
+}

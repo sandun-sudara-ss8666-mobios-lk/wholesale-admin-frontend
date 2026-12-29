@@ -107,6 +107,25 @@ const addSubscriptionSchema = yup.object({
   RequestQuotationAvailability: yup.boolean(),
   StoreAvailable: yup.boolean(),
   IsActive: yup.boolean(),
+  SmsEnabled: yup.boolean().default(false),
+  SmsIncludedCredits: yup.mixed().when("SmsEnabled", {
+    is: true,
+    then: schema => schema.required("Included SMS credits is required").test(
+      "sms-credits", "Enter a whole number from 0 to 2,147,483,647",
+      value => /^\d+$/.test(String(value)) && Number(value) <= 2147483647,
+    ),
+    otherwise: schema => schema.strip(),
+  }),
+  SmsDisplayText: yup.string().when("SmsEnabled", {
+    is: true,
+    then: schema => schema.trim().max(255, "Display text must be 255 characters or fewer").default(""),
+    otherwise: schema => schema.strip(),
+  }),
+  SmsBundleTopups: yup.boolean().when("SmsEnabled", {
+    is: true,
+    then: schema => schema.default(false),
+    otherwise: schema => schema.strip(),
+  }),
 });
 
 export default addSubscriptionSchema;

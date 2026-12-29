@@ -16,6 +16,10 @@ export const emptySubscriptionValues = {
   StoreAvailable: false,
   IsActive: true,
   IsDefault: false,
+  SmsEnabled: false,
+  SmsIncludedCredits: '0',
+  SmsDisplayText: '',
+  SmsBundleTopups: false,
   FeatureAssignments: {},
   FeatureValues: {},
   FeatureDisplayText: {},
@@ -25,6 +29,7 @@ export const isEnabledValue = (value) =>
   value === true || value === 1 || value === '1' || value === 'Y';
 
 export const getFeatureFormValue = (feature, data) => {
+  if (feature.feature_key === 'sms_credits') return Number(data.SmsIncludedCredits);
   const field = legacyFeatureFields[feature.feature_key];
   const rawValue = field ? data[field] : data.FeatureValues?.[feature.id];
 
@@ -37,6 +42,7 @@ export const getFeatureFormValue = (feature, data) => {
 export const buildFeaturePayload = (features, data) =>
   features
     .filter((feature) => {
+      if (feature.feature_key === 'sms_credits') return Boolean(data.SmsEnabled);
       if (data.FeatureAssignments) {
         return (
           Boolean(legacyFeatureFields[feature.feature_key]) ||
@@ -51,7 +57,7 @@ export const buildFeaturePayload = (features, data) =>
     .map((feature) => ({
       feature_id: feature.id,
       value: getFeatureFormValue(feature, data),
-      display_text: data.FeatureDisplayText?.[feature.id] ?? '',
+      display_text: feature.feature_key === 'sms_credits' ? data.SmsDisplayText?.trim() ?? '' : data.FeatureDisplayText?.[feature.id] ?? '',
     }));
 
 export const customFeatures = (features) =>

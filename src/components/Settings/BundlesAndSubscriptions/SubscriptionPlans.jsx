@@ -83,17 +83,17 @@ const SubscriptionPlans = () => {
   }
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom align="center">
-        Subscription Packages
+    <Container maxWidth={false} disableGutters sx={{ mt: 3 }}>
+      <Typography variant="h5" fontWeight={700} gutterBottom>
+        Choose your plan
       </Typography>
-      <Typography variant="body1" align="center" paragraph>
-        Choose from a variety of subscription plans designed to fit your needs.
+      <Typography variant="body2" color="text.secondary" paragraph>
+        Compare included features and select the right plan for your store.
       </Typography>
-      <Grid container spacing={3} justifyContent="center">
+      <Grid container spacing={2.5} alignItems="stretch">
         {plans.length > 0 ? (
           plans.map((pkg) => (
-            <Grid item key={pkg.id} xs={12} sm={6} md={4}>
+            <Grid item key={pkg.id} xs={12} md={6} xl={4}>
               <PackageCard pkg={pkg} />
             </Grid>
           ))

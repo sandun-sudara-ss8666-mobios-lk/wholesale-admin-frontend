@@ -15,21 +15,25 @@ import {
 import { Search } from "@mui/icons-material";
 
 import { legacyFeatureFields } from "./subscriptionFeatureUtils";
+import SmsPlanFeature from "./SmsPlanFeature";
 
-function TypedFeatureFields({ control, features }) {
+function TypedFeatureFields({ control, features, disabled = false }) {
   const [searchTerm, setSearchTerm] = useState("");
   const assignments =
     useWatch({ control, name: "FeatureAssignments", defaultValue: {} }) ?? {};
+  const smsEnabled = useWatch({ control, name: "SmsEnabled" });
   const filteredFeatures = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    if (!query) return features;
-    return features.filter((feature) =>
+    const order = { product_limit: 0, banner_limit: 1, sms_credits: 2 };
+    const sorted = [...features].sort((a, b) => (order[a.feature_key] ?? 3) - (order[b.feature_key] ?? 3));
+    if (!query) return sorted;
+    return sorted.filter((feature) =>
       `${feature.name} ${feature.feature_key}`.toLowerCase().includes(query),
     );
   }, [features, searchTerm]);
   const assignedCount = features.filter(
     (feature) =>
-      legacyFeatureFields[feature.feature_key] || Boolean(assignments[feature.id]),
+      feature.feature_key === 'sms_credits' ? smsEnabled : legacyFeatureFields[feature.feature_key] || Boolean(assignments[feature.id]),
   ).length;
 
   return (
@@ -75,6 +79,9 @@ function TypedFeatureFields({ control, features }) {
           ) : (
           <Grid container spacing={1.5}>
           {filteredFeatures.map((feature) => {
+            if (feature.feature_key === 'sms_credits') return (
+              <Grid item xs={12} key={feature.id}><SmsPlanFeature control={control} disabled={disabled} /></Grid>
+            );
             const usesLegacyValue = Boolean(legacyFeatureFields[feature.feature_key]);
             const isAssigned = usesLegacyValue || Boolean(assignments[feature.id]);
 
@@ -220,6 +227,7 @@ function TypedFeatureFields({ control, features }) {
 TypedFeatureFields.propTypes = {
   control: PropTypes.object.isRequired,
   features: PropTypes.array.isRequired,
+  disabled: PropTypes.bool,
 };
 
 export default TypedFeatureFields;

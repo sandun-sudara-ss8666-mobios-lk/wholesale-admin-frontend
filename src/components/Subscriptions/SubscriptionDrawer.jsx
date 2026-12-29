@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
   Box,
@@ -44,11 +44,16 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
     [defaultValues],
   );
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, clearErrors } = useForm({
     defaultValues: formValues,
     resolver: yupResolver(addSubscriptionSchema),
     mode: "onTouched",
   });
+  const smsEnabled = useWatch({ control, name: "SmsEnabled" });
+
+  useEffect(() => {
+    if (!smsEnabled) clearErrors(["SmsIncludedCredits", "SmsDisplayText", "SmsBundleTopups"]);
+  }, [smsEnabled, clearErrors]);
 
   useEffect(() => {
     if (!open) return;
@@ -64,7 +69,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
     apiPost({ path: "/subscription-plan/feature/list", requestBody: {} })
       .then((response) => {
         if (active) setFeatures((response.data?.data ?? []).filter(feature =>
-          ['product_limit', 'banner_limit', 'quotation_enabled', 'store_enabled', 'verified_badge_enabled'].includes(feature.feature_key)));
+          ['product_limit', 'banner_limit', 'sms_credits', 'quotation_enabled', 'store_enabled', 'verified_badge_enabled'].includes(feature.feature_key)));
       })
       .catch(() =>
         showAlterToast({
@@ -86,7 +91,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
   };
 
   const onSubmit = async (data) => {
-    for (const feature of features.filter(item => item.value_type === 'integer' && data.FeatureAssignments?.[item.id])) {
+    for (const feature of features.filter(item => item.feature_key !== 'sms_credits' && item.value_type === 'integer' && data.FeatureAssignments?.[item.id])) {
       const raw = data.FeatureValues?.[feature.id];
       if (raw == null || raw === '' || !Number.isSafeInteger(Number(raw)) || Number(raw) < 0) {
         showAlterToast({ icon: 'error', title: `Enter a non-negative whole number for ${feature.name}.` });
@@ -101,6 +106,9 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
       is_quotation_enabled: data.RequestQuotationAvailability,
       is_store_enabled: data.StoreAvailable,
       is_verified_badge_enabled: data.VerifiedBadge,
+      sms_notifications_enabled: data.SmsEnabled,
+      sms_included_credits: data.SmsEnabled ? Number(data.SmsIncludedCredits) : 0,
+      sms_bundle_topups_enabled: Boolean(data.SmsEnabled && data.SmsBundleTopups),
       price: Number(String(data.SubscriptionPrice).replace(/,/g, "")),
       setup_price: Number(String(data.SetupPrice).replace(/,/g, "")),
       subscription_days: Number.parseInt(data.SubscriptionDuration, 10),
@@ -185,6 +193,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
 
       <Box
         component="form"
+        noValidate
         id="subscription-form"
         onSubmit={handleSubmit(onSubmit)}
         sx={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}
@@ -236,6 +245,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
             </Box>
 
             <Divider />
+
 
             <Box>
               <Typography variant="subtitle1" fontWeight="fontWeightMedium" mb={0.5}>
@@ -337,7 +347,7 @@ function SubscriptionDrawer({ open, mode, defaultValues, onClose, onSaved }) {
                 <CircularProgress size={28} />
               </Box>
             ) : (
-              <TypedFeatureFields control={control} features={features} />
+              <TypedFeatureFields control={control} features={features} disabled={saving} />
             )}
           </Stack>
         </Box>

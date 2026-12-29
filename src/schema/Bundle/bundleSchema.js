@@ -80,6 +80,12 @@ const bundleSchema = yup.object({
       otherwise: (schema) => schema.notRequired(),
     }),
 
+  SmsCreditCount: yup.mixed().when('BundleOptions', {
+    is: (options) => options && options.includes('sms_credit_count'),
+    then: (schema) => schema.required('SMS Credits is required').test('is-positive-integer', 'SMS Credits must be a positive integer', value => Number.isInteger(Number(value)) && Number(value) > 0),
+    otherwise: (schema) => schema.notRequired(),
+  }),
+
   isQuotationEnabled: yup.boolean(),
   isSearchPriorityEnabled: yup.boolean(),
 });

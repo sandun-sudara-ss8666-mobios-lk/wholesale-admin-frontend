@@ -7,6 +7,7 @@ import {
   emptySubscriptionValues,
   isEnabledValue,
 } from "../../../components/Subscriptions/subscriptionFeatureUtils";
+import SmsCreditBalances from "../../../components/Subscriptions/SmsCreditBalances";
 
 function Subscription() {
   const [drawerState, setDrawerState] = useState({ open: false, subscription: null });
@@ -31,6 +32,10 @@ function Subscription() {
       RequestQuotationAvailability: isEnabledValue(subscription.is_quotation_enabled),
       IsActive: isEnabledValue(subscription.is_active),
       IsDefault: subscription.is_default === "Y",
+      SmsEnabled: isEnabledValue(subscription.sms_notifications_enabled),
+      SmsIncludedCredits: String(subscription.sms_included_credits ?? 0),
+      SmsDisplayText: subscription.features?.find(feature => feature.key === 'sms_credits')?.display_text ?? "",
+      SmsBundleTopups: isEnabledValue(subscription.sms_bundle_topups_enabled),
       FeatureAssignments: Object.fromEntries(
         (subscription.features || []).map((feature) => [feature.id, true]),
       ),
@@ -84,6 +89,7 @@ function Subscription() {
         refreshKey={refreshKey}
         onEdit={(subscription) => setDrawerState({ open: true, subscription })}
       />
+      <SmsCreditBalances />
 
       <SubscriptionDrawer
         open={drawerState.open}

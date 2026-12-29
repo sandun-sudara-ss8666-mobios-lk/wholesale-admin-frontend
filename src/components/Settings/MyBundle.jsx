@@ -1,9 +1,11 @@
-import { Box, Typography, useTheme } from "@mui/material"
+import { Alert, Box, Typography, useTheme } from "@mui/material"
+import { useLocation } from 'react-router-dom';
 import SubscriptionsIcon from '@mui/icons-material/Subscriptions';
 import BundlePlans from "./BundlesAndSubscriptions/BundlePlans";
 import CurrentBundles from "./BundlesAndSubscriptions/CurrentBundles";
 
 function MyBundle() {
+    const location = useLocation();
 
     const theme = useTheme();
 
@@ -29,6 +31,7 @@ function MyBundle() {
         >
           <SubscriptionsIcon/> My Bundles
         </Typography>
+        {location.state?.purchaseSubmitted && <Alert severity="success">Payment submitted for verification. Your bundle appears after approval. Reference: {location.state.paymentReference}</Alert>}
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Box>
             <CurrentBundles/>

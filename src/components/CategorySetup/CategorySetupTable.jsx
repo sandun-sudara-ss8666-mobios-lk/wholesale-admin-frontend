@@ -69,6 +69,7 @@ function CategorySetupTable({
   onRowsPerPageChange,
   rowsPerPageId = 'table-rows-per-page',
   roundedPagination = false,
+  responsiveRows = false,
 }) {
   const renderSkeleton = (column) => {
     if (typeof column.renderSkeleton === 'function') return column.renderSkeleton();
@@ -91,8 +92,22 @@ function CategorySetupTable({
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.25, flexShrink: 0, '@container (max-width: 680px)': { width: '100%', flexWrap: 'wrap', justifyContent: 'stretch' } }}>{toolbar}</Box>
       </Box>
 
-      <TableContainer sx={{ overflowX: 'auto', scrollbarColor: '#bfc6cd #f4f5f7', scrollbarWidth: 'thin' }}>
-        <Table sx={{ minWidth: tableMinWidth, tableLayout: 'auto', '& .MuiTableBody-root .MuiTableCell-root': { py: '7px', px: cellPx, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' } } }}>
+      <TableContainer sx={{ overflowX: responsiveRows ? 'visible' : 'auto', scrollbarColor: '#bfc6cd #f4f5f7', scrollbarWidth: 'thin' }}>
+        <Table aria-label={title} sx={{ minWidth: tableMinWidth, width: '100%', tableLayout: responsiveRows ? 'fixed' : 'auto', '& .MuiTableBody-root .MuiTableCell-root': { py: '7px', px: cellPx, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: responsiveRows ? 'normal' : 'nowrap', overflowWrap: responsiveRows ? 'anywhere' : undefined, '@container (min-width: 961px)': { fontSize: '12.5px' } },
+          ...(responsiveRows && {
+            '& .MuiSkeleton-root': { maxWidth: '100%' },
+            '@container (max-width: 1040px)': {
+              display: 'block',
+              '& .MuiTableHead-root': { display: 'none' },
+              '& .MuiTableBody-root': { display: 'block' },
+              '& .MuiTableBody-root .MuiTableRow-root': { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', borderTop: '1px solid #e1e6ec', p: 1 },
+              '& .MuiTableBody-root .MuiTableCell-root': { display: 'block', minWidth: 0, textAlign: 'left', borderBottom: 0, px: 1.5, py: 1,
+                '&::before': { content: 'attr(data-label)', display: 'block', whiteSpace: 'nowrap', fontSize: '10px', fontWeight: 600, color: '#596575', mb: 0.5 } },
+              '& .MuiTableCell-root[colspan]': { gridColumn: '1 / -1' },
+            },
+            '@container (max-width: 420px)': { '& .MuiTableBody-root .MuiTableRow-root': { gridTemplateColumns: 'minmax(0, 1fr)' } },
+          }),
+        }}>
           <TableHead>
             <TableRow sx={{ bgcolor: '#f8fafc' }}>
               {columns.map((column) => (
@@ -103,7 +118,7 @@ function CategorySetupTable({
           <TableBody>
             {loading ? Array.from({ length: skeletonRows }, (_, rowIndex) => (
               <TableRow key={`skeleton-${rowIndex}`}>
-                {columns.map((column) => <TableCell key={column.id} align={column.align || 'left'} sx={{ py: '7px', px: cellPx, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' }, ...column.cellSx }}>{renderSkeleton(column)}</TableCell>)}
+                {columns.map((column) => <TableCell key={column.id} data-label={responsiveRows ? column.label : undefined} align={column.align || 'left'} sx={{ py: '7px', px: cellPx, fontSize: '11px', lineHeight: '16px', color: '#526171', borderBottom: '1px solid #e8ecf0', verticalAlign: 'middle', whiteSpace: 'nowrap', '@container (min-width: 961px)': { fontSize: '12.5px' }, ...column.cellSx }}>{renderSkeleton(column)}</TableCell>)}
               </TableRow>
             )) : children}
           </TableBody>
@@ -232,6 +247,7 @@ CategorySetupTable.propTypes = {
   onRowsPerPageChange: PropTypes.func,
   rowsPerPageId: PropTypes.string,
   roundedPagination: PropTypes.bool,
+  responsiveRows: PropTypes.bool,
 };
 
 export default CategorySetupTable;

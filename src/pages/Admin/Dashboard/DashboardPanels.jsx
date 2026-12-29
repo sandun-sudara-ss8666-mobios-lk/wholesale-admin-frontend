@@ -78,7 +78,7 @@ State.propTypes = {
   children: PropTypes.node,
 };
 
-function Heading({ icon: Icon, title, to, action, children }) {
+export function Heading({ icon: Icon, title, to, action, children }) {
   return (
     <div className="bd-heading">
       <h2>
