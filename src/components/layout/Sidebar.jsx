@@ -58,6 +58,7 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const userRole = useUserRole();
+  const userRoleType = useSelector((state) => state.auth?.userData?.roleType);
   const reportsRole = useSelector((state) => reportRole(state.auth.userData));
   const currentReportPath = location.pathname.toLowerCase().replace(/\/$/, "");
   const sideProperty = useSideProperty();
@@ -124,6 +125,9 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
     const shortcuts = [];
 
     function canViewByRole(item) {
+      if (item.roleTypes && (!userRoleType || !item.roleTypes.includes(userRoleType))) {
+        return false;
+      }
       if (item.id === "central-catalog") return isSuperAdmin;
       if (item.id === "dropship-catalog" && isSubVendor) return false;
       if (item.reportMenu) {
@@ -157,7 +161,7 @@ export const Sidebar = ({ open, items, onOpen, onClose }) => {
     const dashboardIndex = visibleItems.findIndex((item) => item.id === "dashboard");
     visibleItems.splice(dashboardIndex + 1, 0, ...shortcuts);
     return visibleItems;
-  }, [items, reportsRole, sideProperty, userRole, isSuperAdmin, isWholesaleManager, isVendorAdmin, isSubVendor]);
+  }, [items, reportsRole, sideProperty, userRole, userRoleType, isSuperAdmin, isWholesaleManager, isVendorAdmin, isSubVendor]);
 
   const { filteredItems, searchExpanded } = useMemo(() => {
     const searchExpanded = new Set();

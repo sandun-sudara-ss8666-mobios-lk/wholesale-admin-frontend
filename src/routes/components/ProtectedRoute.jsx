@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { Navigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   useUserRole,
   useIsSuperAdmin,
@@ -15,8 +16,9 @@ function isAuthenticated() {
   return !!user; // Returns true if user is authenticated
 }
 
-function ProtectedRoute({ children, roles }) {
+function ProtectedRoute({ children, roles, roleTypes }) {
   const location = useLocation();
+  const userData = useSelector((state) => state.auth?.userData);
   const userRole = useUserRole();
   const isSuperAdmin = useIsSuperAdmin();
   const isMainVendor = useIsMainVendor();
@@ -75,12 +77,19 @@ function ProtectedRoute({ children, roles }) {
     }
   }
 
+  if (roleTypes && roleTypes.length > 0) {
+    if (!userData?.roleType || !roleTypes.includes(userData.roleType)) {
+      return <Navigate to="/403" replace />;
+    }
+  }
+
   return children;
 }
 
 ProtectedRoute.propTypes = {
   children: PropTypes.node.isRequired,
   roles: PropTypes.array,
+  roleTypes: PropTypes.arrayOf(PropTypes.string),
 };
 
 export { ProtectedRoute };

@@ -17,6 +17,7 @@ const BasicInformation = lazy(() => import('../components/Settings/BasicInformat
 const Password = lazy(() => import('../components/Settings/Password'));
 const ShopInformation = lazy(() => import('../components/Settings/ShopInformation'));
 const BankInformation = lazy(() => import('../components/Settings/BankInformation'));
+const FacebookSettings = lazy(() => import('../components/Settings/FacebookSettings'));
 
 {/* Admin Role */ }
 
@@ -272,6 +273,10 @@ export default function Sections() {
             {
               path: 'my-bundle',
               element: <MyBundle />,
+            },
+            {
+              path: 'facebook',
+              element: <ProtectedRoute roles={['Vendor']} roleTypes={['vendor']}><FacebookSettings /></ProtectedRoute>,
             },
             {
               path: '',

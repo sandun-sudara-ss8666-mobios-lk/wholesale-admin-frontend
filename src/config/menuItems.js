@@ -525,6 +525,14 @@ export const menuItems = [
             icon: "",
             path: "/settings",
           },
+          {
+            id: "facebook-settings",
+            title: "Facebook",
+            icon: "",
+            path: "/settings/facebook",
+            roles: ["Vendor"],
+            roleTypes: ["vendor"],
+          },
         ],
       },
       {
