@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -30,20 +31,33 @@ import {
 } from "@mui/material";
 import {
   Add as AddIcon,
+  CheckCircleOutline as CheckCircleIcon,
   Close as CloseIcon,
   Edit as EditIcon,
+  ErrorOutline as ErrorOutlineIcon,
+  Facebook as FacebookIcon,
   InfoOutlined as InfoOutlinedIcon,
   Inventory2Outlined as StockIcon,
+  OpenInNew as OpenInNewIcon,
+  Refresh as RefreshIcon,
   Search as SearchIcon,
+  StorefrontOutlined as MarketplaceIcon,
   TrendingUp as TrendingUpIcon,
   VisibilityOutlined as ViewIcon,
 } from "@mui/icons-material";
 import NoData from "../../../assets/images/nodata.png";
 import WholesaleCatalogService from "../../../service/WholesaleCatalogService";
+import MetaService from "../../../service/MetaService";
 import CatalogProductPreviewDrawer from "../../../components/Vendor/Catalog/CatalogProductPreviewDrawer";
 import SubVendorCatalogEditModal from "../../../components/Vendor/Catalog/SubVendorCatalogEditModal";
+import FacebookPostConfirmDialog from "../../../components/Vendor/Catalog/FacebookPostConfirmDialog";
+import MarketplaceListingDialog from "../../../components/Vendor/Catalog/MarketplaceListingDialog";
 import { useShopId, useSessionCutoff } from "../../../hooks/useUserData";
 import { showAlterToast } from "../../../utils/swalHelper";
+import {
+  indexPostsByProductId,
+  isMainVendorOwner,
+} from "../../../utils/metaConnection";
 
 /**
  * Format currency in LKR per Wholesale API Contract
@@ -101,6 +115,9 @@ export default function MyStoreProducts() {
   const navigate = useNavigate();
   const theme = useTheme();
   const shopId = useShopId();
+  const userData = useSelector((state) => state.auth?.userData);
+  const canPublishToFacebook = isMainVendorOwner(userData);
+  const shopSlug = userData?.shop?.slug || "";
   const { previousLoginAt, firstLogin } = useSessionCutoff();
 
   const [products, setProducts] = useState([]);
@@ -113,6 +130,28 @@ export default function MyStoreProducts() {
   const [togglingId, setTogglingId] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [previewProduct, setPreviewProduct] = useState(null);
+  const [postsByProductId, setPostsByProductId] = useState({});
+  const [facebookPostProduct, setFacebookPostProduct] = useState(null);
+  const [marketplaceProduct, setMarketplaceProduct] = useState(null);
+
+  const tableColumns = useMemo(() => {
+    if (!canPublishToFacebook) return TABLE_COLUMNS;
+    return [
+      ...TABLE_COLUMNS.slice(0, -1),
+      { id: "facebook", label: "Facebook", align: "center" },
+      TABLE_COLUMNS[TABLE_COLUMNS.length - 1],
+    ];
+  }, [canPublishToFacebook]);
+
+  const fetchMetaPosts = useCallback(async () => {
+    if (!canPublishToFacebook) return;
+    try {
+      const res = await MetaService.listProductPosts();
+      setPostsByProductId(indexPostsByProductId(res?.posts));
+    } catch {
+      // Non-fatal: table remains usable even if Meta integration is not configured yet
+    }
+  }, [canPublishToFacebook]);
 
   const fetchStoreListings = useCallback(async () => {
     setLoading(true);
@@ -142,6 +181,18 @@ export default function MyStoreProducts() {
   useEffect(() => {
     if (shopId) fetchStoreListings();
   }, [fetchStoreListings, shopId]);
+
+  useEffect(() => {
+    fetchMetaPosts();
+  }, [fetchMetaPosts]);
+
+  const handleMetaPostUpdated = useCallback((productId, savedPost) => {
+    if (!productId || !savedPost) return;
+    setPostsByProductId((prev) => ({
+      ...prev,
+      [productId]: savedPost,
+    }));
+  }, []);
 
   // Toggle "Show in Store" Switch (Publication)
   const handleToggleShowInStore = async (item) => {
@@ -436,7 +487,7 @@ export default function MyStoreProducts() {
           <Table sx={{ minWidth: 960, tableLayout: "auto" }}>
             <TableHead>
               <TableRow sx={{ bgcolor: "#f8fafc" }}>
-                {TABLE_COLUMNS.map((col) => (
+                {tableColumns.map((col) => (
                   <TableCell
                     key={col.id}
                     align={col.align}
@@ -491,6 +542,11 @@ export default function MyStoreProducts() {
                     <TableCell align="center" sx={bodyCellSx}>
                       <Skeleton width={90} height={24} sx={{ mx: "auto", borderRadius: 4 }} />
                     </TableCell>
+                    {canPublishToFacebook && (
+                      <TableCell align="center" sx={bodyCellSx}>
+                        <Skeleton width={160} height={26} sx={{ mx: "auto", borderRadius: 2 }} />
+                      </TableCell>
+                    )}
                     <TableCell align="center" sx={bodyCellSx}>
                       <Skeleton width={56} height={24} sx={{ mx: "auto", borderRadius: 2 }} />
                     </TableCell>
@@ -499,7 +555,7 @@ export default function MyStoreProducts() {
               ) : products.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={TABLE_COLUMNS.length}
+                    colSpan={tableColumns.length}
                     align="center"
                     sx={{ py: "50px", px: 2, borderBottom: "1px solid #e8ecf0", color: "#85919d" }}
                   >
@@ -544,6 +600,7 @@ export default function MyStoreProducts() {
                   const isLive = Boolean(item.published);
                   const isToggling = togglingId === item.id;
                   const primaryImg = (item.images && item.images[0]) || "/no-image.png";
+                  const postRecord = item.listingId ? postsByProductId[item.listingId] : null;
 
                   return (
                     <TableRow
@@ -743,6 +800,162 @@ export default function MyStoreProducts() {
                         </Stack>
                       </TableCell>
 
+                      {/* Facebook Page & Marketplace (Main Vendor only) */}
+                      {canPublishToFacebook && (
+                        <TableCell align="center" sx={bodyCellSx}>
+                          <Stack
+                            direction="row"
+                            spacing={0.75}
+                            alignItems="center"
+                            justifyContent="center"
+                            flexWrap="wrap"
+                            useFlexGap
+                          >
+                            {isLive && item.listingId && (
+                              postRecord?.status === "POSTED" ? (
+                                <Tooltip
+                                  title={
+                                    postRecord.postUrl
+                                      ? "Posted to Facebook Page — click to view post"
+                                      : "Posted to Facebook Page"
+                                  }
+                                >
+                                  <Chip
+                                    component={postRecord.postUrl ? "a" : "div"}
+                                    href={postRecord.postUrl || undefined}
+                                    target={postRecord.postUrl ? "_blank" : undefined}
+                                    rel={postRecord.postUrl ? "noopener noreferrer" : undefined}
+                                    clickable={Boolean(postRecord.postUrl)}
+                                    icon={<CheckCircleIcon style={{ fontSize: 13 }} />}
+                                    label={
+                                      <Box
+                                        component="span"
+                                        sx={{ display: "inline-flex", alignItems: "center", gap: 0.4 }}
+                                      >
+                                        <span>Posted</span>
+                                        {postRecord.postUrl && (
+                                          <OpenInNewIcon sx={{ fontSize: 12 }} />
+                                        )}
+                                      </Box>
+                                    }
+                                    size="small"
+                                    sx={{
+                                      height: 26,
+                                      fontWeight: 600,
+                                      fontSize: "11px",
+                                      borderRadius: "14px",
+                                      textDecoration: "none",
+                                      bgcolor: "#e9faf3",
+                                      color: "#078d6d",
+                                      border: "1px solid #a7f3d0",
+                                      "& .MuiChip-icon": { color: "#078d6d" },
+                                    }}
+                                  />
+                                </Tooltip>
+                              ) : postRecord?.status === "FAILED" ? (
+                                <>
+                                  <Tooltip
+                                    title={
+                                      postRecord.errorMessage ||
+                                      "Facebook Page post failed"
+                                    }
+                                  >
+                                    <Chip
+                                      icon={<ErrorOutlineIcon style={{ fontSize: 13 }} />}
+                                      label="Failed"
+                                      size="small"
+                                      sx={{
+                                        height: 24,
+                                        fontWeight: 600,
+                                        fontSize: "11px",
+                                        bgcolor: "#fef2f2",
+                                        color: "#dc2626",
+                                        border: "1px solid #fecaca",
+                                        "& .MuiChip-icon": { color: "#dc2626" },
+                                      }}
+                                    />
+                                  </Tooltip>
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<RefreshIcon sx={{ fontSize: 14 }} />}
+                                    onClick={() => setFacebookPostProduct(item)}
+                                    sx={{
+                                      textTransform: "none",
+                                      fontSize: "11px",
+                                      fontWeight: 600,
+                                      py: "2px",
+                                      px: 1,
+                                      minHeight: 26,
+                                      borderRadius: "8px",
+                                      color: "#b45309",
+                                      borderColor: "#f59e0b",
+                                      "&:hover": {
+                                        borderColor: "#d97706",
+                                        bgcolor: "#fffbeb",
+                                      },
+                                    }}
+                                  >
+                                    Retry
+                                  </Button>
+                                </>
+                              ) : (
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={postRecord?.status === "PENDING"}
+                                  startIcon={<FacebookIcon sx={{ fontSize: 14 }} />}
+                                  onClick={() => setFacebookPostProduct(item)}
+                                  sx={{
+                                    textTransform: "none",
+                                    fontSize: "11px",
+                                    fontWeight: 600,
+                                    py: "2px",
+                                    px: 1,
+                                    minHeight: 26,
+                                    borderRadius: "8px",
+                                    color: "#1877F2",
+                                    borderColor: alpha("#1877F2", 0.45),
+                                    "&:hover": {
+                                      borderColor: "#1877F2",
+                                      bgcolor: alpha("#1877F2", 0.06),
+                                    },
+                                  }}
+                                >
+                                  {postRecord?.status === "PENDING"
+                                    ? "Posting..."
+                                    : "Post to Facebook Page"}
+                                </Button>
+                              )
+                            )}
+
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              startIcon={<MarketplaceIcon sx={{ fontSize: 14 }} />}
+                              onClick={() => setMarketplaceProduct(item)}
+                              sx={{
+                                textTransform: "none",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                py: "2px",
+                                px: 1,
+                                minHeight: 26,
+                                borderRadius: "8px",
+                                color: "#334155",
+                                borderColor: "#CBD5E1",
+                                "&:hover": {
+                                  borderColor: "#94A3B8",
+                                  bgcolor: "#F8FAFC",
+                                },
+                              }}
+                            >
+                              List on Marketplace
+                            </Button>
+                          </Stack>
+                        </TableCell>
+                      )}
+
                       {/* Action */}
                       <TableCell align="center" sx={bodyCellSx}>
                         <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, whiteSpace: "nowrap" }}>
@@ -916,6 +1129,31 @@ export default function MyStoreProducts() {
         onClose={() => setEditingProduct(null)}
         onSaved={fetchStoreListings}
       />
+
+      {/* Facebook Page Post Confirmation Dialog */}
+      {canPublishToFacebook && (
+        <FacebookPostConfirmDialog
+          open={Boolean(facebookPostProduct)}
+          product={facebookPostProduct}
+          postRecord={
+            facebookPostProduct?.listingId
+              ? postsByProductId[facebookPostProduct.listingId] || null
+              : null
+          }
+          onClose={() => setFacebookPostProduct(null)}
+          onPostUpdated={handleMetaPostUpdated}
+        />
+      )}
+
+      {/* Facebook Marketplace Manual Helper Dialog */}
+      {canPublishToFacebook && (
+        <MarketplaceListingDialog
+          open={Boolean(marketplaceProduct)}
+          product={marketplaceProduct}
+          shopSlug={shopSlug}
+          onClose={() => setMarketplaceProduct(null)}
+        />
+      )}
     </Box>
   );
 }
